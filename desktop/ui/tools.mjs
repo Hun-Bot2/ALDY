@@ -3,6 +3,7 @@ import {uiFormat,uiText} from '../../hosted/public/locale.mjs';
 import { installLocale } from './i18n.mjs';
 import { installAppearance, normalizeAppearance } from '../../hosted/public/appearance.mjs';
 import { installLoadingBot } from '../../hosted/public/loading-bot.mjs';
+import { installClock } from './clock.mjs';
 installLoadingBot();
 import { EditorState, Compartment } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine } from '@codemirror/view';
@@ -20,6 +21,7 @@ import { createAccountRestorer, accountErrorMessage } from './account-session.mj
 import { normalizeLayout, startupLayout, normalizeRoute, validatedProblem, problemFromUrl } from './layout-state.mjs';
 
 const $ = id => document.getElementById(id);
+installClock($('topbar-clock'));
 document.querySelectorAll('dialog').forEach(configureDialog);
 const token = document.querySelector('meta[name=desktop-token]').content;
 const frame = $('learning-frame');

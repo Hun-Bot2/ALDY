@@ -379,3 +379,4 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .desktop-app .capture-concepts{order:10}.desktop-app .capture-review-question{margin-inline-start:16px}.capture-review-hint{margin-inline-start:6px;color:var(--text-secondary);font-size:12px}
 #problem-form{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px}#problem-form>label[for=problem-url]{grid-column:1;margin:0}#problem-form>.info-tip{grid-column:2;justify-self:start}#problem-form>#problem-url{grid-column:1/3;margin:0}#problem-form>button[type=submit]{grid-column:3;margin:0;white-space:nowrap}
 #problem-dialog,#problem-dialog #problem-form{overflow:visible}
+.topbar-clock{flex:none;font-family:var(--font-code);font-size:var(--text-meta);font-variant-numeric:tabular-nums;color:var(--text-secondary);letter-spacing:.02em}

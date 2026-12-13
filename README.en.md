@@ -8,7 +8,7 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img src="docs/assets/download-windows-en.png" alt="Download for Windows (x64)" width="360"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/total?label=downloads&color=1f2328"></a>
+  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
 
 ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.

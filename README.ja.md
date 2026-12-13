@@ -8,7 +8,7 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img src="docs/assets/download-windows-ja.png" alt="Windows版ダウンロード (x64)" width="360"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="総ダウンロード数" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/total?label=downloads&color=1f2328"></a>
+  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="最新版のダウンロード数" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。

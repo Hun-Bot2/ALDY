@@ -1799,5 +1799,6 @@
   "ui:AI나 검색의 도움을 받았나요?": "Did you use AI or a web search?",
   "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "Official references only count as on your own",
   "ui:도움 받았어요": "Got help",
-  "ui:혼자 풀었어요": "Solved on my own"
+  "ui:혼자 풀었어요": "Solved on my own",
+  "ui:현재 시각": "Current time"
 }

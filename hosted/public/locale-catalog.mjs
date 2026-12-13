@@ -1801,7 +1801,8 @@ export default {
     "ui:AI나 검색의 도움을 받았나요?": "AI나 검색의 도움을 받았나요?",
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "공식 레퍼런스만 봤다면 혼자 푼 거예요",
     "ui:도움 받았어요": "도움 받았어요",
-    "ui:혼자 풀었어요": "혼자 풀었어요"
+    "ui:혼자 풀었어요": "혼자 풀었어요",
+    "ui:현재 시각": "현재 시각"
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3604,7 +3605,8 @@ export default {
     "ui:AI나 검색의 도움을 받았나요?": "Did you use AI or a web search?",
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "Official references only count as on your own",
     "ui:도움 받았어요": "Got help",
-    "ui:혼자 풀었어요": "Solved on my own"
+    "ui:혼자 풀었어요": "Solved on my own",
+    "ui:현재 시각": "Current time"
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5407,6 +5409,7 @@ export default {
     "ui:AI나 검색의 도움을 받았나요?": "AIや検索の助けを借りましたか？",
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "公式リファレンスだけなら自力です",
     "ui:도움 받았어요": "助けを借りた",
-    "ui:혼자 풀었어요": "自力で解いた"
+    "ui:혼자 풀었어요": "自力で解いた",
+    "ui:현재 시각": "現在時刻"
   }
 };
