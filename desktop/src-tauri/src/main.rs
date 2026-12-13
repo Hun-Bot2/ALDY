@@ -4,8 +4,8 @@
 use std::{
     io::{BufRead, BufReader, Write},
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
-    sync::{mpsc, Mutex},
+    process::{Child, ChildStdin, Command, Stdio},
+    sync::{mpsc, Arc, Mutex},
     thread,
     time::{Duration, Instant},
 };
@@ -31,12 +31,14 @@ fn console_hidden(command: &mut Command) -> &mut Command {
     command
 }
 
-struct Supervisor(Mutex<Option<Child>>);
+/// The engine's stdin carries "shutdown" and the answers to its credential requests.
+type EngineInput = Arc<Mutex<Option<ChildStdin>>>;
+struct Supervisor(Mutex<Option<Child>>, EngineInput);
 impl Supervisor {
     fn stop(&self) {
         if let Ok(mut guard) = self.0.lock() {
             if let Some(mut child) = guard.take() {
-                if let Some(mut stdin) = child.stdin.take() {
+                if let Some(mut stdin) = self.1.lock().ok().and_then(|mut input| input.take()) {
                     let _ = stdin.write_all(b"shutdown\n");
                 }
                 let deadline = Instant::now() + Duration::from_secs(8);
@@ -72,17 +74,32 @@ fn environment_path(name: &str, fallback: PathBuf) -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or(fallback)
 }
+/// Answers one engine request {"type":"credential-request","id","key"} from the in-memory store,
+/// so the keychain is read once per session by this process instead of once per engine fetch.
+fn answer_credential(input: &EngineInput, request: &serde_json::Value) {
+    let Some(id) = request["id"].as_u64() else { return };
+    let key = request["key"].as_str().filter(|key| credentials::KEYS.contains(key));
+    let reply = match key.map(credentials::get) {
+        Some(Ok(value)) => serde_json::json!({"type":"credential","id":id,"value":value}),
+        _ => serde_json::json!({"type":"credential","id":id,"error":true}),
+    };
+    if let Ok(mut guard) = input.lock() {
+        if let Some(stdin) = guard.as_mut() {
+            let _ = writeln!(stdin, "{reply}").and_then(|()| stdin.flush());
+        }
+    }
+}
 fn bootstrap(
     node: &Path,
     script: &Path,
     root: &Path,
     data: &Path,
-) -> Result<(Child, String), Box<dyn std::error::Error>> {
+) -> Result<(Child, EngineInput, String), Box<dyn std::error::Error>> {
     let mut child = console_hidden(&mut Command::new(node))
         .arg(script)
         .env("DESKTOP_SPIKE_ROOT", root)
         .env("DESKTOP_APP_DATA", data)
-        .env("DESKTOP_CREDENTIAL_HELPER", std::env::current_exe()?)
+        .env("DESKTOP_CREDENTIAL_CHANNEL", "stdio")
         .env(
             "DESKTOP_PACKAGED",
             if cfg!(debug_assertions) { "0" } else { "1" },
@@ -92,22 +109,29 @@ fn bootstrap(
         .stderr(Stdio::null())
         .spawn()?;
     let stdout = child.stdout.take().ok_or("prototype stdout unavailable")?;
+    let input: EngineInput = Arc::new(Mutex::new(child.stdin.take()));
     let (send, recv) = mpsc::channel();
+    let answers = input.clone();
     thread::spawn(move || {
+        let mut ready = Some(send);
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
             if line.len() > 65536 {
                 continue;
             }
-            if let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) {
-                if value["type"] == "ready" {
-                    let _ = send.send(value["url"].as_str().unwrap_or("").to_owned());
-                    return;
+            let Ok(value) = serde_json::from_str::<serde_json::Value>(&line) else { continue };
+            match value["type"].as_str() {
+                Some("ready") => {
+                    if let Some(send) = ready.take() {
+                        let _ = send.send(value["url"].as_str().unwrap_or("").to_owned());
+                    }
                 }
+                Some("credential-request") => answer_credential(&answers, &value),
+                _ => {}
             }
         }
     });
     match recv.recv_timeout(Duration::from_secs(30)) {
-        Ok(url) => Ok((child, url)),
+        Ok(url) => Ok((child, input, url)),
         Err(error) => {
             let _ = child.kill();
             let _ = child.wait();
@@ -452,13 +476,13 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             std::env::set_var("DESKTOP_COMPANY_ROOT", resources.join("datasets"));
         }
     }
-    let (child, address) = bootstrap(&node, &script, &root, &data)?;
+    let (child, input, address) = bootstrap(&node, &script, &root, &data)?;
     let adapter_pid = child.id();
     if app.state::<Lifecycle>().is_stopping() {
-        Supervisor(Mutex::new(Some(child))).stop();
+        Supervisor(Mutex::new(Some(child)), input).stop();
         return Err("application is closing".into());
     }
-    let supervisor = Supervisor(Mutex::new(Some(child)));
+    let supervisor = Supervisor(Mutex::new(Some(child)), input);
     let url = url::Url::parse(&address)?;
     if url.scheme() != "http" || url.host_str() != Some("127.0.0.1") {
         supervisor.stop();
@@ -513,17 +537,12 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 const SOLVEDAC_ENTRY: &str = "solvedac";
-fn solvedac_entry() -> Result<keyring::Entry, String> {
-    credentials::entry(SOLVEDAC_ENTRY).map_err(|_| "OS credential store unavailable".to_string())
-}
 /// Whether a solved.ac client key is stored in the OS keychain (the secret never leaves the store here).
 #[tauri::command]
 fn solvedac_key_status() -> Result<bool, String> {
-    match solvedac_entry()?.get_password() {
-        Ok(value) => Ok(!value.is_empty()),
-        Err(keyring::Error::NoEntry) => Ok(false),
-        Err(_) => Err("OS credential store unavailable".into()),
-    }
+    credentials::get(SOLVEDAC_ENTRY)
+        .map(|value| value.is_some())
+        .map_err(|_| "OS credential store unavailable".into())
 }
 /// Stores the solved.ac client id + secret as one keychain entry; the engine reads it through --credential-read solvedac.
 #[tauri::command]
@@ -532,14 +551,11 @@ fn solvedac_key_save(client_id: String, client_secret: String) -> Result<(), Str
     let valid = |v: &str| !v.is_empty() && v.len() <= 512 && !v.chars().any(char::is_control);
     if !valid(id) || !valid(secret) { return Err("invalid solved.ac client key".into()); }
     let value = serde_json::json!({"id": id, "secret": secret}).to_string();
-    solvedac_entry()?.set_password(&value).map_err(|_| "OS credential store unavailable".to_string())
+    credentials::set(SOLVEDAC_ENTRY, Some(&value)).map_err(|_| "OS credential store unavailable".to_string())
 }
 #[tauri::command]
 fn solvedac_key_delete() -> Result<(), String> {
-    match credentials::delete(SOLVEDAC_ENTRY) {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
-        Err(_) => Err("OS credential store unavailable".into()),
-    }
+    credentials::set(SOLVEDAC_ENTRY, None).map_err(|_| "OS credential store unavailable".into())
 }
 /// Memory of this app (window process, Node engine, web content) for the status bar.
 #[tauri::command]
@@ -592,22 +608,6 @@ fn close_splash(app: &tauri::AppHandle) {
     }
 }
 fn main() {
-    if let Some(position) = std::env::args().position(|arg| arg == "--credential-read") {
-        // Read-only helper for the Node engine: "github" (default) or "solvedac" (JSON {id, secret}).
-        let key = std::env::args().nth(position + 1).filter(|k| k == "solvedac").unwrap_or_else(|| "github".into());
-        match credentials::entry(&key)
-            .and_then(|entry| entry.get_password())
-        {
-            Ok(value)
-                if !value.is_empty() && value.len() < 16384 && !value.contains(['\r', '\n']) =>
-            {
-                print!("{value}");
-                return;
-            }
-            Err(keyring::Error::NoEntry) => std::process::exit(1),
-            _ => std::process::exit(2),
-        }
-    }
     if std::env::args().any(|arg| arg == "--credential-smoke") {
         match credential_smoke() {Ok(())=>println!("{{\"type\":\"credential-smoke\",\"candidate\":\"tauri\",\"write\":true,\"read\":true,\"delete\":true}}"),Err(_)=>{eprintln!("OS credential smoke failed");std::process::exit(1);}}
         return;
@@ -680,7 +680,7 @@ mod tests {
     use super::*;
     #[test]
     fn empty_supervisor_stops_idempotently() {
-        let supervisor = Supervisor(Mutex::new(None));
+        let supervisor = Supervisor(Mutex::new(None), Arc::new(Mutex::new(None)));
         supervisor.stop();
         supervisor.stop();
     }

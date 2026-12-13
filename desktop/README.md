@@ -149,4 +149,6 @@ The app is now **ALDY (Algorithm Daily)**. Open the current macOS build with:
 open "desktop/src-tauri/target/release/bundle/macos/ALDY.app"
 ```
 
-On first start, 0.1.0 copies app data and keychain entries from the pre-0.1.0 identifier `local.algorithm-mastery.da0.tauri`; the old folder and entries stay in place.
+On first start, 0.1.0 copies app data from the pre-0.1.0 identifier `local.algorithm-mastery.da0.tauri`; the old folder stays in place.
+
+Secrets (GitHub token, solved.ac client key) live in one keychain item, service `dev.hun-bot.aldy`, account `credentials`. The native shell reads it once per app session and keeps it in memory; the Node engine asks for a value over its stdio pipe (`{"type":"credential-request"}` → `{"type":"credential"}`), so engine fetches never open a keychain prompt. macOS asks once per installed version (an ad-hoc signed build is a new app to the keychain); choose 항상 허용. The 0.1.0 per-key items are folded into the single item on first read and then removed.

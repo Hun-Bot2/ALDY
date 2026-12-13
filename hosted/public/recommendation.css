@@ -291,8 +291,6 @@
 .rec-basis{margin-top:8px}
 
 /* Contribution key in the 오늘의 학습 heading: coloured strand + criterion name, then the thickness rule. */
-.pipeline-legend-ribbon{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
-.pipeline-legend-factor{display:inline-flex;align-items:center;gap:4px;color:var(--text-primary)}
 .pipeline-legend-strand{display:inline-block;width:14px;height:3px;border-radius:2px}
 .pipeline-legend-note{color:var(--text-secondary)}
 .boj-refresh-status{margin:0 0 6px;color:var(--accent-ink,var(--primary))}.boj-refresh-status:empty{display:none}

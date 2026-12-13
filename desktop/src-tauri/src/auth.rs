@@ -19,7 +19,6 @@ struct Device {
 }
 pub struct AuthState {
     pub origin: String,
-    credential: Mutex<Option<Option<String>>>,
     flows: Mutex<HashMap<String, Device>>,
     generation: AtomicU64,
     write_lock: tokio::sync::Mutex<()>,
@@ -28,27 +27,15 @@ impl AuthState {
     pub fn new(origin: String) -> Self {
         Self {
             origin,
-            credential: Mutex::new(None),
             flows: Mutex::new(HashMap::new()),
             generation: AtomicU64::new(0),
             write_lock: tokio::sync::Mutex::new(()),
         }
     }
 }
-// Cache only in the native process; never expose credentials to the renderer.
-fn credential(state: &AuthState) -> Result<Option<String>, String> {
-    let mut cache = state.credential.lock().map_err(|_| "credential state unavailable")?;
-    if let Some(value) = cache.as_ref() { return Ok(value.clone()); }
-    let value = match entry()?.get_password() {
-        Ok(token) => Some(token),
-        Err(keyring::Error::NoEntry) => None,
-        Err(_) => return Err("OS credential read unavailable".into()),
-    };
-    *cache = Some(value.clone());
-    Ok(value)
-}
-fn entry() -> Result<keyring::Entry, String> {
-    crate::credentials::entry("github").map_err(|_| "OS credential store unavailable".into())
+// Cached in the native process (crate::credentials); never exposed to the renderer.
+fn credential() -> Result<Option<String>, String> {
+    crate::credentials::get("github").map_err(|_| "OS credential read unavailable".into())
 }
 fn check(window: &tauri::WebviewWindow, state: &AuthState) -> Result<(), String> {
     if window.label() != "main"
@@ -200,10 +187,8 @@ pub async fn auth_complete(
             if state.generation.load(Ordering::SeqCst) != flow.generation {
                 return Err("authentication cancelled".into());
             }
-            entry()?
-                .set_password(token)
+            crate::credentials::set("github", Some(token))
                 .map_err(|_| "OS credential write failed")?;
-            *state.credential.lock().map_err(|_| "credential state unavailable")? = Some(Some(token.to_owned()));
             return Ok(json!({"signedIn":true}));
         }
         match response["error"].as_str() {
@@ -232,7 +217,7 @@ pub async fn auth_status(
     };
     #[cfg(not(target_os = "macos"))]
     let _ = interactive;
-    Ok(json!({"signedIn":credential(&state)?.is_some()}))
+    Ok(json!({"signedIn":credential()?.is_some()}))
 }
 #[tauri::command]
 pub async fn auth_sign_out(
@@ -247,15 +232,13 @@ pub async fn auth_sign_out(
         .map_err(|_| "authentication state unavailable")?
         .clear();
     let _guard = state.write_lock.lock().await;
-    *state.credential.lock().map_err(|_| "credential state unavailable")? = None;
-    match crate::credentials::delete("github") {
-        Ok(()) | Err(keyring::Error::NoEntry) => Ok(json!({"signedIn":false})),
-        Err(_) => Err("OS credential delete unavailable".into()),
-    }
+    crate::credentials::set("github", None)
+        .map(|()| json!({"signedIn":false}))
+        .map_err(|_| "OS credential delete unavailable".into())
 }
 // Repository metadata only: the token stays in the credential store and never reaches the renderer (NW-4).
-async fn api(state: &AuthState, method: reqwest::Method, path: &str, body: Option<Value>) -> Result<Value, String> {
-    let token = credential(state)?.ok_or("GitHub에 먼저 로그인하세요.")?;
+async fn api(method: reqwest::Method, path: &str, body: Option<Value>) -> Result<Value, String> {
+    let token = credential()?.ok_or("GitHub에 먼저 로그인하세요.")?;
     let mut request = client()?
         .request(method, format!("https://api.github.com{path}"))
         .header("Accept", "application/vnd.github+json")
@@ -272,7 +255,6 @@ async fn api(state: &AuthState, method: reqwest::Method, path: &str, body: Optio
         return Err("GitHub response too large".into());
     }
     if status == reqwest::StatusCode::UNAUTHORIZED {
-        *state.credential.lock().map_err(|_| "credential state unavailable")? = None;
         return Err("GitHub 로그인이 만료되었습니다. 다시 로그인하세요.".into());
     }
     if status == reqwest::StatusCode::UNPROCESSABLE_ENTITY {
@@ -327,9 +309,8 @@ pub async fn github_repositories(
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
-    let user = api(&state, reqwest::Method::GET, "/user", None).await?;
+    let user = api(reqwest::Method::GET, "/user", None).await?;
     let list = api(
-        &state,
         reqwest::Method::GET,
         "/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator",
         None,
@@ -361,7 +342,6 @@ pub async fn github_create_repository(
         return Err("저장소 이름은 영문, 숫자, -, _, . 만 쓸 수 있습니다.".into());
     }
     let created = api(
-        &state,
         reqwest::Method::POST,
         "/user/repos",
         Some(json!({"name":input.name,"private":input.private,"description":"ALDY algorithm solutions","auto_init":false})),
@@ -372,14 +352,6 @@ pub async fn github_create_repository(
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test]
-    fn native_credential_cache_reuses_present_and_absent_values() {
-        let state = AuthState::new("http://127.0.0.1".into());
-        *state.credential.lock().unwrap() = Some(Some("fixture-only".into()));
-        assert_eq!(credential(&state).unwrap().as_deref(), Some("fixture-only"));
-        *state.credential.lock().unwrap() = Some(None);
-        assert_eq!(credential(&state).unwrap(), None);
-    }
     #[test]
     fn client_id_is_bounded() {
         assert!(valid_client("Iv1.fixture"));

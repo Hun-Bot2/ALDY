@@ -1587,7 +1587,6 @@
   "ui:추천 점수를 만드는 기준과 가중치를 설명한 글입니다.": "An article explaining the criteria and weights behind the recommendation score.",
   "ui:알고리즘 설명 글 열기": "Open the algorithm article",
   "ui:{value1}까지 {value2}일": "{value2} days to {value1}",
-  "ui:· 선 굵기 = 기여도": "· line width = contribution",
   "ui:다가오는 대회": "Upcoming contests",
   "ui:숙련도": "Mastery",
   "ui:성공 기록 {value1}건": "{value1} successful records",
@@ -1800,5 +1799,9 @@
   "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "Official references only count as on your own",
   "ui:도움 받았어요": "Got help",
   "ui:혼자 풀었어요": "Solved on my own",
-  "ui:현재 시각": "Current time"
+  "ui:현재 시각": "Current time",
+  "ui:같은 개념의 다른 문제": "Other problems of the same concept",
+  "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "Mark size = recommendation score · line width = reason contribution",
+  "ui:선 굵기 = 기여도": "Line width = contribution",
+  "ui:추천 문제와 개념 그래프": "Recommended problems and concepts graph"
 }

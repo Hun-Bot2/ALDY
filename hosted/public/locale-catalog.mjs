@@ -1589,7 +1589,6 @@ export default {
     "ui:추천 점수를 만드는 기준과 가중치를 설명한 글입니다.": "추천 점수를 만드는 기준과 가중치를 설명한 글입니다.",
     "ui:알고리즘 설명 글 열기": "알고리즘 설명 글 열기",
     "ui:{value1}까지 {value2}일": "{value1}까지 {value2}일",
-    "ui:· 선 굵기 = 기여도": "· 선 굵기 = 기여도",
     "ui:다가오는 대회": "다가오는 대회",
     "ui:숙련도": "숙련도",
     "ui:성공 기록 {value1}건": "성공 기록 {value1}건",
@@ -1802,7 +1801,11 @@ export default {
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "공식 레퍼런스만 봤다면 혼자 푼 거예요",
     "ui:도움 받았어요": "도움 받았어요",
     "ui:혼자 풀었어요": "혼자 풀었어요",
-    "ui:현재 시각": "현재 시각"
+    "ui:현재 시각": "현재 시각",
+    "ui:같은 개념의 다른 문제": "같은 개념의 다른 문제",
+    "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여",
+    "ui:선 굵기 = 기여도": "선 굵기 = 기여도",
+    "ui:추천 문제와 개념 그래프": "추천 문제와 개념 그래프"
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3393,7 +3396,6 @@ export default {
     "ui:추천 점수를 만드는 기준과 가중치를 설명한 글입니다.": "An article explaining the criteria and weights behind the recommendation score.",
     "ui:알고리즘 설명 글 열기": "Open the algorithm article",
     "ui:{value1}까지 {value2}일": "{value2} days to {value1}",
-    "ui:· 선 굵기 = 기여도": "· line width = contribution",
     "ui:다가오는 대회": "Upcoming contests",
     "ui:숙련도": "Mastery",
     "ui:성공 기록 {value1}건": "{value1} successful records",
@@ -3606,7 +3608,11 @@ export default {
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "Official references only count as on your own",
     "ui:도움 받았어요": "Got help",
     "ui:혼자 풀었어요": "Solved on my own",
-    "ui:현재 시각": "Current time"
+    "ui:현재 시각": "Current time",
+    "ui:같은 개념의 다른 문제": "Other problems of the same concept",
+    "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "Mark size = recommendation score · line width = reason contribution",
+    "ui:선 굵기 = 기여도": "Line width = contribution",
+    "ui:추천 문제와 개념 그래프": "Recommended problems and concepts graph"
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5197,7 +5203,6 @@ export default {
     "ui:추천 점수를 만드는 기준과 가중치를 설명한 글입니다.": "推薦スコアの基準と重みを説明した記事です。",
     "ui:알고리즘 설명 글 열기": "アルゴリズムの説明を開く",
     "ui:{value1}까지 {value2}일": "{value1}まで{value2}日",
-    "ui:· 선 굵기 = 기여도": "· 線の太さ = 寄与度",
     "ui:다가오는 대회": "今後のコンテスト",
     "ui:숙련도": "習熟度",
     "ui:성공 기록 {value1}건": "成功記録 {value1}件",
@@ -5410,6 +5415,10 @@ export default {
     "ui:공식 레퍼런스만 봤다면 혼자 푼 거예요": "公式リファレンスだけなら自力です",
     "ui:도움 받았어요": "助けを借りた",
     "ui:혼자 풀었어요": "自力で解いた",
-    "ui:현재 시각": "現在時刻"
+    "ui:현재 시각": "現在時刻",
+    "ui:같은 개념의 다른 문제": "同じ概念の他の問題",
+    "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "マークの大きさ = 推薦スコア · 線の太さ = 理由の寄与",
+    "ui:선 굵기 = 기여도": "線の太さ = 寄与度",
+    "ui:추천 문제와 개념 그래프": "推薦問題と概念のグラフ"
   }
 };

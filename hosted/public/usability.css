@@ -572,7 +572,6 @@
 .graph-canvas .graph-legend i.platform-ac[data-band=yellow]{background:#C0C000}
 .graph-canvas .graph-legend i.platform-ac[data-band=orange]{background:#FF8000}.graph-canvas .graph-legend i.platform-ac[data-band=red]{background:#FF0000}
 .graph-canvas .graph-legend .concept-hub{background:var(--graph-hub-fill);border:0}
-.graph-canvas .concept-problem:is(:hover,:focus-visible,[aria-pressed=true])>.problem-mark{stroke:none;transform:scale(1.3)}
 
 /* Exploration never flashes the detached list/search controls while fetching. */
 .explorer-toolbar[hidden],.explorer-modes[hidden]{display:none!important}
@@ -603,10 +602,28 @@
 .graph-canvas .graph-edge.is-plain{stroke:var(--border-strong)}
 .graph-canvas .graph-edge.is-near{stroke:var(--text-secondary);stroke-width:.8;opacity:.6}
 .graph-canvas .concept-problem.is-near>.problem-mark{opacity:.7}
-.recommendation-graph .is-hover-only{visibility:hidden}.recommendation-graph.is-focus .is-hover-only.is-kept{visibility:visible}
 .recommendation-graph :is(.graph-edge,.graph-nodes>g,.tree-label){transition:opacity var(--dur-fast,120ms) ease-out}
 .recommendation-graph.is-focus :is(.graph-edge,.graph-nodes>g,.tree-label):not(.is-kept){opacity:.12}
 .graph-legend i.legend-edge{width:18px;height:0;border:0;border-top:2px solid var(--text-primary);border-radius:0;vertical-align:middle;background:none}
 .graph-legend i.legend-edge.reason-F{border-top-style:dashed}.graph-legend i.legend-edge.reason-K{border-top-style:dotted}
 .graph-legend i.legend-edge.is-near{border-top:1px solid color-mix(in srgb,var(--text-secondary) 60%,var(--background))}
 .graph-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+/* Layered map: a problem row (mark + label) is one click target; hover tints the row, the label underlines. */
+.recommendation-graph .graph-hit{fill:transparent;cursor:pointer}
+.recommendation-graph .graph-concept .graph-hit{cursor:default}
+.recommendation-graph .concept-problem:is(:hover,:focus-visible)>.graph-hit{fill:var(--surface-subtle)}
+.recommendation-graph .concept-problem:focus{outline:none}
+.recommendation-graph .concept-problem:focus-visible>.graph-hit{stroke:var(--text-primary);stroke-width:1.5}
+.recommendation-graph .concept-problem[aria-pressed=true]>.graph-hit{fill:var(--surface-subtle)}
+.recommendation-graph .concept-problem.is-recommended .tree-label{font-size:13px}
+.recommendation-graph .concept-problem.is-near .tree-label{font-size:11.5px}
+.recommendation-graph .graph-concept .concept-label{font-size:13.5px}
+.recommendation-graph .graph-column-head{font:600 11px var(--font-ui);fill:var(--text-secondary);letter-spacing:.02em}
+/* Legend: one line per encoding (platforms with counts · difficulty colours · line patterns). */
+.graph-canvas .graph-legend{max-width:calc(100% - 380px)}
+.graph-legend .graph-legend-line{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
+.graph-legend .graph-legend-line>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.graph-legend .graph-legend-platforms>span{color:var(--text-primary)}
+.graph-legend .graph-legend-platforms>span.is-absent{color:var(--text-secondary)}
+.graph-legend .graph-legend-platforms>span.is-absent>i{opacity:.45}
+.graph-legend .graph-zoom-hint{margin:0;padding:0;border:0;color:var(--text-secondary)}

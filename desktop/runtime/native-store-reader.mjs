@@ -1,15 +1,27 @@
-// Read-only OS-store bridge. Secret travels only over the owned helper stdout pipe.
-import {spawn} from 'node:child_process';
-export function nativeCredentialReader(executable,{spawnFn=spawn,timeoutMs=5000}={}){
- if(typeof executable!=='string'||!executable)throw Error('native credential helper required');
- return {get:async key=>{
-  if(key!=='github'&&key!=='solvedac')throw Error('unsupported credential key');
-  return new Promise((resolve,reject)=>{
-   const child=spawnFn(executable,key==='github'?['--credential-read']:['--credential-read',key],{stdio:['ignore','pipe','ignore'],windowsHide:true});let data='',done=false;
-   const fail=()=>{if(done)return;done=true;child.kill();reject(Error('OS credential read unavailable'));};
-   const timer=setTimeout(fail,timeoutMs);child.once('error',()=>{clearTimeout(timer);fail();});
-   child.stdout.on('data',chunk=>{data+=chunk;if(data.length>16384)fail();});
-   child.once('exit',code=>{clearTimeout(timer);if(done)return;done=true;if(code===1){resolve(null);return;}if(code!==0){reject(Error('OS credential read unavailable'));return;}const value=data.replace(/\r?\n$/,'');if(!value||/[\r\n]/.test(value)){reject(Error('invalid OS credential response'));return;}resolve(value);});
-  });
- }};
+// Credentials come from the native shell over the stdio pipe it owns. The shell reads the OS
+// keychain once per app session and answers from memory, so an engine fetch never opens a
+// keychain prompt of its own. Secrets never touch disk or the environment.
+export const CREDENTIAL_CHANNEL=Symbol.for('aldy.nativeCredentials');
+export function nativeCredentialChannel({write,timeoutMs=120000}={}){
+ if(typeof write!=='function')throw Error('native credential channel required');
+ let next=0;const pending=new Map();
+ return {
+  // A first read can wait on the macOS approval dialog, hence the long timeout.
+  get:key=>{
+   if(key!=='github'&&key!=='solvedac')return Promise.reject(Error('unsupported credential key'));
+   return new Promise((resolve,reject)=>{
+    const id=++next,timer=setTimeout(()=>{pending.delete(id);reject(Error('OS credential read unavailable'));},timeoutMs);timer.unref?.();
+    pending.set(id,{resolve,reject,timer});write(JSON.stringify({type:'credential-request',id,key})+'\n');
+   });
+  },
+  receive(message){
+   const waiting=pending.get(message?.id);if(!waiting)return;pending.delete(message.id);clearTimeout(waiting.timer);
+   const value=message.value;
+   if(message.error)waiting.reject(Error('OS credential read unavailable'));
+   else if(value===null||value===undefined)waiting.resolve(null);
+   else if(typeof value==='string'&&value&&value.length<16384&&!/[\r\n]/.test(value))waiting.resolve(value);
+   else waiting.reject(Error('invalid OS credential response'));
+  },
+  close(){for(const waiting of pending.values()){clearTimeout(waiting.timer);waiting.reject(Error('OS credential read unavailable'));}pending.clear();},
+ };
 }

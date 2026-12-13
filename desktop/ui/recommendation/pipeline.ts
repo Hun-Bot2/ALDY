@@ -45,12 +45,17 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  const legend=el('div','canvas-legend-items pipeline-legend');
  const lineItem=(label:string,dashed:boolean)=>{const item=el('span','canvas-legend-item'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 18 8');svg.classList.add('pipeline-legend-line');svg.setAttribute('aria-hidden','true');const line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v]of Object.entries({x1:'1',x2:'17',y1:'4',y2:'4',stroke:dashed?'#525252':'#8D8D8D','stroke-width':dashed?'1':'3','stroke-dasharray':dashed?'3 3':'','stroke-linecap':'round'}))if(v)line.setAttribute(k,v);svg.append(line);item.append(svg,document.createTextNode(t(label)));legend.append(item);};
  lineItem('Base 참조',true);
- // Contribution ribbon key: one coloured strand per criterion (same colours as the ribbons), thickness = contribution.
- {const seen=new Map<string,{label:string,color:string}>();for(const row of rows)for(const f of row.item.factors)if(f.color&&!seen.has(f.id))seen.set(f.id,{label:f.label,color:f.color});
-  if(seen.size){const item=el('span','canvas-legend-item pipeline-legend-ribbon');for(const {label,color} of seen.values()){const key=el('span','pipeline-legend-factor');const sw=el('i','pipeline-legend-strand');sw.style.background=color;key.append(sw,document.createTextNode(t(label)));item.append(key);}
-   item.append(el('span','pipeline-legend-note','· 선 굵기 = 기여도'));legend.append(item);}}
- const usedSymbols=[...new Set(rows.flatMap(row=>[...reasonSymbols(row.item),...topContributions(row.item.factors).shown.map(f=>f.id).filter((id):id is keyof typeof REASON_SYMBOLS=>id in REASON_SYMBOLS)]))];
- for(const id of usedSymbols){const item=el('span','canvas-legend-item'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','-12 -12 24 24');svg.classList.add('pipeline-legend-symbol');svg.setAttribute('aria-hidden','true');svg.append(reasonGlyph(root.ownerDocument,id));item.append(svg,document.createTextNode(t(REASON_SYMBOLS[id].label)));legend.append(item);}legendRoot?.replaceChildren(legend);
+ // One key per criterion: its glyph carries the same colour as its ribbon strand, so a criterion is listed once
+ // (glyph + the criterion's own label) for both encodings. Glyphs that are not criteria (0, unknown) follow.
+ const symbolItem=(id:keyof typeof REASON_SYMBOLS,label:string)=>{const item=el('span','canvas-legend-item'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','-12 -12 24 24');svg.classList.add('pipeline-legend-symbol');svg.setAttribute('aria-hidden','true');svg.append(reasonGlyph(root.ownerDocument,id));item.append(svg,document.createTextNode(t(label)));legend.append(item);};
+ const factorKeys=new Map<string,{label:string,color:string}>();for(const row of rows)for(const f of row.item.factors)if(f.color&&!factorKeys.has(f.id))factorKeys.set(f.id,{label:f.label,color:f.color});
+ for(const [id,{label,color}] of factorKeys){
+  if(id in REASON_SYMBOLS)symbolItem(id as keyof typeof REASON_SYMBOLS,label);
+  else{const item=el('span','canvas-legend-item'),sw=el('i','pipeline-legend-strand');sw.style.background=color;item.append(sw,document.createTextNode(t(label)));legend.append(item);}
+ }
+ if(factorKeys.size)legend.append(el('span','canvas-legend-item pipeline-legend-note','선 굵기 = 기여도'));
+ const usedSymbols=[...new Set(rows.flatMap(row=>reasonSymbols(row.item)))].filter(id=>!factorKeys.has(id));
+ for(const id of usedSymbols)symbolItem(id,REASON_SYMBOLS[id].label);legendRoot?.replaceChildren(legend);
  // Same glyphs as the graph nodes and legend, reused in the detail panel (one encoding everywhere).
  const glyph=(id:string,cls='pipeline-inline-symbol')=>{if(!(id in REASON_SYMBOLS))return null;const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','-12 -12 24 24');icon.classList.add(cls);icon.setAttribute('aria-hidden','true');icon.append(reasonGlyph(root.ownerDocument,id as keyof typeof REASON_SYMBOLS));return icon;};
  const section=el('section','learning-pipeline'),head=el('div','section-heading');head.append(el('h2','','오늘의 학습'),el('span','meta','구역을 선택하면 아래 문제 목록이 바뀝니다.'));section.append(head);
@@ -230,15 +235,18 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
     // One ribbon per candidate: each criterion is a strand in its factor colour (same hue as its bar segment),
     // strand thickness ∝ its contribution (value × weight); the whole ribbon ∝ the policy score on its full scale.
     const scoreMax=Object.values(record(row.raw.weights)).reduce((n:number,v)=>n+(typeof v==='number'&&v>0?v:0),0)||1.5;
-    const ribbon=Math.max(3,14*Math.min(1,(row.item.score??0)/scoreMax));
-    const bands=contributionBands(row.item.factors,k,ribbon).map(band=>({...band,width:Math.max(1,band.width)})),flow=s('g',{class:'pipeline-contribution-flow','data-candidate':row.item.problemKey});edges.append(flow);
+    // Strands are at least 3 px and separated by a 1 px gap so each criterion reads as its own line.
+    const ribbon=Math.max(10,24*Math.min(1,(row.item.score??0)/scoreMax));
+    const raw=contributionBands(row.item.factors,k,ribbon).filter(band=>band.width>0),gap=1,total=raw.reduce((n,b)=>n+Math.max(3,b.width),0)+gap*Math.max(0,raw.length-1);
+    let cursor=-total/2;
+    const bands=raw.map(band=>{const width=Math.max(3,band.width),offset=cursor+width/2;cursor+=width+gap;return {...band,width,offset};}),flow=s('g',{class:'pipeline-contribution-flow','data-candidate':row.item.problemKey});edges.append(flow);
     bands.forEach((band,index)=>{
      const edge=s('path',{class:'pipeline-reason-edge pipeline-contribution-band',fill:'none',stroke:band.color,'stroke-opacity':'1','stroke-width':String(band.width),'data-factor':band.id,'data-value':String(band.value)});
      edge.append(s('title',{},t(band.label)+' · '+String(band.value)+' · '+row.item.title));
      flow.append(edge);
      edgeUpdates.push(()=>{
       const origin=motion.point('reason:'+row.item.problemKey),target=motion.point('candidate:'+row.item.problemKey),direction=target.x>=origin.x?1:-1;
-      const from={x:origin.x+direction*port,y:origin.y+band.offset},to={x:target.x-direction*(14-Math.abs(band.offset)),y:target.y+band.offset};
+      const from={x:origin.x+direction*port,y:origin.y+band.offset},to={x:target.x-direction*Math.max(4,14-Math.abs(band.offset)),y:target.y+band.offset};
       edge.setAttribute('d',path({source:[from.x,from.y],target:[to.x,to.y]})??'');
 
      });

@@ -110,6 +110,14 @@ assert.equal(await evaluate("!!document.querySelector('#profile-tier-picker .tie
  for(let i=0;i<150&&!await fx(tierOnMap);i++)await pause(80);
 
  assert.ok(await fx(tierOnMap),'cached BOJ problem sits on the map with its tier name');
+ // Map labels: the text is part of the click target, and no label covers another problem's mark.
+ const labelHit="(n=>{const r=n.querySelector('.tree-label').getBoundingClientRect();return d.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('.concept-problem')===n})"
+  +"([...d.querySelectorAll('.concept-problem')].find(n=>n.dataset.key==='baekjoon:1874'))";
+ assert.ok(await fx(labelHit),'clicking a map label hits its own problem');
+ const covered="(()=>{const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;"
+  +"const marks=[...d.querySelectorAll('.concept-problem')].map(g=>[g,box(g.querySelector('.problem-mark'))]);"
+  +"return [...d.querySelectorAll('.concept-problem')].flatMap(g=>marks.filter(([o,m])=>o!==g&&hit(box(g.querySelector('.tree-label')),m)).map(([o])=>o.dataset.key))})()";
+ assert.deepEqual(await fx(covered),[],'no map label covers another mark');checks.push('map labels are click targets and cover no other mark');
  assert.ok(!await fx("d.body.innerText.includes('카탈로그 불러오기가 실패')"),'백준 map mode never asks the catalog list for 백준 (it would answer 400)');
  assert.equal(solvedacCalls.length,mapCalls,'map reads the cache only: '+solvedacCalls.slice(mapCalls).join(' ; '));checks.push('explorer map shows cached Baekjoon problems with tier names, no network');
  const navState=()=>evaluate("(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),a=r('ui-language'),b=r('open-dashboard-settings');return {shown:[...document.querySelectorAll('.dashboard-top-navigation>[data-dashboard-route]')].filter(x=>!x.hidden).length,more:!document.getElementById('dashboard-route-menu').hidden,menu:[...document.querySelectorAll('#dashboard-navigation [data-view]')].filter(x=>!x.hidden).map(x=>x.dataset.view).join(','),overlap:!(a.right<=b.left||b.right<=a.left)}})()");

@@ -60,7 +60,6 @@ const UI_OR_DESKTOP = f => f.startsWith('hosted/public/') || f.startsWith('deskt
 // Known exceptions, each with its reason. Remove an entry when the import goes away; never add one without a reason.
 const ALLOWED = new Map([
   ['hosted/mastery/explanations.mjs -> hosted/public/recommendation-copy.mjs', 'import-free copy table shared with the browser UI, which can only load hosted/public'],
-  ['hosted/solvedac-boj.mjs -> desktop/runtime/native-store-reader.mjs', 'dynamic import, only when DESKTOP_CREDENTIAL_HELPER names the desktop keychain helper'],
 ]);
 
 test('the engine does not import UI or desktop code (except the listed, explained cases)', () => {

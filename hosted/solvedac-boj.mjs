@@ -22,7 +22,9 @@ const slim=p=>({title:p.titles?.find(t=>t.language==='ko')?.title??p.titles?.[0]
 export async function solvedAcFetchFromStores({env=process.env,readKeychain=null,...options}={}){
   const direct=createSolvedAcFetch({env,...options});if(direct)return direct;
   let read=readKeychain;
-  if(!read&&env.DESKTOP_CREDENTIAL_HELPER){const {nativeCredentialReader}=await import('../desktop/runtime/native-store-reader.mjs');const reader=nativeCredentialReader(env.DESKTOP_CREDENTIAL_HELPER);read=()=>reader.get('solvedac');}
+  // The desktop shell's in-memory credential channel (desktop/runtime/bootstrap.mjs); absent outside the packaged app.
+  const channel=globalThis[Symbol.for('aldy.nativeCredentials')];
+  if(!read&&channel)read=()=>channel.get('solvedac');
   if(!read)return null;
   let stored=null;try{stored=JSON.parse(await read()??'null');}catch{return null;}
   if(!stored?.id||!stored?.secret)return null;
