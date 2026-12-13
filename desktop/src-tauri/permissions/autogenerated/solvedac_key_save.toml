@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-solvedac-key-save"
+description = "Enables the solvedac_key_save command without any pre-configured scope."
+commands.allow = ["solvedac_key_save"]
+
+[[permission]]
+identifier = "deny-solvedac-key-save"
+description = "Denies the solvedac_key_save command without any pre-configured scope."
+commands.deny = ["solvedac_key_save"]

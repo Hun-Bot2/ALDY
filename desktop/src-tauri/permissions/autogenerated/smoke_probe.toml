@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-smoke-probe"
+description = "Enables the smoke_probe command without any pre-configured scope."
+commands.allow = ["smoke_probe"]
+
+[[permission]]
+identifier = "deny-smoke-probe"
+description = "Denies the smoke_probe command without any pre-configured scope."
+commands.deny = ["smoke_probe"]

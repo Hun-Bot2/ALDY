@@ -1,0 +1,179 @@
+import {readFileSync} from 'node:fs';
+import {deriveStudyObservations} from './mastery/observations.mjs';
+import {searchProblems,exploreProblems} from './local-problems.mjs';
+// Local-only desktop bridge. The engine remains the sole learner-state writer.
+import {registerRepository} from './mastery/git-ingest.mjs';
+import {randomUUID,createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {attachCatalog} from './mastery/catalog.mjs';
+import {isCatalogName} from './mastery/catalog-names.mjs';
+import {appendLedger,listEntries,FEEDBACK_NOTICE_VERSION} from './mastery/side-ledger.mjs';
+import {feedbackConsent,feedbackFor,consentEntry,feedbackEntry} from './mastery/recommendation-feedback.mjs';
+import {parseDailyLog,dailyLogKeys} from './mastery/daily-log.mjs';
+import {syncSubmissions,lastMark} from './mastery/submission-sync.mjs';
+import {getPreferences,putPreferences} from './core/store.mjs';
+import {companySummary,validateCompanyFocus,companyScope} from './mastery/company.mjs';
+import {companyMockContest,snapshotExposures} from './mastery/mock-contest.mjs';
+import {buildWeeklyReport} from './mastery/weekly.mjs';
+import {weekInfo} from './mastery/planner.mjs';
+import {saveSnapshot} from './mastery/ledger.mjs';
+import {normalizeMastery} from './core/preferences.mjs';
+import {seoulDate} from './core/policy.mjs';
+import {catalogFromData} from './mastery/catalog.mjs';
+import {problemConcepts,levelName,bojStepOf} from './mastery/boj-lane.mjs';
+import {loadBojCache,refreshBojLane,bojRecommendations,solvedAcFetchFromStores,searchBoj} from './solvedac-boj.mjs';
+const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
+const SYNC_PLATFORMS=['codeforces','atcoder'];
+let submissionSyncRunning=false,bojRefreshRunning=false;
+// Baekjoon rows for the explorer map: only problems already in the local solved.ac cache (explicit searches and
+// picks), concepts only through the owner-approved tag map (unapproved → 개념 미기록). No network here.
+export function bojExploreProblems(cachePath){
+  let cache;try{cache=loadBojCache(cachePath);}catch{return [];}
+  return Object.entries(cache.problems??{}).filter(([id,p])=>/^\d+$/.test(id)&&p?.title&&Number.isInteger(p.level)&&p.level>0&&!p.missing).map(([id,p])=>({
+    key:'baekjoon:'+id,platform:'baekjoon',title:p.title,url:'https://www.acmicpc.net/problem/'+id,difficulty_kind:'solvedac_level',difficulty_value:p.level,
+    tags:[...(p.tags??[])],boj_step:bojStepOf(p.tags??[]),concepts:problemConcepts(p).map(id=>({id,status:'approved',via:'solvedac_tag_map'}))}));
+}
+export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,submissionFetcher=fetch,submissionSleep,bojCachePath=null,solvedacGet}) {
+  const {pathname:path,searchParams}=new URL(request.url),method=request.method;
+  if(path==='/api/local/contest-sync'){if(method==='GET')return json(contestSchedule.status());if(method==='PUT')return json(await contestSchedule.configure(await request.json()));}
+  if(path==='/api/local/repositories'){if(method==='GET')return json({repositories:(await db.prepare('SELECT repo_id,path_hint AS path,branch FROM git_repositories WHERE learner_id=? ORDER BY repo_id').bind(learnerId).all()).results});if(method==='POST'){const input=await request.json();if(!input||Object.keys(input).some(k=>!['repoId','path','branch'].includes(k)))throw new Error('invalid repository registration');return json(await registerRepository(db,learnerId,input),201);}}
+  if(path==='/api/problems'&&method==='GET'){let catalog,ledger;try{({catalog,ledger}=await loadCatalog());}catch{return json({available:false,reason:'활성 카탈로그가 없습니다.',items:[],total:0});}if(searchParams.get('explore')==='1'){const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;return json(exploreProblems(catalog,searchParams,{attemptedKeys:(ledger.attempts??[]).map(a=>a.problem_key),knownConcepts:observations.flatMap(o=>o.concepts??[]),extraProblems:bojExploreProblems(bojCachePath)}));}return json(searchProblems(catalog,searchParams));}
+  if(path==='/api/health'&&method==='GET')return json({ok:true,api_version:1});
+  if(path==='/api/local/ingest'&&method==='POST')return json(await gitSync.tick());
+  // Read-only summary of the catalog in use (settings shows what it is and what it holds; switching stays owner-side).
+  if(path==='/api/local/catalog-info'&&method==='GET'){
+    let catalog;try{({catalog}=await loadCatalog());}catch{return json({available:false});}
+    // Counts per platform, per concept × platform, and per native difficulty band (each platform on its own scale).
+    const byPlatform={},perConcept={},conceptPlatform={},byDifficulty={};
+    const band=p=>{const v=p.difficulty_value;if(v===null||v===undefined||v==='')return '미기록';if(p.difficulty_kind==='lc_level')return ({1:'Easy',2:'Medium',3:'Hard'})[Number(v)]??String(v);const n=Number(v);if(!Number.isFinite(n))return String(v);const lo=Math.max(0,Math.floor(n/400)*400);return lo>=2400?'2400+':lo===0?'0–399':`${lo}–${lo+399}`;};
+    for(const p of catalog.problems.values()){byPlatform[p.platform]=(byPlatform[p.platform]??0)+1;const d=(byDifficulty[p.platform]??={});const b=band(p);d[b]=(d[b]??0)+1;for(const id of new Set((p.concepts??[]).map(c=>c.id))){perConcept[id]=(perConcept[id]??0)+1;const cp=(conceptPlatform[id]??={});cp[p.platform]=(cp[p.platform]??0)+1;}}
+    const conceptList=(catalog.concepts??[]).map(c=>({id:c.id,label:c.label??null,problems:perConcept[c.id]??0,by_platform:conceptPlatform[c.id]??{}})).sort((a,b)=>b.problems-a.problems||a.id.localeCompare(b.id));
+    let built=null;try{built=JSON.parse(readFileSync(join(catalogRoot,catalog.version,'receipt.json'),'utf8')).built_at??null;}catch{}
+    return json({available:catalog.problems.size>0,version:catalog.version??null,built_at:built,problems:catalog.problems.size,by_platform:byPlatform,concepts:(catalog.concepts??[]).length,concept_list:conceptList,by_difficulty:byDifficulty});
+  }
+  if(path==='/api/catalog/use'&&method==='POST'){
+    const {version}=await request.json();
+    if(!isCatalogName(version))throw new Error('invalid catalog version');
+    const info=attachCatalog(db.sqlite,join(catalogRoot,version,version+'.sqlite3'));
+    const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId);
+    const previous=ledger.catalog_switches.at(-1)?.payload.to_version??null;
+    if(previous===version)return json({active:version,changed:false});
+    const at=new Date().toISOString();
+    await appendLedger(db,learnerId,{catalog_switches:[{schema_version:1,entry_id:randomUUID(),learner_id:learnerId,occurred_at:at,recorded_at:at,source:'manual',supersedes:null,payload:{from_version:previous,to_version:version,catalog_sha256:info.sha256}}]});
+    return json({active:version,previous,sha256:info.sha256});
+  }
+  if(path==='/api/local/daily-log/validate'&&method==='POST'){
+    const input=await request.json();
+    if(typeof input.path!=='string'||typeof input.source!=='string'||input.source.length>1_000_000||('solvedOnly' in input&&typeof input.solvedOnly!=='boolean'))throw new Error('invalid daily log');
+    // solvedOnly mirrors the v3 ingest (catalog-independent URLs such as Baekjoon); the catalog is optional there.
+    let catalog=null;try{catalog=(await loadCatalog()).catalog;}catch(error){if(!input.solvedOnly)throw error;}
+    return json(parseDailyLog(input.path,input.source,catalog,{solvedOnly:input.solvedOnly===true}));
+  }
+  // Recommendation feedback (specs/recommendation-feedback): local labels after explicit consent; never read by the planner.
+  if(path==='/api/local/recommendation-feedback'&&method==='GET'){
+    const entries=await listEntries(db,'recommendation_feedback',learnerId),ref=searchParams.get('snapshot_ref');
+    return json({notice_version:FEEDBACK_NOTICE_VERSION,consent:feedbackConsent(entries),feedback:ref?feedbackFor(entries,ref):{}});
+  }
+  if(path==='/api/local/recommendation-feedback/consent'&&method==='POST'){
+    const input=await request.json();
+    if(!input||Object.keys(input).join()!=='consent'||!['granted','declined','withdrawn'].includes(input.consent))throw new Error('invalid feedback consent');
+    const at=new Date().toISOString();await appendLedger(db,learnerId,{recommendation_feedback:[consentEntry({learnerId,consent:input.consent,id:'rfc-'+randomUUID(),at})]});
+    return json({consent:feedbackConsent(await listEntries(db,'recommendation_feedback',learnerId))});
+  }
+  if(path==='/api/local/recommendation-feedback'&&method==='POST'){
+    const input=await request.json(),entries=await listEntries(db,'recommendation_feedback',learnerId);
+    let entry;try{entry=feedbackEntry(entries,{learnerId,input,id:'rf-'+randomUUID(),at:new Date().toISOString()});}catch(error){if(error.status===409)return json({error:error.message},409);throw error;}
+    await appendLedger(db,learnerId,{recommendation_feedback:[entry]});
+    return json({feedback:feedbackFor(await listEntries(db,'recommendation_feedback',learnerId),entry.payload.snapshot_ref)});
+  }
+  // Submission capture (specs/submission-capture S6-S7). Network only on an explicit POST from the user.
+  if(path==='/api/local/submissions'&&method==='GET'){
+    const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId),preferences=await getPreferences(db,learnerId);
+    const accounts=preferences.platform_accounts??{},counts={};
+    for(const r of ledger.platform_submissions??[]){const c=counts[r.payload.platform]??={submissions:0,accepted:0};c.submissions++;if(r.payload.verdict==='accepted')c.accepted++;}
+    return json({accounts,running:submissionSyncRunning,platforms:Object.fromEntries(SYNC_PLATFORMS.map(p=>{const m=lastMark(ledger,p,accounts[p]);return [p,{handle:accounts[p]??null,counts:counts[p]??{submissions:0,accepted:0},last:m?{recorded_at:m.recorded_at,status:m.payload.status,fetched:m.payload.fetched,detail:m.payload.detail}:null}];}))});
+  }
+  if(path==='/api/local/submissions/sync'&&method==='POST'){
+    const input=await request.json();
+    if(!input||Object.keys(input).some(k=>!['platform','handle'].includes(k))||!SYNC_PLATFORMS.includes(input.platform))throw new Error('invalid submission sync request');
+    const preferences=await getPreferences(db,learnerId),accounts=preferences.platform_accounts??{};
+    const handle=typeof input.handle==='string'&&input.handle.trim()?input.handle.trim():accounts[input.platform];
+    if(!handle)throw new Error('handle required');
+    if(submissionSyncRunning)return json({error:'submission sync already running'},409);
+    if(accounts[input.platform]!==handle)await putPreferences(db,learnerId,{platform_accounts:{...accounts,[input.platform]:handle}});
+    submissionSyncRunning=true;
+    try{return json(await syncSubmissions(db,learnerId,{platform:input.platform,handle,fetcher:submissionFetcher,...(submissionSleep?{sleep:submissionSleep}:{})}));}
+    finally{submissionSyncRunning=false;}
+  }
+  // Problem-days known only from platform submissions: the rows S7 may append to <platform>/YY-MM-DD.md.
+  if(path==='/api/local/submissions/log-candidates'&&method==='GET'){
+    const {ledger,catalog}=await loadCatalog(),items=[];
+    for(const a of ledger.attempts){
+      if(a.evidence_source!=='platform_submission')continue;
+      const p=catalog.problems.get(a.problem_key);
+      if(!p||!SYNC_PLATFORMS.includes(p.platform)||typeof p.url!=='string')continue;   // gym/unknown problems stay out of the log (SC-7)
+      items.push({platform:p.platform,date:a.id.slice(-10),problem_key:a.problem_key,url:p.url,title:p.title,solved:a.outcome==='independent'});
+    }
+    return json({items:items.sort((x,y)=>x.date.localeCompare(y.date)||x.problem_key.localeCompare(y.problem_key))});
+  }
+  if(path==='/api/local/daily-log/keys'&&method==='POST'){
+    const input=await request.json();
+    if(typeof input.path!=='string'||typeof input.source!=='string'||input.source.length>1_000_000)throw new Error('invalid daily log');
+    return json({keys:dailyLogKeys(input.path,input.source,(await loadCatalog()).catalog)});
+  }
+  if(path==='/api/company/mock'&&method==='POST'){
+    const input=await request.json(),{catalog,ledger}=await loadCatalog(),layer=await loadCompany(catalog);
+    const preferences=await getPreferences(db,learnerId),focus=input.focus??preferences.mastery?.company_focus;
+    if(!focus)throw new Error('select a company focus first');validateCompanyFocus(focus,layer);
+    const rows=(await db.prepare('SELECT kind,local_date,payload FROM recommendation_snapshots WHERE learner_id=?').bind(learnerId).all()).results.map(r=>({...r,payload:JSON.parse(r.payload)}));
+    const date=seoulDate(new Date()),scope=companyScope(layer,focus);
+    const kind='company_mock-'+createHash('sha256').update(JSON.stringify([catalog.version,scope.company_id,scope.window,scope.layer_sha256])).digest('hex').slice(0,24);
+    const existing=rows.find(r=>r.kind===kind&&r.local_date===date);
+    const report=buildWeeklyReport({ledger,catalog,plans:rows.map(r=>r.payload).filter(p=>Array.isArray(p.slots)),weekStart:weekInfo(date).weekStart,preferences});
+    if(existing)return json({...existing.payload,frozen:true});
+    const record=companyMockContest({catalog,attempts:ledger.attempts,exposures:snapshotExposures(rows),weakConcepts:report.weaknesses.map(w=>w.concept),learnerId,date,mastery:normalizeMastery(preferences.mastery),scope,count:input.count??2,minutes:input.minutes??45});
+    return json(await saveSnapshot(db,learnerId,kind,date,record),201);
+  }
+  if(path==='/api/company'||path.startsWith('/api/company/')){
+    let context;try{context=await loadCatalog();}catch{return json({available:false,reason:'company data not available for this catalog version'});}
+    const {catalog,ledger}=context,layer=await loadCompany(catalog);
+    if(!layer?.available)return json({available:false,reason:layer?.reason??'company data not available for this catalog version'});
+    const companyId=path==='/api/company'?null:decodeURIComponent(path.slice('/api/company/'.length));
+    if(method==='GET')return json({available:true,...companySummary(layer,catalog,ledger.attempts,{companyId,window:searchParams.get('window')??'all'})});
+  }
+  // B8 Baekjoon lane. GET reads the local cache only; POST /refresh is the only path that calls solved.ac.
+  // Explorer: Baekjoon search via solved.ac, POST only (explicit learner action). Marks problems already recorded.
+  if(path==='/api/local/boj/search'&&method==='POST'){
+    const body=await request.json().catch(()=>({})),get=solvedacGet===undefined?await solvedAcFetchFromStores():solvedacGet;
+    if(!get)return json({configured:false,items:[],total:0});
+    const {readLedger}=await import('./mastery/ledger.mjs');const attempts=(await readLedger(db,learnerId)).attempts??[];
+    const recorded=new Set(attempts.filter(a=>String(a.problem_key).startsWith('baekjoon:')).map(a=>a.problem_key));
+    try{
+      const result=await searchBoj({get,cachePath:bojCachePath,query:body.query,tier:body.tier,tag:body.tag,page:body.page});
+      const items=result.ids.map(id=>{const m=result.problems[id]??{};const concepts=problemConcepts(m);return {key:'baekjoon:'+id,platform:'baekjoon',title:m.title??id,url:'https://www.acmicpc.net/problem/'+id,
+        difficulty_kind:'solvedac_level',difficulty_value:m.level,difficulty_label:m.level!=null?levelName(m.level):null,tags:concepts.length?concepts:m.tags??[],solved_count:m.solved_count,recorded:recorded.has('baekjoon:'+id)};});
+      return json({configured:true,source:'solved.ac',query:result.query,page:result.page,page_size:result.page_size,total:result.total,items});
+    }catch(error){return json({configured:true,error:error.message,items:[],total:0},502);}
+  }
+  if(path==='/api/local/boj'||path==='/api/local/boj/refresh'){
+    const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId);
+    let catalog;try{catalog=(await loadCatalog()).catalog;}catch{catalog=catalogFromData({});}
+    const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;
+    const solves=observations.filter(o=>o.platform==='baekjoon').map(o=>({id:o.problem_key.split(':')[1],date:o.completed_on??o.date}));
+    const profile=(await getPreferences(db,learnerId)).learner_profile??null,get=solvedacGet===undefined?await solvedAcFetchFromStores():solvedacGet;
+    const counts=cache=>{const c={};for(const o of observations){const concepts=o.platform==='baekjoon'&&!o.concepts.length?problemConcepts(cache.problems[o.problem_key.split(':')[1]]):o.concepts;for(const k of concepts)c[k]=(c[k]??0)+1;}return c;};
+    if(method==='GET'&&path==='/api/local/boj'){const cache=loadBojCache(bojCachePath);return json({configured:Boolean(get),solves:solves.length,...bojRecommendations({cache,solves,profile,conceptCounts:counts(cache)})});}
+    if(method==='POST'&&path==='/api/local/boj/refresh'){
+      if(bojRefreshRunning)return json({error:'BOJ refresh already running'},409);
+      bojRefreshRunning=true;
+      try{const result=await refreshBojLane({get,cachePath:bojCachePath,solves,profile,conceptCounts:counts(loadBojCache(bojCachePath))});return json({configured:true,solves:solves.length,...bojRecommendations({cache:loadBojCache(bojCachePath),solves,profile,conceptCounts:counts(loadBojCache(bojCachePath))}),calls:result.calls});}
+      finally{bojRefreshRunning=false;}
+    }
+  }
+  if(path==='/api/preferences'&&method==='PUT'){
+    const input=await request.json();
+    if(input?.mastery?.company_focus){const {catalog}=await loadCatalog();validateCompanyFocus(input.mastery.company_focus,await loadCompany(catalog));}
+    return json(await putPreferences(db,learnerId,input));
+  }
+  return null;
+}

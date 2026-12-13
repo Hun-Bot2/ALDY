@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ALDY",
+  "version": "0.2.0",
+  "identifier": "dev.hun-bot.aldy",
+  "build": {
+    "frontendDist": "placeholder"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": [],
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "resources": {
+      "../runtime/bootstrap.mjs": "runtime/bootstrap.mjs",
+      "../stage/prototype/": "prototype/",
+      "../stage/runtime/": "runtime-node/",
+      "../stage/datasets/": "datasets/",
+      "../runtime/askpass-helper.mjs": "runtime/askpass-helper.mjs",
+      "../runtime/native-store-reader.mjs": "runtime/native-store-reader.mjs"
+    },
+    "macOS": {
+      "minimumSystemVersion": "13.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/installer-hooks.nsh"
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

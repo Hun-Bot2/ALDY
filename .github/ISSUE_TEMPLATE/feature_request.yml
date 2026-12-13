@@ -1,0 +1,21 @@
+name: 기능 제안
+description: 있었으면 하는 기능이나 개선점
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 어떤 점이 불편한가요?
+      description: 지금 학습 흐름에서 막히거나 번거로운 부분을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 원하는 동작
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 지금은 어떻게 해결하고 있나요?

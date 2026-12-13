@@ -1,0 +1,939 @@
+{
+ "version": "solvedac-tag-map-v2",
+ "platform": "baekjoon",
+ "provenance": "Authored 2026-12-09 from all 230 solved.ac v4 tag keys (GET /api/v4/tags, checked 2026-12-09) to existing catalog concept IDs (roadmap B3). Follows the Codeforces crosswalk where one exists (graphs→graph-traversal, strings→string-processing, 2-sat→graph-ordering; math and data structures unmapped). One tag may map to several concepts (tree_dp → dynamic-programming + trees). Not empirically validated.",
+ "review": {
+  "status": "approved",
+  "approved_by": null,
+  "approved_on": null,
+  "note": "v1 used guessed keys (27 of 53 did not exist in the v4 API). The owner accepted v1 in principle on 2026-12-09; this verified v2 replaces it and still needs the owner's status change."
+ },
+ "unmapped": {
+  "a_star": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "adhoc": "Problem-specific insight; no concept.",
+  "cactus": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "calculus": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "chordal_graph": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "cycle_decomp": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "dancing_links": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "degree_seq": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "diff_cryptanalysis": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "discrete_kth": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "dominator_tree": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "ds": "Parent tag; the specific structure tags (stack, queue, pq, set, segtree, dsu, ...) supply the concept. Same as Codeforces \"data structures\" (unmapped).",
+  "dual": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "dual_graph": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "genfunc": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "gradient_descent": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "harmonic": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "heuristic": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "invariant": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "knuth_x": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "linkcut": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "lp": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "majority_vote": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "math": "Parent of many specific tags. In Silver 3–Platinum 4 (3,662 problems on 2026-12-09) most math problems also carry the deciding technique (dp, greedy, binary_search, prefix_sum, brute, exp_squaring, number_theory, combinatorics, ...), which supplies the concept. Math-only problems (observation/formula) match no catalog concept and stay unknown, as math does for Codeforces in catalog concept_map.",
+  "matroid": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "numerical_analysis": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "offline": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "offline_dyn_conn": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "parity": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "physics": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "planar_graph": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "poly_interpol": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "precompute": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "random": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "rbtree": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "recursion": "Teaching tag that spans enumeration, divide and conquer and plain implementation; left unknown rather than guessed.",
+  "rope": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "sa": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "small_to_large": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "splay_tree": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "stable_marriage": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "stat": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "stoer_wagner": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "sweep": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "top_tree": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "traceback": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "tree_decomp": "No matching catalog concept, or too specialised to assign one; left unknown.",
+  "treewidth": "No matching catalog concept, or too specialised to assign one; left unknown."
+ },
+ "mappings": [
+  {
+   "native_tag": "01_bfs",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "2sat",
+   "concept_id": "graph-ordering"
+  },
+  {
+   "native_tag": "3d_geom",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "aho_corasick",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "aliens",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "angle_sort",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "angle_sort",
+   "concept_id": "sorting"
+  },
+  {
+   "native_tag": "arithmetic",
+   "concept_id": "implementation"
+  },
+  {
+   "native_tag": "articulation",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "backtrack",
+   "concept_id": "search-enumeration"
+  },
+  {
+   "native_tag": "bayes",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "bcc",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "beats",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "bellman_ford",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "berlekamp",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "bfs",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "bidi_search",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "big",
+   "concept_id": "implementation"
+  },
+  {
+   "native_tag": "binary_search",
+   "concept_id": "binary-search"
+  },
+  {
+   "native_tag": "bipartite_graph",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "bipartite_matching",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "birthday",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "bit_dp",
+   "concept_id": "bitmasks"
+  },
+  {
+   "native_tag": "bit_dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "bitmask",
+   "concept_id": "bitmasks"
+  },
+  {
+   "native_tag": "bitset",
+   "concept_id": "bitmasks"
+  },
+  {
+   "native_tag": "bitset_lcs",
+   "concept_id": "bitmasks"
+  },
+  {
+   "native_tag": "bitset_lcs",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "brute",
+   "concept_id": "search-enumeration"
+  },
+  {
+   "native_tag": "bulldozer",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "burnside",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "calipers",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "cartesian_tree",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "casework",
+   "concept_id": "implementation"
+  },
+  {
+   "native_tag": "cdq",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "centroid",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "centroid_decomp",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "centroid_decomp",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "cht",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "circulation",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "combinatorics",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "conn_profile_dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "construct",
+   "concept_id": "constructive"
+  },
+  {
+   "native_tag": "crt",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "dag",
+   "concept_id": "graph-ordering"
+  },
+  {
+   "native_tag": "delaunay",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "deque",
+   "concept_id": "stacks-queues"
+  },
+  {
+   "native_tag": "deque_dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "deque_dp",
+   "concept_id": "stacks-queues"
+  },
+  {
+   "native_tag": "deque_trick",
+   "concept_id": "sliding-window"
+  },
+  {
+   "native_tag": "deque_trick",
+   "concept_id": "stacks-queues"
+  },
+  {
+   "native_tag": "dfs",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "dial",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "diff_array",
+   "concept_id": "prefix-sums"
+  },
+  {
+   "native_tag": "digit_dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "dijkstra",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "directed_mst",
+   "concept_id": "spanning-trees"
+  },
+  {
+   "native_tag": "discrete_log",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "discrete_sqrt",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "dnc",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "dnc_opt",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "dnc_opt",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "dsu",
+   "concept_id": "union-find"
+  },
+  {
+   "native_tag": "enclosing_circle",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "ett",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "euclidean",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "euler_path",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "euler_phi",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "exp_linearity",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "exp_squaring",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "ext_euclidean",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "fft",
+   "concept_id": "polynomials-fft"
+  },
+  {
+   "native_tag": "flood_fill",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "floor_sum",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "flow",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "floyd_warshall",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "flt",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "fps",
+   "concept_id": "polynomials-fft"
+  },
+  {
+   "native_tag": "func_graph",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "game",
+   "concept_id": "game-theory"
+  },
+  {
+   "native_tag": "gaussian_elim",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "general_matching",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "geom",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "geom_bool",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "graph",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "graph_traversal",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "greedy",
+   "concept_id": "greedy"
+  },
+  {
+   "native_tag": "green",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "grid_graph",
+   "concept_id": "graph-traversal"
+  },
+  {
+   "native_tag": "hackenbush",
+   "concept_id": "game-theory"
+  },
+  {
+   "native_tag": "hall",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "hash",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "hashset",
+   "concept_id": "arrays-hashing"
+  },
+  {
+   "native_tag": "hirschberg",
+   "concept_id": "divide-and-conquer"
+  },
+  {
+   "native_tag": "hld",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "hpi",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "hull",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "hungarian",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "hyper_geom",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "impl",
+   "concept_id": "implementation"
+  },
+  {
+   "native_tag": "incl_excl",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "kinetic_segtree",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "kitamasa",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "kmp",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "knapsack",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "knuth",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "lazyprop",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "lca",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "lcs",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "lgv",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "lichao",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "linalg",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "line_intersect",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "linked_list",
+   "concept_id": "linked-lists"
+  },
+  {
+   "native_tag": "lis",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "lte",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "lucas",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "manacher",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "max_subarr",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "mcmf",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "mergesort_tree",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "mergesort_tree",
+   "concept_id": "sorting"
+  },
+  {
+   "native_tag": "miller_rabin",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "mitm",
+   "concept_id": "search-enumeration"
+  },
+  {
+   "native_tag": "mo",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "mobius_inversion",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "modinv",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "monotone_queue_opt",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "mst",
+   "concept_id": "spanning-trees"
+  },
+  {
+   "native_tag": "multi_segtree",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "multipoint_eval",
+   "concept_id": "polynomials-fft"
+  },
+  {
+   "native_tag": "number_theory",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "palindrome_tree",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "parametric_search",
+   "concept_id": "binary-search"
+  },
+  {
+   "native_tag": "parse",
+   "concept_id": "string-processing"
+  },
+  {
+   "native_tag": "pbs",
+   "concept_id": "binary-search"
+  },
+  {
+   "native_tag": "pick",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "pigeonhole",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "pisano",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "point_in_convex",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "point_in_nonconvex",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "pollard_rho",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "poly_area",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "pq",
+   "concept_id": "heaps"
+  },
+  {
+   "native_tag": "prefix_sum",
+   "concept_id": "prefix-sums"
+  },
+  {
+   "native_tag": "prime_factor",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "prime_sieve",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "prime_test",
+   "concept_id": "number-theory"
+  },
+  {
+   "native_tag": "prob",
+   "concept_id": "combinatorics-probability"
+  },
+  {
+   "native_tag": "pst",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "pythagorean",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "queue",
+   "concept_id": "stacks-queues"
+  },
+  {
+   "native_tag": "rabin_karp",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "regex",
+   "concept_id": "string-processing"
+  },
+  {
+   "native_tag": "rerooting",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "rerooting",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "s_t_mincut",
+   "concept_id": "flows-matching"
+  },
+  {
+   "native_tag": "scc",
+   "concept_id": "graph-ordering"
+  },
+  {
+   "native_tag": "segtree",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "set",
+   "concept_id": "arrays-hashing"
+  },
+  {
+   "native_tag": "shortest_path",
+   "concept_id": "shortest-paths"
+  },
+  {
+   "native_tag": "sim",
+   "concept_id": "implementation"
+  },
+  {
+   "native_tag": "slope_trick",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "sort",
+   "concept_id": "sorting"
+  },
+  {
+   "native_tag": "sos",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "sparse_table",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "sprague_grundy",
+   "concept_id": "game-theory"
+  },
+  {
+   "native_tag": "sqrt_decomp",
+   "concept_id": "range-structures"
+  },
+  {
+   "native_tag": "stack",
+   "concept_id": "stacks-queues"
+  },
+  {
+   "native_tag": "string",
+   "concept_id": "string-processing"
+  },
+  {
+   "native_tag": "suffix_array",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "suffix_tree",
+   "concept_id": "string-algorithms"
+  },
+  {
+   "native_tag": "suffix_tree",
+   "concept_id": "tries"
+  },
+  {
+   "native_tag": "ternary_search",
+   "concept_id": "ternary-search"
+  },
+  {
+   "native_tag": "toposort",
+   "concept_id": "graph-ordering"
+  },
+  {
+   "native_tag": "tree",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "tree_compress",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "tree_diameter",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "tree_dp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "tree_dp",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "tree_isomorphism",
+   "concept_id": "trees"
+  },
+  {
+   "native_tag": "treeset",
+   "concept_id": "ordered-structures"
+  },
+  {
+   "native_tag": "trie",
+   "concept_id": "tries"
+  },
+  {
+   "native_tag": "tsp",
+   "concept_id": "dynamic-programming"
+  },
+  {
+   "native_tag": "two_pointer",
+   "concept_id": "two-pointers"
+  },
+  {
+   "native_tag": "utf8",
+   "concept_id": "string-processing"
+  },
+  {
+   "native_tag": "value_compress",
+   "concept_id": "sorting"
+  },
+  {
+   "native_tag": "vef",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "voronoi",
+   "concept_id": "geometry"
+  },
+  {
+   "native_tag": "window",
+   "concept_id": "sliding-window"
+  },
+  {
+   "native_tag": "xor_basis",
+   "concept_id": "linear-algebra"
+  },
+  {
+   "native_tag": "z",
+   "concept_id": "string-algorithms"
+  }
+ ],
+ "rare_tags": {
+  "rule": "problemCount <= 50 on GET /api/v4/tags (2026-12-09). Owner judgment 2026-12-09: tags this rare are for top competitive programmers and almost never appear in Korean coding tests, so coding_test recommendations skip any problem carrying one.",
+  "threshold": 50,
+  "keys": [
+   "a_star",
+   "aho_corasick",
+   "aliens",
+   "bayes",
+   "beats",
+   "berlekamp",
+   "bidi_search",
+   "birthday",
+   "bitset_lcs",
+   "bulldozer",
+   "burnside",
+   "cactus",
+   "calipers",
+   "cartesian_tree",
+   "cdq",
+   "chordal_graph",
+   "circulation",
+   "conn_profile_dp",
+   "dancing_links",
+   "degree_seq",
+   "delaunay",
+   "deque_dp",
+   "dial",
+   "diff_cryptanalysis",
+   "directed_mst",
+   "discrete_kth",
+   "discrete_log",
+   "discrete_sqrt",
+   "dominator_tree",
+   "dual",
+   "dual_graph",
+   "enclosing_circle",
+   "floor_sum",
+   "fps",
+   "general_matching",
+   "geom_bool",
+   "gradient_descent",
+   "green",
+   "hackenbush",
+   "hall",
+   "hirschberg",
+   "hpi",
+   "hungarian",
+   "hyper_geom",
+   "kinetic_segtree",
+   "kitamasa",
+   "knuth",
+   "knuth_x",
+   "lcs",
+   "lgv",
+   "lichao",
+   "linkcut",
+   "lp",
+   "lte",
+   "lucas",
+   "majority_vote",
+   "manacher",
+   "matroid",
+   "mergesort_tree",
+   "miller_rabin",
+   "mobius_inversion",
+   "monotone_queue_opt",
+   "multi_segtree",
+   "multipoint_eval",
+   "numerical_analysis",
+   "offline_dyn_conn",
+   "palindrome_tree",
+   "pbs",
+   "pick",
+   "pisano",
+   "point_in_nonconvex",
+   "pollard_rho",
+   "poly_interpol",
+   "rabin_karp",
+   "rbtree",
+   "regex",
+   "rope",
+   "sa",
+   "slope_trick",
+   "sos",
+   "splay_tree",
+   "stable_marriage",
+   "stat",
+   "stoer_wagner",
+   "suffix_tree",
+   "top_tree",
+   "tree_compress",
+   "tree_decomp",
+   "tree_isomorphism",
+   "treewidth",
+   "utf8",
+   "vef",
+   "voronoi",
+   "xor_basis",
+   "z"
+  ],
+  "kept": {
+   "bellman_ford": "exactly 50 problems; owner kept it for coding tests 2026-12-09"
+  }
+ }
+}

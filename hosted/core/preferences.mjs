@@ -1,0 +1,81 @@
+import {problemKey} from './events.mjs';
+export const DEFAULT_RHYTHM = ['practice','review','practice','review','practice','virtual','upsolve'];
+export const defaultPreferences = () => ({weekday_minutes:60,target_keys:[],weekly_rhythm:[...DEFAULT_RHYTHM]});
+// Optional mastery-system settings (specs/mastery-system/design.md section 5). Absent means defaults;
+// existing preference documents stay valid unchanged.
+export const DEFAULT_MASTERY = {practice_platform:'leetcode',contest_platforms:['codeforces','atcoder'],target_concepts:[],cooldown_days:30,
+  explore_cap:0.25,weekend_window:{sat:['20:00','24:00'],sun:['14:00','24:00']}};
+export function normalizeMastery(input={}) {
+  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!(k in DEFAULT_MASTERY)&&k!=='company_focus')) throw new Error('invalid mastery settings');
+  const m={...structuredClone(DEFAULT_MASTERY),...structuredClone(input)};
+  if (!['leetcode','codeforces','atcoder'].includes(m.practice_platform) || !Array.isArray(m.contest_platforms) || !m.contest_platforms.length || m.contest_platforms.some(p=>!['codeforces','atcoder'].includes(p)) || new Set(m.contest_platforms).size!==m.contest_platforms.length) throw new Error('invalid mastery platforms');
+  if (!Array.isArray(m.target_concepts) || m.target_concepts.some(c=>typeof c!=='string' || !/^[a-z0-9-]{1,60}$/.test(c))) throw new Error('invalid mastery target concepts');
+  if (!Number.isInteger(m.cooldown_days) || m.cooldown_days<0 || m.cooldown_days>365) throw new Error('invalid mastery cooldown');
+  if (typeof m.explore_cap!=='number' || !(m.explore_cap>=0 && m.explore_cap<=0.5)) throw new Error('invalid mastery explore cap');
+  const hhmm=/^([01]\d|2[0-3]):[0-5]\d$|^24:00$/;
+  if (!m.weekend_window || typeof m.weekend_window!=='object' || Object.keys(m.weekend_window).sort().join('|')!=='sat|sun') throw new Error('invalid mastery weekend window');
+  for (const day of ['sat','sun']) { const w=m.weekend_window[day]; if (!Array.isArray(w) || w.length!==2 || w.some(t=>typeof t!=='string' || !hhmm.test(t)) || w[0]>=w[1]) throw new Error('invalid mastery weekend window'); }
+  if ('company_focus' in input) {
+    const f=input.company_focus;
+    if(f!==null&&(!f||Object.keys(f).sort().join('|')!=='company_id|fill_from_general|window'||typeof f.company_id!=='string'||!/^[a-z0-9-]{1,120}$/.test(f.company_id)||!['30d','3m','6m','gt6m','all'].includes(f.window)||typeof f.fill_from_general!=='boolean'))throw new Error('invalid company focus');
+  }
+  return m;
+}
+// First-run survey (product R29). Every value is the learner's own answer, labelled self_report; none of it is
+// evidence of mastery, and platform scales stay separate (no CF/AtCoder/solved.ac conversion).
+export const PROFILE_PURPOSES=['coding_test','contest','fundamentals'];
+// self_level: 1–5 confidence relative to the learner's own tier (1 기억이 안 나요 … 3 적당한 것 … 5 자신 있어요).
+// Answers saved with the first survey draft (new/basic/intermediate/advanced) had another meaning and become unknown.
+export const PROFILE_LEVELS=[1,2,3,4,5];
+const LEGACY_LEVELS=['new','basic','intermediate','advanced'];
+export const SOLVEDAC_TIERS=['unrated',...['bronze','silver','gold','platinum','diamond','ruby'].flatMap(t=>[5,4,3,2,1].map(n=>t+n)),'master'];
+const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+export function normalizeProfile(input){
+  const keys=['schema_version','purpose','self_level','self_ratings','target_ratings','solvedac_tier','goal_text','target_date','answered_at'];
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!keys.includes(k)))throw new Error('invalid learner profile');
+  const p={schema_version:1,self_level:null,self_ratings:{},target_ratings:{},solvedac_tier:null,goal_text:null,target_date:null,...structuredClone(input)};
+  if(p.schema_version!==1||!PROFILE_PURPOSES.includes(p.purpose))throw new Error('invalid profile purpose');
+  if(LEGACY_LEVELS.includes(p.self_level))p.self_level=null;
+  if(p.self_level!==null&&!PROFILE_LEVELS.includes(p.self_level))throw new Error('invalid profile level');
+  const r=p.self_ratings;
+  if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).some(k=>!['codeforces','atcoder'].includes(k)||!Number.isInteger(r[k])||r[k]<0||r[k]>4000))throw new Error('invalid self-reported ratings');
+  for(const k of Object.keys(r))if(r[k]===0)delete r[k]; // 0 means "no rating" in the survey, not a rating of zero
+  // Target rating per platform (optional); with a target date it turns on the goal component of the daily plan.
+  const g=p.target_ratings;
+  if(!g||typeof g!=='object'||Array.isArray(g)||Object.keys(g).some(k=>!['codeforces','atcoder'].includes(k)||!Number.isInteger(g[k])||g[k]<0||g[k]>4000))throw new Error('invalid target ratings');
+  for(const k of Object.keys(g))if(g[k]===0)delete g[k];
+  if(p.solvedac_tier!==null&&!SOLVEDAC_TIERS.includes(p.solvedac_tier))throw new Error('invalid solved.ac tier');
+  if(p.goal_text!==null&&(typeof p.goal_text!=='string'||p.goal_text.length>200||/[\u0000-\u001f]/.test(p.goal_text)))throw new Error('invalid goal text');
+  if(p.goal_text!==null)p.goal_text=p.goal_text.trim()||null;
+  if(p.target_date!==null&&!isDate(p.target_date))throw new Error('invalid target date');
+  if(typeof p.answered_at!=='string'||!Number.isFinite(Date.parse(p.answered_at)))throw new Error('invalid profile timestamp');
+  return p;
+}
+export function normalizePreferences(input) {
+  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on'].includes(k))) throw new Error('invalid preferences');
+  const next={...defaultPreferences(),...input};
+  if(!Number.isInteger(next.weekday_minutes)||next.weekday_minutes<1||next.weekday_minutes>480||!Array.isArray(next.target_keys)||new Set(next.target_keys).size!==next.target_keys.length)throw new Error('invalid preferences');
+  next.target_keys.forEach(problemKey);
+  if(!Array.isArray(next.weekly_rhythm)||next.weekly_rhythm.length!==7||next.weekly_rhythm.some(day=>!['practice','review','virtual','upsolve'].includes(day)))throw new Error('invalid weekly rhythm');
+  if ('review_targets' in next) {
+    if(!Array.isArray(next.review_targets)||next.review_targets.length>1000)throw new Error('invalid review targets');
+    const seen=new Set();
+    for(const target of next.review_targets){
+      if(!target||Object.keys(target).sort().join('|')!=='date|problem_key')throw new Error('invalid review target');
+      problemKey(target.problem_key);
+      if(typeof target.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(target.date))throw new Error('invalid review date');
+      const date=new Date(target.date+'T12:00:00Z');
+      if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==target.date)throw new Error('invalid review date');
+      const key=target.date+':'+target.problem_key;if(seen.has(key))throw new Error('invalid duplicate review target');seen.add(key);
+    }
+  }
+  if ('platform_accounts' in next) {
+    const a=next.platform_accounts;
+    if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!['codeforces','atcoder','solvedac'].includes(k)||typeof a[k]!=='string'||!/^[A-Za-z0-9_.-]{1,64}$/.test(a[k])))throw new Error('invalid platform accounts');
+  }
+  if ('mastery' in next) next.mastery=normalizeMastery(next.mastery);
+  // Backlog reset (owner 2026-12-09): plans dated before this day stop carrying over. Display only; nothing is deleted.
+  if ('backlog_reset_on' in next && next.backlog_reset_on!==null){const v=next.backlog_reset_on;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw new Error('invalid backlog reset date');}
+  if ('learner_profile' in next && next.learner_profile!==null) next.learner_profile=normalizeProfile(next.learner_profile);
+  return structuredClone(next);
+}

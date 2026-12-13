@@ -1,0 +1,7 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>ALDY</title><link rel="stylesheet" href="/design-system.css"><style>
+html,body{height:100%}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3);background:var(--background);font-family:var(--font-ui);font-size:var(--text-body);color:var(--text-secondary);user-select:none}
+#bot{--loading-bot-size:96px;min-height:115px;margin-bottom:var(--space-2)}h1{font-size:var(--text-section);color:var(--text-primary)}
+</style></head><body>
+<div id="bot"></div><h1>ALDY</h1><p role="status">학습 기록을 여는 중…</p>
+<script type="module">import {loadingBot} from '/loading-bot.mjs';document.getElementById('bot').append(loadingBot());</script>
+</body></html>

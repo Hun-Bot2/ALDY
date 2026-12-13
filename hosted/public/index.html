@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko" data-dashboard="true">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>ALDY — Algorithm Daily</title>
+    <link rel="stylesheet" href="/design-system.css">
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/workspace-layout.css">
+    <link rel="stylesheet" href="/analytics.css">
+    <link rel="stylesheet" href="/company.css">
+    <link rel="stylesheet" href="/recommendation.css">
+    <link rel="stylesheet" href="/usability.css">
+    <link rel="stylesheet" href="/analysis-layout.css">
+    <link rel="stylesheet" href="/motion.css">
+<link rel="stylesheet" href="/components.css">
+    <script type="module" src="/loading-bot.mjs?install"></script>
+    <script type="module" src="/app.mjs"></script>
+</head>
+
+<body><a class="skip-link" href="#main"><span data-ui-phrase="본문으로 건너뛰기">본문으로 건너뛰기</span></a>
+    <aside class="workspace-sidebar">
+        <header class="site-header"><a class="brand" href="#dashboard" aria-label="ALDY 대시보드"><span
+                    class="brand-mark brand-icon" aria-hidden="true"><svg viewBox="100 100 824 824" width="34"
+                        height="34" aria-hidden="true" focusable="false">
+                        <rect x="100" y="100" width="824" height="824" rx="186" fill="#1f2328" />
+                        <path d="M318 742 L512 268 L706 742" fill="none" stroke="#fff" stroke-width="92"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M392 598 L470 672 L640 500" fill="none" stroke="#edc948" stroke-width="72"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg></span><span><strong>ALDY</strong><br>Algorithm Daily</span></a>
+            <p id="learner-label" class="learner-label"><span data-ui-phrase="로컬 학습 기록">로컬 학습 기록</span></p>
+        </header>
+        <div id="primary-nav"></div>
+        <div class="sidebar-bottom"><button id="open-learning-settings" class="tools-nav" type="button"><span
+                    class="settings-icon" aria-hidden="true"></span><span data-ui-phrase="설정 · 학습 도구">설정 · 학습
+                    도구</span></button>
+            <p class="meta">LOCAL WORKSPACE<br>Asia/Seoul</p>
+        </div>
+    </aside>
+    <header class="recommendation-nav"><a class="dashboard-wordmark" href="#dashboard"><span class="wordmark-icon"
+                aria-hidden="true"><svg viewBox="100 100 824 824" width="34" height="34" aria-hidden="true"
+                    focusable="false">
+                    <rect x="100" y="100" width="824" height="824" rx="186" fill="#1f2328" />
+                    <path d="M318 742 L512 268 L706 742" fill="none" stroke="#fff" stroke-width="92"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M392 598 L470 672 L640 500" fill="none" stroke="#edc948" stroke-width="72"
+                        stroke-linecap="round" stroke-linejoin="round" />
+                </svg></span>ALDY <small>Algorithm Daily</small></a>
+        <nav class="dashboard-top-navigation" aria-label="대시보드 탐색"><a href="#dashboard" aria-current="page"
+                data-ui-phrase="대시보드">대시보드</a><a class="dashboard-optional" href="#calendar" data-ui-phrase="학습 캘린더">학습
+                캘린더</a><a class="dashboard-optional" href="#explorer" data-ui-phrase="문제 탐색">문제 탐색</a>
+            <details class="dashboard-route-menu">
+                <summary data-ui-phrase="더 보기">더 보기</summary>
+                <div id="recommendation-navigation"></div>
+            </details>
+        </nav><a class="rec-text-button" href="#settings" data-ui-phrase="설정">설정</a>
+    </header>
+    <main id="main" class="page-shell" tabindex="-1">
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+        <div id="app" aria-busy="true">
+            <p class="loading"><span data-ui-phrase="학습 기록을 불러오는 중…">학습 기록을 불러오는 중…</span></p>
+        </div>
+    </main>
+</body>
+
+</html>

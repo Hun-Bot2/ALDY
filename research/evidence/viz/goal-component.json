@@ -1,0 +1,86 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "goal-component-G",
+ "title": "목표 성분 G: 목표 대회 대비 개념 커버리지 (오프라인 시뮬레이션)",
+ "status": "simulation",
+ "product_applied": {
+  "G": "public main / research 코드 (code_unreleased)",
+  "release_v0_1_0": "없음"
+ },
+ "setup": "학습자 20명(평가 집합 Codeforces 작성자), 목표 = 시작 실력 + 400, 28일. 매일 첫 추천을 푼다고 가정. 시작일 2026-03-01, 카탈로그는 그날까지의 대회만",
+ "metric_definitions": {
+  "future_covered": "목표 분석이 보지 못한 미래 6개월 대회(목표 레이팅 근처)의 개념 분포 중 추천이 한 번이라도 다룬 비중 (순환 아님)",
+  "pace_error": "주별 목표 난이도와 추천 난이도의 평균 차이 (설계상 순환: 계획이 자기 경로를 따른다는 확인)"
+ },
+ "data": {
+  "without_goal": {
+   "future_covered": 0.269,
+   "goal_weight_covered": 0.253,
+   "top5_share": 0.436,
+   "pace_error": 265.88,
+   "mean_difficulty": 1910.9
+  },
+  "with_goal": {
+   "future_covered": 0.595,
+   "goal_weight_covered": 0.593,
+   "top5_share": 0.993,
+   "pace_error": 21.435,
+   "mean_difficulty": 1753.85
+  },
+  "learners_better": {
+   "future": 20,
+   "future_worse": 0,
+   "coverage": 20,
+   "top5": 19,
+   "pace": 20
+  }
+ },
+ "recorded_200_real_histories": {
+  "source": "research/korean_solutions/README.md (denkCF 200명, 이번에 재실행하지 않음)",
+  "rows": [
+   {
+    "goal": "+400 / 28일",
+    "future_coverage": [
+     0.701,
+     0.897
+    ],
+    "better_worse": [
+     177,
+     4
+    ]
+   },
+   {
+    "goal": "+200 / 28일",
+    "future_coverage": [
+     0.7,
+     0.903
+    ],
+    "better_worse": [
+     172,
+     10
+    ]
+   },
+   {
+    "goal": "+400 / 56일",
+    "future_coverage": [
+     0.9,
+     0.909
+    ],
+    "better_worse": [
+     23,
+     12
+    ]
+   }
+  ]
+ },
+ "sources": {
+  "script": "research/korean_solutions/eval_goal.mjs",
+  "output": "$ALDY_PL/evidence-v1/goal-20.json"
+ },
+ "caveats": [
+  "모든 추천을 푼다고 가정한다",
+  "개념을 한 번 다뤘는지만 센다(깊이 아님)",
+  "학습 효과나 레이팅 상승을 뜻하지 않는다",
+  "가중치 0.5와 범위 300은 정한 값이다(적합하지 않음)"
+ ]
+}

@@ -1,0 +1,40 @@
+name: 버그 제보
+description: 앱이 예상과 다르게 동작할 때
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 무슨 일이 있었나요?
+      description: 예상한 동작과 실제 동작을 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 다시 만드는 순서
+      placeholder: |
+        1. 코드 워크스페이스에서 문제 URL을 붙여 넣음
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 앱 버전
+      description: 앱 아래쪽 상태 표시줄에 있습니다.
+      placeholder: 예) 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [macOS (Apple Silicon), Windows (x64), 기타]
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 스크린샷이나 로그
+      description: 토큰, 키, 개인 학습 기록은 가려 주세요.

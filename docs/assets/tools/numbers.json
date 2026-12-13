@@ -1,0 +1,8 @@
+{
+  "latency_s": 0.3,
+  "tag_top5_pct": 76,
+  "same_type_pct": 31,
+  "random_pct": 7,
+  "calibration_pp": 2.8,
+  "catalog": {"codeforces": 11457, "atcoder": 9793, "leetcode": 4138}
+}

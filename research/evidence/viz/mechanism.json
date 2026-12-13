@@ -1,0 +1,121 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "mechanism",
+ "title": "engine-1 추천 메커니즘",
+ "doc": "research/evidence/MECHANISM.md",
+ "pipeline": [
+  {
+   "id": "input",
+   "label": "Markdown 기록 + 코드",
+   "out": "Problem | Result | Time | Review | Memo 행"
+  },
+  {
+   "id": "concepts",
+   "label": "개념",
+   "out": "Memo의 tags: (학습자가 제안 칩에서 확인) 또는 카탈로그의 검증된 태그 매핑"
+  },
+  {
+   "id": "history",
+   "label": "기록 분석",
+   "out": "성공 관측(성공만), 개념별 숙련도, 플랫폼별 능력(로지스틱 Laplace 갱신)"
+  },
+  {
+   "id": "filter",
+   "label": "후보 필터",
+   "out": "CF/AtCoder, 무료·활성, 미해결, 최근 30일 미노출, 개념 있음, 설문 목적의 개념 범위"
+  },
+  {
+   "id": "score",
+   "label": "성분 계산",
+   "out": "D, I, C, F, K (+ 목표가 있으면 G)"
+  },
+  {
+   "id": "rank",
+   "label": "순위와 이유",
+   "out": "가중합 내림차순, 동점은 문제 키 순. 상위 16개에서 이유 생성"
+  }
+ ],
+ "weights": {
+  "challenge_fit": 0.5,
+  "information": 0.3,
+  "coverage": 0.2,
+  "follow_up": 0.3,
+  "continuity": 0.2
+ },
+ "goal_weight": 0.5,
+ "tau": 0.7,
+ "tau_fundamentals": 0.8,
+ "cooldown_days": 30,
+ "kept_candidates": 16,
+ "components": {
+  "D": {
+   "name": "난이도 적합도",
+   "formula": "1 − |p − τ| / max(τ, 1 − τ)",
+   "range": [
+    0,
+    1
+   ]
+  },
+  "I": {
+   "name": "정보량",
+   "formula": "f / (1 + f), f = σ² a² p (1 − p)  (σ: 능력 표준편차, a: 로지스틱 기울기)",
+   "range": [
+    0,
+    1
+   ]
+  },
+  "C": {
+   "name": "학습 필요성",
+   "formula": "후보 개념들의 (1 − 숙련도) 평균",
+   "range": [
+    0,
+    1
+   ]
+  },
+  "F": {
+   "name": "복습 필요",
+   "formula": "후보 개념들의 복습 표시 비율 평균 (표시가 없으면 0)",
+   "range": [
+    0,
+    1
+   ]
+  },
+  "K": {
+   "name": "기록과의 개념 연결",
+   "formula": "후보 개념 중 기록에 있는 개념의 비율",
+   "range": [
+    0,
+    1
+   ]
+  },
+  "G": {
+   "name": "목표 대회 대비 부족 개념",
+   "formula": "max_c 우선순위(c)/최고 우선순위 × max(0, 1 − |공통 난이도 − 이번 주 목표| / 300)",
+   "range": [
+    0,
+    1
+   ],
+   "only_with_goal": true
+  }
+ },
+ "score": "B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)",
+ "probability": {
+  "formula": "p = σ(a(μ − d) / √(1 + π a² σ² / 8))",
+  "a_codeforces": "ln10/400",
+  "a_atcoder": "문제별 판별도 (AtCoder Problems)",
+  "ability_update": "관측마다 Newton 1단계(Laplace), 주당 25점의 표류",
+  "note": "engine-1은 성공 기록만 관측한다. 따라서 능력 추정은 기록이 늘수록 내려가지 않는다 (research/learner_pomdp 명제)"
+ },
+ "mastery": {
+  "formula": "평균(누적 성공 n/(n+3), 난이도 지지, 풀이 속도, 1 − 복습 필요), 있는 항목만",
+  "estimate_kind": "success-only-heuristic"
+ },
+ "status": {
+  "D,I,C,F,K": "deployed (v0.1.0)",
+  "G": "code_unreleased",
+  "reason_factors": "code_unreleased"
+ },
+ "sources": {
+  "code": "hosted/mastery/engine-1.mjs, baseline-b.mjs (platformAbilities, platformPrediction), calibration.mjs, engine.config.json"
+ }
+}

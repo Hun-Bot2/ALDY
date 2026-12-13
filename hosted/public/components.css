@@ -1,0 +1,365 @@
+/* Shared component layer, loaded last in the shell and the learning frame.
+ * Buttons follow the HIG button roles: tinted = accent-tinted fill with accent text (secondary actions),
+ * prominent = accent fill for the one primary action, plain = text only. No grey fills. Tabs and code-workspace surfaces follow VS Code Light/Dark Modern: white surfaces with
+ * hairline borders, accent underline for the active tab, accent status bar, identity colours per view.
+ * Same selectors as the base rules they replace, so special-purpose controls keep their own styles. */
+:root{
+ /* HIG "tinted" role for secondary actions: accent-tinted fill + accent ink, visible on white without a grey box. */
+ --btn-bg:var(--background);--btn-bg-hover:color-mix(in srgb,var(--primary) 7%,var(--background));--btn-bg-pressed:color-mix(in srgb,var(--primary) 14%,var(--background));
+ --btn-ink:var(--accent-ink,var(--primary));--btn-border:var(--border);--btn-border-hover:color-mix(in srgb,var(--primary) 40%,var(--border));--btn-shadow:none;--btn-radius:6px;--focus-ring:0 0 0 3px color-mix(in srgb,var(--primary) 38%,transparent);
+ /* VS Code Modern: git "added" green for committed study records, link blue for recommendations. */
+ --view-records:var(--text-primary);--view-recommendations:var(--text-primary);
+}
+:root[data-theme=dark]:not([data-dashboard=true]):not([data-learning-white=true]){--btn-bg:var(--background);--btn-bg-hover:color-mix(in srgb,var(--primary) 14%,var(--background));--btn-bg-pressed:color-mix(in srgb,var(--primary) 22%,var(--background));--btn-border:var(--border);--btn-border-hover:color-mix(in srgb,var(--primary) 50%,var(--border));--btn-shadow:none;--view-records:var(--text-primary);--view-recommendations:var(--text-primary)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-dashboard=true]):not([data-learning-white=true]){--btn-bg:var(--background);--btn-bg-hover:color-mix(in srgb,var(--primary) 14%,var(--background));--btn-bg-pressed:color-mix(in srgb,var(--primary) 22%,var(--background));--btn-border:var(--border);--btn-border-hover:color-mix(in srgb,var(--primary) 50%,var(--border));--btn-shadow:none;--view-records:var(--text-primary);--view-recommendations:var(--text-primary)}}
+
+/* Carbon White routes pinned both surfaces to flat grey #F4F4F4. Hover/selected/panel surfaces become a faint
+ * tint of the brand blue so states read as "selected" rather than "disabled grey". */
+:root:is([data-dashboard=true],[data-learning-white=true]){--surface-secondary:#f6f8fb;--surface-subtle:#edf2f8}
+
+/* Push buttons (shell default, learning-frame .button.secondary and the shared icon/dismiss buttons). */
+.desktop-app button,.button.secondary,.dialog-close,.rec-feedback .rec-feedback-actions>.button{
+ background:var(--btn-bg);border:1px solid var(--btn-border);border-radius:var(--btn-radius);box-shadow:var(--btn-shadow);color:var(--btn-ink);
+ font-weight:600;transition:border-color var(--dur-fast,120ms) ease,background-color var(--dur-fast,120ms) ease,box-shadow var(--dur-fast,120ms) ease}
+.desktop-app button:hover,.button.secondary:hover,.dialog-close:hover,.rec-feedback .rec-feedback-actions>.button:hover{background:var(--btn-bg-hover);border-color:var(--btn-border-hover)}
+.desktop-app button:active:not(:disabled),.button.secondary:active,.dialog-close:active{background:var(--btn-bg-pressed);box-shadow:none}
+/* Prominent: the single primary action. */
+.desktop-app button.primary,.button:not(.secondary):not(.text-button){background:var(--primary);border-color:transparent;color:var(--primary-contrast);box-shadow:inset 0 .5px 0 rgb(255 255 255/.22),0 .5px 1.5px rgb(0 0 0/.14)}
+.desktop-app button.primary:hover,.button:not(.secondary):not(.text-button):hover{background:var(--primary-hover);border-color:transparent}
+.desktop-app button.primary:active:not(:disabled),.button:not(.secondary):not(.text-button):active{filter:brightness(.92)}
+/* Plain: text-only actions keep no bezel. */
+.desktop-app :is(.text-control,.text-button,.rec-text-button,.overlay-dismiss,.platform-account,.dashboard-settings,#account-trigger,#ui-language,#keyboard-help,.topbar-actions button,.dashboard-top-navigation>button,.icon-segment button),.text-button,.rec-text-button{background:transparent;border-color:transparent;box-shadow:none;color:inherit}
+/* Hover/focus outlines the one button under the pointer, so neighbours never blur together. */
+.desktop-app .toolbar-actions button:not(.primary):is(:hover,:focus-visible),.desktop-app .topbar-actions button:hover{background:color-mix(in srgb,var(--primary) 6%,transparent);box-shadow:inset 0 0 0 1px var(--primary);color:var(--primary)}
+.desktop-app .toolbar-actions button.primary:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 35%,transparent)}
+.desktop-app :is(.text-control,.text-button,.rec-text-button):hover,.text-button:hover,.rec-text-button:hover{background:transparent;border-color:transparent;color:var(--primary)}
+:is(.desktop-app button,.button,.icon-button):focus-visible{outline:0;box-shadow:var(--focus-ring)}
+
+/* Tabs (VS Code): no fill; active = primary text + 2px underline in the view's colour; hover = neutral underline. */
+:is(.explorer-tabs,.buffer-tabs,.panel-tabs,.research-tabs)>button{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:inset 0 -2px 0 transparent!important;color:var(--text-secondary)}
+:is(.explorer-tabs,.buffer-tabs,.panel-tabs,.research-tabs)>button:hover{color:var(--text-primary);box-shadow:inset 0 -2px 0 var(--border-strong)!important}
+:is(.explorer-tabs,.buffer-tabs,.panel-tabs,.research-tabs)>button:is([aria-selected=true],[aria-pressed=true]){color:var(--text-primary);font-weight:600;box-shadow:inset 0 -2px 0 var(--tab-color,var(--primary))!important}
+.desktop-app .panel-collapse{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+/* Settings drawer sections: tinted selection (macOS sidebar), not grey. */
+.desktop-app .settings-jump button{background:transparent;border-color:transparent;box-shadow:none}
+/* Settings tabs = dashboard navigation: bold text + primary underline when selected, grey underline on hover. */
+.desktop-app .settings-jump button[aria-selected=true]{background:transparent!important;color:var(--text-primary);font-weight:600;box-shadow:inset 0 -2px 0 var(--primary)}
+.desktop-app .settings-jump button:hover:not([aria-selected=true]){background:transparent!important;color:var(--text-primary);box-shadow:inset 0 -2px 0 var(--border-strong)}
+
+/* Code workspace surfaces. */
+.desktop-app #file-explorer{background:var(--background)!important;border-right:1px solid var(--border)}
+#study-files-tab{--tab-color:var(--view-records)}#study-recommendations-tab{--tab-color:var(--view-recommendations)}
+#study-files-tab::before,#study-recommendations-tab::before{content:'';flex:none;width:8px;height:8px;border-radius:50%;background:var(--tab-color);opacity:.55}
+#study-files-tab[aria-selected=true]::before,#study-recommendations-tab[aria-selected=true]::before{opacity:1}
+#study-recommendations-tab svg{display:none}
+#study-files-panel{--view-color:var(--view-records)}#recommendation-remote{--view-color:var(--view-recommendations)}
+
+.desktop-app #files button:hover:not([aria-selected=true]){background:color-mix(in srgb,var(--view-records) 6%,transparent)}
+.desktop-app #recommendation-remote :is(li,.remote-item,.recommendation-row):hover{background:color-mix(in srgb,var(--view-recommendations) 6%,transparent)}
+.desktop-app #recommendation-remote :is(.selected,[aria-selected=true],[aria-current=true]){background:color-mix(in srgb,var(--view-recommendations) 12%,transparent);box-shadow:inset 2px 0 0 var(--view-recommendations)}
+
+.desktop-app .workspace-resizer{background:var(--background)}
+
+/* Labelled close (닫기 ×): body-size label, not the 20px glyph size of icon-only dismiss buttons. */
+.overlay-dismiss.labelled-close{font-size:12px!important;font-weight:500;line-height:1.2;color:var(--text-secondary)}
+.overlay-dismiss.labelled-close:hover{color:var(--text-primary)}
+/* Korean status lines wrap between words, never inside one (제/출). */
+.desktop-app :is(.panel-note,.settings-row p,.discard-confirmation p,[data-sync-status]){word-break:keep-all;overflow-wrap:anywhere}
+
+/* macOS title bar (overlay): 28px strip beside the traffic lights, draggable; accounts on the right.
+ * Without the overlay the accounts sit in the footer next to 엔진 연결됨. */
+.desktop-status-header{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;height:28px;padding:0 12px 0 84px;border-bottom:1px solid var(--border);background:var(--surface-secondary);-webkit-user-select:none;user-select:none}
+.desktop-status-footer .app-version{font-size:11px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* Settings rows: text left, action right, one line each. */
+.settings-rows{display:flex;flex-direction:column}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border)}
+.settings-row:first-child{border-top:0}
+.settings-row p{margin:0;min-width:0}
+.settings-row button{flex:none}
+.catalog-info{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.6fr) minmax(0,1.2fr);gap:10px 0;margin:0;font-size:12px}
+.catalog-stat{display:grid;align-content:start;gap:2px;padding:0 16px;border-left:1px solid var(--border)}.catalog-stat:first-child{padding-left:0;border-left:0}
+.catalog-stat-value{font-size:18px;font-weight:600;line-height:22px;font-variant-numeric:tabular-nums;color:var(--text-primary);overflow-wrap:anywhere}
+.catalog-stat:last-of-type .catalog-stat-value{font-size:13px;line-height:22px}
+.catalog-stat-note{color:var(--text-secondary);font-weight:400}
+.catalog-info dt{color:var(--text-secondary)}
+.catalog-info dd{margin:0;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+.discard-fields{font-weight:500}
+
+/* Calendar: one tag per category — icon + name + count, category colour. Recorded = tinted fill, scheduled = dashed. */
+.calendar-tag,.calendar-list-label.calendar-event{--event-color:var(--text-secondary)}
+:is(.calendar-tag,.calendar-list-label).solved{--event-color:var(--status-solved)}
+:is(.calendar-tag,.calendar-list-label).attempted{--event-color:var(--status-attempted)}
+:is(.calendar-tag,.calendar-list-label).planned{--event-color:var(--status-planned)}
+:is(.calendar-tag,.calendar-list-label).review{--event-color:var(--status-review)}
+:is(.calendar-tag,.calendar-list-label):is(.contest,.mock){--event-color:var(--status-contest)}
+.calendar-tags{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:4px;min-width:0;overflow:hidden}
+.calendar-tag{display:inline-flex;align-items:center;gap:3px;max-width:100%;height:18px;padding:0 6px 0 4px;border-radius:4px;font-size:11px;line-height:1;white-space:nowrap;color:color-mix(in srgb,var(--event-color) 70%,var(--text-primary))}
+.calendar-tag.recorded{background:color-mix(in srgb,var(--event-color) 14%,transparent)}
+.calendar-tag.scheduled{border:1px dashed color-mix(in srgb,var(--event-color) 70%,transparent);background:transparent}
+.calendar-tag .ui-icon{flex:none;width:11px;height:11px;color:var(--event-color)}
+.calendar-tag-name{overflow:hidden;text-overflow:ellipsis}
+.calendar-tag-count{font-weight:600;font-variant-numeric:tabular-nums}
+.calendar-list-label.calendar-event{display:flex;align-items:center;gap:5px;color:var(--text-primary);font-weight:600}
+.calendar-list-label.calendar-event .ui-icon{width:13px;height:13px;color:var(--event-color)}
+.calendar-list-label .calendar-tag-count{color:var(--text-secondary)}
+
+/* View switch: one control, "월간 | 주간"; the selected half is filled. */
+.segmented.calendar-view-switch{display:inline-flex;gap:0;padding:0;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));border-radius:7px;background:var(--background);overflow:hidden}
+.segmented.calendar-view-switch .segment{min-height:28px;padding:4px 14px;border:0;border-radius:0;background:transparent;color:var(--accent-ink,var(--primary));font-size:12px;font-weight:500;box-shadow:none}
+.segmented.calendar-view-switch .segment+.segment{border-left:1px solid color-mix(in srgb,var(--primary) 35%,var(--border))}
+.segmented.calendar-view-switch .segment:hover{background:color-mix(in srgb,var(--primary) 8%,var(--background))}
+.segmented.calendar-view-switch .segment[aria-pressed=true]{background:var(--primary);color:#fff;box-shadow:none}
+
+/* Explorer legend: solved.ac tier colours, the same fills as the Baekjoon nodes. */
+.graph-legend-tiers{display:flex;flex-wrap:wrap;gap:0 12px;margin:0 0 2px 14px}.graph-legend-tiers i{margin-right:5px}
+.graph-legend i.platform-boj[data-tier=bronze]{background:#AD5600}.graph-legend i.platform-boj[data-tier=silver]{background:#435F7A}
+.graph-legend i.platform-boj[data-tier=gold]{background:#EC9A00}
+.graph-legend i.platform-boj[data-tier=platinum]{background:#27E2A4}
+.graph-legend i.platform-boj[data-tier=diamond]{background:#00B4FC}
+.graph-legend i.platform-boj[data-tier=ruby]{background:#FF0062}
+.graph-legend i.platform-boj[data-tier]{border:0}
+.graph-concept[data-concept^="boj-step:"] .concept-hub{fill:var(--graph-hub-fill,var(--surface-subtle));stroke:var(--graph-hub-line,var(--text-primary));stroke-dasharray:4 3}
+
+/* Sync / fetch actions (제출 동기화 · 가져오기 · 일정 동기화 · 추천 새로 받기): one teal colour and a ↻ icon everywhere,
+ * so they read as the same kind of action; the icon spins while the request runs (aria-busy). */
+.sync-action{--sync:var(--text-primary);display:inline-flex!important;align-items:center;gap:6px;min-height:28px;padding:4px 12px!important;border:1px solid color-mix(in srgb,var(--sync) 45%,var(--border))!important;border-radius:6px!important;background:var(--background)!important;color:color-mix(in srgb,var(--sync) 82%,#000)!important;font-size:12px;font-weight:600;box-shadow:none!important;cursor:pointer}
+.sync-action:hover:not(:disabled){background:var(--background)!important;border-color:var(--sync)!important}
+.sync-action::before{content:'';flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 8a5.5 5.5 0 1 1-1.6-3.9'/%3E%3Cpath d='M13.5 2.5v3h-3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 8a5.5 5.5 0 1 1-1.6-3.9'/%3E%3Cpath d='M13.5 2.5v3h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.sync-action[aria-busy=true]{cursor:progress;opacity:1!important}
+.sync-action[aria-busy=true]::before{animation:sync-spin .8s linear infinite}
+@keyframes sync-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sync-action[aria-busy=true]::before{animation-duration:2.4s}}
+.tier-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:6px 0 10px}
+
+/* solved.ac tier badge (dashboard BOJ rows, explorer list). */
+.tier-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;--tier:#ad5600;color:color-mix(in srgb,var(--tier) 80%,#000)}
+.tier-badge[data-tier=silver]{--tier:#435f7a}
+.tier-badge[data-tier=gold]{--tier:#ec9a00}
+.tier-badge[data-tier=platinum]{--tier:#1b9e73}
+.tier-badge[data-tier=diamond]{--tier:#0086bd}
+.tier-badge[data-tier=ruby]{--tier:#c2004a}
+.tier-badge-mark{width:auto;height:16px;flex:none}
+.tier-credit{flex-basis:100%;font-size:11px}
+.tier-badge[data-tier=unrated]{color:var(--text-secondary);font-weight:500}
+.graph-zoom-hint{margin-top:4px;padding-top:4px;border-top:1px solid var(--border);font-size:11px;color:var(--text-secondary)}
+
+/* Explorer search: underlined field sized to its placeholder; 검색 sits right next to it. */
+.explorer-search-field{display:inline-flex;align-items:center;gap:6px;flex:none}
+.explorer-toolbar .explorer-search-field input[type=search],.graph-search .explorer-search-field input[type=search]{flex:none;max-width:min(360px,60vw);height:30px;padding:4px 2px!important;border:0!important;border-bottom:1.5px solid color-mix(in srgb,var(--primary) 55%,var(--border))!important;border-radius:0!important;background:transparent!important;font-size:13px;box-shadow:none!important}
+.explorer-search-field input[type=search]:focus{outline:none;border-bottom-color:var(--primary)!important;box-shadow:0 1px 0 var(--primary)!important}
+.explorer-search-field .explorer-search-submit{min-height:28px;padding:4px 12px!important;border:0!important;border-radius:6px!important;background:var(--primary)!important;color:var(--primary-contrast)!important;font-size:12px!important;font-weight:600}
+
+/* Top menu underline: spans exactly the icon start → text end (the content box), not the padded button. */
+:root .dashboard-top-navigation>button:is(*,[aria-current]),:root .dashboard-route-menu:is(*,.has-current)>summary{position:relative;box-shadow:none!important}
+.dashboard-top-navigation>button::after,.dashboard-route-menu>summary::after{content:'';position:absolute;left:var(--nav-pad-x,8px);right:calc(var(--nav-pad-x,8px) - 4px);bottom:0;height:2px;border-radius:0;background:transparent;pointer-events:none}
+.dashboard-top-navigation>button:hover::after,.dashboard-route-menu>summary:hover::after{background:var(--border-strong)}
+.dashboard-top-navigation>button[aria-current=page]::after,.dashboard-route-menu.has-current>summary::after{background:var(--primary)}
+
+/* Dashboard goal lines: 목표 · 오늘의 과제 · 데일리 스트릭 — plain text, one line each, no cards. */
+.dashboard-summary.goal-strip{display:flex;flex-direction:column;align-items:stretch;}
+.goal-item{display:flex;align-items:center;gap:8px;min-width:0;margin:0;font-size:13px;line-height:22px;white-space:nowrap}
+.goal-item>.ui-icon{width:15px;height:15px;flex:none;color:var(--accent-ink,var(--primary))}
+.goal-label{flex:none;width:84px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.goal-value{flex:none;font-size:14px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.goal-note{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.goal-pips{display:inline-flex;gap:3px;flex:none}
+.goal-pip{width:10px;height:10px;border-radius:2px;border:1.5px solid var(--primary)}
+.goal-pip.is-done{background:var(--primary)}
+.streak-tree{width:17px;height:17px;flex:none}
+/* Streak stairs: 14 rising steps filled from the left; the tree at the end grows with the stage. */
+.goal-item.goal-streak{flex:1 1 auto;min-width:0}
+.streak-stairs{display:flex;align-items:flex-end;gap:2px;flex:1 1 140px;max-width:260px;min-width:110px;height:18px;margin-left:6px}
+.streak-step{flex:1 1 0;height:calc(4px + var(--step) * 1px);border-radius:2px 2px 0 0;background:color-mix(in srgb,#2f9e44 13%,var(--background))}
+.streak-step.is-milestone{box-shadow:inset 0 2px 0 color-mix(in srgb,#2f9e44 55%,var(--background))}
+.streak-step.is-filled{background:#2f9e44;box-shadow:none}
+.streak-step.is-next{background:transparent;outline:1px dashed #2f9e44;outline-offset:-1px}
+.streak-tree-end{align-self:flex-end;width:16px;height:16px}
+.goal-streak[data-stage="1"] .streak-tree-end{width:20px;height:20px}
+.goal-streak[data-stage="2"] .streak-tree-end{width:24px;height:24px}
+.goal-streak[data-stage="3"] .streak-tree-end{width:28px;height:28px}
+.streak-tree .tree-ground{stroke:#8d6e4f;stroke-width:1.4;stroke-linecap:round}
+.streak-tree .tree-trunk{stroke:#8d6e4f;stroke-width:1.8;stroke-linecap:round}
+.streak-tree .tree-leaf{fill:#40c057}
+.goal-streak[data-stage="3"] .tree-leaf{fill:#2f9e44}
+.goal-item+.goal-item{border-top:0}
+
+/* 난이도 가리기: a hidden value reads "난이도 미표시" (text, not a blur); click reveals that one value. */
+:root[data-hide-difficulty=true] .difficulty-value:not(.is-revealed){position:relative;display:inline-flex;align-items:center;cursor:pointer;color:transparent!important}
+:root[data-hide-difficulty=true] .difficulty-value:not(.is-revealed)>*{visibility:hidden}
+:root[data-hide-difficulty=true] .difficulty-value:not(.is-revealed)::after{content:var(--difficulty-hidden-label,"난이도 미표시");position:absolute;left:0;top:50%;transform:translateY(-50%);padding:0 6px;border:1px dashed var(--border-strong);border-radius:4px;background:var(--background);color:var(--text-secondary);font-size:11px;font-weight:500;line-height:18px;white-space:nowrap;visibility:visible}
+:root[data-hide-difficulty=true] .difficulty-value:not(.is-revealed):hover::after{border-color:var(--primary);color:var(--accent-ink,var(--primary))}
+:root[data-hide-difficulty=true] span.difficulty-value:not(.is-revealed){min-width:84px}
+.difficulty-toggle{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:3px 10px 3px 6px;border:0;border-radius:6px;background:transparent;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer}
+.difficulty-toggle:hover{background:color-mix(in srgb,var(--primary) 8%,var(--background))}
+.difficulty-toggle-track{position:relative;width:26px;height:15px;border-radius:999px;background:var(--border-strong);transition:background 160ms ease}
+.difficulty-toggle-track::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:transform 160ms ease}
+.difficulty-toggle[aria-checked=true] .difficulty-toggle-track{background:var(--primary)}
+.difficulty-toggle[aria-checked=true] .difficulty-toggle-track::after{transform:translateX(11px)}
+.difficulty-toggle[aria-checked=true]{color:var(--text-primary)}
+
+/* Dashboard top: 목표 line, then 오늘의 과제 and 데일리 스트릭 side by side (two lines in all). */
+.dashboard-summary.goal-strip{gap:4px;padding-bottom:12px;}
+.goal-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 24px}
+@media(max-width:900px){.goal-pair{grid-template-columns:1fr}}
+/* Flow legend inline in the 오늘의 학습 heading. */
+.learning-pipeline>.section-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pipeline-legend-inline{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 0 auto!important;font-size:12px}
+.learning-pipeline>.section-heading .pipeline-reset{margin-left:0}
+/* 추천 후보 더 보기: just the button, bottom-right inside the graph box. */
+.pipeline-frame{position:relative}
+.pipeline-frame:has(>.pipeline-more-inline){padding-bottom:46px}
+.pipeline-more.pipeline-more-inline{position:absolute;right:10px;bottom:10px;z-index:2}
+/* Explorer: search without a background card. */
+.graph-search{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0}
+/* Explorer: legend bottom aligned with the scope line (both 12px from the bottom). */
+.graph-canvas .graph-legend{bottom:12px!important}
+/* Explorer tools: 필터 · 표시 · 확대 · 축소 · 화면에 맞추기 in one row, no box. */
+.graph-canvas .graph-zoom-controls{top:12px!important;right:14px!important;flex-direction:row!important;align-items:center;gap:2px;width:auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.graph-zoom-controls .graph-view-tools{position:static!important;display:flex;gap:2px;margin-right:6px;padding-right:8px;border-right:1px solid var(--border)}
+.graph-zoom-controls>button{display:inline-flex;align-items:center;gap:4px;width:auto!important;min-height:28px;padding:4px 8px!important;border:0!important;border-radius:6px!important;background:transparent!important;font-size:12px}
+.graph-zoom-controls>button:hover{background:color-mix(in srgb,var(--primary) 8%,var(--background))!important}
+
+/* 오늘의 학습 heading: compact row (배치 초기화 was a 44px-tall target). */
+.learning-pipeline>.section-heading{margin-top:0!important;min-height:0}
+.learning-pipeline>.section-heading .pipeline-reset{min-height:28px!important;height:28px;padding:2px 10px!important}
+.dashboard-summary.goal-strip{margin-bottom:var(--section-head-gap)}
+/* Side column: focus mastery meter and this week's records (stored engine values). */
+.focus-meter,.week-platform{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;align-items:center;gap:8px;margin-top:6px;font-size:12px}
+.focus-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,var(--primary) 10%,var(--background));overflow:hidden}
+.focus-fill{display:block;height:100%;border-radius:3px;background:var(--primary)}
+.focus-facts{display:flex;flex-wrap:wrap;gap:2px 10px;margin:6px 0 0}.focus-fact{white-space:nowrap}
+/* Side column rows: one line each; long tag lists end with … instead of pushing a word (or ★) to a new line. */
+.dashboard-secondary .recent-row .row-text>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.week-total{margin:0;font-size:13px;font-weight:600}
+.week-platforms{display:grid;gap:2px}
+.week-platform>span:first-child{min-width:72px}
+/* Calendar: paging at the right end, streak days, today's task and the goal date. */
+.calendar-paging{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding-left:12px;border-left:1px solid var(--border)}
+.calendar-cell.in-streak{box-shadow:inset 0 -3px 0 #2f9e44}
+.calendar-badge{display:inline-flex;align-items:center;gap:3px;margin-left:auto;padding:0 5px;border-radius:4px;font-size:10.5px;font-weight:600;line-height:16px;white-space:nowrap}
+.calendar-badge .ui-icon{width:11px;height:11px}
+.calendar-task{color:#2f7d32;background:color-mix(in srgb,#2f9e44 12%,var(--background))}
+.calendar-goal{color:var(--accent-ink,var(--primary));background:color-mix(in srgb,var(--primary) 12%,var(--background))}
+/* 학습 목표: minutes typed in a short field; weekly rhythm as seven weekday columns. */
+.minutes-input{width:4.2ch;max-width:4.2ch;min-height:0;height:auto;padding:0 2px 2px;border:0;border-bottom:1.5px solid var(--border-strong);border-radius:0;background:transparent;box-shadow:none;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}.minutes-input:focus{outline:none;border-bottom-color:var(--primary)}
+.weekly-rhythm{margin:0;padding:0;border:0;min-width:0}
+.weekly-rhythm>legend{margin:0 0 6px;padding:0}
+.weekly-rhythm-note{margin:6px 0 0}
+/* 학습 관리: page-level tabs (학습 분석 | 학습 계획) and 학습 계획's section tabs, both bold text + primary underline. */
+.management-tabs,.plan-tabs{display:flex;align-items:flex-end;gap:24px;border-bottom:1px solid var(--border);margin:0 0 16px}
+.plan-tabs{gap:20px;margin:0 0 20px}
+:is(.management-tabs,.plan-tabs)>button{height:40px;min-height:40px;padding:0 2px;border:0;border-radius:0;background:transparent;box-shadow:inset 0 -2px 0 transparent;color:var(--text-secondary);font-size:15px;font-weight:500;cursor:pointer}
+.plan-tabs>button{height:36px;min-height:36px;font-size:13px}
+:is(.management-tabs,.plan-tabs)>button:hover{color:var(--text-primary);box-shadow:inset 0 -2px 0 var(--border-strong)}
+:is(.management-tabs>button[aria-current=page],.plan-tabs>button[aria-selected=true]){color:var(--text-primary);font-weight:700;box-shadow:inset 0 -2px 0 var(--primary)}
+.calendar-weekday{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+.calendar-today-button{color:var(--tableau-orange);font-weight:600}
+.calendar-today-button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tableau-orange)}
+:root{--weekend-sat:#2f6fdb;--weekend-sun:#d93a3a;--plan-practice:var(--tableau-green);--plan-review:var(--tableau-blue);--plan-virtual:var(--tableau-purple);--plan-upsolve:var(--tableau-cyan)}
+.calendar-weekday-name{font-size:13px;font-weight:700;color:var(--text-primary)}
+.calendar-weekday.sat .calendar-weekday-name,.mini-weekday.sat{color:var(--weekend-sat)}.calendar-weekday.sun .calendar-weekday-name,.mini-weekday.sun{color:var(--weekend-sun)}
+.calendar-weekday-plan{--plan:var(--tableau-gray);font-size:11px;font-weight:600;line-height:18px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--plan) 16%,var(--background));color:color-mix(in srgb,var(--plan) 72%,#000);white-space:nowrap}
+.calendar-weekday-plan.plan-practice{--plan:var(--plan-practice)}.calendar-weekday-plan.plan-virtual{--plan:var(--plan-virtual)}.calendar-weekday-plan.plan-upsolve{--plan:var(--plan-upsolve)}
+.calendar-weekday-plan.plan-review{--plan:var(--plan-review)}
+/* 대회 일정: next-contest card, underline tabs, rows grouped by time. */
+.contest-list-toolbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 8px;border-bottom:1px solid var(--border)}
+.contest-list-toolbar>.contest-tabs{margin:0;border-bottom:0}
+.contest-list-tools{display:flex;align-items:center;gap:8px;padding-bottom:6px}
+.contest-list-tools .ui-icon{width:14px;height:14px}
+.contest-group{margin:18px 0 6px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.contest-row{--platform:var(--tableau-gray);display:grid;grid-template-columns:44px 150px minmax(0,1fr) auto;align-items:center;gap:16px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.contest-row[data-phase=past]{opacity:.7}
+.contest-when{display:grid;gap:1px}
+.contest-when>strong{font-size:13px;font-weight:600}
+.contest-name{display:flex;align-items:center;gap:10px;min-width:0;min-height:0;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;cursor:pointer;color:var(--text-primary)}
+.contest-name>strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contest-name:hover>strong{text-decoration:underline}
+.contest-platform-badge{flex:none;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--platform) 45%,var(--border));color:var(--platform);font-size:11px;font-weight:600}
+.contest-when-badge{justify-self:start;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.contest-when-badge[data-phase=upcoming]{color:var(--primary)}
+.contest-when-badge[data-phase=ongoing]{color:var(--tableau-red)}
+.contest-link{justify-self:end;font-size:12px;white-space:nowrap}
+.contest-sources{margin-top:28px;padding-top:4px;border-top:1px solid var(--border)}
+.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--border);border-radius:8px}
+.source-cell{display:grid;gap:2px;padding:10px 14px}.source-cell+.source-cell{border-left:1px solid var(--border)}
+.source-cell-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.source-cell-head>a{font-size:12px}
+.contest-source-actions{display:flex;align-items:center;gap:8px;margin-top:12px}
+.contest-auto{margin-left:auto}.contest-auto-check{display:flex;align-items:center;gap:10px}.contest-auto-check>.meta{margin:0}
+@media (max-width:800px){.source-grid{grid-template-columns:1fr}.contest-row{grid-template-columns:44px 120px minmax(0,1fr)}.contest-row>.contest-link{display:none}}
+/* 학습 계획 › 주간 보고 / 백업 · 복원 */
+.weekly-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin:8px 0 16px;border:1px solid var(--border);border-radius:8px}
+.weekly-tile{display:grid;align-content:start;gap:2px;padding:12px 16px;border-left:1px solid var(--border)}.weekly-tile:first-child{border-left:0}
+.weekly-tile-label{font-size:12px;color:var(--text-secondary)}
+.weekly-tile-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.weekly-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 28px}
+.weekly-group>h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.weekly-bar{display:grid;grid-template-columns:110px minmax(0,1fr) 32px;align-items:center;gap:8px;padding:3px 0;font-size:12px}
+.weekly-bar>i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--primary) calc(var(--share)*100%),color-mix(in srgb,var(--primary) 10%,var(--background)) 0)}
+.weekly-bar>strong{text-align:right;font-variant-numeric:tabular-nums}
+.plan-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start;padding-top:8px}
+.plan-side{display:grid;gap:28px;padding-left:40px;border-left:1px solid var(--border)}.plan-side>.card+.card{padding-top:24px;border-top:1px solid var(--border)}
+.plan-layout .card{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.plan-layout .card>h2{margin:0 0 4px;font-size:15px}
+.plan-goal-fields{display:grid;gap:20px;margin-top:12px}
+.plan-field-label{display:block;margin:0 0 6px;padding:0;font-size:13px;font-weight:600;color:var(--text-primary)}
+.plan-minutes{display:flex;align-items:baseline;gap:4px}.plan-minutes>.plan-field-label{margin:0 12px 0 0}.plan-minutes-unit{font-size:14px;font-weight:600;margin-right:10px}
+.plan-empty{margin:8px 0 0;font-size:13px;color:var(--text-secondary)}
+.backup-row{margin-top:10px}.backup-row .actions{margin:0}.backup-row form{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.backup-row form .field{flex:1;min-width:0;margin:0}.backup-row form .actions{margin:0}
+@media (max-width:980px){.plan-layout{grid-template-columns:1fr}}
+.pattern-history-details>summary{display:flex;align-items:baseline;gap:8px;cursor:pointer}
+.weekly-panel .pattern-history-details{margin-top:0}.weekly-panel .pattern-history-details>summary>strong{font-size:15px}
+.weekly-panel{display:grid;gap:28px}
+.weekly-panel .card{margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.weekly-panel .card>h2{margin:0 0 8px;font-size:15px}
+.weekly-side{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding-top:20px;border-top:1px solid var(--border)}
+.weekly-journal-link{justify-self:start}
+.contest-live{display:flex;align-items:baseline;gap:8px;margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;min-width:0}
+.contest-live-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--tableau-red);align-self:center}
+.contest-live-label{flex:none;font-weight:700;color:var(--tableau-red)}
+.contest-live-name{min-width:0;min-height:0;padding:0;border:0;background:none;box-shadow:none;font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.contest-live-name:hover{text-decoration:underline}
+.contest-live>.meta{flex:none}.contest-live>a{flex:none;margin-left:auto}
+.rhythm-row{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:36px;align-items:start}
+.rhythm-chart{position:relative;display:grid;grid-template-columns:96px repeat(7,minmax(36px,1fr));grid-template-rows:22px repeat(4,30px)}
+.rhythm-summary{display:grid;gap:5px;padding-left:20px;border-left:1px solid var(--border)}.rhythm-summary-title{margin:0 0 2px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.rhythm-summary-row{display:grid;grid-template-columns:80px minmax(0,1fr) 32px;align-items:center;gap:8px;font-size:12px}.rhythm-summary-row>i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--plan) calc(var(--share)*100%),color-mix(in srgb,var(--plan) 12%,transparent) 0)}.rhythm-summary-row>strong{text-align:right;font-variant-numeric:tabular-nums}
+.rhythm-summary-total{margin:4px 0 0}
+.rhythm-day{grid-row:1;text-align:center;font-size:12px;font-weight:700;color:var(--text-primary)}.rhythm-day.sat{color:var(--weekend-sat)}.rhythm-day.sun{color:var(--weekend-sun)}
+.rhythm-type{grid-column:1;align-self:center;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.rhythm-type::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--plan)}
+:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-practice{--plan:var(--plan-practice)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-review{--plan:var(--plan-review)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-virtual{--plan:var(--plan-virtual)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-upsolve{--plan:var(--plan-upsolve)}
+.rhythm-line{grid-column:2/9;grid-row:2/6;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rhythm-guide{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.rhythm-path{fill:none;stroke:var(--text-secondary);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.rhythm-cell{position:relative;z-index:1;display:grid;place-items:center;min-height:0;padding:0;border:0;border-radius:6px;background:transparent;box-shadow:none;cursor:pointer}
+.rhythm-dot{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--plan) 25%,var(--background));transition:transform .12s}
+.rhythm-cell:hover .rhythm-dot{transform:scale(1.5);background:color-mix(in srgb,var(--plan) 55%,var(--background))}
+.rhythm-cell.on .rhythm-dot{width:14px;height:14px;background:var(--plan);box-shadow:0 0 0 3px var(--background)}
+.rhythm-cell:focus-visible{outline:2px solid var(--interaction-focus);outline-offset:-2px}
+#app.plan-view{padding:20px 24px}
+.catalog-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin:8px 0 6px;border:1px solid var(--border);border-radius:8px}
+.catalog-strip-cell{display:grid;gap:2px;padding:10px 14px}.catalog-strip-cell+.catalog-strip-cell{border-left:1px solid var(--border)}
+.catalog-strip-cell>dt{margin:0;font-size:12px;line-height:1.4;color:var(--text-secondary)}.catalog-strip-cell>dd{margin:0;line-height:1.3}.catalog-strip-cell:last-child .catalog-strip-value{font-size:15px;overflow-wrap:anywhere}
+.catalog-strip-value{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.catalog-holds-line{margin:0 0 20px}
+.catalog-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:40px;align-items:start}
+.catalog-body h2{margin:0 0 8px;font-size:15px}
+.catalog-concept-table table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.catalog-concept-table th,.catalog-concept-table td{padding:4px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.catalog-concept-table thead th{font-weight:600;color:var(--text-secondary);border-bottom-color:var(--border-strong)}
+.catalog-concept-table :is(thead th:first-child,tbody th){text-align:left;font-weight:500}
+.catalog-total{display:grid;grid-template-columns:minmax(40px,1fr) 52px;align-items:center;gap:8px;min-width:150px}
+.catalog-total>i{height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--text-primary) 45%,transparent) calc(var(--share)*100%),transparent 0)}
+.catalog-cell{background:color-mix(in srgb,var(--platform) calc(var(--heat)*38%),transparent)}.catalog-cell.zero{color:var(--text-secondary)}
+.catalog-difficulty{display:grid;gap:18px}.catalog-difficulty>h2{margin-bottom:0}
+.catalog-diff-platform>h3{margin:0 0 6px;font-size:13px;font-weight:600}
+.catalog-diff-row{display:grid;grid-template-columns:84px minmax(0,1fr) 56px;align-items:center;gap:8px;padding:2px 0;font-size:12px;font-variant-numeric:tabular-nums}
+.catalog-diff-row>i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--platform) calc(var(--share)*100%),color-mix(in srgb,var(--platform) 10%,transparent) 0)}
+.catalog-diff-row>strong{text-align:right;font-weight:600}
+@media (max-width:980px){.catalog-body{grid-template-columns:1fr}}
+/* Platform hue (nominal channel): one token per platform, used for badges, table headers, shaded cells and bars. */
+[data-platform=codeforces]{--platform:var(--platform-codeforces)}[data-platform=atcoder]{--platform:var(--platform-atcoder)}[data-platform=leetcode]{--platform:var(--platform-leetcode)}[data-platform=baekjoon]{--platform:var(--platform-baekjoon)}
+.catalog-strip-cell[data-platform]>dt::before,.catalog-concept-table th[data-platform]::before,.catalog-diff-platform>h3::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;background:var(--platform)}
+.catalog-strip-cell[data-platform]{box-shadow:inset 0 3px 0 var(--platform)}
+@media (max-width:1180px){.rhythm-row{grid-template-columns:1fr}.rhythm-summary{padding-left:0;border-left:0}}
+#settings-drawer #repository-form{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:12px;align-items:center}#settings-drawer #repository-form>label{grid-column:1}#settings-drawer #repository-form>button[type=submit]{grid-column:2;grid-row:2;align-self:center}

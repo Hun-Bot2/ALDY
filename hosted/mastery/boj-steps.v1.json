@@ -1,0 +1,811 @@
+{
+ "version": "boj-steps-v1",
+ "source": "Order of the 75 sections of BOJ 단계별로 풀어보기 (https://www.acmicpc.net/step), as listed by the owner on 2026-12-09. Only step numbers, section titles and order are kept; no problem statements and no problem lists (acmicpc.net is not fetched: BOJ rules forbid web scraping).",
+ "authored": "concepts, query_tags (solved.ac v4 keys) and coding_test flags are an authored reading of each section title (2026-12-09), not validated. Sections without a matching concept keep an empty list and are skipped when choosing the next concept.",
+ "steps": [
+  {
+   "order": 1,
+   "step": 1,
+   "title": "문법 1. 입출력과 사칙연산",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl",
+    "arithmetic"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 2,
+   "step": 4,
+   "title": "문법 2. 조건문",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 3,
+   "step": 3,
+   "title": "문법 3. 반복문",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 4,
+   "step": 6,
+   "title": "문법 4. 1차원 배열",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 5,
+   "step": 7,
+   "title": "문법 5. 문자열",
+   "concepts": [
+    "string-processing"
+   ],
+   "query_tags": [
+    "string"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 6,
+   "step": 2,
+   "title": "문법 6. 2차원 배열",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 7,
+   "step": 52,
+   "title": "연습 1",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl",
+    "sim"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 8,
+   "step": 8,
+   "title": "연습 2",
+   "concepts": [
+    "implementation"
+   ],
+   "query_tags": [
+    "impl",
+    "casework"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 9,
+   "step": 10,
+   "title": "정수론 1. 약수, 배수와 소수",
+   "concepts": [
+    "number-theory"
+   ],
+   "query_tags": [
+    "number_theory",
+    "prime_test"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 10,
+   "step": 50,
+   "title": "기하 1. 직사각형과 삼각형",
+   "concepts": [
+    "geometry"
+   ],
+   "query_tags": [
+    "geom"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 11,
+   "step": 53,
+   "title": "시간 복잡도",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": true
+  },
+  {
+   "order": 12,
+   "step": 22,
+   "title": "브루트 포스",
+   "concepts": [
+    "search-enumeration"
+   ],
+   "query_tags": [
+    "brute"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 13,
+   "step": 9,
+   "title": "정렬",
+   "concepts": [
+    "sorting"
+   ],
+   "query_tags": [
+    "sort"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 14,
+   "step": 49,
+   "title": "집합과 맵",
+   "concepts": [
+    "arrays-hashing",
+    "ordered-structures"
+   ],
+   "query_tags": [
+    "set",
+    "hashset"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 15,
+   "step": 18,
+   "title": "정수론 2. 최대 공약수와 소수 판별",
+   "concepts": [
+    "number-theory"
+   ],
+   "query_tags": [
+    "euclidean",
+    "prime_sieve"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 16,
+   "step": 11,
+   "title": "스택, 큐, 덱 1",
+   "concepts": [
+    "stacks-queues"
+   ],
+   "query_tags": [
+    "stack",
+    "queue",
+    "deque"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 17,
+   "step": 61,
+   "title": "조합론 1",
+   "concepts": [
+    "combinatorics-probability"
+   ],
+   "query_tags": [
+    "combinatorics"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 18,
+   "step": 54,
+   "title": "연습 3",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": true
+  },
+  {
+   "order": 19,
+   "step": 19,
+   "title": "재귀",
+   "concepts": [],
+   "query_tags": [
+    "recursion"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 20,
+   "step": 34,
+   "title": "백트래킹",
+   "concepts": [
+    "search-enumeration"
+   ],
+   "query_tags": [
+    "backtrack"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 21,
+   "step": 16,
+   "title": "동적 계획법 1",
+   "concepts": [
+    "dynamic-programming"
+   ],
+   "query_tags": [
+    "dp"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 22,
+   "step": 48,
+   "title": "누적 합",
+   "concepts": [
+    "prefix-sums"
+   ],
+   "query_tags": [
+    "prefix_sum"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 23,
+   "step": 33,
+   "title": "그리디 알고리즘 1",
+   "concepts": [
+    "greedy"
+   ],
+   "query_tags": [
+    "greedy"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 24,
+   "step": 20,
+   "title": "분할 정복",
+   "concepts": [
+    "divide-and-conquer"
+   ],
+   "query_tags": [
+    "dnc",
+    "exp_squaring"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 25,
+   "step": 29,
+   "title": "이분 탐색",
+   "concepts": [
+    "binary-search"
+   ],
+   "query_tags": [
+    "binary_search",
+    "parametric_search"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 26,
+   "step": 13,
+   "title": "우선순위 큐",
+   "concepts": [
+    "heaps"
+   ],
+   "query_tags": [
+    "pq"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 27,
+   "step": 24,
+   "title": "그래프 1. 그래프의 표현과 탐색",
+   "concepts": [
+    "graph-traversal"
+   ],
+   "query_tags": [
+    "graph_traversal",
+    "bfs",
+    "dfs"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 28,
+   "step": 25,
+   "title": "그래프 2. 위상 정렬",
+   "concepts": [
+    "graph-ordering"
+   ],
+   "query_tags": [
+    "toposort"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 29,
+   "step": 26,
+   "title": "그래프 3. 최단 경로",
+   "concepts": [
+    "shortest-paths"
+   ],
+   "query_tags": [
+    "dijkstra",
+    "shortest_path",
+    "floyd_warshall",
+    "bellman_ford"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 30,
+   "step": 59,
+   "title": "투 포인터",
+   "concepts": [
+    "two-pointers"
+   ],
+   "query_tags": [
+    "two_pointer"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 31,
+   "step": 17,
+   "title": "동적 계획법 2",
+   "concepts": [
+    "dynamic-programming"
+   ],
+   "query_tags": [
+    "dp",
+    "knapsack",
+    "lis"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 32,
+   "step": 41,
+   "title": "동적 계획법 3. 역추적",
+   "concepts": [
+    "dynamic-programming"
+   ],
+   "query_tags": [
+    "traceback"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 33,
+   "step": 23,
+   "title": "트리 1. 트리의 표현과 탐색",
+   "concepts": [
+    "trees"
+   ],
+   "query_tags": [
+    "tree"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 34,
+   "step": 14,
+   "title": "유니온 파인드 1",
+   "concepts": [
+    "union-find"
+   ],
+   "query_tags": [
+    "dsu"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 35,
+   "step": 15,
+   "title": "그래프 4. 최소 신장 트리",
+   "concepts": [
+    "spanning-trees"
+   ],
+   "query_tags": [
+    "mst"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 36,
+   "step": 77,
+   "title": "조합론 2",
+   "concepts": [
+    "combinatorics-probability"
+   ],
+   "query_tags": [
+    "combinatorics"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 37,
+   "step": 21,
+   "title": "동적 계획법 4. 트리 DP",
+   "concepts": [
+    "dynamic-programming",
+    "trees"
+   ],
+   "query_tags": [
+    "tree_dp"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 38,
+   "step": 62,
+   "title": "해 구성하기",
+   "concepts": [
+    "constructive"
+   ],
+   "query_tags": [
+    "construct"
+   ],
+   "coding_test": false
+  },
+  {
+   "order": 39,
+   "step": 51,
+   "title": "스택, 큐, 덱 2",
+   "concepts": [
+    "stacks-queues"
+   ],
+   "query_tags": [
+    "stack",
+    "deque"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 40,
+   "step": 45,
+   "title": "기하 2",
+   "concepts": [
+    "geometry"
+   ],
+   "query_tags": [
+    "geom"
+   ],
+   "coding_test": false
+  },
+  {
+   "order": 41,
+   "step": 31,
+   "title": "동적 계획법 5. 비트 DP, 원형 DP, DAG DP",
+   "concepts": [
+    "dynamic-programming",
+    "bitmasks"
+   ],
+   "query_tags": [
+    "bit_dp"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 42,
+   "step": 71,
+   "title": "인터랙티브와 투 스텝 1",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 43,
+   "step": 74,
+   "title": "그리디 알고리즘 2",
+   "concepts": [
+    "greedy"
+   ],
+   "query_tags": [
+    "greedy"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 44,
+   "step": 66,
+   "title": "유니온 파인드 2",
+   "concepts": [
+    "union-find"
+   ],
+   "query_tags": [
+    "dsu"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 45,
+   "step": 35,
+   "title": "세그먼트 트리 1",
+   "concepts": [
+    "range-structures"
+   ],
+   "query_tags": [
+    "segtree"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 46,
+   "step": 72,
+   "title": "정수론 3. 기초 정수론 알고리즘",
+   "concepts": [
+    "number-theory"
+   ],
+   "query_tags": [
+    "ext_euclidean",
+    "flt",
+    "crt"
+   ],
+   "coding_test": false
+  },
+  {
+   "order": 47,
+   "step": 27,
+   "title": "문자열 1. KMP, 트라이, 해싱",
+   "concepts": [
+    "string-algorithms",
+    "tries"
+   ],
+   "query_tags": [
+    "kmp",
+    "trie",
+    "hash"
+   ],
+   "coding_test": true
+  },
+  {
+   "order": 48,
+   "step": 40,
+   "title": "트리 2. 최소 공통 조상",
+   "concepts": [
+    "trees"
+   ],
+   "query_tags": [
+    "lca"
+   ],
+   "coding_test": false
+  },
+  {
+   "order": 49,
+   "step": 43,
+   "title": "그래프 5. 강한 연결 요소",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 50,
+   "step": 39,
+   "title": "스위핑",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 51,
+   "step": 47,
+   "title": "동적 계획법 6",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 52,
+   "step": 37,
+   "title": "기하 3. 볼록 다각형",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 53,
+   "step": 30,
+   "title": "세그먼트 트리 2",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 54,
+   "step": 76,
+   "title": "그래프 6. 이중 연결 요소",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 55,
+   "step": 36,
+   "title": "네트워크 플로우 1. 최대 유량",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 56,
+   "step": 38,
+   "title": "네트워크 플로우 2. 이분 매칭",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 57,
+   "step": 42,
+   "title": "네트워크 플로우 3. MCMF",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 58,
+   "step": 44,
+   "title": "정수론 4",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 59,
+   "step": 63,
+   "title": "스프라그 그런디 정리",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 60,
+   "step": 58,
+   "title": "세그먼트 트리 3",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 61,
+   "step": 81,
+   "title": "랜덤",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 62,
+   "step": 75,
+   "title": "선형대수학 1",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 63,
+   "step": 69,
+   "title": "트리 3. 다양한 트리 알고리즘",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 64,
+   "step": 83,
+   "title": "다양한 쿼리 처리",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 65,
+   "step": 28,
+   "title": "문자열 2. Manacher, Z, Suffix array, Aho-Corasick",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 66,
+   "step": 70,
+   "title": "인터랙티브와 투 스텝 2",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 67,
+   "step": 32,
+   "title": "동적 계획법 7. DP 최적화",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 68,
+   "step": 60,
+   "title": "고속 푸리에 변환",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 69,
+   "step": 73,
+   "title": "동적 계획법 8",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 70,
+   "step": 67,
+   "title": "평방 분할",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 71,
+   "step": 65,
+   "title": "네트워크 플로우 4. 모델링 연습",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 72,
+   "step": 68,
+   "title": "네트워크 플로우 5",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 73,
+   "step": 64,
+   "title": "동적 계획법 9. DP 최적화",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 74,
+   "step": 78,
+   "title": "기하 4",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  },
+  {
+   "order": 75,
+   "step": 79,
+   "title": "기하 5",
+   "concepts": [],
+   "query_tags": [],
+   "coding_test": false
+  }
+ ]
+}

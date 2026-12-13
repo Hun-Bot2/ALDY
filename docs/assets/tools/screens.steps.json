@@ -1,0 +1,8 @@
+[
+  {"shot": "survey", "after": 3000},
+  {"click": "나중에", "after": 2500}, {"shot": "dashboard"},
+  {"click": "코드 워크스페이스", "after": 3000}, {"shot": "workspace"},
+  {"click": "학습 캘린더", "after": 3000}, {"shot": "calendar"},
+  {"click": "학습 관리", "after": 3500}, {"shot": "analytics"},
+  {"click": "설정", "after": 2500}, {"shot": "settings"}
+]

@@ -1,0 +1,946 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "why-this-problem",
+ "schema": "justification-v1-public",
+ "title": "실제 추천 한 건의 근거 (익명화)",
+ "status": "deployed (점수) / code_unreleased (이유 문장의 '다른 후보보다 앞선 기준')",
+ "anonymization": [
+  "학습자 식별 정보(계정, 저장소, 이름) 없음",
+  "학습 기록은 개수와 집계값만: 문제 키, 해결일, 메모, 시간은 넣지 않음",
+  "추천 후보는 공개 카탈로그 문제이므로 문제 키와 제목을 남김",
+  "스냅샷 ID, 생성 시각 제거"
+ ],
+ "case_date": "2026-12-10",
+ "policy": "aldy-engine-1",
+ "config_version": "progression-v2-config-1",
+ "config_sha256": "0d6fb2848dfbf6a6698069c904c48747e0cb054a62c1be921531b5d91ac42b29",
+ "catalog_version": "catalog-v4",
+ "learner_context": {
+  "purpose": "coding_test",
+  "concept_scope": "interview-curriculum-v1",
+  "tau": 0.7,
+  "ability_prior": "설문의 solved.ac 티어를 커뮤니티 대응표로 바꾼 값 (공식 레이팅 없음)",
+  "success_records_total": 15
+ },
+ "formula": "score = Σ_k weight_k × component_k (k ∈ D, I, C, F, K, and G when a goal is set)",
+ "component_names": {
+  "D": "난이도 적합도",
+  "I": "정보량",
+  "C": "학습 필요성",
+  "F": "복습 필요",
+  "K": "기록과의 개념 연결",
+  "G": "목표 대회 대비 부족 개념"
+ },
+ "reproducibility": {
+  "saved_plan_equals_current_code": true,
+  "note": "설치된 앱(v0.1.0)이 저장한 그날의 계획과 현재 코드로 다시 계산한 계획의 후보 순서와 점수가 같다"
+ },
+ "pick": {
+  "rank": 1,
+  "problem_key": "atcoder:arc177_a",
+  "title": "Exchange",
+  "url": "https://atcoder.jp/contests/arc177/tasks/arc177_a",
+  "platform": "atcoder",
+  "difficulty_native": -120,
+  "concepts": [
+   "greedy"
+  ],
+  "solve_probability": 0.722,
+  "components": {
+   "D": {
+    "raw": 0.9686,
+    "weight": 0.5,
+    "contribution": 0.4843,
+    "margin_over_lower_mean": 0.1936
+   },
+   "I": {
+    "raw": 0.3919,
+    "weight": 0.3,
+    "contribution": 0.1176,
+    "margin_over_lower_mean": -0.1334
+   },
+   "C": {
+    "raw": 0.8255,
+    "weight": 0.2,
+    "contribution": 0.1651,
+    "margin_over_lower_mean": 0.0
+   },
+   "F": {
+    "raw": 0,
+    "weight": 0.3,
+    "contribution": 0,
+    "margin_over_lower_mean": 0
+   },
+   "K": {
+    "raw": 1,
+    "weight": 0.2,
+    "contribution": 0.2,
+    "margin_over_lower_mean": -0.0
+   }
+  },
+  "score": 0.9669,
+  "sum_check": true
+ },
+ "runner_up": {
+  "rank": 2,
+  "problem_key": "codeforces:1148A",
+  "title": "Another One Bites The Dust",
+  "url": "https://codeforces.com/problemset/problem/1148/A",
+  "platform": "codeforces",
+  "difficulty_native": 800,
+  "concepts": [
+   "greedy"
+  ],
+  "solve_probability": 0.407,
+  "components": {
+   "D": {
+    "raw": 0.5814,
+    "weight": 0.5,
+    "contribution": 0.2907,
+    "margin_over_lower_mean": 0.0
+   },
+   "I": {
+    "raw": 0.8364,
+    "weight": 0.3,
+    "contribution": 0.2509,
+    "margin_over_lower_mean": 0.0
+   },
+   "C": {
+    "raw": 0.8255,
+    "weight": 0.2,
+    "contribution": 0.1651,
+    "margin_over_lower_mean": 0.0
+   },
+   "F": {
+    "raw": 0,
+    "weight": 0.3,
+    "contribution": 0,
+    "margin_over_lower_mean": 0
+   },
+   "K": {
+    "raw": 1,
+    "weight": 0.2,
+    "contribution": 0.2,
+    "margin_over_lower_mean": 0
+   }
+  },
+  "score": 0.9067,
+  "sum_check": true
+ },
+ "runner_up_difference": {
+  "D": 0.1936,
+  "I": -0.1334,
+  "C": 0,
+  "F": 0,
+  "K": 0
+ },
+ "lower_candidates_mean_contribution": {
+  "D": 0.2907,
+  "I": 0.2509,
+  "C": 0.1651,
+  "F": 0.0,
+  "K": 0.2
+ },
+ "evidence_from_records": {
+  "concept": "greedy",
+  "records_with_concept": 1,
+  "records_with_solved_date": 0,
+  "records_with_time": 0,
+  "records_with_review_flag": 0,
+  "concept_mastery": {
+   "greedy": {
+    "successes": 1,
+    "coverage": 0.25,
+    "fluency": null,
+    "review_need": null,
+    "difficulty_support": 0.099,
+    "score": 0.1745,
+    "timed_records": 0,
+    "review_records": 0
+   }
+  }
+ },
+ "reason_text": {
+  "v0_1_0_shown": "greedy: 풀이 기록의 개념과 연결; atcoder 고유 난이도 -120; 복습·누적 성공·기록 시간이 반영된 우선순위입니다.",
+  "current_code": "greedy: 풀이 기록의 개념과 연결; atcoder 고유 난이도 -120; 누적 성공 1회; 다른 후보보다 앞선 기준: 난이도 적합도.",
+  "claims_v0_1_0": {
+   "link": {
+    "text_says": true,
+    "true_value": true,
+    "ok": true
+   },
+   "review": {
+    "text_says": true,
+    "true_value": false,
+    "ok": false
+   },
+   "time": {
+    "text_says": true,
+    "true_value": false,
+    "ok": false
+   }
+  },
+  "claims_current": {
+   "link": {
+    "text_says": true,
+    "true_value": true,
+    "ok": true
+   },
+   "review": {
+    "text_says": false,
+    "true_value": false,
+    "ok": true
+   },
+   "time": {
+    "text_says": false,
+    "true_value": false,
+    "ok": true
+   }
+  },
+  "reason_factors_current": [
+   "D"
+  ]
+ },
+ "candidates": [
+  {
+   "rank": 1,
+   "problem_key": "atcoder:arc177_a",
+   "title": "Exchange",
+   "url": "https://atcoder.jp/contests/arc177/tasks/arc177_a",
+   "platform": "atcoder",
+   "difficulty_native": -120,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.722,
+   "components": {
+    "D": {
+     "raw": 0.9686,
+     "weight": 0.5,
+     "contribution": 0.4843,
+     "margin_over_lower_mean": 0.1936
+    },
+    "I": {
+     "raw": 0.3919,
+     "weight": 0.3,
+     "contribution": 0.1176,
+     "margin_over_lower_mean": -0.1334
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": -0.0
+    }
+   },
+   "score": 0.9669,
+   "sum_check": true
+  },
+  {
+   "rank": 2,
+   "problem_key": "codeforces:1148A",
+   "title": "Another One Bites The Dust",
+   "url": "https://codeforces.com/problemset/problem/1148/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 3,
+   "problem_key": "codeforces:1173A",
+   "title": "Nauuo and Votes",
+   "url": "https://codeforces.com/problemset/problem/1173/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 4,
+   "problem_key": "codeforces:1178A",
+   "title": "Prime Minister",
+   "url": "https://codeforces.com/problemset/problem/1178/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 5,
+   "problem_key": "codeforces:1257A",
+   "title": "Two Rival Students",
+   "url": "https://codeforces.com/problemset/problem/1257/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 6,
+   "problem_key": "codeforces:1348A",
+   "title": "Phoenix and Balance",
+   "url": "https://codeforces.com/problemset/problem/1348/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 7,
+   "problem_key": "codeforces:1358A",
+   "title": "Park Lighting",
+   "url": "https://codeforces.com/problemset/problem/1358/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 8,
+   "problem_key": "codeforces:1360A",
+   "title": "Minimal Square",
+   "url": "https://codeforces.com/problemset/problem/1360/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 9,
+   "problem_key": "codeforces:1367B",
+   "title": "Even Array",
+   "url": "https://codeforces.com/problemset/problem/1367/B",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": -0.0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 10,
+   "problem_key": "codeforces:1385B",
+   "title": "Restore the Permutation by Merger",
+   "url": "https://codeforces.com/problemset/problem/1385/B",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0.0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0.0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 11,
+   "problem_key": "codeforces:1392A",
+   "title": "Omkar and Password",
+   "url": "https://codeforces.com/problemset/problem/1392/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 12,
+   "problem_key": "codeforces:1393A",
+   "title": "Rainbow Dash, Fluttershy and Chess Coloring",
+   "url": "https://codeforces.com/problemset/problem/1393/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 13,
+   "problem_key": "codeforces:1399B",
+   "title": "Gifts Fixing",
+   "url": "https://codeforces.com/problemset/problem/1399/B",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": -0.0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 14,
+   "problem_key": "codeforces:1409A",
+   "title": "Yet Another Two Integers Problem",
+   "url": "https://codeforces.com/problemset/problem/1409/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 15,
+   "problem_key": "codeforces:1417A",
+   "title": "Copy-paste",
+   "url": "https://codeforces.com/problemset/problem/1417/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": 0
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": 0
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": 0
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": 0
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": 0
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  },
+  {
+   "rank": 16,
+   "problem_key": "codeforces:1451A",
+   "title": "Subtract or Divide",
+   "url": "https://codeforces.com/problemset/problem/1451/A",
+   "platform": "codeforces",
+   "difficulty_native": 800,
+   "concepts": [
+    "greedy"
+   ],
+   "solve_probability": 0.407,
+   "components": {
+    "D": {
+     "raw": 0.5814,
+     "weight": 0.5,
+     "contribution": 0.2907,
+     "margin_over_lower_mean": null
+    },
+    "I": {
+     "raw": 0.8364,
+     "weight": 0.3,
+     "contribution": 0.2509,
+     "margin_over_lower_mean": null
+    },
+    "C": {
+     "raw": 0.8255,
+     "weight": 0.2,
+     "contribution": 0.1651,
+     "margin_over_lower_mean": null
+    },
+    "F": {
+     "raw": 0,
+     "weight": 0.3,
+     "contribution": 0,
+     "margin_over_lower_mean": null
+    },
+    "K": {
+     "raw": 1,
+     "weight": 0.2,
+     "contribution": 0.2,
+     "margin_over_lower_mean": null
+    }
+   },
+   "score": 0.9067,
+   "sum_check": true
+  }
+ ],
+ "sources": {
+  "scripts": "research/evidence/justify.mjs (saved, recompute) → build_viz.py",
+  "private_inputs": "$ALDY_PL/evidence-v1/justification-2026-12-10-*.json"
+ }
+}

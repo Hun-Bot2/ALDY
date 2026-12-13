@@ -1,0 +1,51 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "explanation-audit",
+ "title": "추천 이유 문장이 실제 점수와 기록에 맞는가",
+ "status": "verified_research",
+ "setup": "학습자 76명 = 개발 집합(dev-1, dev-2) Codeforces 작성자의 풀이 × (시간 기록 유무 × 복습 표시 유무). 현재 engine-1로 계획을 만들고 첫 추천을 검사",
+ "checks": [
+  {
+   "check": "가중 성분의 합 = 점수",
+   "before_fix": 1.0,
+   "now": 1
+  },
+  {
+   "check": "'풀이 기록의 개념과 연결' ⇔ K > 0",
+   "before_fix": 1.0,
+   "now": 1
+  },
+  {
+   "check": "복습·누적 성공·기록 시간 주장이 그 개념의 실제 기록과 맞음",
+   "before_fix": 0.18,
+   "now": 1
+  },
+  {
+   "check": "화면 요약이 다른 후보와 가른 기준을 말함 (동점이면 동점이라고 말함)",
+   "before_fix": 0.5,
+   "now": 1
+  }
+ ],
+ "decisive_component_counts": {
+  "D": 17,
+  "I": 0,
+  "C": 11,
+  "F": 2,
+  "K": 24,
+  "tie": 22
+ },
+ "exact_ties_top_pick": 22,
+ "n": 76,
+ "product_applied": {
+  "reason_factors": "public main / research 코드 (code_unreleased)",
+  "release_v0_1_0": "수정 전 문구 ('복습·누적 성공·기록 시간이 반영된 우선순위입니다'를 항상 붙임)"
+ },
+ "sources": {
+  "script": "research/korean_solutions/eval_reasons.mjs",
+  "output": "$ALDY_PL/evidence-v1/reasons.json",
+  "before_fix": "research/korean_solutions/README.md (Recommendation reasons 표, main 이전 값; 이번에 재실행하지 않음)"
+ },
+ "caveats": [
+  "76개 첫 추천 중 22개는 점수가 정확히 같아 문제 번호 순서로 정해졌다 (순위의 약점, 미수정)"
+ ]
+}

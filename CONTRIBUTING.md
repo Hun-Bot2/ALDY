@@ -1,0 +1,50 @@
+# 기여 안내
+
+ALDY에 관심을 가져 주셔서 고맙습니다. 버그 제보, 기능 제안, 코드 기여 모두 환영합니다.
+
+## 이슈
+
+- **버그**: [버그 제보](https://github.com/Hun-Bot2/ALDY/issues/new?template=bug_report.yml) 양식으로 남겨 주세요. 앱 버전, OS, 다시 만드는 순서가 있으면 빨리 고칠 수 있습니다.
+- **기능 제안**: [기능 제안](https://github.com/Hun-Bot2/ALDY/issues/new?template=feature_request.yml) 양식으로 남겨 주세요.
+- **보안 문제**: 이슈로 올리지 말고 [보안 정책](SECURITY.md)에 따라 알려 주세요.
+
+## 개발 환경
+
+| 도구 | 버전 |
+|---|---|
+| Node.js | 26.8.1 (엔진이 내장 `node:sqlite`를 씁니다) |
+| Python | 3.12 (데이터 파이프라인) |
+| Rust | stable (데스크톱 셸, `desktop/src-tauri`) |
+
+```sh
+npm ci --prefix desktop --ignore-scripts
+npm run build --prefix desktop        # desktop/ui → hosted/public 번들
+node desktop/dev.mjs                  # 브라우저에서 앱 실행
+```
+
+## Pull request
+
+1. `main`에서 브랜치를 만들고, 한 PR에는 한 가지 변경만 담아 주세요.
+2. 올리기 전에 아래 검사를 돌려 주세요. CI의 `static`, `regression`과 같은 검사입니다. 자세한 내용은 [ci/README.md](ci/README.md)에 있습니다.
+
+```sh
+npm run typecheck --prefix desktop
+node --test ci/*.test.mjs hosted/test/*.test.mjs desktop/test/*.test.mjs
+node ci/long-lines.mjs origin/main
+```
+
+3. `desktop/ui`를 고쳤다면 `npm run build --prefix desktop`로 만든 `hosted/public` 번들도 함께 커밋해 주세요.
+4. `static`, `regression`이 통과하면 저장소 소유자가 검토하고 병합합니다.
+
+## 지켜야 할 것
+
+- **문제 본문은 넣지 않습니다.** 코드, 테스트, 데이터 어디에도 Codeforces, AtCoder, LeetCode, 백준의 문제 본문, 예제, 해설을 넣지 않습니다. 앱은 문제 번호, 제목, 공식 링크만 씁니다. 근거는 [docs/legal/distribution.md](docs/legal/distribution.md)에 있습니다.
+- **백준(acmicpc.net)은 자동으로 가져오지 않습니다.** 백준 정보는 사용자 본인의 solved.ac 키로만 받습니다.
+- **비밀값은 커밋하지 않습니다.** 토큰과 키는 `.env`나 OS 키체인에만 둡니다.
+- **학습 기록은 사용자 컴퓨터에 남깁니다.** 사용자 기록을 외부 서버로 보내는 기능은 받지 않습니다.
+
+## 라이선스
+
+코드 기여는 [Apache-2.0](LICENSE), 문서 기여는 [LICENSE-DOCS](LICENSE-DOCS)를 따릅니다.
+
+이 프로젝트에 참여하는 모든 분은 [행동 강령](CODE_OF_CONDUCT.md)을 지켜 주세요.

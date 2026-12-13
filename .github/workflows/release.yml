@@ -1,0 +1,109 @@
+name: Release
+
+# Push a tag vX.Y.Z: build the macOS app and the Windows installer with the approved datasets, then open one
+# draft release holding both. Run it by hand without a tag to build and smoke-test both installers on a branch
+# without releasing anything. Datasets are too large for Git; each lives as an asset of the release tagged
+# dataset-<name>, and its committed receipt pins the bytes.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and release (vX.Y.Z); empty = build-only check of the chosen branch
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+  # <dataset name>=<committed receipt>, one per line
+  DATASETS: |
+    aldy-cfatbjlc-v1=pipeline/catalog/receipts/aldy-cfatbjlc-v1.json
+    aldy-company-lc-v1=pipeline/company/receipts/aldy-company-lc-v1.json
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            package: package:dmg
+            bundle: desktop/src-tauri/target/release/bundle/dmg/ALDY_*_aarch64.dmg
+          - os: windows-2025
+            package: package:windows
+            bundle: desktop/src-tauri/target/release/bundle/nsis/ALDY_*_x64-setup.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.8.1'
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            desktop/src-tauri/package-lock.json
+      - name: Version matches the tag
+        if: github.event_name == 'push' || inputs.tag != ''
+        run: |
+          version=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          test "v$version" = "$TAG" || { echo "tauri.conf.json is $version, tag is $TAG"; exit 1; }
+      # Paths stay relative: Git Bash tar on Windows reads a drive letter (D:\...) as a remote host.
+      - name: Fetch the approved datasets and check them against the committed receipts
+        run: |
+          echo "$DATASETS" | while IFS='=' read -r name receipt; do
+            [ -n "$name" ] || continue
+            mkdir -p "release-datasets/$name"
+            gh release download "dataset-$name" --pattern "$name.tar.gz" --dir release-datasets
+            tar -xzf "release-datasets/$name.tar.gz" -C "release-datasets/$name"
+            # The committed bytes: a Windows checkout rewrites the working copy with CRLF (core.autocrlf).
+            git show "HEAD:$receipt" | cmp - "release-datasets/$name/receipt.json"
+            expected=$(node -p "require('./$receipt').output_sha256")
+            actual=$(node -e "process.stdout.write(require('crypto').createHash('sha256').update(require('fs').readFileSync(process.argv[1])).digest('hex'))" "release-datasets/$name/$name.sqlite3")
+            test "$expected" = "$actual" || { echo "::error::$name does not match $receipt"; exit 1; }
+          done
+      - name: Build
+        run: |
+          cargo build --release --manifest-path desktop/native-runner/Cargo.toml --locked
+          npm ci --prefix desktop --ignore-scripts
+          npm run build --prefix desktop
+          args=(); names=()
+          while IFS='=' read -r name receipt; do [ -n "$name" ] && args+=(--dataset "release-datasets/$name") && names+=("$name"); done <<< "$DATASETS"
+          node desktop/package-stage.mjs --output desktop/stage "${args[@]}"
+          for name in "${names[@]}"; do
+            node -e "const m=require('./desktop/stage/bundle-manifest.json');if(!m.files.some(f=>f.path==='datasets/$name/$name.sqlite3'))throw Error('$name not bundled')"
+          done
+          # What a new user sees first: the bundled catalog and company lists attach and the dashboard answers in time.
+          node desktop/release-smoke.mjs desktop/stage/datasets
+          npm ci --prefix desktop/src-tauri
+          npm run ${{ matrix.package }} --prefix desktop/src-tauri
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.os }}
+          path: ${{ matrix.bundle }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Draft release with both installers
+        run: |
+          ls -l assets
+          gh release create "$TAG" assets/ALDY_*_aarch64.dmg assets/ALDY_*_x64-setup.exe \
+            --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "ALDY $TAG" --generate-notes

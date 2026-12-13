@@ -1,0 +1,71 @@
+/* Motion and interaction layer for the learning screens. Loaded last; short ease-out transitions,
+   entrance only when the route changes (not on data refresh), all off under prefers-reduced-motion. */
+@keyframes aldy-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes aldy-fade{from{opacity:0}to{opacity:1}}
+
+/* Route entrance: page sections rise in with a short stagger. */
+#app.route-enter>*{animation:aldy-rise var(--dur-slow) var(--ease-out) both}
+#app.route-enter>*:nth-child(2){animation-delay:40ms}#app.route-enter>*:nth-child(3){animation-delay:80ms}
+#app.route-enter>*:nth-child(4){animation-delay:120ms}#app.route-enter>*:nth-child(n+5){animation-delay:160ms}
+
+/* Controls: colour/shadow transitions, press feedback, visible focus. */
+button,.button,a,input,select,textarea,summary{transition:background-color var(--dur-fast) var(--ease-out),border-color var(--dur-fast) var(--ease-out),color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+button:not(:disabled):active,.button:not(:disabled):active{transform:scale(.97)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.segmented button,.segment{transition:background-color var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out),box-shadow var(--dur-base) var(--ease-out)}
+
+/* Cards lift slightly on hover when they are interactive. */
+.card:has(a,button):not(.plan-layout .card):hover,.analytics-card:hover{box-shadow:0 6px 18px rgb(17 24 39/.07)}
+.card,.analytics-card{transition:box-shadow var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-out),border-color var(--dur-base) var(--ease-out)}
+
+/* Calendar: day cells and events respond to pointer; selected day eases in. */
+.calendar-board .calendar-cell{transition:background-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out)}
+.calendar-board .calendar-cell:hover{background:color-mix(in srgb,var(--primary) 5%,var(--background))}
+.calendar-board .calendar-date{transition:background-color var(--dur-base) var(--ease-out),color var(--dur-base) var(--ease-out),transform var(--dur-base) var(--ease-spring)}
+.calendar-board .calendar-date:hover{transform:scale(1.1)}
+#app.calendar-view .calendar-cell.is-today .calendar-date{background:var(--tableau-orange)}
+.calendar-view .tb-button:not(.icon){display:inline-flex;align-items:center;gap:4px}
+.calendar-view .calendar-scroll-up,.calendar-view .calendar-scroll-down{width:24px;height:24px;min-height:24px;border-radius:6px}
+.calendar-view .calendar-summary.learning-evidence .calendar-range{font-size:11px}
+
+/* Explorer: the search submit is a visible primary action; zoom controls carry text labels. */
+.explorer-toolbar>.button[type=submit]{background:var(--primary)!important;border-color:var(--primary)!important;color:var(--primary-contrast)!important;padding:0 14px;min-height:32px;font-size:var(--text-meta)}
+.explorer-toolbar>.button[type=submit]:hover{background:var(--primary-hover)!important}
+.graph-zoom-controls{width:auto!important;border-radius:var(--radius-sm)!important}
+.graph-zoom-controls button{width:auto!important;justify-content:flex-start!important;gap:6px;padding:6px 10px!important;font-size:var(--text-meta);color:var(--text-primary)}
+.graph-zoom-controls button svg{width:16px;height:16px;flex:none}
+
+.concept-problem .problem-mark,.graph-concept circle{transition:transform var(--dur-base) var(--ease-spring),stroke-width var(--dur-fast) var(--ease-out)}
+.concept-problem:hover .problem-mark,.concept-problem:focus-visible .problem-mark{transform:scale(1.08)}
+.concept-problem[aria-pressed=true] circle{stroke-width:3}
+
+/* Small targets elsewhere. */
+.text-button{min-height:28px}
+.external-link{display:inline-flex;align-items:center;min-height:28px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}.calendar-board .calendar-date:hover,.concept-problem:hover .problem-mark{transform:none}}
+.calendar-view .calendar-scroll-hint{height:24px;gap:2px}
+.calendar-view .calendar-scroll-hint button{width:24px;height:24px;min-height:24px;border-radius:6px}
+.calendar-view .calendar-scroll-hint button:hover:not(:disabled){background:var(--surface-secondary)}
+.calendar-view .calendar-scroll-hint .ui-icon{width:13px;height:13px}
+.calendar-scroll-text{font-size:11px;color:var(--text-secondary);margin-right:2px}
+.calendar-view .calendar-record .meta{font-size:11px}
+.page-shell:has(.graph-canvas) .exploration-scope .text-button{min-height:28px}
+
+/* Baekjoon rows in the explorer: solved.ac tier name in its tier colour (text, not colour alone). */
+.boj-level{font-weight:600;color:var(--tier,var(--text-secondary))}
+.boj-level[data-tier=bronze]{--tier:#ad5600}.boj-level[data-tier=silver]{--tier:#435f7a}.boj-level[data-tier=gold]{--tier:#b97800}
+.boj-level[data-tier=platinum]{--tier:#148a68}.boj-level[data-tier=diamond]{--tier:#0077a8}.boj-level[data-tier=ruby]{--tier:#d1004f}
+:root[data-theme="dark"] .boj-level{filter:brightness(1.6)}
+.explorer-source-note{margin:4px 0 10px}
+
+/* Activity map: 12-month window; months outside the selected period stay readable, year change is marked. */
+#app.analytics-view .activity-map-cell[data-in-scope=false]{opacity:.5}
+.activity-map-months .activity-map-year{font-weight:700;color:var(--text-primary)}
+.activity-map-cell{transition:transform var(--dur-fast) var(--ease-out)}
+.activity-map-cell:hover{transform:scale(1.35);position:relative;z-index:1}
+#app.analytics-view .analysis-tabs{gap:8px}
+#app.analytics-view .analysis-tab{padding-inline:8px;transition:color var(--dur-fast) var(--ease-out),border-color var(--dur-base) var(--ease-out)}
+#app.analytics-view .analysis-tab:hover{color:var(--text-primary);border-bottom-color:var(--border-strong)}
+#app.analytics-view .activity-map-months{font-size:11px}
+#app.analytics-view .activity-map-legend .meta{font-size:11px}

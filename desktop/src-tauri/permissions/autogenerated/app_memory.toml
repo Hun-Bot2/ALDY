@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-app-memory"
+description = "Enables the app_memory command without any pre-configured scope."
+commands.allow = ["app_memory"]
+
+[[permission]]
+identifier = "deny-app-memory"
+description = "Denies the app_memory command without any pre-configured scope."
+commands.deny = ["app_memory"]

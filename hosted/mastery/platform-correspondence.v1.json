@@ -1,0 +1,199 @@
+{
+ "version": "platform-correspondence-v1",
+ "status": "owner_approved_2026-12-09",
+ "use": "Cold-start prior only (product R32): fills a platform with no official rating, no self-reported rating and no recorded solves. Always labelled source community_correspondence, wide sd, replaced by any real evidence. R33: also used per level to convert solved.ac problem levels (convertLevel), labelled converted.",
+ "provenance": "Owner's internet research (2026-12-09): a table combining past solved.ac user statistics with PS community colour comparisons, assembled from the sources below. It is an approximation; upper AtCoder ranges are estimates.",
+ "sources": [
+  {
+   "what": "solved.ac tier vs Codeforces rating, 624 users",
+   "note": "reported R² = 0.60 (blog cited by owner; URL not supplied)"
+  },
+  {
+   "what": "Codeforces – AtCoder rating converter",
+   "url": "https://codeforces.com/blog/entry/93069"
+  },
+  {
+   "what": "PS gallery: three-platform comparison (2024)",
+   "url": "https://gall.dcinside.com/mgallery/board/view/?id=ps&no=49143"
+  },
+  {
+   "what": "Reddit: map AtCoder rating to CF",
+   "url": "https://www.reddit.com/r/codeforces/comments/1km9oda/"
+  }
+ ],
+ "caveats": [
+  "contest experience shifts results a lot (a 2026 Korean blog: BOJ Diamond users without contest experience often perform around Expert on first CF contests)",
+  "tier boundaries in the owner's table overlap by one tier (e.g. Gold II, Gold I); level ranges here assign each tier to the lower row, an authored reading",
+  "community experience of experienced solvers, not statistical equating; per-level values are a linear reading inside each row; the three scales are built differently (solved.ac contributor votes, CF contest results, AtCoder model estimate)"
+ ],
+ "rows": [
+  {
+   "boj": "Bronze V – Gold III",
+   "level": [
+    1,
+    13
+   ],
+   "codeforces": {
+    "range": [
+     0,
+     1199
+    ],
+    "label": "Gray (owner's table)"
+   },
+   "atcoder": {
+    "range": [
+     0,
+     399
+    ],
+    "label": "Gray"
+   }
+  },
+  {
+   "boj": "Gold II – Gold I",
+   "level": [
+    14,
+    15
+   ],
+   "codeforces": {
+    "range": [
+     1200,
+     1399
+    ],
+    "label": "Pupil"
+   },
+   "atcoder": {
+    "range": [
+     400,
+     799
+    ],
+    "label": "Brown"
+   }
+  },
+  {
+   "boj": "Platinum V – Platinum IV",
+   "level": [
+    16,
+    17
+   ],
+   "codeforces": {
+    "range": [
+     1400,
+     1599
+    ],
+    "label": "Specialist"
+   },
+   "atcoder": {
+    "range": [
+     800,
+     1199
+    ],
+    "label": "Green"
+   }
+  },
+  {
+   "boj": "Platinum III – Platinum II",
+   "level": [
+    18,
+    19
+   ],
+   "codeforces": {
+    "range": [
+     1600,
+     1899
+    ],
+    "label": "Expert"
+   },
+   "atcoder": {
+    "range": [
+     1200,
+     1599
+    ],
+    "label": "Cyan"
+   }
+  },
+  {
+   "boj": "Platinum I – Diamond V",
+   "level": [
+    20,
+    21
+   ],
+   "codeforces": {
+    "range": [
+     1900,
+     2099
+    ],
+    "label": "Candidate Master"
+   },
+   "atcoder": {
+    "range": [
+     1600,
+     1999
+    ],
+    "label": "Blue"
+   }
+  },
+  {
+   "boj": "Diamond IV – Diamond III",
+   "level": [
+    22,
+    23
+   ],
+   "codeforces": {
+    "range": [
+     2100,
+     2399
+    ],
+    "label": "Master / IM"
+   },
+   "atcoder": {
+    "range": [
+     2000,
+     2399
+    ],
+    "label": "Yellow"
+   }
+  },
+  {
+   "boj": "Diamond II – Ruby III",
+   "level": [
+    24,
+    28
+   ],
+   "codeforces": {
+    "range": [
+     2400,
+     2999
+    ],
+    "label": "GM / IGM"
+   },
+   "atcoder": {
+    "range": [
+     2400,
+     3199
+    ],
+    "label": "Orange / Red"
+   }
+  },
+  {
+   "boj": "Ruby II – Master",
+   "level": [
+    29,
+    31
+   ],
+   "codeforces": {
+    "range": [
+     3000,
+     null
+    ],
+    "label": "Legendary GM"
+   },
+   "atcoder": {
+    "range": [
+     3200,
+     null
+    ],
+    "label": "Red"
+   }
+  }
+ ]
+}

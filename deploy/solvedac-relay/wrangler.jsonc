@@ -1,0 +1,12 @@
+{
+  // Deploy from a Cloudflare account separate from learning-lab (ADR 0011; separate free request quota).
+  // Secrets: `wrangler secret put SOLVED_AC_CLIENT_ID` and `wrangler secret put SOLVED_AC_CLIENT_SECRET`. Never commit them.
+  "name": "aldy-solvedac-relay",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "REDIRECT_URIS": "http://localhost:47823/oauth/solvedac/callback,http://localhost:47824/oauth/solvedac/callback,http://localhost:47825/oauth/solvedac/callback"
+  },
+  "observability": {"enabled": false}
+}

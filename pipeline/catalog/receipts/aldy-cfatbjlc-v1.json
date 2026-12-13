@@ -1,0 +1,69 @@
+{
+  "concept_map": "concept-map.v1.json",
+  "input_sha256": {
+    "aliases": "58979a9cf1d34d5f6d9bd6ca05433691890c3acac2f7883f8128394148273b63",
+    "atcoder_models": "2bdb4d6cdde49d76a40dceb8e02be5ad59f86717bf83b57374de625ffb890a58",
+    "catalog": "f6bb30b8f18aa8b6d8927b5e88bca70435ac485778c790b62e67a8444ced8b02",
+    "concepts": "cfcf8171546a89bedd3d9a4865a208f70011193082de50b8a6ba18dd7adb42e6",
+    "keys": "766cfabfb2d11952918c22edb50b447dd30d2dab5b432d57196ae3aaead89453",
+    "neighbors_any_idx": "e0e605960edfeab384c20463287dfc6bf278e22d7aa377e1b1fb769a7076b2fa",
+    "neighbors_any_score": "f3787383f61f4cee3c9d23ee8cd8b0b9adcfb9d40ce76053429ab7e47fe51c2b",
+    "neighbors_cross_idx": "abedc42499ca80170fe6cdec2062bff572e0fc3e4066e63ee7c6b5705c3cc906",
+    "neighbors_cross_score": "05c86548c25be504e4e90158f61586ebc38a8c1cc3af3050daad8a80916e9271",
+    "vector_meta": "e3a617222bc3962da6eca651512d766ec557c02ce72fa6f064474239bd748569"
+  },
+  "schema": "mastery-catalog-receipt.v1",
+  "statement_fields_read": false,
+  "version": "aldy-cfatbjlc-v1",
+  "parent_version": "catalog-v4",
+  "built_at": "2026-12-12T10:59:49+00:00",
+  "derived_from": {
+    "version": "catalog-v4",
+    "output_sha256": "27a4ca622de50bfa6b86eb7d789abcc856bf40dd8fd511001e91edba20cffde4",
+    "excluded_platforms": [
+      "leetcode"
+    ]
+  },
+  "sources": {
+    "leetcode": {
+      "url": "https://github.com/noworneverev/leetcode-api",
+      "license": "MIT",
+      "file": "data/leetcode_questions.json",
+      "sha256": "d60932a5f4191ff7ab8aae80ea234a9ae341d94f36fee3be094eb4051bb7fc38",
+      "fetched_on": "2026-12-12",
+      "fields": [
+        "id",
+        "title",
+        "slug",
+        "difficulty",
+        "paid",
+        "category",
+        "tags"
+      ]
+    }
+  },
+  "counts": {
+    "problems": 25388,
+    "by_platform": {
+      "atcoder": 9793,
+      "codeforces": 11457,
+      "leetcode": 4138
+    },
+    "contests": 8733,
+    "neighbors": 1153350,
+    "problem_concepts": 36634,
+    "eligible": 23687,
+    "leetcode_eligible_with_concept": 2954
+  },
+  "output": "aldy-cfatbjlc-v1.sqlite3",
+  "output_sha256": "7a79ed56c16541f3d8a51f9e03e7e8200b90eb579f0c8393b23609e2c15f2169",
+  "distribution": {
+    "desktop": "approved",
+    "approved_by": "owner",
+    "approved_on": "2026-12-12",
+    "basis": [
+      "docs/legal/distribution.md"
+    ],
+    "contains": "problem identifiers, titles, official links, platform difficulty, contest metadata, ALDY concept labels; no statements"
+  }
+}

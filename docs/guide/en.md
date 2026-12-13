@@ -1,0 +1,135 @@
+# ALDY user guide
+
+[한국어](ko.md) · [English](en.md) · [日本語](ja.md)
+
+ALDY is a local study app that uses your Git solution history to organize practice and review.
+The daily workflow is **solve on the problem website → record in Markdown → save and commit**.
+
+The current app is a development preview focused on Apple Silicon Macs. The installer is not yet cleared for general public distribution.
+
+## 1. Set up your solution repository
+
+1. Place a trusted `ALDY.app` in your Applications folder and open it.
+2. On first launch, start fresh or explicitly copy an existing learner database. Keep the original separately.
+3. Open **Code Workspace** (`코드 워크스페이스`) and connect a Git solution repository.
+
+| What you have | Choose |
+| --- | --- |
+| An existing local Git folder | Connect an existing repository (`기존 저장소 연결`) |
+| No solution repository yet | Create a new repository (`새 저장소 만들기`) |
+| A repository on GitHub | Clone from GitHub (`GitHub에서 복제`) |
+
+Open Settings with the gear icon at the bottom left. Its path field shows the selected repository.
+GitHub sign-in is optional; an existing local repository is enough to begin.
+
+## 2. Choose language and appearance
+
+Use the translation icon in the upper-right toolbar to choose 한국어, English or 日本語. The preference is saved locally.
+The sun, monitor and moon select light, system and dark appearance.
+
+Localization currently covers selected shell labels, including the today-file action and some editor/account buttons.
+Many settings descriptions, account status messages and embedded learning pages still use Korean. Korean labels are included below where needed.
+
+## 3. Add a problem by URL
+
+1. Copy a **problem page URL** from LeetCode, Codeforces or AtCoder.
+2. Select **Add Problem** (`문제 추가`) or press `⌘P`.
+3. Paste the URL and confirm **Add to today’s Markdown** (`오늘 Markdown에 추가`).
+
+Supported examples:
+
+```text
+https://leetcode.com/problems/two-sum/
+https://codeforces.com/problemset/problem/4/A
+https://atcoder.jp/contests/abc100/tasks/abc100_a
+```
+
+ALDY identifies the platform and problem ID locally. It adds a link row and an empty Python code block to the daily file,
+typically `<platform>/YY-MM-DD.md`. Daily dates use Korea Standard Time. The heading defaults to the URL’s problem ID.
+
+**Adding a problem does not import your LeetCode code or submission result.** Solve on the platform and paste the code you want to keep into the block.
+For another language, edit the code-fence language yourself.
+
+**Open Today Markdown** opens today’s file or creates it if absent. Hover or focus the adjacent `(i)` for an explanation.
+The file-list toggle only collapses or expands the left file panel.
+
+## 4. Record your result and save
+
+```md
+# 2026-11-11
+
+| Problem | Result | Time | Review | Memo |
+| --- | --- | --- | --- | --- |
+| https://leetcode.com/problems/two-sum/ | 1 | 12m | 0 | Solved with a hash map |
+```
+
+| Column | What to enter |
+| --- | --- |
+| Problem | Problem URL |
+| Result | `1` for solved, `0` for unsolved; leave blank while undecided |
+| Time | Your reported duration, such as `12m`; blank if unknown |
+| Review | `1` if you solved it with AI or web-search help, `0` if on your own (official references only count as `0`) |
+| Memo | Approach, observations or what to revisit |
+
+Korean headers `문제 | 결과 | 시간 | 복습 | 메모` are also supported. A blank result does not become a completed attempt.
+ALDY does not infer your solving time from submission timestamps. See the [record format reference](../architecture.md#input-format) for legacy formats.
+
+Select **Save** or press `⌘S`. Restoring an editor draft is different from saving the file or committing it to Git.
+
+## 5. Commit to update learning history
+
+1. Open the **Git** panel and check the included paths and commit message.
+2. Preview the changes and inspect your result, time and notes.
+3. Commit the selected files.
+4. Check the dashboard, calendar or solution history for the imported record.
+
+Ingestion needs an active catalog. Unrecognized problem identities or ambiguous results may be skipped.
+Editing an already-imported date’s result does not automatically overwrite its stored outcome.
+
+**Save, Commit and Push are separate actions.** Push to GitHub only when you choose to do so.
+Remote synchronization is a separate opt-in setting. Back up before attempting history repair or destructive Git operations.
+
+## 6. Use the learning screens
+
+| Screen | Purpose |
+| --- | --- |
+| Dashboard (`대시보드`) | Today’s plan and pending reviews |
+| Calendar (`학습 캘린더`) | Records and scheduled items by date |
+| Problem Explorer (`문제 탐색`) | Search catalog problems and your records |
+| Analytics (`학습 분석`) | Recorded attempts, solves, time and topic distributions |
+| Contests (`프로그래밍 대회`) | Schedules and participation records |
+| Company Preparation (`기업별 준비`) | Compare your history with installed company lists |
+
+A learning catalog contains problem metadata such as titles, links, difficulty and concepts. It is separate from your code and study history.
+Without a catalog, recommendations and ingestion may be unavailable; you can still write Markdown.
+Company lists do not guarantee interview questions. Catalog and company-data redistribution rights require separate review.
+
+## 7. Sign in and recover account access
+
+Open the rightmost account control, select Login, and enter the displayed code on GitHub’s authorization page.
+After account verification, ALDY displays your profile image or initials and username. Logout removes the app’s saved credential; it does not delete local solution files.
+
+| Message or state | Next action |
+| --- | --- |
+| `GitHub 로그인이 필요합니다.` — signed out | Sign in if needed; local work can continue without it |
+| `저장된 GitHub 로그인 정보를 확인할 수 없습니다.` — saved credential unavailable | Choose Retry (`다시 확인`) and approve system access if requested |
+| Account metadata could not be loaded | Check your connection and retry |
+| Authorization denied or expired | Approve on GitHub or start sign-in again |
+
+A credential-read failure alone does not prove that you are signed out or that the token expired.
+Startup restoration suppresses OS approval dialogs; an explicit retry may request approval.
+Never share Keychain passwords or tokens. Report repeated errors with their timing and wording rather than deleting Keychain entries blindly.
+Developer Client ID input is a fallback for builds without a configured login app; normal users do not need to enter it.
+
+## 8. Import submissions and back up
+
+In Settings, submission import (`플랫폼 제출 가져오기`) uses a Codeforces handle or AtCoder ID to fetch **results**.
+It does not fetch solution code or LeetCode submissions. Large additions may require confirmation; files with unsaved drafts may be skipped.
+Inspect the generated rows, then commit them yourself.
+
+Open **Goals · Timer · Backup** (`목표 · 타이머 · 백업 열기`) and **Backup · Restore** (`백업 · 복원`) to export learner data.
+Back up your Git solution repository separately. Do not assume the learner export includes credentials or every code file.
+Before upgrading, close the app and keep both a learner backup and a copy of the repository.
+
+Core study records and learning calculations are local. Optional GitHub sign-in, cloning, Push, submission imports,
+contest synchronization and explicitly configured external explanation services may use the network.

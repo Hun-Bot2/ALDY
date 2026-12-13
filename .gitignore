@@ -1,0 +1,83 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Configuration and Secrets
+.env
+
+# IDE Settings
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+
+# Data files (large datasets)
+*.jsonl
+
+# FAISS indexes (binary)
+indexes/
+*.zip
+*.faiss
+*.pkl
+*.tar.*
+
+# Temporary files
+temp.md
+p.ipynb
+
+# Reports
+Evaluation_100/docs/
+# local-only notes (docs/ itself is tracked)
+docs/audits/
+docs/leetcode_update.md
+docs/embedding_visualization.md
+
+
+# Private adaptive learner state and exports
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.sqlite-*
+private-learning/
+
+# Hosted tooling caches; source and lockfile remain reviewable
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+hosted/dist/
+
+# Desktop prototype generated bundles and packages
+desktop/ui/editor-bundle.js
+desktop/dist/
+desktop/target/
+desktop/stage/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
+# Shared design assets copied into the native startup webview by build.rs
+desktop/src-tauri/placeholder/fonts/
+desktop/src-tauri/placeholder/design-system.css
+desktop/src-tauri/placeholder/loading-bot.mjs
+
+# Local Claude Code preview configs (machine-specific scratch paths)
+.claude/launch.json
+
+# Local UI review screenshots and before/after receipts
+desktop/ui-review/
+
+# Builder-provided GitHub OAuth client ID (desktop/README.md); CI passes ALDY_GITHUB_CLIENT_ID instead.
+desktop/src-tauri/github-client-id.txt
+release-datasets/
+
+# Local course material (CS234 / CS188), not redistributed
+RL/

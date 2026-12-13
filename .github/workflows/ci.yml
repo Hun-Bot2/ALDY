@@ -1,0 +1,139 @@
+name: CI
+# Every pull request and every push to main runs both jobs; main is protected on them.
+# A change that touches documentation only skips the code steps: the jobs still report (a skipped job counts as passed
+# for required checks), and static still checks that documentation links point at tracked files.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  changes:
+    # code=false when every changed file is documentation. Not documentation on purpose: branding/ (tests and the app read it),
+    # templates/ (the app's daily-log template), LICENSE files (packaged). Manual runs always test everything.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then base="$PR_BASE"; elif [ "$EVENT" = push ]; then base="$PUSH_BEFORE"; fi
+          if [ -z "$base" ] || [ "$base" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; echo "No usable base: test everything."; exit 0
+          fi
+          git diff --name-only "$base" HEAD > changed.txt
+          docs='^(docs/|research/.*\.md$|\.github/ISSUE_TEMPLATE/|\.github/pull_request_template\.md$|(.*/)?README[^/]*\.md$|CONTRIBUTING\.md$|CODE_OF_CONDUCT\.md$|SECURITY\.md$)'
+          if [ -s changed.txt ] && ! grep -qvE "$docs" changed.txt; then code=false; else code=true; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code=$code"; cat changed.txt
+
+  static:
+    # Fast checks that need no macOS runner: types, generated files, repository rules, line-length ratchet.
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.8.1'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Desktop dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: npm ci --prefix desktop --ignore-scripts
+      - name: Typecheck
+        if: needs.changes.outputs.code == 'true'
+        run: npm run typecheck --prefix desktop
+      - name: Generated bundles match their sources
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          npm run build --prefix desktop
+          git diff --exit-code --stat -- hosted/public || { echo "::error::Run 'npm run build --prefix desktop' and commit hosted/public"; exit 1; }
+      - name: Repository rules (doc references, engine boundaries, import cycles)
+        run: node --test ci/*.test.mjs
+      - name: No new long lines
+        if: github.event_name == 'pull_request' && needs.changes.outputs.code == 'true'
+        run: node ci/long-lines.mjs ${{ github.event.pull_request.base.sha }}
+
+  regression:
+    # Windows CI is deferred; keep Windows build/test support in the codebase.
+    # Pull requests compile and test the native code; the unsigned Tauri package is built on main and on manual runs.
+    # Skipped (reported as passed) when only documentation changed.
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.8.1'
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            desktop/src-tauri/package-lock.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            desktop/native-runner -> target
+            desktop/src-tauri -> target
+          # Only main and manual runs write the cache, so pull requests share one copy instead of filling the quota.
+          save-if: ${{ github.event_name != 'pull_request' }}
+      - name: Record actual platform
+        run: |
+          node -p "process.platform + ' ' + process.arch"
+          rustc -vV
+      - name: Engine regression (authored fixtures)
+        run: node --test hosted/test/*.test.mjs
+      - name: Pipeline (company lists, curriculum)
+        run: python -m unittest discover -s pipeline/company -t . -v && python -m unittest discover -s pipeline/curriculum -t . -v
+      - name: Native runner tests and release helper
+        run: |
+          cargo test --manifest-path desktop/native-runner/Cargo.toml --locked
+          cargo build --release --manifest-path desktop/native-runner/Cargo.toml --locked
+      - name: Desktop dependencies and UI bundle
+        run: |
+          npm ci --prefix desktop --ignore-scripts
+          npm run build --prefix desktop
+      - name: Desktop backend and integration fixtures
+        run: node --test desktop/test/*.test.mjs
+      - name: End-to-end smoke (headless Chrome, fake solved.ac, temp Git repo)
+        run: node desktop/boj-capture-smoke.mjs
+      - name: Stage unsigned DA-0 prototype without private datasets
+        run: node desktop/package-stage.mjs --output desktop/stage
+      - name: Native shell unit tests
+        run: cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked
+      - name: Unsigned Tauri package
+        if: github.event_name != 'pull_request'
+        run: |
+          npm ci --prefix desktop/src-tauri
+          npm run package --prefix desktop/src-tauri
+          codesign --verify --deep --strict --verbose=1 desktop/src-tauri/target/release/bundle/macos/ALDY.app
+      - name: Archive fixture-only unsigned stage
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-prototype-macos-15
+          path: desktop/stage/
+          retention-days: 7

@@ -1,0 +1,33 @@
+{
+  "build_time_policy": "database timestamp uses upstream commit time; executed_at is actual build time",
+  "builder_version": "2",
+  "built_at": "2026-10-20T21:30:33-04:00",
+  "catalog_sha256": "7a79ed56c16541f3d8a51f9e03e7e8200b90eb579f0c8393b23609e2c15f2169",
+  "catalog_version": "aldy-cfatbjlc-v1",
+  "commit": "2b71796266751b4736a7ef180efb6847879166ee",
+  "commit_date": "2026-10-20T21:30:33-04:00",
+  "executed_at": "2026-12-12T12:43:55.663931+00:00",
+  "output_sha256": "887201e41ca487889ca0188c9ccedeeb6dc7143d0250d210cf53fe2f9a5b3562",
+  "report": {
+    "companies": 470,
+    "difficulty_disagreements": 1,
+    "duplicate_rows": 0,
+    "empty_files": 1227,
+    "files": 2350,
+    "malformed_rows": 0,
+    "matched": 3396,
+    "slugs": 3396,
+    "unmatched": 0
+  },
+  "upstream_url": "https://github.com/liquidslr/leetcode-company-wise-problems",
+  "version": "aldy-company-lc-v1",
+  "distribution": {
+    "desktop": "approved",
+    "approved_by": "owner",
+    "approved_on": "2026-12-12",
+    "basis": [
+      "docs/legal/distribution.md"
+    ],
+    "contains": "company names, LeetCode problem keys per company and time window, rank and frequency as published upstream; no statements"
+  }
+}

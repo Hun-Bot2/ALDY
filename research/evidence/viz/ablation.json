@@ -1,0 +1,406 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "ablation",
+ "title": "입력 표현, 모델, 개념 제안 규칙의 비교",
+ "status": "development_result",
+ "product_applied": "앱의 개념 제안은 키워드 규칙만 쓴다(모델 없음). 아래의 임베딩 비교는 연구 결과이며 앱에 들어 있지 않다",
+ "input_representation_problem_identity": {
+  "desc": "풀이 입력 → 문제 본문 검색 (Qwen3-Embedding-0.6B). 266개 글, 76명",
+  "rows": [
+   {
+    "platform": "codeforces",
+    "input": "code",
+    "n": 52,
+    "MRR": 0.145,
+    "R@10": 0.288,
+    "MRR_ci95": [
+     0.073,
+     0.221
+    ]
+   },
+   {
+    "platform": "codeforces",
+    "input": "analysis",
+    "n": 52,
+    "MRR": 0.375,
+    "R@10": 0.558,
+    "MRR_ci95": [
+     0.237,
+     0.49
+    ]
+   },
+   {
+    "platform": "codeforces",
+    "input": "analysis+code",
+    "n": 52,
+    "MRR": 0.286,
+    "R@10": 0.538,
+    "MRR_ci95": [
+     0.194,
+     0.389
+    ]
+   },
+   {
+    "platform": "atcoder",
+    "input": "code",
+    "n": 71,
+    "MRR": 0.316,
+    "R@10": 0.507,
+    "MRR_ci95": [
+     0.215,
+     0.454
+    ]
+   },
+   {
+    "platform": "atcoder",
+    "input": "analysis",
+    "n": 71,
+    "MRR": 0.695,
+    "R@10": 0.803,
+    "MRR_ci95": [
+     0.519,
+     0.817
+    ]
+   },
+   {
+    "platform": "atcoder",
+    "input": "analysis+code",
+    "n": 71,
+    "MRR": 0.623,
+    "R@10": 0.845,
+    "MRR_ci95": [
+     0.535,
+     0.708
+    ]
+   }
+  ]
+ },
+ "input_representation_concepts": {
+  "desc": "풀이 입력 → 공식 태그 개념 (186개 글)",
+  "rows": [
+   {
+    "method": "prior",
+    "n": 186,
+    "P@1": 0.247,
+    "R@3": 0.403,
+    "R@3_ci95": [
+     0.322,
+     0.477
+    ]
+   },
+   {
+    "method": "keyword(analysis)",
+    "n": 186,
+    "P@1": 0.559,
+    "R@3": 0.465,
+    "R@3_ci95": [
+     0.375,
+     0.558
+    ]
+   },
+   {
+    "method": "keyword(analysis+code)",
+    "n": 186,
+    "P@1": 0.575,
+    "R@3": 0.503,
+    "R@3_ci95": [
+     0.417,
+     0.595
+    ]
+   },
+   {
+    "method": "knn(code)",
+    "n": 186,
+    "P@1": 0.468,
+    "R@3": 0.495,
+    "R@3_ci95": [
+     0.421,
+     0.564
+    ]
+   },
+   {
+    "method": "knn(analysis)",
+    "n": 186,
+    "P@1": 0.565,
+    "R@3": 0.529,
+    "R@3_ci95": [
+     0.461,
+     0.593
+    ]
+   },
+   {
+    "method": "knn(analysis+code)",
+    "n": 186,
+    "P@1": 0.478,
+    "R@3": 0.517,
+    "R@3_ci95": [
+     0.447,
+     0.587
+    ]
+   },
+   {
+    "method": "hybrid(keyword+knn code)",
+    "n": 186,
+    "P@1": 0.64,
+    "R@3": 0.659,
+    "R@3_ci95": [
+     0.586,
+     0.724
+    ]
+   },
+   {
+    "method": "hybrid(keyword+knn analysis)",
+    "n": 186,
+    "P@1": 0.688,
+    "R@3": 0.685,
+    "R@3_ci95": [
+     0.611,
+     0.751
+    ]
+   },
+   {
+    "method": "hybrid(keyword+knn analysis+code)",
+    "n": 186,
+    "P@1": 0.661,
+    "R@3": 0.702,
+    "R@3_ci95": [
+     0.635,
+     0.761
+    ]
+   }
+  ]
+ },
+ "encoder_models": {
+  "desc": "인코더 7개, 추론만. T1 일본어→영어 본문(수식 가림), T2 코드→문제, T3 본문→태그. 기준 EmbeddingGemma, 부트스트랩 2,000회 + Holm",
+  "metrics_available": [
+   "T1_masked_rank:R@1",
+   "T2_NATIVE_main_rank:R@10",
+   "T3_statement_p1:P@1"
+  ],
+  "rows": {
+   "minilm-l6 (baseline, EN only)": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.025,
+     "ci95": [
+      0.021,
+      0.029
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.013,
+     "ci95": [
+      0.009,
+      0.019
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.503,
+     "ci95": [
+      0.492,
+      0.513
+     ]
+    }
+   },
+   "multilingual-e5-small": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.456,
+     "ci95": [
+      0.444,
+      0.468
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.009,
+     "ci95": [
+      0.005,
+      0.013
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.515,
+     "ci95": [
+      0.505,
+      0.525
+     ]
+    }
+   },
+   "multilingual-e5-base": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.664,
+     "ci95": [
+      0.652,
+      0.676
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.023,
+     "ci95": [
+      0.017,
+      0.029
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.526,
+     "ci95": [
+      0.516,
+      0.535
+     ]
+    }
+   },
+   "gte-multilingual-base": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.745,
+     "ci95": [
+      0.733,
+      0.756
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.017,
+     "ci95": [
+      0.012,
+      0.022
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.522,
+     "ci95": [
+      0.512,
+      0.531
+     ]
+    }
+   },
+   "bge-m3 (dense)": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.835,
+     "ci95": [
+      0.825,
+      0.844
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.015,
+     "ci95": [
+      0.009,
+      0.02
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.505,
+     "ci95": [
+      0.496,
+      0.515
+     ]
+    }
+   },
+   "Qwen3-Embedding-0.6B": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.748,
+     "ci95": [
+      0.736,
+      0.758
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.26,
+     "ci95": [
+      0.241,
+      0.278
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.609,
+     "ci95": [
+      0.599,
+      0.618
+     ]
+    }
+   },
+   "EmbeddingGemma-300m": {
+    "T1_masked_rank:R@1": {
+     "mean": 0.936,
+     "ci95": [
+      0.93,
+      0.942
+     ]
+    },
+    "T2_NATIVE_main_rank:R@10": {
+     "mean": 0.149,
+     "ci95": [
+      0.135,
+      0.165
+     ]
+    },
+    "T3_statement_p1:P@1": {
+     "mean": 0.587,
+     "ci95": [
+      0.577,
+      0.596
+     ]
+    }
+   }
+  },
+  "decision": "Qwen3-Embedding-0.6B (Apache-2.0), 2026-12-11 소유자 결정"
+ },
+ "concept_suggester_rules": {
+  "desc": "개발 집합 186개 글, 작성자 5겹 교차검증으로 고른 설정 (탐색적)",
+  "rows": [
+   {
+    "suggester": "B0 기존 하이브리드",
+    "A": 0.854,
+    "B": 0.966,
+    "P1": 0.552,
+    "cov": 0.795
+   },
+   {
+    "suggester": "T1 조정 (CV 추정)",
+    "A": 0.896,
+    "B": 0.966,
+    "P1": 0.584,
+    "cov": 0.85
+   }
+  ],
+  "T1_minus_B0_ci95": {
+   "A": [
+    0.01,
+    0.083
+   ],
+   "B": [
+    0.0,
+    0.0
+   ],
+   "P1": [
+    -0.015,
+    0.081
+   ],
+   "cov": [
+    0.027,
+    0.081
+   ]
+  },
+  "recorded_only": {
+   "F1 = T1 + 메모에 개념어가 없을 때 코드 키워드": {
+    "A": 0.927,
+    "B": 0.983,
+    "P1": 0.617,
+    "cov": 0.872
+   },
+   "F2 = T1 + 코드 키워드 항상(절반 가중)": {
+    "A": 0.938,
+    "B": 0.983,
+    "P1": 0.604,
+    "cov": 0.875
+   },
+   "note": "F1, F2는 README 표의 값이다. JSON 출력이 저장되지 않았고 이번에 재실행하지 않았다"
+  }
+ },
+ "sources": {
+  "input_representation": "$ALDY_PL/korean-solutions-v1/results-h18.json (research/korean_solutions/run_h18.py)",
+  "suggester": "$ALDY_PL/korean-solutions-v1/results-h18-opt.json (opt_concepts.py), README 'Accuracy (all 186 posts)'",
+  "encoders": "$ALDY_PL/encoder-compare-v2/analysis.json (research/encoder_choice)"
+ },
+ "caveats": [
+  "모두 개발 집합 결과이며 설정을 이 집합에서 골랐다",
+  "블로그 글은 문제를 다시 설명하는 경우가 많아 문제 식별(T-A)이 쉬워진다"
+ ]
+}

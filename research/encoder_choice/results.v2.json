@@ -1,0 +1,1307 @@
+{
+ "schema": "encoder-compare-summary.v2",
+ "run_on": "2026-12-11",
+ "hardware": {
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "cpu_threads": 31,
+  "host": "Runpod RTX 3090 pod (shared vCPU)"
+ },
+ "data": {
+  "T1_pairs": 6004,
+  "T2_queries": 2000,
+  "corpus_rows_after_merge": 9936,
+  "merged_duplicate_rows": 45,
+  "T3_items_with_tags": 9599,
+  "T2_query_sha256": "6de94736a7896c68417be80d43bafd1213dfc41baed63358943b1264b04b11ac",
+  "atcoder_sha256": "e11b204dd1b065030b01262f01233d31b4a0db3aa17e16d11192c14efdad065b",
+  "seed": 20261211
+ },
+ "statistics": {
+  "reference": "EmbeddingGemma-300m",
+  "bootstrap": 2000,
+  "paired": true,
+  "correction": "Holm per metric row"
+ },
+ "models": {
+  "Qwen3-Embedding-0.6B": {
+   "dir": "qwen3-emb-06b-97b0c614",
+   "licence": "Apache-2.0",
+   "params": 595776512,
+   "dim": 1024,
+   "native_max_tokens": 2048,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.036,
+    "code_clean_L512": 0.361,
+    "code_raw_L512": 0.5,
+    "cf_doc_NATIVE": 0.0,
+    "code_clean_NATIVE": 0.028
+   }
+  },
+  "minilm-l6 (baseline, EN only)": {
+   "dir": "minilm-1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+   "licence": "Apache-2.0",
+   "params": 22713216,
+   "dim": 384,
+   "native_max_tokens": 256,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.509,
+    "code_clean_L512": 0.764,
+    "code_raw_L512": 0.854,
+    "cf_doc_NATIVE": 0.509,
+    "code_clean_NATIVE": 0.764
+   }
+  },
+  "EmbeddingGemma-300m": {
+   "dir": "embeddinggemma-300m-57c266a7",
+   "licence": "Gemma Terms of Use",
+   "params": 307581696,
+   "dim": 768,
+   "native_max_tokens": 2048,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.045,
+    "code_clean_L512": 0.465,
+    "code_raw_L512": 0.609,
+    "cf_doc_NATIVE": 0.0,
+    "code_clean_NATIVE": 0.037
+   }
+  },
+  "bge-m3 (dense)": {
+   "dir": "bge-m3-5617a9f6",
+   "licence": "MIT",
+   "params": 567754752,
+   "dim": 1024,
+   "native_max_tokens": 2048,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.076,
+    "code_clean_L512": 0.414,
+    "code_raw_L512": 0.581,
+    "cf_doc_NATIVE": 0.0,
+    "code_clean_NATIVE": 0.035
+   }
+  },
+  "gte-multilingual-base": {
+   "dir": "gte-mb-6dde5e2e",
+   "licence": "Apache-2.0",
+   "params": 305368320,
+   "dim": 768,
+   "native_max_tokens": 2048,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.076,
+    "code_clean_L512": 0.414,
+    "code_raw_L512": 0.581,
+    "cf_doc_NATIVE": 0.0,
+    "code_clean_NATIVE": 0.035
+   }
+  },
+  "multilingual-e5-base": {
+   "dir": "me5-base-d1287505",
+   "licence": "MIT",
+   "params": 278043648,
+   "dim": 768,
+   "native_max_tokens": 512,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.077,
+    "code_clean_L512": 0.42,
+    "code_raw_L512": 0.585,
+    "cf_doc_NATIVE": 0.077,
+    "code_clean_NATIVE": 0.42
+   }
+  },
+  "multilingual-e5-small": {
+   "dir": "e5-small-614241f6",
+   "licence": "MIT",
+   "params": 117653760,
+   "dim": 384,
+   "native_max_tokens": 512,
+   "dtype": "fp32",
+   "truncation": {
+    "cf_doc_L512": 0.077,
+    "code_clean_L512": 0.42,
+    "code_raw_L512": 0.585,
+    "cf_doc_NATIVE": 0.077,
+    "code_clean_NATIVE": 0.42
+   }
+  }
+ },
+ "quality": {
+  "T1_raw_rank:R@1": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0989,
+    "ci95": [
+     0.0911,
+     0.1066
+    ],
+    "diff_vs_ref": -0.8981,
+    "diff_ci95": [
+     -0.9059,
+     -0.8902
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.7728,
+    "ci95": [
+     0.7623,
+     0.7836
+    ],
+    "diff_vs_ref": -0.2242,
+    "diff_ci95": [
+     -0.2345,
+     -0.2134
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.8599,
+    "ci95": [
+     0.8513,
+     0.8688
+    ],
+    "diff_vs_ref": -0.1371,
+    "diff_ci95": [
+     -0.1459,
+     -0.1281
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.9337,
+    "ci95": [
+     0.9274,
+     0.9397
+    ],
+    "diff_vs_ref": -0.0633,
+    "diff_ci95": [
+     -0.0696,
+     -0.0575
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.9808,
+    "ci95": [
+     0.9773,
+     0.9842
+    ],
+    "diff_vs_ref": -0.0162,
+    "diff_ci95": [
+     -0.0198,
+     -0.0127
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.9762,
+    "ci95": [
+     0.9724,
+     0.98
+    ],
+    "diff_vs_ref": -0.0208,
+    "diff_ci95": [
+     -0.0248,
+     -0.017
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.997,
+    "ci95": [
+     0.9955,
+     0.9983
+    ]
+   }
+  },
+  "T1_masked_rank:R@1": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0253,
+    "ci95": [
+     0.0215,
+     0.0295
+    ],
+    "diff_vs_ref": -0.9102,
+    "diff_ci95": [
+     -0.9176,
+     -0.9031
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.4555,
+    "ci95": [
+     0.4437,
+     0.4682
+    ],
+    "diff_vs_ref": -0.48,
+    "diff_ci95": [
+     -0.4927,
+     -0.4677
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.6642,
+    "ci95": [
+     0.6521,
+     0.6759
+    ],
+    "diff_vs_ref": -0.2713,
+    "diff_ci95": [
+     -0.283,
+     -0.2602
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.7447,
+    "ci95": [
+     0.7333,
+     0.756
+    ],
+    "diff_vs_ref": -0.1909,
+    "diff_ci95": [
+     -0.2019,
+     -0.1802
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.8348,
+    "ci95": [
+     0.8254,
+     0.8441
+    ],
+    "diff_vs_ref": -0.1008,
+    "diff_ci95": [
+     -0.1098,
+     -0.0918
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.7475,
+    "ci95": [
+     0.736,
+     0.7583
+    ],
+    "diff_vs_ref": -0.188,
+    "diff_ci95": [
+     -0.2,
+     -0.1765
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.9355,
+    "ci95": [
+     0.9295,
+     0.9417
+    ]
+   }
+  },
+  "T1_masked_rank:MRR": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.044,
+    "ci95": [
+     0.04,
+     0.0483
+    ],
+    "diff_vs_ref": -0.9107,
+    "diff_ci95": [
+     -0.9165,
+     -0.9047
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.5384,
+    "ci95": [
+     0.5273,
+     0.5498
+    ],
+    "diff_vs_ref": -0.4164,
+    "diff_ci95": [
+     -0.4271,
+     -0.4054
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.7375,
+    "ci95": [
+     0.7281,
+     0.747
+    ],
+    "diff_vs_ref": -0.2172,
+    "diff_ci95": [
+     -0.2261,
+     -0.2077
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.7999,
+    "ci95": [
+     0.7911,
+     0.8088
+    ],
+    "diff_vs_ref": -0.1548,
+    "diff_ci95": [
+     -0.1633,
+     -0.1463
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.8755,
+    "ci95": [
+     0.8687,
+     0.883
+    ],
+    "diff_vs_ref": -0.0792,
+    "diff_ci95": [
+     -0.0857,
+     -0.0725
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.81,
+    "ci95": [
+     0.8015,
+     0.819
+    ],
+    "diff_vs_ref": -0.1447,
+    "diff_ci95": [
+     -0.1533,
+     -0.1361
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.9547,
+    "ci95": [
+     0.9501,
+     0.9591
+    ]
+   }
+  },
+  "T2_L512_rawcode_rank:R@10": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0155,
+    "ci95": [
+     0.0105,
+     0.021
+    ],
+    "diff_vs_ref": -0.0985,
+    "diff_ci95": [
+     -0.112,
+     -0.0855
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.007,
+    "ci95": [
+     0.0035,
+     0.011
+    ],
+    "diff_vs_ref": -0.107,
+    "diff_ci95": [
+     -0.1205,
+     -0.0935
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.019,
+    "ci95": [
+     0.013,
+     0.025
+    ],
+    "diff_vs_ref": -0.095,
+    "diff_ci95": [
+     -0.1095,
+     -0.0815
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.017,
+    "ci95": [
+     0.0115,
+     0.0225
+    ],
+    "diff_vs_ref": -0.097,
+    "diff_ci95": [
+     -0.1105,
+     -0.0835
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.016,
+    "ci95": [
+     0.011,
+     0.0215
+    ],
+    "diff_vs_ref": -0.098,
+    "diff_ci95": [
+     -0.1115,
+     -0.085
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.1835,
+    "ci95": [
+     0.1665,
+     0.201
+    ],
+    "diff_vs_ref": 0.0695,
+    "diff_ci95": [
+     0.052,
+     0.0875
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.114,
+    "ci95": [
+     0.1005,
+     0.1285
+    ]
+   }
+  },
+  "T2_L512_main_rank:R@10": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0135,
+    "ci95": [
+     0.0085,
+     0.0185
+    ],
+    "diff_vs_ref": -0.121,
+    "diff_ci95": [
+     -0.1355,
+     -0.107
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.0085,
+    "ci95": [
+     0.0045,
+     0.0125
+    ],
+    "diff_vs_ref": -0.126,
+    "diff_ci95": [
+     -0.1405,
+     -0.112
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.023,
+    "ci95": [
+     0.017,
+     0.0295
+    ],
+    "diff_vs_ref": -0.1115,
+    "diff_ci95": [
+     -0.126,
+     -0.097
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.016,
+    "ci95": [
+     0.011,
+     0.022
+    ],
+    "diff_vs_ref": -0.1185,
+    "diff_ci95": [
+     -0.133,
+     -0.1045
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.012,
+    "ci95": [
+     0.0075,
+     0.017
+    ],
+    "diff_vs_ref": -0.1225,
+    "diff_ci95": [
+     -0.137,
+     -0.108
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.217,
+    "ci95": [
+     0.199,
+     0.2355
+    ],
+    "diff_vs_ref": 0.0825,
+    "diff_ci95": [
+     0.065,
+     0.1015
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.1345,
+    "ci95": [
+     0.12,
+     0.149
+    ]
+   }
+  },
+  "T2_NATIVE_main_rank:R@1": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0035,
+    "ci95": [
+     0.0015,
+     0.006
+    ],
+    "diff_vs_ref": -0.044,
+    "diff_ci95": [
+     -0.0535,
+     -0.035
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.0015,
+    "ci95": [
+     0.0,
+     0.0035
+    ],
+    "diff_vs_ref": -0.046,
+    "diff_ci95": [
+     -0.056,
+     -0.037
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.006,
+    "ci95": [
+     0.003,
+     0.0095
+    ],
+    "diff_vs_ref": -0.0415,
+    "diff_ci95": [
+     -0.0515,
+     -0.0325
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.0025,
+    "ci95": [
+     0.0005,
+     0.005
+    ],
+    "diff_vs_ref": -0.045,
+    "diff_ci95": [
+     -0.0545,
+     -0.0365
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.0035,
+    "ci95": [
+     0.0015,
+     0.0065
+    ],
+    "diff_vs_ref": -0.044,
+    "diff_ci95": [
+     -0.0535,
+     -0.036
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.099,
+    "ci95": [
+     0.086,
+     0.1125
+    ],
+    "diff_vs_ref": 0.0515,
+    "diff_ci95": [
+     0.0375,
+     0.0655
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.0475,
+    "ci95": [
+     0.039,
+     0.0575
+    ]
+   }
+  },
+  "T2_NATIVE_main_rank:R@10": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0135,
+    "ci95": [
+     0.0085,
+     0.019
+    ],
+    "diff_vs_ref": -0.136,
+    "diff_ci95": [
+     -0.151,
+     -0.121
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.0085,
+    "ci95": [
+     0.005,
+     0.0125
+    ],
+    "diff_vs_ref": -0.141,
+    "diff_ci95": [
+     -0.156,
+     -0.1265
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.023,
+    "ci95": [
+     0.0165,
+     0.0295
+    ],
+    "diff_vs_ref": -0.1265,
+    "diff_ci95": [
+     -0.142,
+     -0.1115
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.017,
+    "ci95": [
+     0.012,
+     0.0225
+    ],
+    "diff_vs_ref": -0.1325,
+    "diff_ci95": [
+     -0.148,
+     -0.1175
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.0145,
+    "ci95": [
+     0.0095,
+     0.02
+    ],
+    "diff_vs_ref": -0.135,
+    "diff_ci95": [
+     -0.1495,
+     -0.1205
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.2595,
+    "ci95": [
+     0.241,
+     0.278
+    ],
+    "diff_vs_ref": 0.11,
+    "diff_ci95": [
+     0.09,
+     0.1295
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.1495,
+    "ci95": [
+     0.135,
+     0.1645
+    ]
+   }
+  },
+  "T2_NATIVE_main_rank:MRR": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.0076,
+    "ci95": [
+     0.0051,
+     0.0108
+    ],
+    "diff_vs_ref": -0.0754,
+    "diff_ci95": [
+     -0.0853,
+     -0.0659
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.0051,
+    "ci95": [
+     0.0032,
+     0.0073
+    ],
+    "diff_vs_ref": -0.0779,
+    "diff_ci95": [
+     -0.0883,
+     -0.0685
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.0129,
+    "ci95": [
+     0.0093,
+     0.017
+    ],
+    "diff_vs_ref": -0.0701,
+    "diff_ci95": [
+     -0.0803,
+     -0.0603
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.008,
+    "ci95": [
+     0.0056,
+     0.0108
+    ],
+    "diff_vs_ref": -0.075,
+    "diff_ci95": [
+     -0.085,
+     -0.0658
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.0085,
+    "ci95": [
+     0.0059,
+     0.0117
+    ],
+    "diff_vs_ref": -0.0745,
+    "diff_ci95": [
+     -0.0844,
+     -0.0652
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.1548,
+    "ci95": [
+     0.1422,
+     0.1686
+    ],
+    "diff_vs_ref": 0.0718,
+    "diff_ci95": [
+     0.0589,
+     0.0857
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.083,
+    "ci95": [
+     0.0735,
+     0.0934
+    ]
+   }
+  },
+  "T2_NATIVE_code_prompt_rank:R@10": {
+   "EmbeddingGemma-300m": {
+    "mean": 0.129,
+    "ci95": [
+     0.114,
+     0.1445
+    ]
+   }
+  },
+  "T3_statement_p1:P@1": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.5032,
+    "ci95": [
+     0.4924,
+     0.513
+    ],
+    "diff_vs_ref": -0.0834,
+    "diff_ci95": [
+     -0.0941,
+     -0.0732
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.5153,
+    "ci95": [
+     0.5054,
+     0.5247
+    ],
+    "diff_vs_ref": -0.0714,
+    "diff_ci95": [
+     -0.0821,
+     -0.0604
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.5257,
+    "ci95": [
+     0.5156,
+     0.5353
+    ],
+    "diff_vs_ref": -0.0609,
+    "diff_ci95": [
+     -0.0714,
+     -0.0502
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.5216,
+    "ci95": [
+     0.5117,
+     0.5312
+    ],
+    "diff_vs_ref": -0.065,
+    "diff_ci95": [
+     -0.0758,
+     -0.0544
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.5055,
+    "ci95": [
+     0.4961,
+     0.5155
+    ],
+    "diff_vs_ref": -0.0812,
+    "diff_ci95": [
+     -0.0914,
+     -0.0709
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.6086,
+    "ci95": [
+     0.5993,
+     0.6182
+    ],
+    "diff_vs_ref": 0.022,
+    "diff_ci95": [
+     0.012,
+     0.0317
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.5866,
+    "ci95": [
+     0.5768,
+     0.5963
+    ]
+   }
+  },
+  "T3_statement_r3:R@3": {
+   "minilm-l6 (baseline, EN only)": {
+    "mean": 0.4388,
+    "ci95": [
+     0.4326,
+     0.4455
+    ],
+    "diff_vs_ref": -0.0713,
+    "diff_ci95": [
+     -0.0782,
+     -0.0641
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-small": {
+    "mean": 0.45,
+    "ci95": [
+     0.4435,
+     0.457
+    ],
+    "diff_vs_ref": -0.0601,
+    "diff_ci95": [
+     -0.067,
+     -0.053
+    ],
+    "p_holm": 0.0
+   },
+   "multilingual-e5-base": {
+    "mean": 0.4516,
+    "ci95": [
+     0.4452,
+     0.4586
+    ],
+    "diff_vs_ref": -0.0585,
+    "diff_ci95": [
+     -0.0653,
+     -0.0516
+    ],
+    "p_holm": 0.0
+   },
+   "gte-multilingual-base": {
+    "mean": 0.4481,
+    "ci95": [
+     0.4418,
+     0.4551
+    ],
+    "diff_vs_ref": -0.062,
+    "diff_ci95": [
+     -0.0689,
+     -0.0548
+    ],
+    "p_holm": 0.0
+   },
+   "bge-m3 (dense)": {
+    "mean": 0.4367,
+    "ci95": [
+     0.4301,
+     0.4434
+    ],
+    "diff_vs_ref": -0.0734,
+    "diff_ci95": [
+     -0.08,
+     -0.0665
+    ],
+    "p_holm": 0.0
+   },
+   "Qwen3-Embedding-0.6B": {
+    "mean": 0.5284,
+    "ci95": [
+     0.5217,
+     0.5351
+    ],
+    "diff_vs_ref": 0.0183,
+    "diff_ci95": [
+     0.0116,
+     0.025
+    ],
+    "p_holm": 0.0
+   },
+   "EmbeddingGemma-300m": {
+    "mean": 0.5101,
+    "ci95": [
+     0.5033,
+     0.5169
+    ]
+   }
+  }
+ },
+ "timing": {
+  "minilm-l6 (baseline, EN only)": {
+   "cuda": {
+    "texts_per_s": 1312.5,
+    "latency": {
+     "memo": {
+      "p50_ms": 4.9,
+      "p95_ms": 5.0
+     },
+     "code512": {
+      "p50_ms": 5.0,
+      "p95_ms": 5.2
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 2086.2,
+    "latency": {
+     "memo": {
+      "p50_ms": 4.8,
+      "p95_ms": 4.9
+     },
+     "code512": {
+      "p50_ms": 4.9,
+      "p95_ms": 5.0
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 101.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 9.2,
+      "p95_ms": 9.9
+     },
+     "code512": {
+      "p50_ms": 13.1,
+      "p95_ms": 13.6
+     }
+    }
+   }
+  },
+  "multilingual-e5-small": {
+   "cuda": {
+    "texts_per_s": 472.2,
+    "latency": {
+     "memo": {
+      "p50_ms": 8.1,
+      "p95_ms": 8.3
+     },
+     "code512": {
+      "p50_ms": 8.3,
+      "p95_ms": 8.5
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 1076.7,
+    "latency": {
+     "memo": {
+      "p50_ms": 7.9,
+      "p95_ms": 8.0
+     },
+     "code512": {
+      "p50_ms": 8.0,
+      "p95_ms": 8.1
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 27.9,
+    "latency": {
+     "memo": {
+      "p50_ms": 26.1,
+      "p95_ms": 27.2
+     },
+     "code512": {
+      "p50_ms": 36.9,
+      "p95_ms": 40.0
+     }
+    }
+   }
+  },
+  "multilingual-e5-base": {
+   "cuda": {
+    "texts_per_s": 210.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 8.2,
+      "p95_ms": 8.3
+     },
+     "code512": {
+      "p50_ms": 8.1,
+      "p95_ms": 8.3
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 596.6,
+    "latency": {
+     "memo": {
+      "p50_ms": 8.2,
+      "p95_ms": 8.2
+     },
+     "code512": {
+      "p50_ms": 8.0,
+      "p95_ms": 8.3
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 7.7,
+    "latency": {
+     "memo": {
+      "p50_ms": 45.0,
+      "p95_ms": 45.4
+     },
+     "code512": {
+      "p50_ms": 58.0,
+      "p95_ms": 59.1
+     }
+    }
+   }
+  },
+  "bge-m3 (dense)": {
+   "cuda": {
+    "texts_per_s": 68.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 14.6,
+      "p95_ms": 15.2
+     },
+     "code512": {
+      "p50_ms": 16.0,
+      "p95_ms": 17.4
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 225.3,
+    "latency": {
+     "memo": {
+      "p50_ms": 14.6,
+      "p95_ms": 14.8
+     },
+     "code512": {
+      "p50_ms": 14.3,
+      "p95_ms": 14.5
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 2.2,
+    "latency": {
+     "memo": {
+      "p50_ms": 159.7,
+      "p95_ms": 161.6
+     },
+     "code512": {
+      "p50_ms": 204.4,
+      "p95_ms": 212.8
+     }
+    }
+   }
+  },
+  "EmbeddingGemma-300m": {
+   "cuda": {
+    "texts_per_s": 134.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 33.5,
+      "p95_ms": 33.7
+     },
+     "code512": {
+      "p50_ms": 33.4,
+      "p95_ms": 33.8
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 243.0,
+    "latency": {
+     "memo": {
+      "p50_ms": 36.1,
+      "p95_ms": 36.3
+     },
+     "code512": {
+      "p50_ms": 35.4,
+      "p95_ms": 35.7
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 3.5,
+    "latency": {
+     "memo": {
+      "p50_ms": 137.5,
+      "p95_ms": 153.5
+     },
+     "code512": {
+      "p50_ms": 255.2,
+      "p95_ms": 337.7
+     }
+    }
+   }
+  },
+  "gte-multilingual-base": {
+   "cuda": {
+    "texts_per_s": 157.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 10.1,
+      "p95_ms": 10.2
+     },
+     "code512": {
+      "p50_ms": 9.9,
+      "p95_ms": 10.0
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 455.5,
+    "latency": {
+     "memo": {
+      "p50_ms": 9.9,
+      "p95_ms": 10.1
+     },
+     "code512": {
+      "p50_ms": 9.8,
+      "p95_ms": 9.9
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 4.8,
+    "latency": {
+     "memo": {
+      "p50_ms": 69.4,
+      "p95_ms": 72.7
+     },
+     "code512": {
+      "p50_ms": 93.0,
+      "p95_ms": 94.5
+     }
+    }
+   }
+  },
+  "Qwen3-Embedding-0.6B": {
+   "cuda": {
+    "texts_per_s": 43.1,
+    "latency": {
+     "memo": {
+      "p50_ms": 34.4,
+      "p95_ms": 35.2
+     },
+     "code512": {
+      "p50_ms": 34.4,
+      "p95_ms": 34.6
+     }
+    }
+   },
+   "cuda-bf16": {
+    "texts_per_s": 107.8,
+    "latency": {
+     "memo": {
+      "p50_ms": 31.6,
+      "p95_ms": 32.5
+     },
+     "code512": {
+      "p50_ms": 31.2,
+      "p95_ms": 31.8
+     }
+    }
+   },
+   "cpu": {
+    "texts_per_s": 1.0,
+    "latency": {
+     "memo": {
+      "p50_ms": 247.6,
+      "p95_ms": 251.2
+     },
+     "code512": {
+      "p50_ms": 338.4,
+      "p95_ms": 457.4
+     }
+    }
+   }
+  }
+ },
+ "notes": [
+  "Statements and code stay in private-learning; this file holds metrics only.",
+  "Qwen3 and gte were first loaded in their config dtype (bf16/fp16); fp32 reruns differ by <=0.002 and are the values here.",
+  "Title-only tag task dropped (titles carry no algorithm signal)."
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "generated_from_commit": "9f46396",
+ "id": "concept-suggest-v3",
+ "title": "풀이 메모·코드에서 개념 5개 제안 (concept-suggest-v3)",
+ "status_note": "heldout-3만 검증 결과. v3 코드는 public main에 있고 릴리스 v0.1.0 바이너리는 concept-suggest-v1이다.",
+ "product_applied": {
+  "code": "hosted/mastery/concept-suggest.mjs (concept-suggest-v3)",
+  "release_v0_1_0": "concept-suggest-v1",
+  "status": "code_unreleased"
+ },
+ "metric_definitions": {
+  "A_top5": "핵심 개념이 1개인 글에서 그 개념이 제안 상위 5개 안에 든 비율 (소유자 기준 ≥ 0.8)",
+  "B_top5": "핵심 개념이 여러 개인 글에서 하나라도 상위 5개 안에 든 비율",
+  "first_is_core": "첫 번째 제안이 핵심 개념인 비율",
+  "core_coverage_at5": "핵심 개념 중 상위 5개에 든 비율의 평균",
+  "star_precision": "★(메모·코드에서 나온) 제안 중 공식 태그 개념인 비율",
+  "core": "공식 태그 개념 중 일반 개념(implementation, search-enumeration, constructive, sorting, string-processing, arrays-hashing) 제외",
+  "ci95": "작성자 단위 쌍 부트스트랩 2,000회"
+ },
+ "gold": "Codeforces 공식 태그(카탈로그 crosswalk), 백준 solved.ac 태그(solvedac-tag-map.v2). 글 본문에서 만든 라벨이 아님",
+ "data": [
+  {
+   "set": "dev-1",
+   "status": "development_result",
+   "items": 187,
+   "n_single_core": 96,
+   "n_multi_core": 59,
+   "A_top5": 0.958,
+   "A_ci95": [
+    0.906,
+    0.991
+   ],
+   "B_top5": 0.983,
+   "B_ci95": [
+    0.938,
+    1
+   ],
+   "first_is_core": 0.748,
+   "core_coverage_at5": 0.889,
+   "star_precision": 0.651,
+   "memo_with_concept_words": {
+    "n": 141,
+    "n_single_core": 76,
+    "A": 0.987
+   },
+   "memo_without_concept_words": {
+    "n": 46,
+    "n_single_core": 20,
+    "A": 0.85
+   },
+   "latency_ms": {
+    "median": 0.076,
+    "p90": 0.144,
+    "max": 0.512
+   }
+  },
+  {
+   "set": "dev-2 (첫 held-out, 이후 개발용)",
+   "status": "development_result",
+   "items": 175,
+   "n_single_core": 96,
+   "n_multi_core": 32,
+   "A_top5": 0.854,
+   "A_ci95": [
+    0.766,
+    0.934
+   ],
+   "B_top5": 1,
+   "B_ci95": [
+    1,
+    1
+   ],
+   "first_is_core": 0.664,
+   "core_coverage_at5": 0.823,
+   "star_precision": 0.557,
+   "memo_with_concept_words": {
+    "n": 128,
+    "n_single_core": 77,
+    "A": 0.87
+   },
+   "memo_without_concept_words": {
+    "n": 47,
+    "n_single_core": 19,
+    "A": 0.789
+   },
+   "latency_ms": {
+    "median": 0.072,
+    "p90": 0.124,
+    "max": 0.502
+   }
+  },
+  {
+   "set": "heldout-3",
+   "status": "verified_research",
+   "items": 165,
+   "n_single_core": 97,
+   "n_multi_core": 33,
+   "A_top5": 0.876,
+   "A_ci95": [
+    0.808,
+    0.947
+   ],
+   "B_top5": 0.939,
+   "B_ci95": [
+    0.857,
+    1
+   ],
+   "first_is_core": 0.6,
+   "core_coverage_at5": 0.842,
+   "star_precision": 0.539,
+   "memo_with_concept_words": {
+    "n": 130,
+    "n_single_core": 81,
+    "A": 0.901
+   },
+   "memo_without_concept_words": {
+    "n": 35,
+    "n_single_core": 16,
+    "A": 0.75
+   },
+   "latency_ms": {
+    "median": 0.086,
+    "p90": 0.151,
+    "max": 0.535
+   }
+  }
+ ],
+ "sources": {
+  "script": "research/korean_solutions/eval_shipped.mjs, eval_shipped_gold.py",
+  "outputs": "$ALDY_PL/evidence-v1/concept-v{1,2,3}.json",
+  "recorded": "research/korean_solutions/README.md (v3 and a second held-out check)"
+ },
+ "caveats": [
+  "공개 블로그 글은 개인 메모보다 길다",
+  "heldout-3은 거의 전부 백준",
+  "작성자 집단이 바뀌면 A가 약 0.1 움직인다(v2: 0.760 → 0.866)"
+ ]
+}

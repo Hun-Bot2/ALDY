@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-solvedac-key-delete"
+description = "Enables the solvedac_key_delete command without any pre-configured scope."
+commands.allow = ["solvedac_key_delete"]
+
+[[permission]]
+identifier = "deny-solvedac-key-delete"
+description = "Denies the solvedac_key_delete command without any pre-configured scope."
+commands.deny = ["solvedac_key_delete"]

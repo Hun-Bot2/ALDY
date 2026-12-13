@@ -1,0 +1,11 @@
+solved.ac tier icons
+
+티어 아이콘은 solved.ac의 자산입니다.
+The tier icons in this folder (0.svg = Unrated, 1.svg = Bronze V ... 30.svg = Ruby I) are the property of solved.ac.
+They are not covered by ALDY's Apache-2.0 or CC BY 4.0 licenses.
+
+Source: https://github.com/solved-ac/plugin/tree/cf91bfa/svg (solved.ac's own repository, MIT, commit cf91bfa,
+2020-06-18), files 0.svg-30.svg, unchanged. There is no Master icon there; ALDY shows Master as a coloured badge.
+Permission: solved.ac (email reply, 2026-12-13). The icons may be used without further restriction
+as long as the screen states "티어 아이콘은 solved.ac의 자산입니다." ALDY shows that sentence next to the icons.
+See docs/legal/solved-ac.md.
