@@ -2,7 +2,7 @@
  "generated_from_commit": "9f46396",
  "id": "concept-suggest-v3",
  "title": "풀이 메모·코드에서 개념 5개 제안 (concept-suggest-v3)",
- "status_note": "heldout-3만 검증 결과. v3 코드는 public main에 있고 릴리스 v0.1.0 바이너리는 concept-suggest-v1이다.",
+ "status_note": "heldout-3만 검증 결과. v3 코드는 public main에 있고 2026-12-12 미리보기 바이너리는 concept-suggest-v1이다.",
  "product_applied": {
   "code": "hosted/mastery/concept-suggest.mjs (concept-suggest-v3)",
   "release_v0_1_0": "concept-suggest-v1",

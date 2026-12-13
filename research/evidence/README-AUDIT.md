@@ -13,4 +13,4 @@ The README before 2026-12-14 presented unreleased code as the downloaded app and
 | "25,388 problems" | App catalog-v4 has 24,303 | Corrected |
 | "Adds a +300 problem on study days" | Only in the CLI goal plan, not engine-1 | Removed |
 | "Five criteria, maximum 1.50" (`docs/guide/recommendation.ko.md`) | Six criteria and 2.00 with G in `main` | Guide and figures state 1.50, or 2.00 with G |
-| Unreleased features shown as shipped | v0.1.0 has concept-suggest-v1, no G, a fixed reason | README is published only with a release built from `main` (RELEASE-CHECK.md §4) |
+| Unreleased features shown as shipped | The 2026-12-12 preview build has concept-suggest-v1, no G, a fixed reason | README is published only with a release built from `main` (RELEASE-CHECK.md §4) |

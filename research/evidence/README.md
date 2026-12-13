@@ -14,7 +14,7 @@ This folder holds the data, scripts and limits behind every number in the produc
 | Reason audit, input and encoder ablations, goal G simulation | see `viz/*.json` | Withheld | Internal consistency, development sets or simulation |
 
 - All values are offline. None measures learning gains or rating gains.
-- The README describes `main`. Differences from the v0.1.0 download are in [Deployment](#deployment).
+- The README describes `main`. Differences from the 2026-12-12 preview build are in [Deployment](#deployment).
 
 ## 1. Concept suggestion: Hit@5 0.876
 
@@ -138,14 +138,15 @@ This folder holds the data, scripts and limits behind every number in the produc
 
 ## Deployment
 
-| Item | v0.1.0 (tag `48ea72a`, 2026-12-12) | `main` / research |
+| Item | 2026-12-12 preview (`48ea72a`) | 0.1.0 (built from `main`) |
 |---|---|---|
+| Engine | aldy-engine-1 | aldy-engine-3 (Review 1 = AI/search-helped solve in the ability estimate) |
 | Criteria and weights | D, I, C, F, K (same weights and labels) | + G when the survey has a target rating and date |
 | Concept suggestion | concept-suggest-v1 | concept-suggest-v3 |
 | Pick reason | fixed sentence | `reason_factors` or a tie statement |
 | related-v2 | none | CLI `related` only |
 
-- Checked against the local tag `v0.1.0`. The public repository (`Hun-Bot2/ALDY`) could not be reached on 2026-12-14 (`git ls-remote`: not found), so the release page itself was not checked.
+- The preview build was distributed from the earlier public repository, removed on 2026-12-14. 0.1.0 is the first release of the recreated repository.
 
 ## Other results (not in the README)
 

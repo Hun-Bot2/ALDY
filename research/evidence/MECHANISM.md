@@ -3,7 +3,7 @@
 engine-1 reads only solved rows, estimates per-concept mastery and per-platform ability, filters candidates, scores each with a hand-set weighted sum, and picks the top one. Baekjoon is a separate lane.
 
 - **Code:** `hosted/mastery/engine-1.mjs`, `baseline-b.mjs` (`platformAbilities`, `platformPrediction`), `calibration.mjs`, `concept-suggest.mjs`, `engine.config.json`, `goal-plan.mjs`, `boj-lane.mjs`.
-- **Deployed in v0.1.0:** D, I, C, F, K and concept-suggest-v1. **Only in `main`:** G, `reason_factors`, concept-suggest-v3.
+- **Deployed in the 2026-12-12 preview build (`48ea72a`):** D, I, C, F, K and concept-suggest-v1. **Only in `main`:** G, `reason_factors`, concept-suggest-v3.
 - Visualization input: `viz/mechanism.json`.
 
 ## 1. Input
@@ -76,7 +76,7 @@ Solve chance p = σ(a(μ − d) / √(1 + π a² σ² / 8)); d = problem difficu
   3. actual records for that concept (successes, review marks, timed records), only those that exist;
   4. the goal, when G is on;
   5. `reason_factors` (`main` only): up to two weighted components where the pick leads the mean of lower-ranked candidates, largest margin first; if none, a sentence saying it tied and was ordered by problem number.
-- v0.1.0 instead always appended "복습·누적 성공·기록 시간이 반영된 우선순위입니다". Its record claims were true in 0.18 of audited picks (`viz/explanation-audit.json`).
+- The 2026-12-12 preview build instead always appended "복습·누적 성공·기록 시간이 반영된 우선순위입니다". Its record claims were true in 0.18 of audited picks (`viz/explanation-audit.json`).
 
 ## 7. Baekjoon lane
 

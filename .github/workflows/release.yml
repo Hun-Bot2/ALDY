@@ -20,6 +20,8 @@ permissions:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
   GH_TOKEN: ${{ github.token }}
+  # Public OAuth App client id for the built-in GitHub sign-in (device flow; no secret). Repository variable.
+  ALDY_GITHUB_CLIENT_ID: ${{ vars.ALDY_GITHUB_CLIENT_ID }}
   # <dataset name>=<committed receipt>, one per line
   DATASETS: |
     aldy-cfatbjlc-v1=pipeline/catalog/receipts/aldy-cfatbjlc-v1.json

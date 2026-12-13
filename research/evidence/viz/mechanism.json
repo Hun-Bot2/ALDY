@@ -111,7 +111,7 @@
   "estimate_kind": "success-only-heuristic"
  },
  "status": {
-  "D,I,C,F,K": "deployed (v0.1.0)",
+  "D,I,C,F,K": "deployed (2026-12-12 preview)",
   "G": "code_unreleased",
   "reason_factors": "code_unreleased"
  },

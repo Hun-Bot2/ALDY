@@ -22,7 +22,7 @@ STATUS = {
     "verified_research": "검증된 연구 결과 (오프라인, 고정 후 1회 채점한 held-out 포함)",
     "development_result": "개발 집합 결과 (그 집합으로 설계했으므로 낙관적)",
     "simulation": "시뮬레이션 결과 (가정 아래의 계산, 학습 효과 아님)",
-    "deployed": "배포된 기능 (공개 릴리스 v0.1.0 바이너리에 들어 있음)",
+    "deployed": "배포된 기능 (공개 2026-12-12 미리보기 바이너리에 들어 있음)",
     "code_unreleased": "코드에는 있으나 미배포 (public main / research, 릴리스 바이너리에는 없음)",
     "in_progress": "진행 중인 연구",
 }
@@ -54,7 +54,7 @@ for (label, src, status), v in zip(sets, (1, 2, 3)):
                  "latency_ms": {k: r(x, 3) for k, x in d["latency_ms"].items()}})
 dump("concept-suggest-v3.json", {
     "id": "concept-suggest-v3", "title": "풀이 메모·코드에서 개념 5개 제안 (concept-suggest-v3)",
-    "status_note": "heldout-3만 검증 결과. v3 코드는 public main에 있고 릴리스 v0.1.0 바이너리는 concept-suggest-v1이다.",
+    "status_note": "heldout-3만 검증 결과. v3 코드는 public main에 있고 2026-12-12 미리보기 바이너리는 concept-suggest-v1이다.",
     "product_applied": {"code": "hosted/mastery/concept-suggest.mjs (concept-suggest-v3)", "release_v0_1_0": "concept-suggest-v1", "status": "code_unreleased"},
     "metric_definitions": {
         "A_top5": "핵심 개념이 1개인 글에서 그 개념이 제안 상위 5개 안에 든 비율 (소유자 기준 ≥ 0.8)",
@@ -201,7 +201,7 @@ dump("mechanism.json", {
     "probability": {"formula": "p = σ(a(μ − d) / √(1 + π a² σ² / 8))", "a_codeforces": "ln10/400", "a_atcoder": "문제별 판별도 (AtCoder Problems)",
                     "ability_update": "관측마다 Newton 1단계(Laplace), 주당 25점의 표류", "note": "engine-1은 성공 기록만 관측한다. 따라서 능력 추정은 기록이 늘수록 내려가지 않는다 (research/learner_pomdp 명제)"},
     "mastery": {"formula": "평균(누적 성공 n/(n+3), 난이도 지지, 풀이 속도, 1 − 복습 필요), 있는 항목만", "estimate_kind": "success-only-heuristic"},
-    "status": {"D,I,C,F,K": "deployed (v0.1.0)", "G": "code_unreleased", "reason_factors": "code_unreleased"},
+    "status": {"D,I,C,F,K": "deployed (2026-12-12 preview)", "G": "code_unreleased", "reason_factors": "code_unreleased"},
     "sources": {"code": "hosted/mastery/engine-1.mjs, baseline-b.mjs (platformAbilities, platformPrediction), calibration.mjs, engine.config.json"}})
 
 # 8. the owner's recommendation case (private) ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ dump("why-this-problem.json", {
     "learner_context": {"purpose": J["profile"]["purpose"], "concept_scope": J["profile"]["concept_scope"], "tau": J["profile"]["tau"],
                         "ability_prior": "설문의 solved.ac 티어를 커뮤니티 대응표로 바꾼 값 (공식 레이팅 없음)", "success_records_total": J["success_records"]},
     "formula": J["formula"], "component_names": J["component_names"],
-    "reproducibility": {"saved_plan_equals_current_code": same, "note": "설치된 앱(v0.1.0)이 저장한 그날의 계획과 현재 코드로 다시 계산한 계획의 후보 순서와 점수가 같다"},
+    "reproducibility": {"saved_plan_equals_current_code": same, "note": "설치된 앱(2026-12-12 미리보기)이 저장한 그날의 계획과 현재 코드로 다시 계산한 계획의 후보 순서와 점수가 같다"},
     "pick": cand(J["candidates"][0]), "runner_up": cand(J["candidates"][1]),
     "runner_up_difference": {k: r(v, 4) for k, v in J["runner_up_difference"].items()},
     "lower_candidates_mean_contribution": {k: r(sum(c["components"][k]["contribution"] for c in J["candidates"][1:]) / (len(J["candidates"]) - 1), 4) for k in J["candidates"][0]["components"]},

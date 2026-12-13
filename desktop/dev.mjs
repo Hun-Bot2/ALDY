@@ -19,7 +19,7 @@ const ROOT=fileURLToPath(new URL('..',import.meta.url));
 const json=(r,value,status=200)=>{r.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(value));};
 async function body(request){let size=0,chunks=[];for await(const chunk of request){size+=chunk.length;if(size>2*1024*1024)throw Error('request too large');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString());}
 /** App version shown in the footer and used by the updater; a test keeps it equal to tauri.conf.json and Cargo.toml. */
-export const APP_VERSION='0.2.0';
+export const APP_VERSION='0.1.0';
 export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=process.env.DESKTOP_CATALOG_ROOT??join(ROOT,'private-learning/mastery'),companyRoot=catalogRoot,engineConnection=null,engineArgs=[],initialState=null}={}){
  await mkdir(appData,{recursive:true,mode:0o700});const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
  const updateOrigin=process.env.DESKTOP_UPDATE_ORIGIN,updateUrl=process.env.DESKTOP_UPDATE_MANIFEST_URL,updateKey=process.env.DESKTOP_UPDATE_PUBLIC_KEY;let updateEnvelope=null;
