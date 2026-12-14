@@ -16,3 +16,16 @@ test('searchBoj calls /problems once per request and caches metadata locally',as
  assert.equal(loadBojCache(null).problems['1874'].title,'스택 수열');
  await assert.rejects(searchBoj({get:null,cachePath:null}),/not configured/);
 });
+
+test('더 받기: reports only problems new to the cache, and concurrent writers never drop each other',async()=>{
+ const {mkdtemp}=await import('node:fs/promises');const {tmpdir}=await import('node:os');const {join}=await import('node:path');
+ const path=join(await mkdtemp(join(tmpdir(),'boj-cache-')),'cache.json');
+ const item=(id,ms=0)=>({problemId:id,titles:[{language:'ko',title:'P'+id}],level:5,tags:[],solvedUserCount:1});
+ const slow=ids=>async()=>{await new Promise(r=>setTimeout(r,20));return {count:120,items:ids.map(id=>item(id))};};
+ const first=await searchBoj({get:slow([1000,1001]),cachePath:path,page:1});
+ assert.deepEqual(first.added,['1000','1001']);
+ // Two searches started together: the second must see the first's write (serialized), so nothing is lost.
+ const [a,b]=await Promise.all([searchBoj({get:slow([1001,1002]),cachePath:path,page:2}),searchBoj({get:slow([1003]),cachePath:path,page:3})]);
+ assert.deepEqual(a.added,['1002']);assert.deepEqual(b.added,['1003']);
+ assert.deepEqual(Object.keys(loadBojCache(path).problems).sort(),['1000','1001','1002','1003']);
+});

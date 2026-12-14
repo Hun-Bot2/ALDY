@@ -57,7 +57,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;bor
 .boj-level[data-tier=bronze]{--tier:#ad5600}.boj-level[data-tier=silver]{--tier:#435f7a}.boj-level[data-tier=gold]{--tier:#b97800}
 .boj-level[data-tier=platinum]{--tier:#148a68}.boj-level[data-tier=diamond]{--tier:#0077a8}.boj-level[data-tier=ruby]{--tier:#d1004f}
 :root[data-theme="dark"] .boj-level{filter:brightness(1.6)}
-.explorer-source-note{margin:4px 0 10px}
 
 /* Activity map: 12-month window; months outside the selected period stay readable, year change is marked. */
 #app.analytics-view .activity-map-cell[data-in-scope=false]{opacity:.5}

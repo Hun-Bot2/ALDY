@@ -31,13 +31,14 @@ export function bojExploreProblems(cachePath){
   let cache;try{cache=loadBojCache(cachePath);}catch{return [];}
   return Object.entries(cache.problems??{}).filter(([id,p])=>/^\d+$/.test(id)&&p?.title&&Number.isInteger(p.level)&&p.level>0&&!p.missing).map(([id,p])=>({
     key:'baekjoon:'+id,platform:'baekjoon',title:p.title,url:'https://www.acmicpc.net/problem/'+id,difficulty_kind:'solvedac_level',difficulty_value:p.level,
-    tags:[...(p.tags??[])],boj_step:bojStepOf(p.tags??[]),concepts:problemConcepts(p).map(id=>({id,status:'approved',via:'solvedac_tag_map'}))}));
+    tags:[...(p.tags??[])],boj_step:bojStepOf(p.tags??[]),solved_count:p.solved_count??null,concepts:problemConcepts(p).map(id=>({id,status:'approved',via:'solvedac_tag_map'}))}));
 }
 export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,submissionFetcher=fetch,submissionSleep,bojCachePath=null,solvedacGet}) {
   const {pathname:path,searchParams}=new URL(request.url),method=request.method;
   if(path==='/api/local/contest-sync'){if(method==='GET')return json(contestSchedule.status());if(method==='PUT')return json(await contestSchedule.configure(await request.json()));}
   if(path==='/api/local/repositories'){if(method==='GET')return json({repositories:(await db.prepare('SELECT repo_id,path_hint AS path,branch FROM git_repositories WHERE learner_id=? ORDER BY repo_id').bind(learnerId).all()).results});if(method==='POST'){const input=await request.json();if(!input||Object.keys(input).some(k=>!['repoId','path','branch'].includes(k)))throw new Error('invalid repository registration');return json(await registerRepository(db,learnerId,input),201);}}
-  if(path==='/api/problems'&&method==='GET'){let catalog,ledger;try{({catalog,ledger}=await loadCatalog());}catch{return json({available:false,reason:'활성 카탈로그가 없습니다.',items:[],total:0});}if(searchParams.get('explore')==='1'){const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;return json(exploreProblems(catalog,searchParams,{attemptedKeys:(ledger.attempts??[]).map(a=>a.problem_key),knownConcepts:observations.flatMap(o=>o.concepts??[]),extraProblems:bojExploreProblems(bojCachePath)}));}return json(searchProblems(catalog,searchParams));}
+  if(path==='/api/problems'&&method==='GET'){let catalog,ledger;try{({catalog,ledger}=await loadCatalog());}catch{return json({available:false,reason:'활성 카탈로그가 없습니다.',items:[],total:0});}if(searchParams.get('explore')==='1'){const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;return json(exploreProblems(catalog,searchParams,{attemptedKeys:(ledger.attempts??[]).map(a=>a.problem_key),knownConcepts:observations.flatMap(o=>o.concepts??[]),extraProblems:bojExploreProblems(bojCachePath)}));}// The list shows 백준 problems from the same local solved.ac cache, topics through the approved tag map (else the raw solved.ac keys).
+return json(searchProblems(catalog,searchParams,{extraProblems:bojExploreProblems(bojCachePath).map(p=>p.concepts.length?{...p,tags:p.concepts.map(c=>c.id)}:p)}));}
   if(path==='/api/health'&&method==='GET')return json({ok:true,api_version:1});
   if(path==='/api/local/ingest'&&method==='POST')return json(await gitSync.tick());
   // Read-only summary of the catalog in use (settings shows what it is and what it holds; switching stays owner-side).
@@ -46,10 +47,14 @@ export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCata
     // Counts per platform, per concept × platform, and per native difficulty band (each platform on its own scale).
     const byPlatform={},perConcept={},conceptPlatform={},byDifficulty={};
     const band=p=>{const v=p.difficulty_value;if(v===null||v===undefined||v==='')return '미기록';if(p.difficulty_kind==='lc_level')return ({1:'Easy',2:'Medium',3:'Hard'})[Number(v)]??String(v);const n=Number(v);if(!Number.isFinite(n))return String(v);const lo=Math.max(0,Math.floor(n/400)*400);return lo>=2400?'2400+':lo===0?'0–399':`${lo}–${lo+399}`;};
+    // 백준 is not in the catalog: its rows are the local solved.ac cache (problems fetched by explicit searches), solved.ac tiers as bands.
+    const boj=bojExploreProblems(bojCachePath),tiers=['Bronze','Silver','Gold','Platinum','Diamond','Ruby'];
+    const bojBand=p=>tiers[Math.floor((Number(p.difficulty_value)-1)/5)]??'미기록';
+    for(const p of boj){byPlatform.baekjoon=(byPlatform.baekjoon??0)+1;const d=(byDifficulty.baekjoon??={});const b=bojBand(p);d[b]=(d[b]??0)+1;for(const id of new Set(p.concepts.map(c=>c.id))){perConcept[id]=(perConcept[id]??0)+1;const cp=(conceptPlatform[id]??={});cp.baekjoon=(cp.baekjoon??0)+1;}}
     for(const p of catalog.problems.values()){byPlatform[p.platform]=(byPlatform[p.platform]??0)+1;const d=(byDifficulty[p.platform]??={});const b=band(p);d[b]=(d[b]??0)+1;for(const id of new Set((p.concepts??[]).map(c=>c.id))){perConcept[id]=(perConcept[id]??0)+1;const cp=(conceptPlatform[id]??={});cp[p.platform]=(cp[p.platform]??0)+1;}}
     const conceptList=(catalog.concepts??[]).map(c=>({id:c.id,label:c.label??null,problems:perConcept[c.id]??0,by_platform:conceptPlatform[c.id]??{}})).sort((a,b)=>b.problems-a.problems||a.id.localeCompare(b.id));
     let built=null;try{built=JSON.parse(readFileSync(join(catalogRoot,catalog.version,'receipt.json'),'utf8')).built_at??null;}catch{}
-    return json({available:catalog.problems.size>0,version:catalog.version??null,built_at:built,problems:catalog.problems.size,by_platform:byPlatform,concepts:(catalog.concepts??[]).length,concept_list:conceptList,by_difficulty:byDifficulty});
+    return json({available:catalog.problems.size>0,version:catalog.version??null,built_at:built,problems:catalog.problems.size+boj.length,sources:{baekjoon:'solvedac_cache'},by_platform:byPlatform,concepts:(catalog.concepts??[]).length,concept_list:conceptList,by_difficulty:byDifficulty});
   }
   if(path==='/api/catalog/use'&&method==='POST'){
     const {version}=await request.json();
@@ -152,7 +157,7 @@ export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCata
       const result=await searchBoj({get,cachePath:bojCachePath,query:body.query,tier:body.tier,tag:body.tag,page:body.page});
       const items=result.ids.map(id=>{const m=result.problems[id]??{};const concepts=problemConcepts(m);return {key:'baekjoon:'+id,platform:'baekjoon',title:m.title??id,url:'https://www.acmicpc.net/problem/'+id,
         difficulty_kind:'solvedac_level',difficulty_value:m.level,difficulty_label:m.level!=null?levelName(m.level):null,tags:concepts.length?concepts:m.tags??[],solved_count:m.solved_count,recorded:recorded.has('baekjoon:'+id)};});
-      return json({configured:true,source:'solved.ac',query:result.query,page:result.page,page_size:result.page_size,total:result.total,items});
+      return json({configured:true,source:'solved.ac',query:result.query,page:result.page,page_size:result.page_size,total:result.total,added:result.added.map(id=>'baekjoon:'+id),has_more:result.page*result.page_size<result.total,items});
     }catch(error){return json({configured:true,error:error.message,items:[],total:0},502);}
   }
   if(path==='/api/local/boj'||path==='/api/local/boj/refresh'){

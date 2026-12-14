@@ -8,6 +8,10 @@ import {planBojLane} from './mastery/boj-lane.mjs';
 const API='https://solved.ac/api/v4';
 export const MAX_METADATA_LOOKUPS=20;
 let memoryCache=null; // used only when there is no cache file (in-memory engine, tests)
+// Cache writers (lane refresh, explorer search) read, call solved.ac, then write the whole file: run them one at a time
+// so a refresh never overwrites problems a search added in between.
+let cacheChain=Promise.resolve();
+function serialCache(fn){const run=cacheChain.then(fn,fn);cacheChain=run.catch(()=>{});return run;}
 export function loadBojCache(path){
   if(!path)return memoryCache?structuredClone(memoryCache):{problems:{},searches:{}};
   try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{}};}catch{return {problems:{},searches:{}};}
@@ -44,7 +48,8 @@ export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new
   };
 }
 // One refresh: metadata for recorded BOJ solves still missing a level (capped), then one search per next step.
-export async function refreshBojLane({get,cachePath,solves,profile,conceptCounts,now=new Date()}){
+export function refreshBojLane(options){return serialCache(()=>refreshBojLaneNow(options));}
+async function refreshBojLaneNow({get,cachePath,solves,profile,conceptCounts,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),calls={metadata:0,search:0};
   for(const s of solves){
@@ -78,12 +83,13 @@ export function bojSearchQuery({query='',tier='',tag=''}={}){
   if(/^[a-z0-9_]{1,40}$/.test(String(tag)))parts.push('#'+tag);
   return parts.join(' ')||'*b..r';
 }
-export async function searchBoj({get,cachePath,query,tier,tag,page=1,now=new Date()}){
+export function searchBoj(options){return serialCache(()=>searchBojNow(options));}
+async function searchBojNow({get,cachePath,query,tier,tag,page=1,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const q=bojSearchQuery({query,tier,tag}),p=Math.max(1,Math.min(1000,Number.parseInt(page,10)||1));
   const data=await get('/problems',{q,page:String(p),sort:'solved',direction:'desc'});
-  const cache=loadBojCache(cachePath),ids=[];
-  for(const item of data.problems??data.items??[]){const id=String(item.problemId);if(!/^\d+$/.test(id))continue;cache.problems[id]={...slim(item),fetched_at:now.toISOString()};ids.push(id);}
+  const cache=loadBojCache(cachePath),ids=[],added=[];
+  for(const item of data.problems??data.items??[]){const id=String(item.problemId);if(!/^\d+$/.test(id))continue;if(!cache.problems[id]?.title)added.push(id);cache.problems[id]={...slim(item),fetched_at:now.toISOString()};ids.push(id);}
   saveBojCache(cachePath,cache);
-  return {query:q,page:p,page_size:BOJ_PAGE_SIZE,total:Number.isInteger(data.count)?data.count:Number.isInteger(data.total)?data.total:ids.length,ids,problems:Object.fromEntries(ids.map(id=>[id,cache.problems[id]]))};
+  return {query:q,page:p,page_size:BOJ_PAGE_SIZE,added,total:Number.isInteger(data.count)?data.count:Number.isInteger(data.total)?data.total:ids.length,ids,problems:Object.fromEntries(ids.map(id=>[id,cache.problems[id]]))};
 }

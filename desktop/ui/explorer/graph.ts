@@ -5,7 +5,8 @@
 // beside its mark, never on top of another mark, and is part of the click target.
 import {icon} from '../../../hosted/public/ui.mjs';
 import {decodeItem} from '../recommendation/model.ts';
-import {PLATFORM_LABELS,difficultyGroup,difficultyText,type Problem} from './discovery.ts';
+import {PLATFORM_LABELS,difficultyText,type Problem} from './discovery.ts';
+import {PLATFORM_LEVELS,levelOf} from '../../../hosted/public/platform-levels.mjs';
 
 type Point={x:number;y:number};
 type Neighbor={source:string;concept:string;item:Problem};
@@ -15,11 +16,13 @@ type Rec={key:string;item:Problem;concepts:string[];reasons:Reason[];at:Point;ra
 const CONCEPT_REASONS=['C','F','K'];
 const TOP=64,NEAR_ROW=22,REC_ROW=40,CONCEPT_GAP=30;
 
-// AtCoder colour bands (info.atcoder.jp: 400-point steps; colours from atcoder.jp base.css .user-* classes).
-const AC_BANDS=['gray','brown','green','cyan','blue','yellow','orange','red'];
-const AC_NAMES=['Gray','Brown','Green','Cyan','Blue','Yellow','Orange','Red'];
-const acBand=(p:Problem)=>{const v=p.difficulty_value,n=Number(v);
- if(v===null||v===undefined||v===''||!Number.isFinite(n)||n===-10000)return -1;return Math.max(0,Math.min(7,Math.floor(n/400)));};
+// Each platform's mark is coloured on its own scale (platform-levels.mjs): Codeforces rank colours, AtCoder colour bands,
+// 백준 the solved.ac tier icon itself. Unknown difficulty = outlined mark.
+type Level={id:string;label:string;range:string;color:string};
+// Plan candidates carry `difficulty`, catalog rows `difficulty_value` (same native value).
+const native=(p:Problem)=>p.difficulty_value??p.difficulty;
+const levelFor=(p:Problem):Level|null=>levelOf(String(p.platform),native(p)) as Level|null;
+const bojLevel=(p:Problem)=>{const n=Number(native(p));return Number.isInteger(n)&&n>=1&&n<=30?n:0;};
 const PLATFORM_CLASS:Record<string,string>={codeforces:'platform-cf',atcoder:'platform-ac',baekjoon:'platform-boj'};
 const textWidth=(s:string,size:number)=>[...s].reduce((n,ch)=>n+(/[　-￿]/.test(ch)?size:size*.56),0);
 const clip=(s:string,max:number)=>s.length>max?s.slice(0,max-1)+'…':s;
@@ -139,13 +142,12 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
    'aria-label':`${title} · ${PLATFORM_LABELS[platform]??platform} · ${difficultyText(item,t)}`});
   const font=near?11.5:13,width=textWidth(text,font),rowH=near?22:30;
   g.append(make('rect',{x:String(-r-6),y:String(-rowH/2),width:String(r*2+12+width+8),height:String(rowH),rx:'4',class:'graph-hit'}));
-  // Platform is shape as well as colour: Codeforces ●, AtCoder ■ (its rating colour), Baekjoon ◆ (its solved.ac tier colour).
-  const mark=platform==='atcoder'?make('rect',{x:String(-r*.9),y:String(-r*.9),width:String(r*1.8),height:String(r*1.8),rx:String(r*.25)})
-   :platform==='baekjoon'?make('polygon',{points:`0,${-r*1.2} ${r*1.2},0 0,${r*1.2} ${-r*1.2},0`}):make('circle',{r:String(r)});
-  mark.setAttribute('class','problem-mark '+(PLATFORM_CLASS[platform]??'platform-ac'));
-  const tier=platform==='baekjoon'&&difficultyGroup(item).key!=='unknown'?difficultyGroup(item).label.toLowerCase():'';
-  if(tier)mark.setAttribute('data-tier',tier);
-  if(platform==='atcoder'&&acBand(item)>=0)mark.setAttribute('data-band',AC_BANDS[acBand(item)]);
+  // Shape = platform (Codeforces ●, AtCoder ■); colour = that platform's own difficulty colour. 백준 = its solved.ac tier icon (Unrated icon when unknown).
+  const level=levelFor(item);
+  const mark=platform==='baekjoon'?make('image',{href:`/solvedac-tier/${bojLevel(item)}.svg`,x:String(-r*1.05),y:String(-r*1.35),width:String(r*2.1),height:String(r*2.7)})
+   :platform==='atcoder'?make('rect',{x:String(-r*.9),y:String(-r*.9),width:String(r*1.8),height:String(r*1.8),rx:String(r*.25)}):make('circle',{r:String(r)});
+  mark.setAttribute('class','problem-mark '+(PLATFORM_CLASS[platform]??'platform-ac')+(level||platform==='baekjoon'?'':' is-unrated'));
+  if(level&&platform!=='baekjoon'){mark.setAttribute('data-level',level.id);(mark as SVGElement).style.fill=level.color;}
   const label=make('text',{x:String(r+8),y:String(font*.36),class:'tree-label tree-leaf'+(near?' tree-leaf-near':'')},text);
   g.append(mark,label,make('title',{},g.getAttribute('aria-label')!));nodes.append(g);link('p:'+key,g);
   g.addEventListener('click',()=>select(g,item));
@@ -189,15 +191,21 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  const count=(platform:string)=>marks.filter(p=>p.platform===platform).length;
  const platforms=line('graph-legend-platforms');
  for(const [platform,cls] of Object.entries(PLATFORM_CLASS)){
-  const d=row(platforms,cls,`${PLATFORM_LABELS[platform]} ${t('{value1}문제').replace('{value1}',String(count(platform)))}`);
+  const d=row(platforms,cls,`${t(PLATFORM_LABELS[platform])} ${t('{value1}문제').replace('{value1}',String(count(platform)))}`);
+  if(platform==='baekjoon'){const img=document.createElement('img');img.src='/solvedac-tier/11.svg';img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
   if(!count(platform))d.classList.add('is-absent');}
  row(platforms,'concept-hub',t('개념'));
- const bands=[...new Set(marks.filter(p=>p.platform==='atcoder').map(acBand).filter(b=>b>=0))].sort((a,b)=>a-b);
- const tiers=[...new Map(marks.filter(p=>p.platform==='baekjoon').map(p=>difficultyGroup(p)).filter(g=>g.key!=='unknown').map(g=>[g.order,g.label])).entries()]
-  .sort((a,b)=>a[0]-b[0]);
- if(bands.length||tiers.length){const colours=line('graph-legend-tiers');
-  for(const b of bands)row(colours,'platform-ac',`${AC_NAMES[b]} ${b*400}${b<7?'–'+(b*400+399):'+'}`,['band',AC_BANDS[b]]);
-  for(const [,name]of tiers)row(colours,'platform-boj',name,['tier',name.toLowerCase()]);}
+ // Difficulty colours present on this map, per platform on its own scale, in that platform's order.
+ const present=(platform:string)=>PLATFORM_LEVELS[platform as keyof typeof PLATFORM_LEVELS].filter(l=>marks.some(p=>p.platform===platform&&levelFor(p)?.id===l.id));
+ const unrated=marks.some(p=>p.platform!=='baekjoon'&&!levelFor(p));
+ const levelRows:[string,string][]=[['codeforces','platform-cf'],['atcoder','platform-ac'],['baekjoon','platform-boj']];
+ for(const [platform,cls] of levelRows){const levels=present(platform);if(!levels.length)continue;const colours=line('graph-legend-tiers');
+  colours.append(Object.assign(document.createElement('strong'),{textContent:t(PLATFORM_LABELS[platform])}));
+  for(const l of levels){const d=row(colours,cls,platform==='baekjoon'?l.label:`${l.label} ${l.range}`);
+   if(platform==='baekjoon'){const img=document.createElement('img');img.src=`/solvedac-tier/${PLATFORM_LEVELS.baekjoon.indexOf(l as never)*5+3}.svg`;img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
+   else d.querySelector('i')!.style.background=l.color;}}
+ if(unrated){const d=line('graph-legend-tiers');row(d,'platform-cf is-unrated',t('난이도 미기록'));}
+ if(marks.some(p=>p.platform==='baekjoon'))line('graph-legend-tiers').append(Object.assign(document.createElement('small'),{className:'tier-credit',textContent:t('티어 아이콘은 solved.ac의 자산입니다.')}));
  const reasons=new Map<string,string>();for(const r of recs)for(const x of r.reasons)if(x.value>0&&!reasons.has(x.id))reasons.set(x.id,x.label);
  const lines=line('graph-legend-edges');
  for(const id of CONCEPT_REASONS)if(reasons.has(id))row(lines,'legend-edge reason-'+id,t(reasons.get(id)!));

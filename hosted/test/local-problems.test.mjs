@@ -4,7 +4,7 @@ const catalog={version:'fixture',problems:new Map([
  ['codeforces:1A',{key:'codeforces:1A',title:'Beta',platform:'codeforces',difficulty_value:800,tags:['math']}],
  ['leetcode:gamma',{key:'leetcode:gamma',title:'Gamma',platform:'leetcode',difficulty_value:2,tags:[]}]
 ])};
-test('catalog exploration is paged, reproducible and returns metadata only',()=>{const result=searchProblems(catalog,new URLSearchParams('limit=1&offset=1'));assert.equal(result.total,3);assert.equal(result.items[0].key,'codeforces:1A');const all=searchProblems(catalog);assert.ok(!JSON.stringify(all).includes('must not escape'));assert.ok(!JSON.stringify(all).includes('hidden_tests'));assert.equal(catalog.problems.get('leetcode:alpha').content,'must not escape');});
+test('catalog exploration is paged, reproducible and returns metadata only',()=>{const result=searchProblems(catalog,new URLSearchParams('limit=1&offset=1'));assert.equal(result.total,3);assert.equal(result.items[0].key,'leetcode:alpha','several platforms: each easiest first, taken in turn (codeforces, then leetcode)');assert.equal(searchProblems(catalog,new URLSearchParams('platform=leetcode&limit=1&offset=1')).items[0].key,'leetcode:gamma','one platform: title order');const all=searchProblems(catalog);assert.ok(!JSON.stringify(all).includes('must not escape'));assert.ok(!JSON.stringify(all).includes('hidden_tests'));assert.equal(catalog.problems.get('leetcode:alpha').content,'must not escape');});
 test('query facets preserve platform-specific difficulty and missing tags',()=>{assert.equal(searchProblems(catalog,new URLSearchParams('query=arrays-hashing')).items[0].key,'leetcode:alpha');assert.equal(searchProblems(catalog,new URLSearchParams('difficulty=1')).items[0].platform,'leetcode');assert.equal(searchProblems(catalog,new URLSearchParams('platform=codeforces&difficulty=1')).total,0);assert.deepEqual(searchProblems(catalog,new URLSearchParams('query=gamma')).items[0].tags,[]);});
 test('invalid filters and unbounded pages fail closed',()=>{for(const params of ['limit=1000','offset=-1','platform=bad','difficulty=800','limit=0','query='+'x'.repeat(201)])assert.throws(()=>searchProblems(catalog,new URLSearchParams(params)));});
 
@@ -50,4 +50,41 @@ test('Baekjoon rows without a concept are grouped by their 단계별 section, ne
  const result=exploreProblems({version:'v',problems:new Map()},new URLSearchParams('platform=baekjoon'),{extraProblems:extra});
  assert.deepEqual(result.groups.map(g=>g.lane),['boj_step','unknown']);
  assert.deepEqual(result.groups[0].step,step);assert.equal(result.groups[0].concept,null);assert.deepEqual(result.groups[0].items[0].concepts,[]);
+});
+
+test('platform chips: several platforms with their own levels, 백준 from the solved.ac cache, totals per platform',()=>{
+ const boj=[{key:'baekjoon:1000',title:'A+B',platform:'baekjoon',difficulty_value:1,tags:['math']},{key:'baekjoon:1002',title:'터렛',platform:'baekjoon',difficulty_value:8,tags:['geometry']}];
+ const all=searchProblems(catalog,new URLSearchParams(),{extraProblems:boj});
+ assert.equal(all.total,5);assert.deepEqual(all.platform_totals,{codeforces:1,atcoder:0,baekjoon:2,leetcode:2});
+ assert.deepEqual(all.items.slice(0,3).map(p=>p.platform),['codeforces','baekjoon','leetcode'],'every chosen platform is on the first page');
+ assert.deepEqual(searchProblems(catalog,new URLSearchParams('platforms=baekjoon&level_baekjoon=silver'),{extraProblems:boj}).items.map(p=>p.key),['baekjoon:1002']);
+ assert.deepEqual(searchProblems(catalog,new URLSearchParams('platforms=codeforces,leetcode&level_codeforces=newbie&level_leetcode=medium'),{extraProblems:boj}).items.map(p=>p.key).sort(),['codeforces:1A','leetcode:gamma']);
+ assert.equal(searchProblems(catalog,new URLSearchParams('platforms=codeforces&level_codeforces=pupil')).total,0);
+ assert.equal(searchProblems(catalog,new URLSearchParams('platforms='),{extraProblems:boj}).total,0,'no platform checked → empty list');
+ assert.equal(searchProblems(catalog,new URLSearchParams('query=터렛'),{extraProblems:boj}).platform_totals.baekjoon,1);
+ for(const params of ['platforms=bad','level_codeforces=gold','level_baekjoon=pupil'])assert.throws(()=>searchProblems(catalog,new URLSearchParams(params)));
+});
+
+test('map neighbours alternate the same platform and other platforms (백준 cache included), each problem once',()=>{
+ const c=(id)=>[{id,status:'approved'}];
+ const cat={version:'n',problems:new Map([
+  ['codeforces:1A',{key:'codeforces:1A',title:'Src',platform:'codeforces',difficulty_value:1200,concepts:c('dp')}],
+  ['codeforces:2A',{key:'codeforces:2A',title:'Near',platform:'codeforces',difficulty_value:1300,concepts:c('dp')}],
+  ['codeforces:3A',{key:'codeforces:3A',title:'Far',platform:'codeforces',difficulty_value:2400,concepts:c('dp')}],
+  ['atcoder:x',{key:'atcoder:x',title:'Other concept',platform:'atcoder',difficulty_value:800,concepts:c('graph')}]])};
+ const boj=[{key:'baekjoon:1',title:'B1',platform:'baekjoon',difficulty_value:6,concepts:c('dp')},{key:'baekjoon:2',title:'B2',platform:'baekjoon',difficulty_value:25,concepts:c('dp')}];
+ const r=exploreProblems(cat,new URLSearchParams('explore=1&around=codeforces:1A&near=3'),{extraProblems:boj});
+ assert.deepEqual(r.neighbors.map(n=>n.item.key),['codeforces:2A','baekjoon:1','codeforces:3A']);
+ assert.ok(r.neighbors.every(n=>n.concept==='dp'));
+});
+
+test('map neighbours: on the R33 common scale, near difficulty first, then more shared concepts',()=>{
+ const c=(...ids)=>ids.map(id=>({id,status:'approved'}));
+ const cat={version:'n',problems:new Map([['codeforces:1A',{key:'codeforces:1A',title:'Src',platform:'codeforces',difficulty_value:1200,concepts:c('dp','greedy')}]])};
+ // Ruby (level 26) shares both concepts but is far; Silver shares one and is near; Silver with both concepts wins.
+ const boj=[{key:'baekjoon:9',title:'far',platform:'baekjoon',difficulty_value:26,concepts:c('dp','greedy')},
+  {key:'baekjoon:8',title:'near one',platform:'baekjoon',difficulty_value:9,concepts:c('dp')},
+  {key:'baekjoon:7',title:'near both',platform:'baekjoon',difficulty_value:9,concepts:c('dp','greedy')}];
+ const r=exploreProblems(cat,new URLSearchParams('explore=1&around=codeforces:1A&near=3'),{extraProblems:boj});
+ assert.deepEqual(r.neighbors.map(n=>n.item.key),['baekjoon:7','baekjoon:8','baekjoon:9']);
 });

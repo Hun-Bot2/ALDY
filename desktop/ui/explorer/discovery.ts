@@ -20,7 +20,7 @@ const TIER_STEPS=['V','IV','III','II','I'];
 export function difficultyText(p:Problem,t:(s:string)=>string=s=>s){
  const v=Number(p.difficulty_value??p.difficulty??p.level);
  if(p.platform==='baekjoon'&&Number.isInteger(v)&&v>=1&&v<=30)return difficultyGroup(p).label+' '+TIER_STEPS[(v-1)%5];
- return p.difficulty_value===null||p.difficulty_value===undefined?t('난이도 미기록'):String(p.difficulty_value);
+ const raw=p.difficulty_value??p.difficulty;return raw===null||raw===undefined||raw===''?t('난이도 미기록'):String(raw);
 }
 /** Difficulty bands with packed marks and intrinsic height; no similarity coordinates. */
 export function discoveryLayout(items:Problem[],width:number){

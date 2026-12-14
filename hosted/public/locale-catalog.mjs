@@ -1808,7 +1808,17 @@ export default {
     "ui:개념 지도": "개념 지도",
     "ui:주제별 분포": "주제별 분포",
     "ui:문제 탐색 보기": "문제 탐색 보기",
-    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "전체 문제 리스트 보기에서 문제를 찾아 주세요."
+    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "전체 문제 리스트 보기에서 문제를 찾아 주세요.",
+    "ui:{value1} 난이도": "{value1} 난이도",
+    "ui:플랫폼을 하나 이상 체크해 주세요.": "플랫폼을 하나 이상 체크해 주세요.",
+    "ui:백준 · solved.ac에서 받은 {value1}문제": "백준 · solved.ac에서 받은 {value1}문제",
+    "ui:solved.ac에서 더 받기": "solved.ac에서 더 받기",
+    "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.": "solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.",
+    "ui:백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.",
+    "ui:solved.ac에서 받은 문제": "solved.ac에서 받은 문제",
+    "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "새로 받은 백준 {value1}문제 · 목록에 반영했어요",
+    "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요",
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "이 검색의 solved.ac 결과를 모두 받았어요"
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3618,7 +3628,17 @@ export default {
     "ui:개념 지도": "Concept map",
     "ui:주제별 분포": "By topic",
     "ui:문제 탐색 보기": "Explorer view",
-    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "Find problems in Full problem list."
+    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "Find problems in Full problem list.",
+    "ui:{value1} 난이도": "{value1} difficulty",
+    "ui:플랫폼을 하나 이상 체크해 주세요.": "Check at least one platform.",
+    "ui:백준 · solved.ac에서 받은 {value1}문제": "Baekjoon · {value1} problems fetched from solved.ac",
+    "ui:solved.ac에서 더 받기": "Fetch more from solved.ac",
+    "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.": "Could not reach solved.ac. Try again in a moment.",
+    "ui:백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "To fetch more Baekjoon problems, save your solved.ac app Client ID and Client Secret in Settings → solved.ac key.",
+    "ui:solved.ac에서 받은 문제": "fetched from solved.ac",
+    "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "{value1} new Baekjoon problems · added to the list",
+    "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "Every problem on this page was already saved · press again for the next page",
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "All solved.ac results for this search are saved"
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5428,6 +5448,16 @@ export default {
     "ui:개념 지도": "概念マップ",
     "ui:주제별 분포": "トピック別分布",
     "ui:문제 탐색 보기": "問題探索の表示",
-    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "全問題リストで問題を探してください。"
+    "ui:전체 문제 리스트 보기에서 문제를 찾아 주세요.": "全問題リストで問題を探してください。",
+    "ui:{value1} 난이도": "{value1} の難易度",
+    "ui:플랫폼을 하나 이상 체크해 주세요.": "プラットフォームを1つ以上チェックしてください。",
+    "ui:백준 · solved.ac에서 받은 {value1}문제": "Baekjoon · solved.ac から取得した {value1} 問",
+    "ui:solved.ac에서 더 받기": "solved.ac からさらに取得",
+    "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.": "solved.ac に接続できませんでした。少し待ってからもう一度押してください。",
+    "ui:백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "Baekjoon の問題をさらに取得するには、設定 → solved.ac 接続キーに solved.ac アプリの Client ID と Client Secret を保存してください。",
+    "ui:solved.ac에서 받은 문제": "solved.ac から取得",
+    "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "新しく取得した Baekjoon {value1} 問 · リストに反映しました",
+    "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "このページの問題はすべて取得済みです · もう一度押すと次のページを取得します",
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "この検索の solved.ac の結果をすべて取得しました"
   }
 };

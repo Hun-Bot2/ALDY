@@ -682,7 +682,7 @@ async function renderCatalog(){
  const names={codeforces:'Codeforces',atcoder:'AtCoder',leetcode:'LeetCode',baekjoon:'백준'},num=n=>Number(n).toLocaleString(getLocale());
  const platforms=Object.entries(info.by_platform??{}).sort((a,b)=>b[1]-a[1]).map(([k])=>k);
  const stats=node('dl','catalog-strip'),stat=(label,value,note,platform)=>{const c=node('div','catalog-strip-cell');if(platform)c.dataset.platform=platform;c.append(node('dt','',label),node('dd','catalog-strip-value',value));if(note)c.append(node('dd','meta',note));stats.append(c);};
- stat('문제',num(info.problems),'전체');for(const p of platforms)stat(names[p]??p,num(info.by_platform[p]),uiFormat('{value1}%',{value1:Math.round(info.by_platform[p]/info.problems*100)}),p);
+ stat('문제',num(info.problems),'전체');for(const p of platforms)stat(names[p]??p,num(info.by_platform[p]),info.sources?.[p]==='solvedac_cache'?uiText('solved.ac에서 받은 문제'):uiFormat('{value1}%',{value1:Math.round(info.by_platform[p]/info.problems*100)}),p);
  stat('개념',num(info.concepts),'분류 기준');stat('버전',info.version,info.built_at?String(info.built_at).slice(0,10)+' 생성':null);
  page.append(stats,node('p','meta catalog-holds-line','담긴 정보 · 제목 · 링크 · 플랫폼 고유 난이도 · 태그 · 개념 분류 — 문제 본문은 링크로 각 플랫폼에서 봐요'));
  const body=node('div','catalog-body'),concepts=node('section','catalog-concept-table');concepts.append(node('h2','',uiFormat('개념별 문제 수 · {value1}개',{value1:(info.concept_list??[]).length})));
@@ -692,8 +692,8 @@ async function renderCatalog(){
   for(const p of platforms){const v=c.by_platform?.[p]??0,td=node('td','catalog-cell',v?num(v):'0');td.dataset.platform=p;td.style.setProperty('--heat',String(v/pmax[p]));if(!v)td.classList.add('zero');tr.append(td);}tbody.append(tr);}
  table.append(tbody);concepts.append(table);
  const diff=node('section','catalog-difficulty');diff.append(node('h2','','플랫폼별 난이도 분포'));
- const order=k=>k==='미기록'?1e9:({Easy:1,Medium:2,Hard:3})[k]??(k==='2400+'?2400:parseInt(k,10));
- for(const p of platforms){const bands=Object.entries(info.by_difficulty?.[p]??{}).sort((a,b)=>order(a[0])-order(b[0]));if(!bands.length)continue;const box=node('div','catalog-diff-platform');box.dataset.platform=p;box.append(node('h3','',`${names[p]??p} · ${({codeforces:'레이팅',atcoder:'난이도 추정치',leetcode:'공식 난이도'})[p]??'난이도'}`));const top=Math.max(...bands.map(b=>b[1]));
+ const order=k=>k==='미기록'?1e9:({Easy:1,Medium:2,Hard:3,Bronze:1,Silver:2,Gold:3,Platinum:4,Diamond:5,Ruby:6})[k]??(k==='2400+'?2400:parseInt(k,10));
+ for(const p of platforms){const bands=Object.entries(info.by_difficulty?.[p]??{}).sort((a,b)=>order(a[0])-order(b[0]));if(!bands.length)continue;const box=node('div','catalog-diff-platform');box.dataset.platform=p;box.append(node('h3','',`${names[p]??p} · ${({codeforces:'레이팅',atcoder:'난이도 추정치',leetcode:'공식 난이도',baekjoon:'solved.ac 티어'})[p]??'난이도'}`));const top=Math.max(...bands.map(b=>b[1]));
   for(const[k,v]of bands){const row=node('div','catalog-diff-row'),bar=node('i','');bar.style.setProperty('--share',String(v/top));row.append(node('span','',k),bar,node('strong','',num(v)));box.append(row);}diff.append(box);}
  body.append(concepts,diff);page.append(body);
 }

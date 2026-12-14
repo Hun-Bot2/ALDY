@@ -3,7 +3,7 @@ import {uiFormat,uiText,getLocale} from './locale.mjs';
 import {topicLabel as storedTopicLabel} from './analytics-data.mjs';
 import {COMPANY_WINDOW_LABELS} from './company.mjs';
 import {renderResearchComparison} from './research-view.mjs';
-import {managementTabs,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,tierLegend,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
+import {managementTabs,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,tierCredit,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
 import {calendarLearningSummary,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak} from './learning-data.mjs';
 import {renderAnalytics} from './analytics.mjs';
 import {renderDashboardPipeline,renderRecommendationExplanation,createExplanationState,problemUrl as recommendationUrl,AI_EXPLANATION} from './recommendation.mjs';
@@ -18,6 +18,7 @@ const labelDate=d=>new Intl.DateTimeFormat(getLocale(),{dateStyle:'full',timeZon
 const link=(title,url)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return null;const a=el('a','external-link',title+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return null;}};
 const recordedDuration=e=>e.self_seconds!=null?`${e.self_seconds}s`:e.self_minutes!=null?`${e.self_minutes}m`:'미기록';
 import {openDialog,openInspector,closeInspector,requestDialogClose} from './overlays.mjs';
+import {PLATFORM_ORDER,PLATFORM_LEVELS,levelOf,levelText} from './platform-levels.mjs';
 export {openDialog} from './overlays.mjs';
 export function createWorkspace({root,getState,getJournal,adapters}) {
   const explanationStates=new Map();
@@ -35,7 +36,13 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   let calendarPlatform='',showQueue=true,explorerOffset=0,researchTab='similarity',explorerRequest=0;
   let layers={solved:true,attempted:true,planned:true,mock:true,contest:true},filters={query:'',platform:'',outcome:'',difficulty:'',from:'',to:''};
   let contestPlatform='',contestScope='upcoming';
-  let explorerMode='map',explorerVisual='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,bojPage=1,bojRequested=false;
+  let explorerMode='map',explorerVisual='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,listChoice=readListChoice();
+  // solved.ac paging for 더 받기: per search (words + tier); `added` = keys new to the local cache, highlighted once.
+  const boj={key:'',page:1,done:false,busy:false,note:'',added:new Set()};
+  // 전체 문제 리스트: which platforms are checked and each platform's own level (PLATFORM_LEVELS id); this device only.
+  function readListChoice(){try{const v=JSON.parse(localStorage.getItem('aldy.explorer.list')??'{}'),platforms=Array.isArray(v.platforms)?v.platforms.filter(p=>PLATFORM_ORDER.includes(p)):PLATFORM_ORDER;
+    const levels=Object.fromEntries(Object.entries(v.levels??{}).filter(([p,id])=>PLATFORM_LEVELS[p]&&(id==='unknown'||PLATFORM_LEVELS[p].some(l=>l.id===id))));return {platforms:[...platforms],levels};}catch{return {platforms:[...PLATFORM_ORDER],levels:{}};}}
+  function saveListChoice(){try{localStorage.setItem('aldy.explorer.list',JSON.stringify(listChoice));}catch{}}
   // 지도 표시 개수(추천 수 · 추천당 같은 개념 문제 수): this device only, a display choice, not part of the plan.
   const MAP_MAX={recs:16,near:3};
   function readMapSize(){const ok=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;try{const v=JSON.parse(localStorage.getItem('aldy.explorer.mapSize')??'{}');return {recs:ok(v.recs,MAP_MAX.recs)&&v.recs>0?v.recs:10,near:ok(v.near,MAP_MAX.near)?v.near:2};}catch{return {recs:10,near:2};}}
@@ -294,6 +301,14 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   function platformWithDifficulty(platformKey,difficultyText){
     const wrap=el('span','platform-difficulty');wrap.append(PLATFORM_NAMES[platformKey]??platformKey??'');
     if(difficultyText!==undefined&&difficultyText!==null&&difficultyText!==''){wrap.append(' · ');const d=document.createElement('span');d.className='difficulty-value';d.textContent=String(difficultyText);wrap.append(d);}
+    return wrap;
+  }
+  /** List cell: platform + its own difficulty. 백준 → solved.ac tier icon; CF/AtCoder → number and rank/colour band name with that colour's dot. */
+  function nativeDifficulty(p){
+    if(p.platform==='baekjoon'){const wrap=el('span','platform-difficulty');wrap.append(uiText('백준')+' · ');const tier=tierBadge(Number.isInteger(p.difficulty_value)?p.difficulty_value:null);tier.classList.add('difficulty-value');wrap.append(tier);return wrap;}
+    if(p.platform==='leetcode')return platformWithDifficulty(p.platform,LEVELS[p.difficulty_value]||uiText('미기록'));
+    const level=levelOf(p.platform,p.difficulty_value),wrap=platformWithDifficulty(p.platform,level?`${p.difficulty_value} · ${level.label}`:uiText('미기록'));
+    if(level){const dot=el('i','level-dot');dot.style.setProperty('--level',level.color);dot.setAttribute('aria-hidden','true');wrap.querySelector('.difficulty-value')?.prepend(dot);}
     return wrap;
   }
   /** Original growing-tree mark for the daily streak: 0 sprout, 1 sapling, 2 young tree, 3 full tree. */
@@ -650,18 +665,27 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const tabRow=el('div','problem-explorer-tabs'),tabActions=el('div','page-actions');tabActions.append(difficultyToggle());tabRow.append(explorerTabs,tabActions);root.append(tabRow);
     let disposeCatalogBoard=()=>{},boardControl=null,explorationPage=0,boardCache=null,boardCacheKey='';
     disposeExplorer=()=>disposeCatalogBoard();
-    const controls=el('form','explorer-toolbar'),query=el('input'),platform=el('select'),difficulty=el('select');
+    const controls=el('form','explorer-toolbar'),query=el('input'),platform=el('select');
     query.type='search';query.placeholder=uiText('문제 이름 · 식별자 · 태그 검색');query.setAttribute('aria-label',uiText('문제 검색'));query.value=filters.query;
-    platform.setAttribute('aria-label',uiText('문제 플랫폼'));difficulty.setAttribute('aria-label',uiText('문제 난이도'));
-    for(const[value,label]of [['','모든 플랫폼'],['baekjoon','백준 (solved.ac)'],['leetcode','LeetCode'],['codeforces','Codeforces'],['atcoder','AtCoder']]){const o=el('option','',label);o.value=value;platform.append(o);}platform.value=filters.platform;
-    // Difficulty follows the platform's own scale: solved.ac tiers for Baekjoon, Easy/Medium/Hard for LeetCode.
-    const fillDifficulty=()=>{const boj=platform.value==='baekjoon',keep=difficulty.value;difficulty.replaceChildren();
-      for(const[value,label]of boj?[['','모든 티어'],['b','Bronze'],['s','Silver'],['g','Gold'],['p','Platinum'],['d','Diamond'],['r','Ruby']]:[['','모든 난이도'],['1','LeetCode Easy'],['2','LeetCode Medium'],['3','LeetCode Hard']]){const o=el('option','',label);o.value=value;difficulty.append(o);}
-      difficulty.value=[...difficulty.options].some(o=>o.value===keep)?keep:'';difficulty.setAttribute('aria-label',uiText(boj?'solved.ac 티어':'문제 난이도'));};
-    fillDifficulty();difficulty.value=filters.difficulty;platform.addEventListener('change',()=>{fillDifficulty();if(platform.value==='baekjoon'&&explorerMode!=='list'){explorerMode='list';}});
+    // Concept map: one platform or all (LeetCode has no concept map). The list uses the platform chips below.
+    platform.setAttribute('aria-label',uiText('문제 플랫폼'));
+    for(const[value,label]of [['','모든 플랫폼'],['codeforces','Codeforces'],['atcoder','AtCoder'],['baekjoon','백준']]){const o=el('option','',label);o.value=value;platform.append(o);}platform.value=PLATFORM_ORDER.includes(filters.platform)&&filters.platform!=='leetcode'?filters.platform:'';
+    // Platform chips: each platform in its own colour, checked = its problems are listed; the level menu uses that platform's own scale.
+    const chips=el('div','platform-chips'),chipCounts={};chips.setAttribute('role','group');chips.setAttribute('aria-label',uiText('플랫폼'));chips.append(el('span','platform-chips-label','플랫폼'));
+    for(const key of PLATFORM_ORDER){
+      const chip=el('div','platform-chip'),toggle=el('label','platform-chip-toggle'),box=el('input'),level=el('select','platform-chip-level');
+      chip.dataset.platform=key;box.type='checkbox';box.checked=listChoice.platforms.includes(key);box.dataset.focus='platform-chip:'+key;level.dataset.focus='platform-level:'+key;
+      const name=uiText(PLATFORM_NAMES[key]??key);level.setAttribute('aria-label',uiFormat('{value1} 난이도',{value1:name}));
+      for(const[value,label]of [['',uiText('모든 난이도')],...PLATFORM_LEVELS[key].map(l=>[l.id,levelText(key,l)]),['unknown',uiText('난이도 미기록')]]){const o=document.createElement('option');o.value=value;o.textContent=label;level.append(o);}
+      level.value=listChoice.levels[key]??'';
+      const sync=()=>{chip.classList.toggle('is-off',!box.checked);level.disabled=!box.checked;};sync();
+      box.addEventListener('change',()=>{listChoice.platforms=PLATFORM_ORDER.filter(p=>p===key?box.checked:listChoice.platforms.includes(p));sync();saveListChoice();explorerOffset=0;void load();});
+      level.addEventListener('change',()=>{if(level.value)listChoice.levels[key]=level.value;else delete listChoice.levels[key];saveListChoice();explorerOffset=0;void load();});
+      const count=el('span','platform-chip-count');chipCounts[key]=count;toggle.append(box,el('span','platform-chip-name',PLATFORM_NAMES[key]??key),count);chip.append(toggle,level);chips.append(chip);
+    }
     const submit=el('button','button explorer-search-submit','검색');submit.type='submit';
     // Search field: underlined, exactly as wide as its placeholder, with 검색 right beside it.
-    const searchField=el('span','explorer-search-field');searchField.append(query,submit);controls.append(searchField,platform,difficulty);
+    const searchField=el('span','explorer-search-field');searchField.append(query,submit);controls.append(searchField,chips);
     const fitQuery=()=>{const probe=document.createElement('span'),cs=getComputedStyle(query);probe.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;probe.textContent=query.placeholder;document.body.append(probe);const w=Math.ceil(probe.getBoundingClientRect().width)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+22;probe.remove();if(w>40)query.style.width=w+'px';};
     requestAnimationFrame(fitQuery);
     const modes=el('div','segmented explorer-modes');
@@ -674,7 +698,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       details.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();details.open=false;summary.focus();}const items=[...body.querySelectorAll('button:not(:disabled),select')],at=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(event.key)&&!['SELECT','INPUT'].includes(event.target.tagName)){event.preventDefault();items[(at+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}});
       return details;
     };
-    const filterContent=el('div','graph-filter-content');filterContent.append(platform,difficulty,btn('적용',()=>{explorerOffset=0;bojPage=1;bojRequested=platform.value==='baekjoon';void load();},'text-button'));
+    const filterContent=el('div','graph-filter-content');filterContent.append(platform,btn('적용',()=>{filters.platform=platform.value;explorerOffset=0;void load();},'text-button'));
     const sizeContent=el('div','graph-map-size');
     // Sliders redraw the drawn map in place (no new request): the map always fetches the most it can show.
     for(const[field,label,min,max]of [['recs','추천 문제 수',1,MAP_MAX.recs],['near','추천당 같은 개념 문제',0,MAP_MAX.near]]){
@@ -688,50 +712,37 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const outside=event=>{for(const popup of [graphFilter,graphDisplay])if(!popup.contains(event.target))popup.open=false;};document.addEventListener('pointerdown',outside);
     const escape=event=>{if(event.key==='Escape'){graphFilter.open=false;graphDisplay.open=false;}};
     disposeExplorer=()=>{disposeCatalogBoard();document.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',escape);};
-    const mountControls=()=>{if(explorerMode==='map'&&boardCache){const host=boardCache.querySelector('.discovery-board-host');controls.classList.add('graph-search');if(!controls.querySelector(':scope>.ui-icon'))controls.prepend(icon('search'));filterContent.prepend(platform,difficulty);graphDisplay.querySelector('.graph-popup-body').prepend(modes);const zoomBar=host.querySelector('.graph-zoom-controls');host.append(controls);if(zoomBar)zoomBar.prepend(graphTools);else host.append(graphTools);requestAnimationFrame(fitQuery);}else{controls.classList.remove('graph-search');controls.querySelectorAll(':scope>.ui-icon').forEach(n=>n.remove());controls.append(platform,difficulty);results.before(controls,modes);requestAnimationFrame(fitQuery);}};
+    const mountControls=()=>{if(explorerMode==='map'&&boardCache){const host=boardCache.querySelector('.discovery-board-host');controls.classList.add('graph-search');if(!controls.querySelector(':scope>.ui-icon'))controls.prepend(icon('search'));filterContent.prepend(platform);chips.remove();graphDisplay.querySelector('.graph-popup-body').prepend(modes);const zoomBar=host.querySelector('.graph-zoom-controls');host.append(controls);if(zoomBar)zoomBar.prepend(graphTools);else host.append(graphTools);requestAnimationFrame(fitQuery);}else{controls.classList.remove('graph-search');controls.querySelectorAll(':scope>.ui-icon').forEach(n=>n.remove());controls.append(chips);results.before(controls,modes);requestAnimationFrame(fitQuery);}};
     root.addEventListener('keydown',escape);
-    async function loadBoj(serial){
-      const content=document.createDocumentFragment(),note=el('p','meta explorer-source-note','백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.');content.append(note);
-      if(!bojRequested){content.append(empty('검색어나 티어를 고르고 검색을 눌러 주세요.'));results.replaceChildren(content);return;}
+    // 백준 rows come from the local solved.ac cache. This explicit call (검색 or solved.ac에서 더 받기) adds a page of solved.ac results to it.
+    const BOJ_TIER={bronze:'b',silver:'s',gold:'g',platinum:'p',diamond:'d',ruby:'r'};
+    async function fetchBoj({restart=false}={}){
+      const tier=BOJ_TIER[listChoice.levels.baekjoon]??'',key=query.value.trim()+'\0'+tier;
+      if(restart||key!==boj.key)Object.assign(boj,{key,page:1,done:false});
+      boj.busy=true;boj.note='';
       const post=body=>adapters.request?adapters.request('/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
-      const response=await post({query:query.value,tier:difficulty.value,page:bojPage});
-      if(serial!==explorerRequest||!results.isConnected)return;
-      if(response.configured===false){content.append(empty('백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.'));results.replaceChildren(content);return;}
-      const attempts=activeAttempts(data()),byProblem=new Map();for(const a of attempts){if(!byProblem.has(a.problem_key))byProblem.set(a.problem_key,[]);byProblem.get(a.problem_key).push(a);}
-      content.append(tierLegend(uiText('백준 티어 (solved.ac)')));const table=el('div','explorer-table'),header=el('div','explorer-row explorer-table-head');for(const name of ['문제','플랫폼 · 난이도','주제','내 기록'])header.append(el('span','',name));table.append(header);
-      for(const p of response.items??[]){
-        const records=byProblem.get(p.key)??[],b=btn('',()=>catalogDetails(p,records),'explorer-row');const name=el('span','problem-name');
-        name.append(el('strong','',raw(p.title)),el('small','meta',p.key.replace('baekjoon:','BOJ ')+(p.solved_count!=null?' · '+uiFormat('{value1}명 해결',{value1:Number(p.solved_count).toLocaleString()}):'')));
-        const level=tierBadge(p.difficulty_value,p.difficulty_label??uiText('티어 미기록'));level.classList.add('difficulty-value');
-        const plat=el('span','');plat.append(document.createTextNode(uiText('백준')+' · '),level);
-        b.append(name,plat,el('span','topic-label',(p.tags??[]).slice(0,3).map(topicLabel).join(' · ')||'주제 미기록'),el('span','row-status',records.length||p.recorded?uiFormat('{value1}회 기록',{value1:Math.max(records.length,1)}):'미시도'));table.append(b);
-      }
-      if(response.error)table.append(empty('solved.ac 연결이 실패했습니다. 잠시 후 다시 검색해 주세요.'));
-      else if(!(response.items??[]).length)table.append(empty('검색 결과 0건입니다. 검색어나 티어를 바꿔 보세요.'));
-      const count=el('p','meta explorer-result-count',uiFormat('{value1}개 문제 · solved.ac 티어',{value1:Number(response.total??0).toLocaleString()}));count.setAttribute('role','status');
-      const pager=el('div','explorer-pager'),previous=btn('이전',()=>{bojPage=Math.max(1,bojPage-1);void load();}),next=btn('다음',()=>{bojPage++;void load();});
-      previous.disabled=bojPage<=1;next.disabled=bojPage*(response.page_size??50)>=(response.total??0);pager.append(previous,el('span','meta',uiFormat('{value1}페이지',{value1:bojPage})),next);
-      content.append(count,table,pager);results.replaceChildren(content);
+      const response=await post({query:query.value,tier,page:boj.page}).catch(()=>({error:true}));
+      boj.busy=false;
+      if(response.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');return;}
+      if(response.error){boj.note=uiText('solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.');return;}
+      const added=response.added??[];boj.added=new Set(added);boj.page++;boj.done=response.has_more===false;
+      boj.note=added.length?uiFormat('새로 받은 백준 {value1}문제 · 목록에 반영했어요',{value1:added.length}):uiText('이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요');
+      if(boj.done)boj.note+=' · '+uiText('이 검색의 solved.ac 결과를 모두 받았어요');
     }
     async function load(){
-      if(platform.value==='baekjoon'&&explorerMode==='distribution')explorerMode='list';
-      difficulty.hidden=explorerMode==='map';
-      const lcOption=platform.querySelector('option[value="leetcode"]');if(lcOption)lcOption.hidden=explorerMode==='map';
-      if(explorerMode==='map'&&platform.value==='leetcode')platform.value='';
       // Keep the concept board mounted through list paging; only the list changes.
       const serial=++explorerRequest,focusKey=document.activeElement?.dataset?.focus;
       modes.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.explorerMode===explorerMode)));
       explorerTabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.explorerTab==='list')===(explorerMode==='list'))));
       controls.hidden=true;modes.hidden=true;const loading=el('div','explorer-loading');loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');loading.append(el('span','','불러오는 중…'));loading.classList.toggle('is-refresh',Boolean(explorerMode==='map'&&boardCache));results.setAttribute('aria-busy','true');results.replaceChildren(...(explorerMode==='map'&&boardCache?[boardCache]:[]),loading);
       try{
-        // 백준: list mode searches solved.ac (explicit); map mode reads the local cache through /problems?explore=1.
-        if(platform.value==='baekjoon'&&explorerMode==='list'){await loadBoj(serial);if(serial===explorerRequest){controls.hidden=false;modes.hidden=true;mountControls();}return;}
-        const params=new URLSearchParams({query:query.value,platform:platform.value,difficulty:difficulty.value,tag:explorerTag,offset:String(explorerOffset),limit:'30'});
+        // List and distribution: checked platforms with their own levels (백준 from the local solved.ac cache). The map asks only for the map.
+        const params=new URLSearchParams({query:query.value,platforms:listChoice.platforms.join(','),tag:explorerTag,offset:String(explorerOffset),limit:'30'});
+        for(const[key,id]of Object.entries(listChoice.levels))if(listChoice.platforms.includes(key))params.set('level_'+key,id);
         if(explorerMode==='distribution')params.set('facets','1');
-        // 백준 is not in the catalog list (its list mode searches solved.ac), so map mode with 백준 asks only for the map.
-        const bojMap=platform.value==='baekjoon'&&explorerMode==='map';
-        const response=bojMap?{available:true,items:[],total:0}:adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json();});
+        const response=explorerMode==='map'?{available:true,items:[],total:0}:adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json();});
         if(serial!==explorerRequest||!results.isConnected)return;
+        for(const key of PLATFORM_ORDER)chipCounts[key].textContent=response.platform_totals?uiFormat('{value1}문제',{value1:Number(response.platform_totals[key]??0).toLocaleString()}):'';
         let visual=null;
         if(explorerMode==='map'||explorerMode==='distribution'&&response.facets)try{visual=await import('./explorer-view.mjs');}catch{/* The existing list remains available when the optional chart cannot load. */}
         if(serial!==explorerRequest||!results.isConnected)return;
@@ -750,8 +761,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           if(visual){
             chart.append(el('p','chart-note',uiFormat("검색 · 플랫폼 · 난이도 기준 {value1}개 · 페이지와 주제 선택에 무관한 전체 집계", {value1: response.facets.total})));
             const bars=el('div','explorer-distribution-bars');chart.append(bars);
-            visual.renderDistribution({root:bars,facets:response.facets,dimension:explorerDimension,selected:explorerDimension==='topics'?explorerTag:platform.value,limit:explorerFacetLimit,translate:uiText,label:explorerDimension==='topics'?topicLabel:key=>PLATFORM_NAMES[key]??key,
-              onSelect:key=>{if(explorerDimension==='topics')explorerTag=key;else{platform.value=key;filters.platform=platform.value;}explorerMode='list';explorerOffset=0;void load();},
+            visual.renderDistribution({root:bars,facets:response.facets,dimension:explorerDimension,selected:explorerDimension==='topics'?explorerTag:listChoice.platforms.length===1?listChoice.platforms[0]:'',limit:explorerFacetLimit,translate:uiText,label:explorerDimension==='topics'?topicLabel:key=>PLATFORM_NAMES[key]??key,
+              onSelect:key=>{if(explorerDimension==='topics')explorerTag=key;else{listChoice.platforms=[key];saveListChoice();chips.querySelectorAll('.platform-chip').forEach(c=>{const on=c.dataset.platform===key;c.querySelector('input').checked=on;c.classList.toggle('is-off',!on);c.querySelector('select').disabled=!on;});}explorerMode='list';explorerOffset=0;void load();},
               onMore:()=>{explorerFacetLimit+=6;void load();}});
             chart.append(el('p','chart-note',uiText('자료 출처')+' · '+response.catalog_version+' · '+uiText('카탈로그 태그는 플랫폼이 붙인 분류입니다.')));
           }else chart.append(el('p','meta','전체 문제 리스트 보기에서 문제를 찾아 주세요.'));
@@ -761,8 +772,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           const boardKey=[query.value,platform.value,explorationPage].join('\0');
           if(boardCache&&boardKey===boardCacheKey){content.append(boardCache);}else{
           disposeCatalogBoard();disposeCatalogBoard=()=>{};boardControl=null;
-          const plan=getJournal()?.plan??{},recs=visual?visual.discoveryCandidates(plan).filter(r=>r.platform!=='leetcode').slice(0,MAP_MAX.recs):[];
-          const params=new URLSearchParams({explore:'1',query:query.value,platform:platform.value==='leetcode'?'':platform.value,offset:String(explorationPage),
+          const plan=getJournal()?.plan??{},recs=visual?visual.discoveryCandidates(plan).filter(r=>r.platform!=='leetcode'&&(!platform.value||r.platform===platform.value)).slice(0,MAP_MAX.recs):[];
+          const params=new URLSearchParams({explore:'1',query:query.value,platform:platform.value,offset:String(explorationPage),
             around:recs.map(r=>r.problem_key).join(','),near:String(MAP_MAX.near)});
           const exploration=adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>r.json());
           if(serial!==explorerRequest||!results.isConnected)return;
@@ -783,11 +794,21 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         const table=el('div','explorer-table'),header=el('div','explorer-row explorer-table-head');for(const name of ['문제','플랫폼 · 난이도','주제','내 기록'])header.append(el('span','',name));table.append(header);
         for(const p of response.items??[]){
           const records=byProblem.get(p.key)??[],b=btn('',()=>catalogDetails(p,records),'explorer-row');const name=el('span','problem-name');
-          name.append(el('strong','',raw(p.title)),el('small','meta',p.key));
-          b.append(name,platformWithDifficulty(p.platform,p.platform==='leetcode'?LEVELS[p.difficulty_value]??'미기록':p.difficulty_value??'미기록'),el('span','topic-label',(p.tags??[]).slice(0,3).map(topicLabel).join(' · ')||'주제 미기록'),el('span','row-status',records.some(completion)?'해결':records.length?uiFormat("{value1}회 시도", {value1: records.length}):'미시도'));table.append(b);
+          name.append(el('strong','',raw(p.title)),el('small','meta',p.platform==='baekjoon'?p.key.replace('baekjoon:','BOJ ')+(p.solved_count!=null?' · '+uiFormat('{value1}명 해결',{value1:Number(p.solved_count).toLocaleString()}):''):p.key));
+          b.dataset.platform=p.platform;if(boj.added.has(p.key))b.classList.add('is-new');b.append(name,nativeDifficulty(p),el('span','topic-label',(p.tags??[]).slice(0,3).map(topicLabel).join(' · ')||'주제 미기록'),el('span','row-status',records.some(completion)?'해결':records.length?uiFormat("{value1}회 시도", {value1: records.length}):'미시도'));table.append(b);
         }
-        if(!(response.items??[]).length)table.append(empty('검색 결과 0건입니다. 검색어나 조건을 바꿔 보세요.'));
-        const count=el('p','meta explorer-result-count',uiFormat("{value1}개 문제 · 플랫폼 고유 난이도", {value1: Number(response.total??0).toLocaleString()}));count.dataset.total=String(response.total);count.setAttribute('role','status');const fullList=el('section','explorer-full-list');fullList.append(count,table);content.append(fullList);
+        boj.added=new Set(); // highlight once
+        if(!listChoice.platforms.length)table.append(empty('플랫폼을 하나 이상 체크해 주세요.'));
+        else if(!(response.items??[]).length)table.append(empty('검색 결과 0건입니다. 검색어나 조건을 바꿔 보세요.'));
+        const count=el('p','meta explorer-result-count',uiFormat("{value1}개 문제 · 플랫폼 고유 난이도", {value1: Number(response.total??0).toLocaleString()}));count.dataset.total=String(response.total);count.setAttribute('role','status');const fullList=el('section','explorer-full-list'),listHead=el('div','explorer-list-head');listHead.append(count);fullList.append(listHead);
+        if(listChoice.platforms.includes('baekjoon')){
+          const bojLine=el('div','explorer-boj-source');bojLine.append(el('span','meta',uiFormat('백준 · solved.ac에서 받은 {value1}문제',{value1:Number(response.platform_totals?.baekjoon??0).toLocaleString()})));
+          // 더 받기: spinning icon while solved.ac answers (aria-busy), then the list reloads; new rows fade in highlighted.
+          const more=btn(boj.busy?'받는 중…':'solved.ac에서 더 받기',async()=>{if(boj.busy)return;more.setAttribute('aria-busy','true');more.disabled=true;more.textContent=uiText('받는 중…');await fetchBoj();void load();},'sync-action explorer-boj-fetch');
+          more.dataset.focus='boj-fetch';more.disabled=boj.busy||(boj.done&&boj.key===query.value.trim()+'\0'+(BOJ_TIER[listChoice.levels.baekjoon]??''));if(boj.busy)more.setAttribute('aria-busy','true');bojLine.append(more);
+          const note=el('span','meta explorer-boj-note');note.setAttribute('role','status');if(boj.note)note.textContent=boj.note;bojLine.append(note);if(response.items?.some(p=>p.platform==='baekjoon'))bojLine.append(tierCredit());listHead.append(bojLine);
+        }
+        fullList.append(table);content.append(fullList);
         const pager=el('div','explorer-pager'),previous=btn('이전',()=>{explorerOffset=Math.max(0,explorerOffset-30);void load();}),next=btn('다음',()=>{explorerOffset+=30;void load();});
         previous.disabled=explorerOffset===0;next.disabled=explorerOffset+30>=(response.total??0);pager.append(previous,el('span','meta',uiFormat("{value1}페이지", {value1: Math.floor(explorerOffset/30)+1})),next);fullList.append(pager);
         }
@@ -797,7 +818,9 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         if(serial===explorerRequest&&results.isConnected)results.replaceChildren(empty('카탈로그 불러오기가 실패했습니다.'),btn('다시 시도',()=>load()),btn('학습 분석',()=>{adapters.navigate?adapters.navigate('analytics'):render('analytics');}));
       }finally{if(serial===explorerRequest)results.setAttribute('aria-busy','false');}
     }
-    controls.addEventListener('submit',event=>{event.preventDefault();filters.query=query.value;filters.platform=platform.value;filters.difficulty=difficulty.value;explorerOffset=0;bojPage=1;bojRequested=platform.value==='baekjoon';void load();});void load();
+    // 검색 is the explicit action: with 백준 checked and a search word or tier chosen, it also asks solved.ac once (page 1).
+    controls.addEventListener('submit',async event=>{event.preventDefault();filters.query=query.value;filters.platform=platform.value;explorerOffset=0;boj.note='';
+      if(explorerMode!=='map'&&listChoice.platforms.includes('baekjoon')&&(query.value.trim()||listChoice.levels.baekjoon))await fetchBoj({restart:true});void load();});void load();
   }
   function catalogDetails(problem,attempts){
     const c=el('div','problem-details'),event={...problem,problem_key:problem.key},actions=problemActions(event);c.append(section('학습',facts([['기록',attempts.length?uiFormat("{value1}회 시도", {value1: attempts.length}):'미시도'],['주제',(problem.tags??[]).map(topicLabel).join(' · ')||'미기록'],['문제 키',problem.key]])));if(problem.tags?.length){const related=disclosure('같은 주제의 문제 찾기',el('p','meta','저장된 태그를 공유하는 문제를 찾습니다.'));const links=el('div','actions');for(const tag of [...new Set(problem.tags)])links.append(btn(topicLabel(tag),()=>{explorerMode='distribution';explorerDimension='topics';explorerTag=tag;explorerOffset=0;closeInspector({returnFocus:false});render('explorer');},'button secondary'));related.append(links);c.append(related);}const records=section('풀이 이력');if(!attempts.length)records.append(empty('풀이를 기록하면 여기에 표시됩니다.'));for(const attempt of attempts)records.append(row(attempt));c.append(records);openInspector(problem.title,c,{sourceUrl:problem.url,metadata:[problem.platform,problem.difficulty_value??problem.difficulty].filter(v=>v!==undefined&&v!==null).join(' · '),actions});

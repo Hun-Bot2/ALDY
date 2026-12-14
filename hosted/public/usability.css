@@ -634,3 +634,14 @@
 .problem-explorer-tabs>.plan-tabs{border-bottom:0;margin:0}
 .problem-explorer-tabs>.page-actions{align-self:center}
 .explorer-full-list>.explorer-result-count{margin:8px 0}
+/* Map marks: shape = platform (legend in ink), colour = the platform's own difficulty colour; 백준 = solved.ac tier icon. */
+.graph-canvas .graph-legend-platforms i.platform-cf{background:var(--text-primary);border:0;border-radius:50%}
+.graph-canvas .graph-legend-platforms i.platform-ac{background:var(--text-primary);border:0;border-radius:2px}
+.graph-canvas .graph-legend-tiers i.platform-cf{border:0;border-radius:50%}
+.graph-canvas .graph-legend-tiers i.platform-ac{border:0;border-radius:2px}
+.graph-canvas .graph-legend i.is-unrated{background:var(--background);border:1.2px dashed var(--text-secondary)}
+.graph-canvas .concept-problem>.problem-mark[data-level]{stroke:rgb(0 0 0/.28);stroke-width:.8}
+.graph-canvas .concept-problem>.problem-mark.is-unrated{fill:var(--background);stroke:var(--text-secondary);stroke-width:1.2;stroke-dasharray:2 1.5}
+.graph-canvas .graph-legend .legend-tier-icon{display:inline-block;width:9px;height:12px;flex:none;margin-right:4px;vertical-align:-1px}
+.graph-canvas .graph-legend-tiers>strong{font-weight:600;color:var(--text-primary);font-size:11px}
+.graph-canvas .graph-legend .tier-credit{font-size:10px;color:var(--text-secondary)}
