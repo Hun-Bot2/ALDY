@@ -90,15 +90,22 @@ assert.equal(await evaluate("!!document.querySelector('#profile-tier-picker .tie
  await bx("d.querySelector('.boj-group .boj-open').click()");await wait("!document.querySelector('#capture-bar').hidden && document.querySelector('#capture-title').textContent.includes('1874')");checks.push('a dashboard BOJ pick feeds the capture bar');
  await evaluate("document.querySelector('#desktop-navigation [data-view=explorer],#desktop-navigation [data-route=explorer]').click()");
  const fx=e=>evaluate(`(()=>{const d=document.getElementById('learning-frame').contentDocument;return ${e}})()`);
- const sel="const p=[...d.querySelectorAll('select')].find(s=>s.querySelector('option[value=baekjoon]')),q=p&&p.nextElementSibling;";
- for(let i=0;i<100&&!await fx("!![...d.querySelectorAll('select')].find(s=>s.querySelector('option[value=baekjoon]'))");i++)await pause(80);
- const before=solvedacCalls.length;
- await fx(`(()=>{${sel}p.value='baekjoon';p.dispatchEvent(new Event('change'));return true})()`);
- assert.equal(await fx(`(()=>{${sel}return [...q.options].map(o=>o.value).join(',')})()`),',b,s,g,p,d,r','Baekjoon difficulty uses solved.ac tiers');
- await fx(`(()=>{${sel}q.value='s';d.querySelector('.explorer-toolbar').requestSubmit();return true})()`);
- for(let i=0;i<100&&!await fx("[...d.querySelectorAll('.explorer-row strong')].some(n=>n.textContent==='스택 수열')");i++)await pause(80);
- assert.ok(await fx("d.querySelector('.explorer-row .tier-badge[data-tier=silver] .tier-badge-name')?.textContent.startsWith('Silver')&&!!d.querySelector('.tier-legend')"),'tier shown as badge + text, with the tier legend');
- assert.equal(solvedacCalls.length,before+1);assert.ok(solvedacCalls.at(-1).endsWith('*s'),solvedacCalls.at(-1));checks.push('explorer finds Baekjoon problems through solved.ac with a tier filter');
+ // List tab: the 백준 chip (checkbox + its own solved.ac tier select); submitting with a tier asks solved.ac once.
+await fx("d.querySelector('[data-explorer-tab=list]').click()");
+const chip="const c=d.querySelector('.platform-chip[data-platform=baekjoon]'),box=c&&c.querySelector('input'),q=c&&c.querySelector('select');";
+for(let i=0;i<100&&!await fx("!!d.querySelector('.platform-chip[data-platform=baekjoon] select')");i++)await pause(80);
+const before=solvedacCalls.length;
+await fx(`(()=>{${chip}if(!box.checked)box.click();return true})()`);await pause(300);
+assert.equal(await fx(`(()=>{${chip}return [...q.options].map(o=>o.value).join(',')})()`),',bronze,silver,gold,platinum,diamond,ruby,unknown','Baekjoon difficulty uses solved.ac tiers');
+await fx(`(()=>{${chip}q.value='silver';q.dispatchEvent(new Event('change'));return true})()`);await pause(300);
+await fx("d.querySelector('.explorer-toolbar').requestSubmit()");
+// Settled: the solved.ac answer is noted, the reload after it has drawn the list, and nothing is loading.
+const listed="!!d.querySelector('.explorer-boj-note')?.textContent&&!d.querySelector('.explorer-loading')&&[...d.querySelectorAll('.explorer-row strong')].some(n=>n.textContent==='스택 수열')";
+for(let i=0;i<150&&!await fx(listed);i++)await pause(80);
+assert.ok(await fx(listed),'searched Baekjoon problem is listed');
+assert.ok(await fx("d.querySelector('.explorer-row .tier-badge[data-tier=silver] .tier-badge-name')?.textContent.startsWith('Silver')&&!!d.querySelector('.tier-credit')"),'tier shown as badge + text, with the tier icon credit');
+assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).length,1,solvedacCalls.slice(before).join(' ; '));assert.ok(solvedacCalls.at(-1).includes('*s'),solvedacCalls.at(-1));checks.push('explorer finds Baekjoon problems through solved.ac with a tier filter');
+
  await fx("[...d.querySelectorAll('.explorer-row')].find(n=>n.textContent.includes('스택 수열')).click()");
  for(let i=0;i<60&&!await fx("!!d.querySelector('.problem-details')");i++)await pause(80);
  assert.ok(await fx("d.querySelector('.problem-details')?.textContent.includes('baekjoon:1874')"),'row opens the problem panel');
