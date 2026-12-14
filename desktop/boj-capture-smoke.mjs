@@ -104,7 +104,7 @@ assert.equal(await evaluate("!!document.querySelector('#profile-tier-picker .tie
  assert.ok(await fx("d.querySelector('.problem-details')?.textContent.includes('baekjoon:1874')"),'row opens the problem panel');
  assert.ok(await fx("[...d.querySelectorAll('a[href]')].some(a=>a.href==='https://www.acmicpc.net/problem/1874')"),'panel links the official BOJ page');checks.push('a Baekjoon row opens the panel with the official page link');
  // Map mode with 백준 selected: problems already in the local solved.ac cache join the concept map (no new request).
- const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-mode=map]').click()");
+ const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-tab=visual]').click()");
  // The map can draw before the cached tier labels arrive: wait for the exact node, not just any BOJ circle.
  const tierOnMap="[...d.querySelectorAll('.concept-problem')].some(n=>n.dataset.key==='baekjoon:1874'&&/Silver/.test(n.getAttribute('aria-label')))";
  for(let i=0;i<150&&!await fx(tierOnMap);i++)await pause(80);

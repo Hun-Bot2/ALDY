@@ -35,7 +35,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   let calendarPlatform='',showQueue=true,explorerOffset=0,researchTab='similarity',explorerRequest=0;
   let layers={solved:true,attempted:true,planned:true,mock:true,contest:true},filters={query:'',platform:'',outcome:'',difficulty:'',from:'',to:''};
   let contestPlatform='',contestScope='upcoming';
-  let explorerMode='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,bojPage=1,bojRequested=false;
+  let explorerMode='map',explorerVisual='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,bojPage=1,bojRequested=false;
   // 지도 표시 개수(추천 수 · 추천당 같은 개념 문제 수): this device only, a display choice, not part of the plan.
   const MAP_MAX={recs:16,near:3};
   function readMapSize(){const ok=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;try{const v=JSON.parse(localStorage.getItem('aldy.explorer.mapSize')??'{}');return {recs:ok(v.recs,MAP_MAX.recs)&&v.recs>0?v.recs:10,near:ok(v.near,MAP_MAX.near)?v.near:2};}catch{return {recs:10,near:2};}}
@@ -641,8 +641,14 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   function research(){root.append(heading('연구 · 유사도','저장된 자료와 비교 근거를 탐색합니다. 연구 결과는 학습 성과와 구분합니다.'));const tabs=el('div','segmented research-tabs');for(const[value,label]of [['similarity','유사도 비교'],['library','연구 라이브러리']]){const b=btn(label,()=>{researchTab=value;render('research');},'segment');b.setAttribute('aria-pressed',String(researchTab===value));tabs.append(b);}root.append(tabs);if(researchTab==='library')library();else similarity();}
   let disposeExplorer=()=>{};
   function explorer(){
-    {const head=heading('문제 탐색','추천 후보를 먼저 살펴보고, 난이도별로 다음 문제를 찾아보세요.'),acts=el('div','page-actions');acts.append(difficultyToggle());head.append(acts);root.append(head);}
-    let disposeCatalogBoard=()=>{},boardControl=null,listOpen=false,explorationPage=0,boardCache=null,boardCacheKey='';
+    root.append(heading('문제 탐색','추천 후보를 먼저 살펴보고, 난이도별로 다음 문제를 찾아보세요.'));
+    // Two pages, like 학습 관리: 시각화 보기 (concept map or topic distribution) and 전체 문제 리스트 보기 (search + list).
+    const explorerTabs=el('div','plan-tabs');explorerTabs.setAttribute('role','tablist');explorerTabs.setAttribute('aria-label',uiText('문제 탐색 보기'));
+    for(const[value,label]of [['visual','시각화 보기'],['list','전체 문제 리스트 보기']]){
+      const b=btn(label,()=>{explorerMode=value==='list'?'list':explorerVisual;explorerOffset=0;void load();},'plan-tab');b.setAttribute('role','tab');b.dataset.explorerTab=value;explorerTabs.append(b);
+    }
+    const tabRow=el('div','problem-explorer-tabs'),tabActions=el('div','page-actions');tabActions.append(difficultyToggle());tabRow.append(explorerTabs,tabActions);root.append(tabRow);
+    let disposeCatalogBoard=()=>{},boardControl=null,explorationPage=0,boardCache=null,boardCacheKey='';
     disposeExplorer=()=>disposeCatalogBoard();
     const controls=el('form','explorer-toolbar'),query=el('input'),platform=el('select'),difficulty=el('select');
     query.type='search';query.placeholder=uiText('문제 이름 · 식별자 · 태그 검색');query.setAttribute('aria-label',uiText('문제 검색'));query.value=filters.query;
@@ -659,8 +665,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const fitQuery=()=>{const probe=document.createElement('span'),cs=getComputedStyle(query);probe.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;probe.textContent=query.placeholder;document.body.append(probe);const w=Math.ceil(probe.getBoundingClientRect().width)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+22;probe.remove();if(w>40)query.style.width=w+'px';};
     requestAnimationFrame(fitQuery);
     const modes=el('div','segmented explorer-modes');
-    for(const[value,label]of [['map','개념 탐색'],['distribution','분포와 목록'],['list','목록 검색']]){
-      const b=btn(label,()=>{explorerMode=value;void load();},'segment');b.dataset.explorerMode=value;modes.append(b);
+    for(const[value,label]of [['map','개념 지도'],['distribution','주제별 분포']]){
+      const b=btn(label,()=>{explorerMode=explorerVisual=value;void load();},'segment');b.dataset.explorerMode=value;modes.append(b);
     }
     const results=el('section','explorer-results');root.append(results);
     const popup=(label,glyph,content)=>{
@@ -715,10 +721,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       // Keep the concept board mounted through list paging; only the list changes.
       const serial=++explorerRequest,focusKey=document.activeElement?.dataset?.focus;
       modes.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.explorerMode===explorerMode)));
+      explorerTabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String((b.dataset.explorerTab==='list')===(explorerMode==='list'))));
       controls.hidden=true;modes.hidden=true;const loading=el('div','explorer-loading');loading.setAttribute('role','status');loading.setAttribute('aria-live','polite');loading.append(el('span','','불러오는 중…'));loading.classList.toggle('is-refresh',Boolean(explorerMode==='map'&&boardCache));results.setAttribute('aria-busy','true');results.replaceChildren(...(explorerMode==='map'&&boardCache?[boardCache]:[]),loading);
       try{
         // 백준: list mode searches solved.ac (explicit); map mode reads the local cache through /problems?explore=1.
-        if(platform.value==='baekjoon'&&explorerMode==='list'){await loadBoj(serial);if(serial===explorerRequest){controls.hidden=false;modes.hidden=false;mountControls();}return;}
+        if(platform.value==='baekjoon'&&explorerMode==='list'){await loadBoj(serial);if(serial===explorerRequest){controls.hidden=false;modes.hidden=true;mountControls();}return;}
         const params=new URLSearchParams({query:query.value,platform:platform.value,difficulty:difficulty.value,tag:explorerTag,offset:String(explorerOffset),limit:'30'});
         if(explorerMode==='distribution')params.set('facets','1');
         // 백준 is not in the catalog list (its list mode searches solved.ac), so map mode with 백준 asks only for the map.
@@ -744,10 +751,10 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
             chart.append(el('p','chart-note',uiFormat("검색 · 플랫폼 · 난이도 기준 {value1}개 · 페이지와 주제 선택에 무관한 전체 집계", {value1: response.facets.total})));
             const bars=el('div','explorer-distribution-bars');chart.append(bars);
             visual.renderDistribution({root:bars,facets:response.facets,dimension:explorerDimension,selected:explorerDimension==='topics'?explorerTag:platform.value,limit:explorerFacetLimit,translate:uiText,label:explorerDimension==='topics'?topicLabel:key=>PLATFORM_NAMES[key]??key,
-              onSelect:key=>{if(explorerDimension==='topics')explorerTag=explorerTag===key?'':key;else{platform.value=platform.value===key?'':key;filters.platform=platform.value;}explorerOffset=0;void load();},
+              onSelect:key=>{if(explorerDimension==='topics')explorerTag=key;else{platform.value=key;filters.platform=platform.value;}explorerMode='list';explorerOffset=0;void load();},
               onMore:()=>{explorerFacetLimit+=6;void load();}});
             chart.append(el('p','chart-note',uiText('자료 출처')+' · '+response.catalog_version+' · '+uiText('카탈로그 태그는 플랫폼이 붙인 분류입니다.')));
-          }else chart.append(el('p','meta','목록 검색으로 문제를 찾아 주세요.'));
+          }else chart.append(el('p','meta','전체 문제 리스트 보기에서 문제를 찾아 주세요.'));
           content.append(chart);
         }
         if(explorerMode==='map'){
@@ -770,7 +777,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           boardCache=board;boardCacheKey=boardKey;
           }
         }
-        if(!bojMap){
+        if(explorerMode==='list'){
         const attempts=activeAttempts(data()),byProblem=new Map();
         for(const a of attempts){if(!byProblem.has(a.problem_key))byProblem.set(a.problem_key,[]);byProblem.get(a.problem_key).push(a);}
         const table=el('div','explorer-table'),header=el('div','explorer-row explorer-table-head');for(const name of ['문제','플랫폼 · 난이도','주제','내 기록'])header.append(el('span','',name));table.append(header);
@@ -780,11 +787,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           b.append(name,platformWithDifficulty(p.platform,p.platform==='leetcode'?LEVELS[p.difficulty_value]??'미기록':p.difficulty_value??'미기록'),el('span','topic-label',(p.tags??[]).slice(0,3).map(topicLabel).join(' · ')||'주제 미기록'),el('span','row-status',records.some(completion)?'해결':records.length?uiFormat("{value1}회 시도", {value1: records.length}):'미시도'));table.append(b);
         }
         if(!(response.items??[]).length)table.append(empty('검색 결과 0건입니다. 검색어나 조건을 바꿔 보세요.'));
-        const count=el('p','meta explorer-result-count',uiFormat("{value1}개 문제 · 플랫폼 고유 난이도", {value1: Number(response.total??0).toLocaleString()}));count.dataset.total=String(response.total);count.setAttribute('role','status');const fullList=el('details','discovery-full-list');fullList.open=explorerMode!=='map'||listOpen;fullList.append(el('summary','','전체 문제 목록 펼치기'),count,table);fullList.addEventListener('toggle',()=>{if(fullList.isConnected)listOpen=fullList.open;});content.append(fullList);
+        const count=el('p','meta explorer-result-count',uiFormat("{value1}개 문제 · 플랫폼 고유 난이도", {value1: Number(response.total??0).toLocaleString()}));count.dataset.total=String(response.total);count.setAttribute('role','status');const fullList=el('section','explorer-full-list');fullList.append(count,table);content.append(fullList);
         const pager=el('div','explorer-pager'),previous=btn('이전',()=>{explorerOffset=Math.max(0,explorerOffset-30);void load();}),next=btn('다음',()=>{explorerOffset+=30;void load();});
         previous.disabled=explorerOffset===0;next.disabled=explorerOffset+30>=(response.total??0);pager.append(previous,el('span','meta',uiFormat("{value1}페이지", {value1: Math.floor(explorerOffset/30)+1})),next);fullList.append(pager);
         }
-        results.replaceChildren(content);controls.hidden=false;modes.hidden=false;mountControls();
+        results.replaceChildren(content);controls.hidden=false;modes.hidden=explorerMode==='list';mountControls();
         if(focusKey){const restored=[...root.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===focusKey);(restored??modes.querySelector('[aria-pressed="true"]'))?.focus({preventScroll:true});}
       }catch{
         if(serial===explorerRequest&&results.isConnected)results.replaceChildren(empty('카탈로그 불러오기가 실패했습니다.'),btn('다시 시도',()=>load()),btn('학습 분석',()=>{adapters.navigate?adapters.navigate('analytics'):render('analytics');}));
