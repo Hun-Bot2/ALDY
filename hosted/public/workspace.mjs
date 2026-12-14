@@ -38,7 +38,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   let contestPlatform='',contestScope='upcoming';
   let explorerMode='map',explorerVisual='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,listChoice=readListChoice();
   // solved.ac paging for 더 받기: per search (words + tier); `added` = keys new to the local cache, highlighted once.
-  const boj={key:'',page:1,done:false,busy:false,note:'',added:new Set()};
+  const boj={key:'',page:1,done:false,busy:false,note:'',added:new Set(),month:null};
+  // 한 달치 받기 progress (searches done / planned, problems kept); null when not running.
   // 전체 문제 리스트: which platforms are checked and each platform's own level (PLATFORM_LEVELS id); this device only.
   function readListChoice(){try{const v=JSON.parse(localStorage.getItem('aldy.explorer.list')??'{}'),platforms=Array.isArray(v.platforms)?v.platforms.filter(p=>PLATFORM_ORDER.includes(p)):PLATFORM_ORDER;
     const levels=Object.fromEntries(Object.entries(v.levels??{}).filter(([p,id])=>PLATFORM_LEVELS[p]&&(id==='unknown'||PLATFORM_LEVELS[p].some(l=>l.id===id))));return {platforms:[...platforms],levels};}catch{return {platforms:[...PLATFORM_ORDER],levels:{}};}}
@@ -729,6 +730,23 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       boj.note=added.length?uiFormat('새로 받은 백준 {value1}문제 · 목록에 반영했어요',{value1:added.length}):uiText('이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요');
       if(boj.done)boj.note+=' · '+uiText('이 검색의 solved.ac 결과를 모두 받았어요');
     }
+    // 한 달치 백준 문제 받기 (research/boj_prefetch): the server plans the searches from the estimated tier; this loop asks for
+    // a few searches at a time and moves the progress bar between them, then reloads the list (new rows highlighted).
+    async function prefetchMonth(bar,label){
+      const post=body=>adapters.request?adapters.request('/local/boj/prefetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/prefetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
+      boj.month={done:0,total:0,kept:0};boj.note='';const added=[];let offset=0;
+      try{
+        for(;;){
+          const r=await post({offset}).catch(()=>({error:true}));
+          if(r.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');break;}
+          if(r.error||!Number.isInteger(r.done)){boj.note=uiText('solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.');break;}
+          added.push(...(r.added??[]).map(id=>'baekjoon:'+id));boj.month={done:r.done,total:r.total,kept:r.kept};
+          if(bar.isConnected){bar.max=r.total;bar.value=r.done;label.textContent=uiFormat('검색 {value1}/{value2} · 문제 {value3}개',{value1:r.done,value2:r.total,value3:r.kept});}
+          if(r.done>=r.total){boj.note=uiFormat('한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개',{value1:r.kept,value2:r.level?.name??r.tier,value3:r.concepts});break;}
+          offset=r.done;
+        }
+      }finally{boj.month=null;boj.added=new Set(added);}
+    }
     async function load(){
       // Keep the concept board mounted through list paging; only the list changes.
       const serial=++explorerRequest,focusKey=document.activeElement?.dataset?.focus;
@@ -803,9 +821,18 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         const count=el('p','meta explorer-result-count',uiFormat("{value1}개 문제 · 플랫폼 고유 난이도", {value1: Number(response.total??0).toLocaleString()}));count.dataset.total=String(response.total);count.setAttribute('role','status');const fullList=el('section','explorer-full-list'),listHead=el('div','explorer-list-head');listHead.append(count);fullList.append(listHead);
         if(listChoice.platforms.includes('baekjoon')){
           const bojLine=el('div','explorer-boj-source');bojLine.append(el('span','meta',uiFormat('백준 · solved.ac에서 받은 {value1}문제',{value1:Number(response.platform_totals?.baekjoon??0).toLocaleString()})));
+          // 한 달치 받기: progress bar while it runs; afterwards the date and tier of the last run.
+          const month=btn(boj.month?'받는 중…':'한 달치 백준 문제 받기',async()=>{if(boj.month||boj.busy)return;month.disabled=true;month.setAttribute('aria-busy','true');month.textContent=uiText('받는 중…');
+            bar.hidden=false;barLabel.hidden=false;more.disabled=true;await prefetchMonth(bar,barLabel);void load();},'sync-action explorer-boj-month');
+          month.dataset.focus='boj-month';month.title=uiText('추정 티어로 한 달 동안 풀 단계의 개념마다 레벨 구간 3개에서 많이 푼 문제를 받아요');
+          const bar=document.createElement('progress');bar.className='explorer-boj-progress';bar.hidden=!boj.month;bar.setAttribute('aria-label',uiText('한 달치 받기 진행'));
+          const barLabel=el('span','meta explorer-boj-progress-label');barLabel.hidden=!boj.month;
+          if(boj.month){month.disabled=true;month.setAttribute('aria-busy','true');bar.max=boj.month.total||1;bar.value=boj.month.done;}
+          bojLine.append(month,bar,barLabel);
+          const last=response.boj_prefetch;if(last?.finished_at&&!boj.month)bojLine.append(el('span','meta explorer-boj-last',uiFormat('최근 한 달치 받기 {value1} · {value2}문제',{value1:String(last.finished_at).slice(0,10),value2:last.kept})));
           // 더 받기: spinning icon while solved.ac answers (aria-busy), then the list reloads; new rows fade in highlighted.
-          const more=btn(boj.busy?'받는 중…':'solved.ac에서 더 받기',async()=>{if(boj.busy)return;more.setAttribute('aria-busy','true');more.disabled=true;more.textContent=uiText('받는 중…');await fetchBoj();void load();},'sync-action explorer-boj-fetch');
-          more.dataset.focus='boj-fetch';more.disabled=boj.busy||(boj.done&&boj.key===query.value.trim()+'\0'+(BOJ_TIER[listChoice.levels.baekjoon]??''));if(boj.busy)more.setAttribute('aria-busy','true');bojLine.append(more);
+          const more=btn(boj.busy?'받는 중…':'solved.ac에서 더 받기',async()=>{if(boj.busy||boj.month)return;more.setAttribute('aria-busy','true');more.disabled=true;more.textContent=uiText('받는 중…');await fetchBoj();void load();},'sync-action explorer-boj-fetch');
+          more.dataset.focus='boj-fetch';more.disabled=boj.busy||Boolean(boj.month)||(boj.done&&boj.key===query.value.trim()+'\0'+(BOJ_TIER[listChoice.levels.baekjoon]??''));if(boj.busy)more.setAttribute('aria-busy','true');bojLine.append(more);
           const note=el('span','meta explorer-boj-note');note.setAttribute('role','status');if(boj.note)note.textContent=boj.note;bojLine.append(note);if(response.items?.some(p=>p.platform==='baekjoon'))bojLine.append(tierCredit());listHead.append(bojLine);
         }
         fullList.append(table);content.append(fullList);

@@ -14,7 +14,7 @@ let cacheChain=Promise.resolve();
 function serialCache(fn){const run=cacheChain.then(fn,fn);cacheChain=run.catch(()=>{});return run;}
 export function loadBojCache(path){
   if(!path)return memoryCache?structuredClone(memoryCache):{problems:{},searches:{}};
-  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{}};}catch{return {problems:{},searches:{}};}
+  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{},...(d.prefetch?{prefetch:d.prefetch}:{})};}catch{return {problems:{},searches:{}};}
 }
 export function saveBojCache(path,cache){
   if(!path){memoryCache=structuredClone(cache);return;}mkdirSync(dirname(path),{recursive:true,mode:0o700});
@@ -92,4 +92,27 @@ async function searchBojNow({get,cachePath,query,tier,tag,page=1,now=new Date()}
   for(const item of data.problems??data.items??[]){const id=String(item.problemId);if(!/^\d+$/.test(id))continue;if(!cache.problems[id]?.title)added.push(id);cache.problems[id]={...slim(item),fetched_at:now.toISOString()};ids.push(id);}
   saveBojCache(cachePath,cache);
   return {query:q,page:p,page_size:BOJ_PAGE_SIZE,added,total:Number.isInteger(data.count)?data.count:Number.isInteger(data.total)?data.total:ids.length,ids,problems:Object.fromEntries(ids.map(id=>[id,cache.problems[id]]))};
+}
+// "한 달치 백준 문제 받기" (plan: mastery/boj-prefetch.mjs). Runs `limit` searches of the plan from `offset`, keeps the top
+// `keep` problems of each search that the learner has not solved, and records progress in the cache. The caller repeats
+// with the returned `done` until it equals `total`, so the screen can show progress between chunks.
+export function prefetchBoj(options){return serialCache(()=>prefetchBojNow(options));}
+async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=6,now=new Date()}){
+  if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
+  const cache=loadBojCache(cachePath),solved=new Set(solvedIds.map(String)),added=[],chunk=plan.searches.slice(offset,offset+limit);
+  let kept=0;
+  for(const s of chunk){
+    const data=await get('/problems',{q:s.query,page:'1',sort:'solved',direction:'desc'});let n=0;
+    for(const item of data.problems??data.items??[]){
+      const id=String(item.problemId);if(!/^\d+$/.test(id)||solved.has(id))continue;
+      if(!cache.problems[id]?.title)added.push(id);
+      cache.problems[id]={...slim(item),fetched_at:now.toISOString()};kept++;
+      if(++n>=s.keep)break;
+    }
+  }
+  const done=offset+chunk.length,previous=cache.prefetch?.policy===plan.policy&&offset>0?cache.prefetch:null;
+  cache.prefetch={policy:plan.policy,tier:plan.tier,level:plan.level,concepts:plan.concepts.length,total:plan.searches.length,done,
+    kept:(previous?.kept??0)+kept,started_at:previous?.started_at??now.toISOString(),...(done>=plan.searches.length?{finished_at:now.toISOString()}:{})};
+  saveBojCache(cachePath,cache);
+  return {done,total:plan.searches.length,kept:cache.prefetch.kept,added,prefetch:cache.prefetch};
 }

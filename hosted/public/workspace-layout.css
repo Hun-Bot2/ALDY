@@ -116,3 +116,9 @@
 @keyframes boj-new-row{0%{opacity:0;transform:translateY(4px);background:color-mix(in srgb,var(--platform) 22%,var(--background))}15%{opacity:1;transform:none}100%{background:transparent}}
 .explorer-boj-source .explorer-boj-fetch{min-height:26px}
 .explorer-boj-note:empty{display:none}
+/* 한 달치 받기: thin ink progress bar beside the button while it runs. */
+.explorer-boj-progress{width:140px;height:6px;appearance:none;border:0;border-radius:3px;background:var(--surface-subtle);overflow:hidden}
+.explorer-boj-progress::-webkit-progress-bar{background:var(--surface-subtle);border-radius:3px}
+.explorer-boj-progress::-webkit-progress-value{background:var(--primary);border-radius:3px;transition:width .3s ease}
+.explorer-boj-progress[hidden],.explorer-boj-progress-label[hidden]{display:none}
+.explorer-boj-source .explorer-boj-month{min-height:26px}

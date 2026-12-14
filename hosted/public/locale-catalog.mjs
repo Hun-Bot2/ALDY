@@ -1818,7 +1818,13 @@ export default {
     "ui:solved.ac에서 받은 문제": "solved.ac에서 받은 문제",
     "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "새로 받은 백준 {value1}문제 · 목록에 반영했어요",
     "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요",
-    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "이 검색의 solved.ac 결과를 모두 받았어요"
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "이 검색의 solved.ac 결과를 모두 받았어요",
+    "ui:한 달치 백준 문제 받기": "한 달치 백준 문제 받기",
+    "ui:추정 티어로 한 달 동안 풀 단계의 개념마다 레벨 구간 3개에서 많이 푼 문제를 받아요": "추정 티어로 한 달 동안 풀 단계의 개념마다 레벨 구간 3개에서 많이 푼 문제를 받아요",
+    "ui:한 달치 받기 진행": "한 달치 받기 진행",
+    "ui:검색 {value1}/{value2} · 문제 {value3}개": "검색 {value1}/{value2} · 문제 {value3}개",
+    "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개",
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "최근 한 달치 받기 {value1} · {value2}문제"
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3638,7 +3644,13 @@ export default {
     "ui:solved.ac에서 받은 문제": "fetched from solved.ac",
     "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "{value1} new Baekjoon problems · added to the list",
     "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "Every problem on this page was already saved · press again for the next page",
-    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "All solved.ac results for this search are saved"
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "All solved.ac results for this search are saved",
+    "ui:한 달치 백준 문제 받기": "Fetch a month of Baekjoon problems",
+    "ui:추정 티어로 한 달 동안 풀 단계의 개념마다 레벨 구간 3개에서 많이 푼 문제를 받아요": "Fetches well-solved problems in three level bands for each concept of the steps you will reach in a month, sized by your estimated tier",
+    "ui:한 달치 받기 진행": "Month fetch progress",
+    "ui:검색 {value1}/{value2} · 문제 {value3}개": "Search {value1}/{value2} · {value3} problems",
+    "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "Fetched {value1} Baekjoon problems for a month · based on {value2} · {value3} concepts",
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "Last month fetch {value1} · {value2} problems"
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5458,6 +5470,12 @@ export default {
     "ui:solved.ac에서 받은 문제": "solved.ac から取得",
     "ui:새로 받은 백준 {value1}문제 · 목록에 반영했어요": "新しく取得した Baekjoon {value1} 問 · リストに反映しました",
     "ui:이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요": "このページの問題はすべて取得済みです · もう一度押すと次のページを取得します",
-    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "この検索の solved.ac の結果をすべて取得しました"
+    "ui:이 검색의 solved.ac 결과를 모두 받았어요": "この検索の solved.ac の結果をすべて取得しました",
+    "ui:한 달치 백준 문제 받기": "1か月分の Baekjoon 問題を取得",
+    "ui:추정 티어로 한 달 동안 풀 단계의 개념마다 레벨 구간 3개에서 많이 푼 문제를 받아요": "推定ティアから、1か月で進むステップの概念ごとに3つのレベル帯でよく解かれた問題を取得します",
+    "ui:한 달치 받기 진행": "1か月分の取得の進行",
+    "ui:검색 {value1}/{value2} · 문제 {value3}개": "検索 {value1}/{value2} · {value3} 問",
+    "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "1か月分の Baekjoon {value1} 問を取得しました · {value2} 基準 · 概念 {value3} 個",
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "直近の1か月分取得 {value1} · {value2} 問"
   }
 };
