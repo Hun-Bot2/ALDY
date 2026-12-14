@@ -33,9 +33,13 @@ impl AuthState {
         }
     }
 }
-// Cached in the native process (crate::credentials); never exposed to the renderer.
-fn credential() -> Result<Option<String>, String> {
-    crate::credentials::get("github").map_err(|_| "OS credential read unavailable".into())
+// Cached in the native process (crate::credentials); never exposed to the renderer. A keychain read can
+// wait on the macOS approval dialog, so it runs on a blocking thread, never on the async runtime.
+async fn credential(explicit: bool) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::credentials::get("github", explicit))
+        .await
+        .map_err(|_| "OS credential read unavailable".to_string())?
+        .map_err(|_| "Keychain 확인이 필요합니다. 계정에서 다시 확인을 누르세요.".into())
 }
 fn check(window: &tauri::WebviewWindow, state: &AuthState) -> Result<(), String> {
     if window.label() != "main"
@@ -187,7 +191,10 @@ pub async fn auth_complete(
             if state.generation.load(Ordering::SeqCst) != flow.generation {
                 return Err("authentication cancelled".into());
             }
-            crate::credentials::set("github", Some(token))
+            let token = token.to_owned();
+            tauri::async_runtime::spawn_blocking(move || crate::credentials::set("github", Some(&token)))
+                .await
+                .map_err(|_| "OS credential write failed")?
                 .map_err(|_| "OS credential write failed")?;
             return Ok(json!({"signedIn":true}));
         }
@@ -209,15 +216,9 @@ pub async fn auth_status(
 ) -> Result<Value, String> {
     check(&window, &state)?;
     let _guard = state.write_lock.lock().await;
-    // Startup restoration must not open OS approval dialogs. Only an explicit retry may do so.
-    #[cfg(target_os = "macos")]
-    let _interaction = if interactive.unwrap_or(false) { None } else {
-        Some(security_framework::os::macos::keychain::SecKeychain::disable_user_interaction()
-            .map_err(|_| "Keychain 확인이 필요합니다. 계정에서 다시 확인을 누르세요.")?)
-    };
-    #[cfg(not(target_os = "macos"))]
-    let _ = interactive;
-    Ok(json!({"signedIn":credential()?.is_some()}))
+    // The first read of a session may open the one macOS approval dialog; after a denied read only an
+    // explicit retry (interactive) asks again (see crate::credentials).
+    Ok(json!({"signedIn":credential(interactive.unwrap_or(false)).await?.is_some()}))
 }
 #[tauri::command]
 pub async fn auth_sign_out(
@@ -232,13 +233,15 @@ pub async fn auth_sign_out(
         .map_err(|_| "authentication state unavailable")?
         .clear();
     let _guard = state.write_lock.lock().await;
-    crate::credentials::set("github", None)
+    tauri::async_runtime::spawn_blocking(|| crate::credentials::set("github", None))
+        .await
+        .map_err(|_| "OS credential delete unavailable".to_string())?
         .map(|()| json!({"signedIn":false}))
         .map_err(|_| "OS credential delete unavailable".into())
 }
 // Repository metadata only: the token stays in the credential store and never reaches the renderer (NW-4).
 async fn api(method: reqwest::Method, path: &str, body: Option<Value>) -> Result<Value, String> {
-    let token = credential()?.ok_or("GitHub에 먼저 로그인하세요.")?;
+    let token = credential(false).await?.ok_or("GitHub에 먼저 로그인하세요.")?;
     let mut request = client()?
         .request(method, format!("https://api.github.com{path}"))
         .header("Accept", "application/vnd.github+json")

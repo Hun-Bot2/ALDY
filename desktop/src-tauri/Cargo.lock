@@ -19,12 +19,11 @@ dependencies = [
 
 [[package]]
 name = "aldy"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "keyring",
  "reqwest 0.12.28",
- "security-framework 3.7.0",
  "serde",
  "serde_json",
  "tauri",

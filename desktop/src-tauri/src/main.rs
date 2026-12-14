@@ -79,7 +79,7 @@ fn environment_path(name: &str, fallback: PathBuf) -> PathBuf {
 fn answer_credential(input: &EngineInput, request: &serde_json::Value) {
     let Some(id) = request["id"].as_u64() else { return };
     let key = request["key"].as_str().filter(|key| credentials::KEYS.contains(key));
-    let reply = match key.map(credentials::get) {
+    let reply = match key.map(|key| credentials::get(key, false)) {
         Some(Ok(value)) => serde_json::json!({"type":"credential","id":id,"value":value}),
         _ => serde_json::json!({"type":"credential","id":id,"error":true}),
     };
@@ -111,7 +111,15 @@ fn bootstrap(
     let stdout = child.stdout.take().ok_or("prototype stdout unavailable")?;
     let input: EngineInput = Arc::new(Mutex::new(child.stdin.take()));
     let (send, recv) = mpsc::channel();
+    // Requests are answered on their own thread: a first read can wait on the approval dialog, and the
+    // reader must keep draining the engine's stdout meanwhile.
+    let (requests, queue) = mpsc::channel::<serde_json::Value>();
     let answers = input.clone();
+    thread::spawn(move || {
+        for request in queue {
+            answer_credential(&answers, &request);
+        }
+    });
     thread::spawn(move || {
         let mut ready = Some(send);
         for line in BufReader::new(stdout).lines().map_while(Result::ok) {
@@ -125,7 +133,9 @@ fn bootstrap(
                         let _ = send.send(value["url"].as_str().unwrap_or("").to_owned());
                     }
                 }
-                Some("credential-request") => answer_credential(&answers, &value),
+                Some("credential-request") => {
+                    let _ = requests.send(value);
+                }
                 _ => {}
             }
         }
@@ -538,24 +548,30 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 }
 const SOLVEDAC_ENTRY: &str = "solvedac";
 /// Whether a solved.ac client key is stored in the OS keychain (the secret never leaves the store here).
+/// Keychain calls may wait on the macOS approval dialog: async commands on a blocking thread, so the
+/// window never freezes (a sync Tauri command would run on the main thread).
+async fn blocking<T: Send + 'static>(work: impl FnOnce() -> keyring::Result<T> + Send + 'static) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|_| "OS credential store unavailable".to_string())?
+        .map_err(|_| "OS credential store unavailable".to_string())
+}
 #[tauri::command]
-fn solvedac_key_status() -> Result<bool, String> {
-    credentials::get(SOLVEDAC_ENTRY)
-        .map(|value| value.is_some())
-        .map_err(|_| "OS credential store unavailable".into())
+async fn solvedac_key_status() -> Result<bool, String> {
+    blocking(|| credentials::get(SOLVEDAC_ENTRY, false).map(|value| value.is_some())).await
 }
 /// Stores the solved.ac client id + secret as one keychain entry; the engine reads it through --credential-read solvedac.
 #[tauri::command]
-fn solvedac_key_save(client_id: String, client_secret: String) -> Result<(), String> {
+async fn solvedac_key_save(client_id: String, client_secret: String) -> Result<(), String> {
     let (id, secret) = (client_id.trim(), client_secret.trim());
     let valid = |v: &str| !v.is_empty() && v.len() <= 512 && !v.chars().any(char::is_control);
     if !valid(id) || !valid(secret) { return Err("invalid solved.ac client key".into()); }
     let value = serde_json::json!({"id": id, "secret": secret}).to_string();
-    credentials::set(SOLVEDAC_ENTRY, Some(&value)).map_err(|_| "OS credential store unavailable".to_string())
+    blocking(move || credentials::set(SOLVEDAC_ENTRY, Some(&value))).await
 }
 #[tauri::command]
-fn solvedac_key_delete() -> Result<(), String> {
-    credentials::set(SOLVEDAC_ENTRY, None).map_err(|_| "OS credential store unavailable".into())
+async fn solvedac_key_delete() -> Result<(), String> {
+    blocking(|| credentials::set(SOLVEDAC_ENTRY, None)).await
 }
 /// Memory of this app (window process, Node engine, web content) for the status bar.
 #[tauri::command]

@@ -117,7 +117,7 @@ After account verification, ALDY displays your profile image or initials and use
 | Authorization denied or expired | Approve on GitHub or start sign-in again |
 
 A credential-read failure alone does not prove that you are signed out or that the token expired.
-Startup restoration suppresses OS approval dialogs; an explicit retry may request approval.
+After an update, macOS asks for Keychain access once on the first start. Choose **Always Allow** and it does not ask again for that version. If you deny it, it does not ask again until you choose Retry (`다시 확인`) in the account menu.
 Never share Keychain passwords or tokens. Report repeated errors with their timing and wording rather than deleting Keychain entries blindly.
 Developer Client ID input is a fallback for builds without a configured login app; normal users do not need to enter it.
 
