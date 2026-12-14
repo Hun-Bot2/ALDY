@@ -35,7 +35,10 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   let calendarPlatform='',showQueue=true,explorerOffset=0,researchTab='similarity',explorerRequest=0;
   let layers={solved:true,attempted:true,planned:true,mock:true,contest:true},filters={query:'',platform:'',outcome:'',difficulty:'',from:'',to:''};
   let contestPlatform='',contestScope='upcoming';
-  let explorerMode='map',explorerDimension='topics',explorerTag='',explorerFacetLimit=6,bojPage=1,bojRequested=false;
+  let explorerMode='map',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,bojPage=1,bojRequested=false;
+  // 지도 표시 개수(추천 수 · 추천당 같은 개념 문제 수): this device only, a display choice, not part of the plan.
+  const MAP_MAX={recs:16,near:3};
+  function readMapSize(){const ok=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;try{const v=JSON.parse(localStorage.getItem('aldy.explorer.mapSize')??'{}');return {recs:ok(v.recs,MAP_MAX.recs)&&v.recs>0?v.recs:10,near:ok(v.near,MAP_MAX.near)?v.near:2};}catch{return {recs:10,near:2};}}
   const data=()=>workspaceEvents(getJournal(),getState());
   const title=e=>e.title || adapters.problemTitle(e.problem_key) || e.problem_key || '학습 활동';
   const heading=(name,subtitle)=>pageHeader(name,subtitle);
@@ -639,7 +642,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   let disposeExplorer=()=>{};
   function explorer(){
     {const head=heading('문제 탐색','추천 후보를 먼저 살펴보고, 난이도별로 다음 문제를 찾아보세요.'),acts=el('div','page-actions');acts.append(difficultyToggle());head.append(acts);root.append(head);}
-    let disposeCatalogBoard=()=>{},listOpen=false,explorationPage=0,boardCache=null,boardCacheKey='';
+    let disposeCatalogBoard=()=>{},boardControl=null,listOpen=false,explorationPage=0,boardCache=null,boardCacheKey='';
     disposeExplorer=()=>disposeCatalogBoard();
     const controls=el('form','explorer-toolbar'),query=el('input'),platform=el('select'),difficulty=el('select');
     query.type='search';query.placeholder=uiText('문제 이름 · 식별자 · 태그 검색');query.setAttribute('aria-label',uiText('문제 검색'));query.value=filters.query;
@@ -662,15 +665,24 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const results=el('section','explorer-results');root.append(results);
     const popup=(label,glyph,content)=>{
       const details=el('details','graph-popup'),summary=el('summary');summary.append(icon(glyph),el('span','',label));const body=el('div','graph-popup-body');body.append(content);details.append(summary,body);
-      details.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();details.open=false;summary.focus();}const items=[...body.querySelectorAll('button:not(:disabled),select')],at=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(event.key)&&event.target.tagName!=='SELECT'){event.preventDefault();items[(at+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}});
+      details.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();details.open=false;summary.focus();}const items=[...body.querySelectorAll('button:not(:disabled),select')],at=items.indexOf(document.activeElement);if(['ArrowDown','ArrowUp'].includes(event.key)&&!['SELECT','INPUT'].includes(event.target.tagName)){event.preventDefault();items[(at+(event.key==='ArrowDown'?1:-1)+items.length)%items.length]?.focus();}});
       return details;
     };
     const filterContent=el('div','graph-filter-content');filterContent.append(platform,difficulty,btn('적용',()=>{explorerOffset=0;bojPage=1;bojRequested=platform.value==='baekjoon';void load();},'text-button'));
-    const graphFilter=popup('필터','funnel',filterContent),graphDisplay=popup('표시','settings',modes),graphTools=el('div','graph-view-tools');graphTools.append(graphFilter,graphDisplay);
+    const sizeContent=el('div','graph-map-size');
+    // Sliders redraw the drawn map in place (no new request): the map always fetches the most it can show.
+    for(const[field,label,min,max]of [['recs','추천 문제 수',1,MAP_MAX.recs],['near','추천당 같은 개념 문제',0,MAP_MAX.near]]){
+      const row=el('label','graph-map-size-row'),slider=el('input'),value=el('output','graph-map-size-value',uiFormat('{value1}문제',{value1:mapSize[field]}));
+      Object.assign(slider,{type:'range',min:String(min),max:String(max),step:'1',value:String(mapSize[field])});slider.dataset.focus='map-size:'+field;
+      slider.addEventListener('input',()=>{mapSize={...mapSize,[field]:Number(slider.value)};value.textContent=uiFormat('{value1}문제',{value1:mapSize[field]});boardControl?.update?.(mapSize.recs,mapSize.near);});
+      slider.addEventListener('change',()=>{try{localStorage.setItem('aldy.explorer.mapSize',JSON.stringify(mapSize));}catch{}});
+      const name=el('span','graph-map-size-label');name.append(el('span','',label),value);row.append(name,slider);sizeContent.append(row);
+    }
+    const graphFilter=popup('필터','funnel',filterContent),graphDisplay=popup('표시','settings',sizeContent),graphTools=el('div','graph-view-tools');graphTools.append(graphFilter,graphDisplay);
     const outside=event=>{for(const popup of [graphFilter,graphDisplay])if(!popup.contains(event.target))popup.open=false;};document.addEventListener('pointerdown',outside);
     const escape=event=>{if(event.key==='Escape'){graphFilter.open=false;graphDisplay.open=false;}};
     disposeExplorer=()=>{disposeCatalogBoard();document.removeEventListener('pointerdown',outside);root.removeEventListener('keydown',escape);};
-    const mountControls=()=>{if(explorerMode==='map'&&boardCache){const host=boardCache.querySelector('.discovery-board-host');controls.classList.add('graph-search');if(!controls.querySelector(':scope>.ui-icon'))controls.prepend(icon('search'));filterContent.prepend(platform,difficulty);graphDisplay.querySelector('.graph-popup-body').append(modes);const zoomBar=host.querySelector('.graph-zoom-controls');host.append(controls);if(zoomBar)zoomBar.prepend(graphTools);else host.append(graphTools);requestAnimationFrame(fitQuery);}else{controls.classList.remove('graph-search');controls.querySelectorAll(':scope>.ui-icon').forEach(n=>n.remove());controls.append(platform,difficulty);results.before(controls,modes);requestAnimationFrame(fitQuery);}};
+    const mountControls=()=>{if(explorerMode==='map'&&boardCache){const host=boardCache.querySelector('.discovery-board-host');controls.classList.add('graph-search');if(!controls.querySelector(':scope>.ui-icon'))controls.prepend(icon('search'));filterContent.prepend(platform,difficulty);graphDisplay.querySelector('.graph-popup-body').prepend(modes);const zoomBar=host.querySelector('.graph-zoom-controls');host.append(controls);if(zoomBar)zoomBar.prepend(graphTools);else host.append(graphTools);requestAnimationFrame(fitQuery);}else{controls.classList.remove('graph-search');controls.querySelectorAll(':scope>.ui-icon').forEach(n=>n.remove());controls.append(platform,difficulty);results.before(controls,modes);requestAnimationFrame(fitQuery);}};
     root.addEventListener('keydown',escape);
     async function loadBoj(serial){
       const content=document.createDocumentFragment(),note=el('p','meta explorer-source-note','백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.');content.append(note);
@@ -678,7 +690,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       const post=body=>adapters.request?adapters.request('/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
       const response=await post({query:query.value,tier:difficulty.value,page:bojPage});
       if(serial!==explorerRequest||!results.isConnected)return;
-      if(response.configured===false){content.append(empty('.env에 SOLVED_AC_CLIENT_ID와 SOLVED_AC_CLIENT_SECRET을 넣으면 백준 문제를 찾을 수 있습니다.'));results.replaceChildren(content);return;}
+      if(response.configured===false){content.append(empty('백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.'));results.replaceChildren(content);return;}
       const attempts=activeAttempts(data()),byProblem=new Map();for(const a of attempts){if(!byProblem.has(a.problem_key))byProblem.set(a.problem_key,[]);byProblem.get(a.problem_key).push(a);}
       content.append(tierLegend(uiText('백준 티어 (solved.ac)')));const table=el('div','explorer-table'),header=el('div','explorer-row explorer-table-head');for(const name of ['문제','플랫폼 · 난이도','주제','내 기록'])header.append(el('span','',name));table.append(header);
       for(const p of response.items??[]){
@@ -741,10 +753,10 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         if(explorerMode==='map'){
           const boardKey=[query.value,platform.value,explorationPage].join('\0');
           if(boardCache&&boardKey===boardCacheKey){content.append(boardCache);}else{
-          disposeCatalogBoard();disposeCatalogBoard=()=>{};
-          const plan=getJournal()?.plan??{},recs=visual?visual.discoveryCandidates(plan).filter(r=>r.platform!=='leetcode').slice(0,10):[];
+          disposeCatalogBoard();disposeCatalogBoard=()=>{};boardControl=null;
+          const plan=getJournal()?.plan??{},recs=visual?visual.discoveryCandidates(plan).filter(r=>r.platform!=='leetcode').slice(0,MAP_MAX.recs):[];
           const params=new URLSearchParams({explore:'1',query:query.value,platform:platform.value==='leetcode'?'':platform.value,offset:String(explorationPage),
-            around:recs.map(r=>r.problem_key).join(',')});
+            around:recs.map(r=>r.problem_key).join(','),near:String(MAP_MAX.near)});
           const exploration=adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>r.json());
           if(serial!==explorerRequest||!results.isConnected)return;
           const board=el('section','discovery-catalog'),scope=el('div','exploration-scope');
@@ -752,8 +764,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           const host=el('div','discovery-board-host'),note=el('p','chart-note','개념별 묶음');note.title=uiText('연결선은 저장된 분류 관계입니다.');board.append(host,note);content.append(board);
           // Without today's recommendations, a few untried problems per concept stand in (plain grey edges, no reasons).
           const sample=(exploration.groups??[]).filter(g=>g.concept).flatMap(g=>g.items.slice(0,2).map(i=>({...i,problem_key:i.key,concepts:[g.concept]})));
-          if(visual&&(recs.length||sample.length))disposeCatalogBoard=visual.renderRecommendationGraph({root:host,plan,candidates:recs.length?recs:sample,
-            neighbors:recs.length?exploration.neighbors??[]:[],translate:uiText,topicLabel,onSelect:p=>catalogDetails({...p,key:p.key??p.problem_key},[])});
+          if(visual&&(recs.length||sample.length))disposeCatalogBoard=boardControl=visual.renderRecommendationGraph({root:host,plan,candidates:recs.length?recs:sample,
+            neighbors:recs.length?exploration.neighbors??[]:[],limit:mapSize.recs,maxNear:mapSize.near,translate:uiText,topicLabel,onSelect:p=>catalogDetails({...p,key:p.key??p.problem_key},[])});
           else host.append(empty('조건에 맞는 미시도 문제 0건'));
           boardCache=board;boardCacheKey=boardKey;
           }

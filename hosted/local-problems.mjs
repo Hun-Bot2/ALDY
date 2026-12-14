@@ -55,7 +55,7 @@ export function exploreProblems(catalog,params=new URLSearchParams(),{attemptedK
   const rows=all.filter(g=>g.lane===lane);
   for(let i=0;i<Math.min(3,rows.length);i++){const group=rows[(offset*3+i)%rows.length],start=Math.floor(offset*3/Math.max(1,rows.length))*3;selected.push({...group,items:Array.from({length:Math.min(3,group.items.length)},(_,j)=>group.items[(start+j)%group.items.length])});}
  }
- const neighbors=nearRecommended(catalog,params.get('around'),seen,extraProblems);
+ const neighbors=nearRecommended(catalog,params.get('around'),seen,extraProblems,integer(params.get('near'),2,3));
  return {available:true,catalog_version:catalog.version,groups:selected,...(neighbors?{neighbors}:{}),total:all.reduce((n,g)=>n+g.items.length,0),concept_count:all.length,offset,scope:extraProblems.length?'existing_catalog_unattempted_cf_atcoder_plus_boj_cache':'existing_catalog_unattempted_cf_atcoder',has_more:all.length>selected.length||all.some(g=>g.items.length>3)};
 }
 

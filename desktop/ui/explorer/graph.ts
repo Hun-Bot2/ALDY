@@ -13,7 +13,7 @@ type Reason={id:string;label:string;value:number};
 type Rec={key:string;item:Problem;concepts:string[];reasons:Reason[];at:Point;rank:number;near:{key:string;item:Problem;at:Point}[]};
 
 const CONCEPT_REASONS=['C','F','K'];
-const TOP=64,NEAR_ROW=22,REC_ROW=40,CONCEPT_GAP=30,MAX_NEAR=2;
+const TOP=64,NEAR_ROW=22,REC_ROW=40,CONCEPT_GAP=30;
 
 // AtCoder colour bands (info.atcoder.jp: 400-point steps; colours from atcoder.jp base.css .user-* classes).
 const AC_BANDS=['gray','brown','green','cyan','blue','yellow','orange','red'];
@@ -24,8 +24,8 @@ const PLATFORM_CLASS:Record<string,string>={codeforces:'platform-cf',atcoder:'pl
 const textWidth=(s:string,size:number)=>[...s].reduce((n,ch)=>n+(/[　-￿]/.test(ch)?size:size*.56),0);
 const clip=(s:string,max:number)=>s.length>max?s.slice(0,max-1)+'…':s;
 
-export function renderRecommendationGraph({root,plan,candidates,neighbors,translate:t,topicLabel,onSelect}:{root:HTMLElement;plan:unknown;
- candidates:Problem[];neighbors:Neighbor[];translate:(s:string)=>string;topicLabel:(s:string)=>string;onSelect:(p:Problem)=>void}){
+export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=10,maxNear=2,translate:t,topicLabel,onSelect}:{root:HTMLElement;plan:unknown;
+ candidates:Problem[];neighbors:Neighbor[];limit?:number;maxNear?:number;translate:(s:string)=>string;topicLabel:(s:string)=>string;onSelect:(p:Problem)=>void}){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
  svg.classList.add('concept-exploration','recommendation-graph');svg.setAttribute('role','group');
  svg.setAttribute('aria-label',t('추천 문제와 개념 그래프'));root.classList.add('graph-canvas');root.tabIndex=0;root.append(svg);
@@ -36,9 +36,43 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,transl
  const defs=make('defs',{}),marker=make('marker',{id:'graph-arrow',viewBox:'0 0 10 10',refX:'8',refY:'5',markerWidth:'4',markerHeight:'4',orient:'auto'});
  marker.append(make('path',{d:'M0,1 L9,5 L0,9 Z',class:'graph-arrowhead'}));defs.append(marker);svg.append(defs,scene);
 
+ let W=root.clientWidth||1280,H=root.clientHeight||640;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ // Persistent view (canvas, zoom, pan); draw() replaces only the scene and the legend, so the controls keep focus.
+ let box={left:0,right:1,top:0,bottom:1},legendRef:HTMLElement|null=null,emptyRef:HTMLElement|null=null;
+ // View: fit everything, zoom with buttons or ⌘/Ctrl + wheel, pan by dragging the background.
+ // The toolbar (top, 56 px) and the legend (bottom, 64 px) overlay the canvas: the fit keeps content between them.
+ const PAD_TOP=56,PAD_BOTTOM=64;
+ let scale=1,tx=0,ty=0;
+ const apply=()=>{scene.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`);};
+ const fit=()=>{const room=Math.max(120,H-PAD_TOP-PAD_BOTTOM);
+  scale=Math.min(1.15,W/Math.max(1,box.right-box.left),room/Math.max(1,box.bottom-box.top));
+  tx=W/2-(box.left+box.right)/2*scale;ty=PAD_TOP+(room-(box.bottom-box.top)*scale)/2-box.top*scale;apply();};
+ // The board is drawn before it is attached; refit once the canvas has its real size (and on every resize).
+ const resize=new ResizeObserver(()=>{if(!root.clientWidth||!root.clientHeight)return;
+  if(root.clientWidth===W&&root.clientHeight===H)return;W=root.clientWidth;H=root.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);fit();});
+ resize.observe(root);
+ const zoom=(factor:number)=>{const next=Math.max(.4,Math.min(4,scale*factor)),k=next/scale;tx=W/2-(W/2-tx)*k;ty=H/2-(H/2-ty)*k;scale=next;apply();};
+ const controls=document.createElement('div');controls.className='graph-zoom-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label',t('그래프 보기'));
+ const control=(name:string,text:string,run:()=>void)=>{const b=document.createElement('button');b.type='button';b.title=t(text);
+  b.append(icon(name),Object.assign(document.createElement('span'),{textContent:t(text)}));b.addEventListener('click',run);controls.append(b);};
+ control('plus','확대',()=>zoom(1.25));
+ control('minus','축소',()=>zoom(.8));control('fit','화면에 맞추기',fit);root.append(controls);
+ const wheel=(event:WheelEvent)=>{if(!event.ctrlKey&&!event.metaKey)return;event.preventDefault();
+  zoom(event.deltaY<0?1.08:1/1.08);};
+ svg.addEventListener('wheel',wheel,{passive:false});
+ let drag:{x:number;y:number;tx:number;ty:number}|null=null;
+ svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0||(event.target as Element).closest('.concept-problem'))return;
+  drag={x:event.clientX,y:event.clientY,tx,ty};svg.setPointerCapture(event.pointerId);svg.classList.add('is-panning');});
+ svg.addEventListener('pointermove',event=>{if(!drag)return;const rect=svg.getBoundingClientRect(),k=Math.max(W/rect.width,H/rect.height);
+  tx=drag.tx+(event.clientX-drag.x)*k;ty=drag.ty+(event.clientY-drag.y)*k;apply();});
+ const stop=()=>{drag=null;svg.classList.remove('is-panning');};svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);
+
+ const draw=(limit:number,maxNear:number)=>{
+ scene.replaceChildren();legendRef?.remove();emptyRef?.remove();legendRef=null;emptyRef=null;
  // Recommendations with their concept-level reasons (dashboard factors C, F, K; value = component × weight).
  const recs:Rec[]=[];
- candidates.slice(0,10).forEach((raw,rank)=>{
+ candidates.slice(0,limit).forEach((raw,rank)=>{
   const decoded=decodeItem(raw,plan,rank,'/progression/recommendation_candidates');
   const concepts=(Array.isArray(raw.concepts)?raw.concepts:[raw.concept]).map(String).filter(c=>c&&c!=='undefined');
   if(!concepts.length)return;
@@ -49,7 +83,7 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,transl
  // Other problems of the same concept hang on the recommendation they were found for (each problem once).
  const seen=new Set(recs.map(r=>r.key));
  for(const n of neighbors){const from=recs.find(r=>r.key===n.source),key=String(n.item.key);
-  if(!from||seen.has(key)||from.near.length>=MAX_NEAR)continue;seen.add(key);from.near.push({key,item:n.item,at:{x:0,y:0}});}
+  if(!from||seen.has(key)||from.near.length>=maxNear)continue;seen.add(key);from.near.push({key,item:n.item,at:{x:0,y:0}});}
  // Columns are placed from the measured label widths: concept names end at the hub, ranks + titles end before the third column.
  const recText=(r:Rec)=>`${r.rank+1}. ${clip(String(r.item.title??r.key),40)}`,nearText=(item:Problem,key:string)=>clip(String(item.title??key),36);
  const conceptIds=[...new Set(recs.flatMap(r=>r.concepts))];
@@ -71,7 +105,6 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,transl
  const contentRight=Math.max(COLUMN.near,...recs.flatMap(r=>r.near.map(n=>n.at.x+20+textWidth(nearText(n.item,n.key),11.5))),
   ...recs.map(r=>r.at.x+24+textWidth(recText(r),13)));
  // The SVG uses the canvas's own pixel size (1 unit = 1 px), so labels keep their font size; content is fitted inside.
- let W=root.clientWidth||1280,H=root.clientHeight||640;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
 
  const score=(r:Rec)=>Number.isFinite(Number(r.item.benefit_proxy))?Number(r.item.benefit_proxy):1;
  const topScore=Math.max(.0001,...recs.map(score)),size=(r:Rec)=>6+5*Math.sqrt(Math.max(0,score(r))/topScore);
@@ -145,38 +178,10 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,transl
   g.addEventListener('pointerenter',()=>focus(id));g.addEventListener('pointerleave',()=>focus(null));
   g.addEventListener('focus',()=>focus(id));g.addEventListener('blur',()=>focus(null));});
 
- // View: fit everything, zoom with buttons or ⌘/Ctrl + wheel, pan by dragging the background.
- // The toolbar (top, 56 px) and the legend (bottom, 64 px) overlay the canvas: the fit keeps content between them.
- const box={left:8,right:contentRight+16,top:TOP-46,bottom:bottom+8},PAD_TOP=56,PAD_BOTTOM=64;
- let scale=1,tx=0,ty=0;
- const apply=()=>{scene.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`);};
- const fit=()=>{const room=Math.max(120,H-PAD_TOP-PAD_BOTTOM);
-  scale=Math.min(1.15,W/Math.max(1,box.right-box.left),room/Math.max(1,box.bottom-box.top));
-  tx=W/2-(box.left+box.right)/2*scale;ty=PAD_TOP+(room-(box.bottom-box.top)*scale)/2-box.top*scale;apply();};fit();
- // The board is drawn before it is attached; refit once the canvas has its real size (and on every resize).
- const resize=new ResizeObserver(()=>{if(!root.clientWidth||!root.clientHeight)return;
-  if(root.clientWidth===W&&root.clientHeight===H)return;W=root.clientWidth;H=root.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);fit();});
- resize.observe(root);
- const zoom=(factor:number)=>{const next=Math.max(.4,Math.min(4,scale*factor)),k=next/scale;tx=W/2-(W/2-tx)*k;ty=H/2-(H/2-ty)*k;scale=next;apply();};
- const controls=document.createElement('div');controls.className='graph-zoom-controls';controls.setAttribute('role','group');controls.setAttribute('aria-label',t('그래프 보기'));
- const control=(name:string,text:string,run:()=>void)=>{const b=document.createElement('button');b.type='button';b.title=t(text);
-  b.append(icon(name),Object.assign(document.createElement('span'),{textContent:t(text)}));b.addEventListener('click',run);controls.append(b);};
- control('plus','확대',()=>zoom(1.25));
- control('minus','축소',()=>zoom(.8));control('fit','화면에 맞추기',fit);root.append(controls);
- const wheel=(event:WheelEvent)=>{if(!event.ctrlKey&&!event.metaKey)return;event.preventDefault();
-  zoom(event.deltaY<0?1.08:1/1.08);};
- svg.addEventListener('wheel',wheel,{passive:false});
- let drag:{x:number;y:number;tx:number;ty:number}|null=null;
- svg.addEventListener('pointerdown',event=>{
-  if(event.button!==0||(event.target as Element).closest('.concept-problem'))return;
-  drag={x:event.clientX,y:event.clientY,tx,ty};svg.setPointerCapture(event.pointerId);svg.classList.add('is-panning');});
- svg.addEventListener('pointermove',event=>{if(!drag)return;const rect=svg.getBoundingClientRect(),k=Math.max(W/rect.width,H/rect.height);
-  tx=drag.tx+(event.clientX-drag.x)*k;ty=drag.ty+(event.clientY-drag.y)*k;apply();});
- const stop=()=>{drag=null;svg.classList.remove('is-panning');};svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);
-
+ box={left:8,right:contentRight+16,top:TOP-46,bottom:bottom+8};
  // Legend: every platform with its count on this map (0 included, so a single-platform map explains itself),
  // the platform's own difficulty colours when present, and the line patterns (why it was recommended).
- const legend=document.createElement('div');legend.className='graph-legend';
+ const legend=document.createElement('div');legendRef=legend;legend.className='graph-legend';
  const row=(parent:HTMLElement,cls:string,text:string,data?:[string,string])=>{const d=document.createElement('span'),i=document.createElement('i');
   i.className=cls;if(data)i.dataset[data[0]]=data[1];d.append(i,document.createTextNode(text));parent.append(d);return d;};
  const line=(cls:string)=>{const d=document.createElement('div');d.className='graph-legend-line '+cls;legend.append(d);return d;};
@@ -200,7 +205,10 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,transl
  lines.append(Object.assign(document.createElement('span'),{className:'graph-zoom-hint',textContent:t('표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여')}));
  root.append(legend);
  if(!recs.length){
-  const empty=document.createElement('p');empty.className='meta graph-empty';
+  const empty=document.createElement('p');emptyRef=empty;empty.className='meta graph-empty';
   empty.textContent=t('오늘의 추천이 아직 없어요. 대시보드에서 추천을 받으면 여기에 그래프로 보여요.');root.append(empty);}
- return ()=>{resize.disconnect();svg.remove();controls.remove();legend.remove();};
+ fit();
+ };
+ draw(limit,maxNear);
+ return Object.assign(()=>{resize.disconnect();svg.remove();controls.remove();legendRef?.remove();emptyRef?.remove();},{update:draw});
 }

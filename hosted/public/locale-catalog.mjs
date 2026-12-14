@@ -1448,7 +1448,6 @@ export default {
     "ui:{value1}개 문제 · solved.ac 티어": "{value1}개 문제 · solved.ac 티어",
     "ui:백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.": "백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.",
     "ui:검색어나 티어를 고르고 검색을 눌러 주세요.": "검색어나 티어를 고르고 검색을 눌러 주세요.",
-    "ui:.env에 SOLVED_AC_CLIENT_ID와 SOLVED_AC_CLIENT_SECRET을 넣으면 백준 문제를 찾을 수 있습니다.": ".env에 SOLVED_AC_CLIENT_ID와 SOLVED_AC_CLIENT_SECRET을 넣으면 백준 문제를 찾을 수 있습니다.",
     "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 검색해 주세요.": "solved.ac 연결이 실패했습니다. 잠시 후 다시 검색해 주세요.",
     "ui:검색 결과 0건입니다. 검색어나 티어를 바꿔 보세요.": "검색 결과 0건입니다. 검색어나 티어를 바꿔 보세요.",
     "ui:추천 방식을 만들 때 비교한 유사 문제 검색 실험 결과입니다. 학습에는 쓰지 않습니다.": "추천 방식을 만들 때 비교한 유사 문제 검색 실험 결과입니다. 학습에는 쓰지 않습니다.",
@@ -1805,7 +1804,10 @@ export default {
     "ui:같은 개념의 다른 문제": "같은 개념의 다른 문제",
     "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여",
     "ui:선 굵기 = 기여도": "선 굵기 = 기여도",
-    "ui:추천 문제와 개념 그래프": "추천 문제와 개념 그래프"
+    "ui:추천 문제와 개념 그래프": "추천 문제와 개념 그래프",
+    "ui:추천 문제 수": "추천 문제 수",
+    "ui:추천당 같은 개념 문제": "추천당 같은 개념 문제",
+    "ui:백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요."
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3255,7 +3257,6 @@ export default {
     "ui:{value1}개 문제 · solved.ac 티어": "{value1} problems · solved.ac tiers",
     "ui:백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.": "Finds Baekjoon problems through solved.ac. It connects only when you press Search; solve problems on the official Baekjoon page.",
     "ui:검색어나 티어를 고르고 검색을 눌러 주세요.": "Enter a keyword or choose a tier, then press Search.",
-    "ui:.env에 SOLVED_AC_CLIENT_ID와 SOLVED_AC_CLIENT_SECRET을 넣으면 백준 문제를 찾을 수 있습니다.": "Add SOLVED_AC_CLIENT_ID and SOLVED_AC_CLIENT_SECRET to .env to search Baekjoon problems.",
     "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 검색해 주세요.": "Could not reach solved.ac. Search again in a moment.",
     "ui:검색 결과 0건입니다. 검색어나 티어를 바꿔 보세요.": "0 results. Try another keyword or tier.",
     "ui:추천 방식을 만들 때 비교한 유사 문제 검색 실험 결과입니다. 학습에는 쓰지 않습니다.": "Results of the similar-problem retrieval experiments compared while designing recommendations. Study does not use them.",
@@ -3612,7 +3613,10 @@ export default {
     "ui:같은 개념의 다른 문제": "Other problems of the same concept",
     "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "Mark size = recommendation score · line width = reason contribution",
     "ui:선 굵기 = 기여도": "Line width = contribution",
-    "ui:추천 문제와 개념 그래프": "Recommended problems and concepts graph"
+    "ui:추천 문제와 개념 그래프": "Recommended problems and concepts graph",
+    "ui:추천 문제 수": "Recommendations shown",
+    "ui:추천당 같은 개념 문제": "Same-concept problems per recommendation",
+    "ui:백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "To find Baekjoon problems, save your solved.ac app Client ID and Client Secret in Settings → solved.ac client key."
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5062,7 +5066,6 @@ export default {
     "ui:{value1}개 문제 · solved.ac 티어": "{value1}問 · solved.acティア",
     "ui:백준 문제를 solved.ac에서 찾습니다. 검색을 누를 때만 연결하고, 문제는 백준 공식 페이지에서 풉니다.": "solved.acでBaekjoonの問題を探します。検索を押したときだけ接続し、問題はBaekjoonの公式ページで解きます。",
     "ui:검색어나 티어를 고르고 검색을 눌러 주세요.": "キーワードかティアを選んで検索を押してください。",
-    "ui:.env에 SOLVED_AC_CLIENT_ID와 SOLVED_AC_CLIENT_SECRET을 넣으면 백준 문제를 찾을 수 있습니다.": ".envにSOLVED_AC_CLIENT_IDとSOLVED_AC_CLIENT_SECRETを入れるとBaekjoonの問題を検索できます。",
     "ui:solved.ac 연결이 실패했습니다. 잠시 후 다시 검색해 주세요.": "solved.acに接続できませんでした。少ししてから再検索してください。",
     "ui:검색 결과 0건입니다. 검색어나 티어를 바꿔 보세요.": "検索結果0件です。キーワードかティアを変えてみてください。",
     "ui:추천 방식을 만들 때 비교한 유사 문제 검색 실험 결과입니다. 학습에는 쓰지 않습니다.": "推薦方式の設計時に比較した類似問題検索の実験結果です。学習には使いません。",
@@ -5419,6 +5422,9 @@ export default {
     "ui:같은 개념의 다른 문제": "同じ概念の他の問題",
     "ui:표시 크기 = 추천 점수 · 선 굵기 = 이유의 기여": "マークの大きさ = 推薦スコア · 線の太さ = 理由の寄与",
     "ui:선 굵기 = 기여도": "線の太さ = 寄与度",
-    "ui:추천 문제와 개념 그래프": "推薦問題と概念のグラフ"
+    "ui:추천 문제와 개념 그래프": "推薦問題と概念のグラフ",
+    "ui:추천 문제 수": "表示するおすすめ数",
+    "ui:추천당 같은 개념 문제": "おすすめごとの同じ概念の問題",
+    "ui:백준 문제를 찾으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.": "Baekjoonの問題を探すには、設定 → solved.ac 接続キーに自分のsolved.acアプリのClient IDとClient Secretを保存してください。"
   }
 };

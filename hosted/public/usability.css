@@ -627,3 +627,8 @@
 .graph-legend .graph-legend-platforms>span.is-absent{color:var(--text-secondary)}
 .graph-legend .graph-legend-platforms>span.is-absent>i{opacity:.45}
 .graph-legend .graph-zoom-hint{margin:0;padding:0;border:0;color:var(--text-secondary)}
+.graph-map-size{display:grid;gap:6px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.graph-map-size-row{display:grid;gap:4px;min-width:220px;font-size:13px}
+.graph-map-size-label{display:flex;justify-content:space-between;gap:12px}
+.graph-map-size-value{font-variant-numeric:tabular-nums;color:var(--text-secondary)}
+.graph-map-size-row input[type=range]{width:100%;accent-color:var(--text-primary)}
