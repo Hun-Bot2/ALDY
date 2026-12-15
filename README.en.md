@@ -10,6 +10,12 @@
 <p align="center">
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
+<p align="center">
+  <a href="https://aldy.hun-bot.dev"><b>Homepage (Korean)</b> aldy.hun-bot.dev</a> ·
+  <a href="https://aldy.hun-bot.dev/research/">How picks are made and verified</a> ·
+  <a href="https://aldy.hun-bot.dev/privacy/">Privacy policy</a> ·
+  <a href="https://aldy.hun-bot.dev/terms/">Terms of use</a>
+</p>
 
 ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.
 
@@ -77,38 +83,16 @@ The same flow with a Codeforces problem, including picking the tags the app sugg
 - The score is a weighted sum of the criteria. The weights are set by hand.
 - Solved problems and problems picked in the last 30 days are skipped. Baekjoon is picked separately on the solved.ac level scale.
 
-### Why this problem
+## Verified results
 
-<p align="center"><img src="docs/assets/evidence/why-this-problem-en-light.svg" alt="Estimated solve chance: rank 1 72%, the other 15 candidates 41%, target 70%" width="100%"></p>
+- **Concept tag suggestion**: the right concept is among the 5 tags suggested on save in 87.6% of cases (85 of 97 public solution posts, 95% CI 81–95%).
+- **Computation time**: one pick in a fresh process takes a median of 348.9 ms and a p90 of 393.5 ms (20 runs).
+- **One real pick**: in a pick the app saved on 2026-12-10, the top problem's estimated solve chance was 72% and the other 15 candidates' was 41% (target 70%).
 
-- ALDY estimates your chance of solving each problem from your records and gives the largest weight (0.5) to problems near the 70% target. The further from the target, the lower this criterion.
-- In a pick the app saved on 2026-12-10, the top problem was at 72% and the other 15 candidates at 41%.
-
-## Results
-
-### Concept tags suggested when you save
-
-<p align="center"><img src="docs/assets/evidence/concept-benchmark-en-light.svg" alt="Right concept among the 5 suggested tags: 87.6%" width="100%"></p>
-
-- When you save a solve, ALDY reads your memo and code and suggests 5 algorithm tags.
-- The tags you pick build your concept mastery and feed two criteria of the next picks: learning need (C) and concept link to records (K). A concept you have solved often gets a lower C, so other concepts move up; problems with concepts in your log get a higher K.
-- Concepts for Baekjoon solves come from your saved tags. The solve chance is computed from platform rating and problem difficulty.
-- 87.6% is the accuracy of this suggestion step: in 97 public solution posts (one core concept, Baekjoon problems), the right concept was among the 5 tags in 85 (87.6%, 95% CI 81–95%).
-- The right concept is the problem's official solved.ac tags, mapped to ALDY concepts.
-
-### Computation time
-
-<p align="center"><img src="docs/assets/evidence/performance-en-light.svg" alt="One pick in a fresh process: median 348.9 ms" width="100%"></p>
-
-- One pick in a fresh process: median 348.9 ms, p90 393.5 ms (20 runs). Loading the problem catalog takes 310.8 ms of it.
-
-## Research and validation
-
-- [Evaluation data, metrics and reproduction](research/evidence/README.md)
-- [Scoring formulas](research/evidence/MECHANISM.md)
-- [Pick example data](research/evidence/viz/why-this-problem.json)
+Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on
+[How picks are made and verified](https://aldy.hun-bot.dev/research/) (in Korean). Scripts and data are in [research/evidence](research/evidence/README.md).
 <!-- evidence:end -->
 
-<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="24"><br><sub>Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge).</sub></p>
+<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge).</sub></p>
 
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>

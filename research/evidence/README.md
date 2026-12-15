@@ -118,7 +118,7 @@ This folder holds the data, scripts and limits behind every number in the produc
 
 ## Figures and legend
 
-- `figures.py` draws the 15 README figures (5 × ko, en, ja) from `viz/*.json`; bar lengths are linear in the value.
+- `figures.py` draws the 15 figures (5 × ko, en, ja) from `viz/*.json`; bar lengths are linear in the value. The README shows the mechanism figure; the homepage (`site/`, public repository) shows the Korean result figures.
 - Factor colours and names are the app's own: `desktop/ui/recommendation/model.ts` (`terms`, engine-1 `studyLabels`, the G factor) and `desktop/ui/locales/{en,ja}.json`.
 
 | | Colour | ko | en | ja | Weight |

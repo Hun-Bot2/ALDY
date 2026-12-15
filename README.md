@@ -10,6 +10,12 @@
 <p align="center">
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="최신 버전 다운로드 수" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
+<p align="center">
+  <a href="https://aldy.hun-bot.dev"><b>홈페이지</b> aldy.hun-bot.dev</a> ·
+  <a href="https://aldy.hun-bot.dev/research/">추천 방식과 검증</a> ·
+  <a href="https://aldy.hun-bot.dev/privacy/">개인정보 처리방침</a> ·
+  <a href="https://aldy.hun-bot.dev/terms/">이용약관</a>
+</p>
 
 ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기록만으로 다음에 풀 Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.
 
@@ -77,38 +83,16 @@ ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기�
 - 점수는 기준별 가중합입니다. 가중치는 직접 정한 값입니다.
 - 이미 푼 문제와 최근 30일 안에 추천한 문제는 빠집니다. 백준은 solved.ac 레벨 축에서 따로 추천합니다.
 
-### 왜 이 문제인가
+## 검증한 결과
 
-<p align="center"><img src="docs/assets/evidence/why-this-problem-ko-light.svg" alt="예상 풀 확률: 1위 72%, 나머지 후보 15개 41%, 목표 70%" width="100%"></p>
+- **개념 태그 제안**: 풀이를 저장할 때 제안하는 태그 5개 안에 정답 개념이 든 비율은 87.6%입니다 (공개 풀이 글 97개 중 85개, 95% 신뢰구간 81–95%).
+- **추천 계산 시간**: 새 프로세스에서 추천 1회의 중앙값은 348.9 ms, p90은 393.5 ms입니다 (20회).
+- **실제 추천 1건**: 앱이 2026-12-10에 저장한 추천에서 1위 문제의 예상 풀 확률은 72%, 나머지 후보 15개는 41%였습니다 (목표 70%).
 
-- 기록으로 문제마다 풀 확률을 추정하고, 목표 70%에 가까운 문제에 가장 큰 비중(0.5)을 둡니다. 목표에서 멀수록 이 기준의 점수가 내려갑니다.
-- 앱이 2026-12-10에 저장한 추천에서 1위 문제는 72%, 나머지 후보 15개는 41%였습니다.
-
-## 결과
-
-### 풀이 저장 시 개념 태그 제안
-
-<p align="center"><img src="docs/assets/evidence/concept-benchmark-ko-light.svg" alt="정답 개념이 제안 태그 5개 안에 든 비율 87.6%" width="100%"></p>
-
-- 풀이를 저장하면 메모와 코드를 읽어 알고리즘 태그 5개를 제안합니다.
-- 고른 태그는 개념별 숙련도를 만들고, 다음 추천의 학습 필요성(C)과 기록과의 개념 연결(K)에 쓰입니다. 많이 푼 개념은 C가 내려가 다른 개념이 앞으로 오고, 기록에 있는 개념의 문제는 K가 올라갑니다.
-- 백준 풀이의 개념은 저장한 태그에서 옵니다. 풀 확률은 플랫폼 레이팅과 문제 난이도로 계산합니다.
-- 87.6%는 이 제안 단계의 정확도입니다. 공개 풀이 글 97개(핵심 개념 1개, 백준 문제) 중 85개에서 정답 개념이 제안 5개 안에 있었습니다 (95% 신뢰구간 81–95%).
-- 정답 개념은 문제의 solved.ac 공식 태그를 ALDY 개념으로 바꾼 값입니다.
-
-### 추천 계산 시간
-
-<p align="center"><img src="docs/assets/evidence/performance-ko-light.svg" alt="새 프로세스에서 추천 1회 중앙값 348.9 ms" width="100%"></p>
-
-- 새 프로세스에서 추천 1회: 중앙값 348.9 ms, p90 393.5 ms (20회). 이 중 문제 카탈로그 적재가 310.8 ms입니다.
-
-## 연구 및 검증 자료
-
-- [평가 데이터, 지표, 재현 방법](research/evidence/README.md)
-- [점수 계산식](research/evidence/MECHANISM.md)
-- [추천 사례 데이터](research/evidence/viz/why-this-problem.json)
+점수 계산식, 문제 카탈로그, 평가 데이터와 지표, 재현 방법은 [추천 방식과 검증](https://aldy.hun-bot.dev/research/)에 있습니다.
+스크립트와 데이터는 [research/evidence](research/evidence/README.md)에 있습니다.
 <!-- evidence:end -->
 
-<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="24"><br><sub>백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</sub></p>
+<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</sub></p>
 
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>

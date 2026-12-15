@@ -26,11 +26,12 @@ def block(lang):
     n, hit = h["n_single_core"], round(h["A_top5"] * h["n_single_core"])
     pct, lo, hi = q(h["A_top5"] * 100), round(h["A_ci95"][0] * 100), round(h["A_ci95"][1] * 100)
     w = V["why-this-problem"]; p, ru = w["pick"], w["runner_up"]
-    tau, pp, rp = f'{w["learner_context"]["tau"]:.2f}', f'{p["solve_probability"]:.2f}', f'{ru["solve_probability"]:.2f}'
     tied = sum(1 for c in w["candidates"] if c["score"] == ru["score"])
     ph = V["latency"]["cold_phases_ms"]; runs = V["latency"]["cold_phases_runs"]
-    tot, p90, cat = q(ph["total_ms"]["median"]), q(ph["total_ms"]["p90"]), q(ph["catalog_ms"]["median"])
+    tot, p90 = q(ph["total_ms"]["median"]), q(ph["total_ms"]["p90"])
     date = w["case_date"]
+    top, rest, goal = (round(x * 100) for x in (p["solve_probability"], ru["solve_probability"], w["learner_context"]["tau"]))
+    site = "https://aldy.hun-bot.dev/research/"
 
     if lang == "ko":
         return f"""## 추천 방식
@@ -41,36 +42,14 @@ def block(lang):
 - 점수는 기준별 가중합입니다. 가중치는 직접 정한 값입니다.
 - 이미 푼 문제와 최근 30일 안에 추천한 문제는 빠집니다. 백준은 solved.ac 레벨 축에서 따로 추천합니다.
 
-### 왜 이 문제인가
+## 검증한 결과
 
-{img("why-this-problem", "ko", f"예상 풀 확률: 1위 {round(p['solve_probability'] * 100)}%, 나머지 후보 {tied}개 {round(ru['solve_probability'] * 100)}%, 목표 {round(w['learner_context']['tau'] * 100)}%")}
+- **개념 태그 제안**: 풀이를 저장할 때 제안하는 태그 5개 안에 정답 개념이 든 비율은 {pct}%입니다 (공개 풀이 글 {n}개 중 {hit}개, 95% 신뢰구간 {lo}–{hi}%).
+- **추천 계산 시간**: 새 프로세스에서 추천 1회의 중앙값은 {tot} ms, p90은 {p90} ms입니다 ({runs}회).
+- **실제 추천 1건**: 앱이 {date}에 저장한 추천에서 1위 문제의 예상 풀 확률은 {top}%, 나머지 후보 {tied}개는 {rest}%였습니다 (목표 {goal}%).
 
-- 기록으로 문제마다 풀 확률을 추정하고, 목표 {round(w['learner_context']['tau'] * 100)}%에 가까운 문제에 가장 큰 비중(0.5)을 둡니다. 목표에서 멀수록 이 기준의 점수가 내려갑니다.
-- 앱이 {date}에 저장한 추천에서 1위 문제는 {round(p['solve_probability'] * 100)}%, 나머지 후보 {tied}개는 {round(ru['solve_probability'] * 100)}%였습니다.
-
-## 결과
-
-### 풀이 저장 시 개념 태그 제안
-
-{img("concept-benchmark", "ko", f"정답 개념이 제안 태그 5개 안에 든 비율 {pct}%")}
-
-- 풀이를 저장하면 메모와 코드를 읽어 알고리즘 태그 5개를 제안합니다.
-- 고른 태그는 개념별 숙련도를 만들고, 다음 추천의 학습 필요성(C)과 기록과의 개념 연결(K)에 쓰입니다. 많이 푼 개념은 C가 내려가 다른 개념이 앞으로 오고, 기록에 있는 개념의 문제는 K가 올라갑니다.
-- 백준 풀이의 개념은 저장한 태그에서 옵니다. 풀 확률은 플랫폼 레이팅과 문제 난이도로 계산합니다.
-- {pct}%는 이 제안 단계의 정확도입니다. 공개 풀이 글 {n}개(핵심 개념 1개, 백준 문제) 중 {hit}개에서 정답 개념이 제안 5개 안에 있었습니다 (95% 신뢰구간 {lo}–{hi}%).
-- 정답 개념은 문제의 solved.ac 공식 태그를 ALDY 개념으로 바꾼 값입니다.
-
-### 추천 계산 시간
-
-{img("performance", "ko", f"새 프로세스에서 추천 1회 중앙값 {tot} ms")}
-
-- 새 프로세스에서 추천 1회: 중앙값 {tot} ms, p90 {p90} ms ({runs}회). 이 중 문제 카탈로그 적재가 {cat} ms입니다.
-
-## 연구 및 검증 자료
-
-- [평가 데이터, 지표, 재현 방법](research/evidence/README.md)
-- [점수 계산식](research/evidence/MECHANISM.md)
-- [추천 사례 데이터](research/evidence/viz/why-this-problem.json)"""
+점수 계산식, 문제 카탈로그, 평가 데이터와 지표, 재현 방법은 [추천 방식과 검증]({site})에 있습니다.
+스크립트와 데이터는 [research/evidence](research/evidence/README.md)에 있습니다."""
 
     if lang == "en":
         return f"""## How picks are scored
@@ -81,36 +60,14 @@ def block(lang):
 - The score is a weighted sum of the criteria. The weights are set by hand.
 - Solved problems and problems picked in the last 30 days are skipped. Baekjoon is picked separately on the solved.ac level scale.
 
-### Why this problem
+## Verified results
 
-{img("why-this-problem", "en", f"Estimated solve chance: rank 1 {round(p['solve_probability'] * 100)}%, the other {tied} candidates {round(ru['solve_probability'] * 100)}%, target {round(w['learner_context']['tau'] * 100)}%")}
+- **Concept tag suggestion**: the right concept is among the 5 tags suggested on save in {pct}% of cases ({hit} of {n} public solution posts, 95% CI {lo}–{hi}%).
+- **Computation time**: one pick in a fresh process takes a median of {tot} ms and a p90 of {p90} ms ({runs} runs).
+- **One real pick**: in a pick the app saved on {date}, the top problem's estimated solve chance was {top}% and the other {tied} candidates' was {rest}% (target {goal}%).
 
-- ALDY estimates your chance of solving each problem from your records and gives the largest weight (0.5) to problems near the {round(w['learner_context']['tau'] * 100)}% target. The further from the target, the lower this criterion.
-- In a pick the app saved on {date}, the top problem was at {round(p['solve_probability'] * 100)}% and the other {tied} candidates at {round(ru['solve_probability'] * 100)}%.
-
-## Results
-
-### Concept tags suggested when you save
-
-{img("concept-benchmark", "en", f"Right concept among the 5 suggested tags: {pct}%")}
-
-- When you save a solve, ALDY reads your memo and code and suggests 5 algorithm tags.
-- The tags you pick build your concept mastery and feed two criteria of the next picks: learning need (C) and concept link to records (K). A concept you have solved often gets a lower C, so other concepts move up; problems with concepts in your log get a higher K.
-- Concepts for Baekjoon solves come from your saved tags. The solve chance is computed from platform rating and problem difficulty.
-- {pct}% is the accuracy of this suggestion step: in {n} public solution posts (one core concept, Baekjoon problems), the right concept was among the 5 tags in {hit} ({pct}%, 95% CI {lo}–{hi}%).
-- The right concept is the problem's official solved.ac tags, mapped to ALDY concepts.
-
-### Computation time
-
-{img("performance", "en", f"One pick in a fresh process: median {tot} ms")}
-
-- One pick in a fresh process: median {tot} ms, p90 {p90} ms ({runs} runs). Loading the problem catalog takes {cat} ms of it.
-
-## Research and validation
-
-- [Evaluation data, metrics and reproduction](research/evidence/README.md)
-- [Scoring formulas](research/evidence/MECHANISM.md)
-- [Pick example data](research/evidence/viz/why-this-problem.json)"""
+Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on
+[How picks are made and verified]({site}) (in Korean). Scripts and data are in [research/evidence](research/evidence/README.md)."""
 
     return f"""## おすすめの仕組み
 
@@ -120,36 +77,14 @@ def block(lang):
 - スコアは基準の加重和です。重みは手動で決めた値です。
 - 解いた問題と、直近30日以内に推薦した問題は除きます。Baekjoon は solved.ac のレベル軸で別に推薦します。
 
-### なぜこの問題か
+## 検証した結果
 
-{img("why-this-problem", "ja", f"推定正解確率: 1位 {round(p['solve_probability'] * 100)}%、残りの候補{tied}件 {round(ru['solve_probability'] * 100)}%、目標 {round(w['learner_context']['tau'] * 100)}%")}
+- **概念タグの提案**: 保存時に提案するタグ5件に正解の概念が入った割合は {pct}% です（公開解答記事 {n} 件中 {hit} 件、95%信頼区間 {lo}–{hi}%）。
+- **推薦の計算時間**: 新規プロセスでの推薦1回は中央値 {tot} ms、p90 {p90} ms です（{runs}回）。
+- **実際の推薦1件**: アプリが {date} に保存した推薦では、1位の問題の推定正解確率が {top}%、残りの候補{tied}件が {rest}% でした（目標 {goal}%）。
 
-- 記録から問題ごとの正解確率を推定し、目標 {round(w['learner_context']['tau'] * 100)}% に近い問題に最も大きな重み（0.5）を置きます。目標から離れるほど、この基準の点数が下がります。
-- アプリが {date} に保存した推薦では、1位の問題が {round(p['solve_probability'] * 100)}%、残りの候補{tied}件が {round(ru['solve_probability'] * 100)}% でした。
-
-## 結果
-
-### 解答保存時の概念タグ提案
-
-{img("concept-benchmark", "ja", f"正解の概念が提案タグ5件に入った割合 {pct}%")}
-
-- 解答を保存すると、メモとコードからアルゴリズムのタグを5件提案します。
-- 選んだタグは概念ごとの習熟度になり、次の推薦の学習の必要性（C）と記録との概念のつながり（K）に使われます。多く解いた概念は C が下がって他の概念が前に来て、記録にある概念の問題は K が上がります。
-- Baekjoon の解答の概念は保存したタグから得ます。正解確率はプラットフォームのレーティングと問題の難易度から計算します。
-- {pct}% はこの提案の正確さです。公開解答記事 {n} 件（核心概念1つ、Baekjoon の問題）のうち {hit} 件で、正解の概念が提案5件に入りました（95%信頼区間 {lo}–{hi}%）。
-- 正解の概念は、問題の solved.ac 公式タグを ALDY の概念に変換したものです。
-
-### 推薦の計算時間
-
-{img("performance", "ja", f"新規プロセスでの推薦1回: 中央値 {tot} ms")}
-
-- 新規プロセスでの推薦1回: 中央値 {tot} ms、p90 {p90} ms（{runs}回）。そのうち問題カタログの読み込みが {cat} ms です。
-
-## 研究・検証資料
-
-- [評価データ、指標、再現方法](research/evidence/README.md)
-- [スコアの計算式](research/evidence/MECHANISM.md)
-- [推薦事例のデータ](research/evidence/viz/why-this-problem.json)"""
+スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証]({site})（韓国語）にあります。
+スクリプトとデータは [research/evidence](research/evidence/README.md) にあります。"""
 
 
 FILES = {"ko": "README.md", "en": "README.en.md", "ja": "README.ja.md"}

@@ -10,6 +10,12 @@
 <p align="center">
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="最新版のダウンロード数" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
+<p align="center">
+  <a href="https://aldy.hun-bot.dev"><b>ホームページ（韓国語）</b> aldy.hun-bot.dev</a> ·
+  <a href="https://aldy.hun-bot.dev/research/">推薦の仕組みと検証</a> ·
+  <a href="https://aldy.hun-bot.dev/privacy/">プライバシーポリシー</a> ·
+  <a href="https://aldy.hun-bot.dev/terms/">利用規約</a>
+</p>
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。
 
@@ -77,38 +83,16 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 - スコアは基準の加重和です。重みは手動で決めた値です。
 - 解いた問題と、直近30日以内に推薦した問題は除きます。Baekjoon は solved.ac のレベル軸で別に推薦します。
 
-### なぜこの問題か
+## 検証した結果
 
-<p align="center"><img src="docs/assets/evidence/why-this-problem-ja-light.svg" alt="推定正解確率: 1位 72%、残りの候補15件 41%、目標 70%" width="100%"></p>
+- **概念タグの提案**: 保存時に提案するタグ5件に正解の概念が入った割合は 87.6% です（公開解答記事 97 件中 85 件、95%信頼区間 81–95%）。
+- **推薦の計算時間**: 新規プロセスでの推薦1回は中央値 348.9 ms、p90 393.5 ms です（20回）。
+- **実際の推薦1件**: アプリが 2026-12-10 に保存した推薦では、1位の問題の推定正解確率が 72%、残りの候補15件が 41% でした（目標 70%）。
 
-- 記録から問題ごとの正解確率を推定し、目標 70% に近い問題に最も大きな重み（0.5）を置きます。目標から離れるほど、この基準の点数が下がります。
-- アプリが 2026-12-10 に保存した推薦では、1位の問題が 72%、残りの候補15件が 41% でした。
-
-## 結果
-
-### 解答保存時の概念タグ提案
-
-<p align="center"><img src="docs/assets/evidence/concept-benchmark-ja-light.svg" alt="正解の概念が提案タグ5件に入った割合 87.6%" width="100%"></p>
-
-- 解答を保存すると、メモとコードからアルゴリズムのタグを5件提案します。
-- 選んだタグは概念ごとの習熟度になり、次の推薦の学習の必要性（C）と記録との概念のつながり（K）に使われます。多く解いた概念は C が下がって他の概念が前に来て、記録にある概念の問題は K が上がります。
-- Baekjoon の解答の概念は保存したタグから得ます。正解確率はプラットフォームのレーティングと問題の難易度から計算します。
-- 87.6% はこの提案の正確さです。公開解答記事 97 件（核心概念1つ、Baekjoon の問題）のうち 85 件で、正解の概念が提案5件に入りました（95%信頼区間 81–95%）。
-- 正解の概念は、問題の solved.ac 公式タグを ALDY の概念に変換したものです。
-
-### 推薦の計算時間
-
-<p align="center"><img src="docs/assets/evidence/performance-ja-light.svg" alt="新規プロセスでの推薦1回: 中央値 348.9 ms" width="100%"></p>
-
-- 新規プロセスでの推薦1回: 中央値 348.9 ms、p90 393.5 ms（20回）。そのうち問題カタログの読み込みが 310.8 ms です。
-
-## 研究・検証資料
-
-- [評価データ、指標、再現方法](research/evidence/README.md)
-- [スコアの計算式](research/evidence/MECHANISM.md)
-- [推薦事例のデータ](research/evidence/viz/why-this-problem.json)
+スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証](https://aldy.hun-bot.dev/research/)（韓国語）にあります。
+スクリプトとデータは [research/evidence](research/evidence/README.md) にあります。
 <!-- evidence:end -->
 
-<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="24"><br><sub>Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません）。</sub></p>
+<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません）。</sub></p>
 
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>
