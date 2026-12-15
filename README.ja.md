@@ -11,10 +11,10 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="最新版のダウンロード数" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
 <p align="center">
-  <a href="https://aldy.hun-bot.dev"><picture>
+  <a href="https://aldy.hun-bot.dev/ja/"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-homepage-dark.svg">
     <img src="docs/assets/icon-homepage-light.svg" alt="ホームページ" height="20" align="absmiddle">
-  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev"><b>aldy.hun-bot.dev</b></a>
+  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev/ja/"><b>aldy.hun-bot.dev/ja</b></a>
 </p>
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。
@@ -89,7 +89,7 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 - **推薦の計算時間**: 新規プロセスでの推薦1回は中央値 348.9 ms、p90 393.5 ms です（20回）。
 - **実際の推薦1件**: アプリが 2026-12-10 に保存した推薦では、1位の問題の推定正解確率が 72%、残りの候補15件が 41% でした（目標 70%）。
 
-スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証](https://aldy.hun-bot.dev/research/)（韓国語）にあります。
+スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証](https://aldy.hun-bot.dev/ja/research/)にあります。
 スクリプトとデータは [research/evidence](research/evidence/README.md) にあります。
 <!-- evidence:end -->
 

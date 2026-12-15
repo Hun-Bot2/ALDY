@@ -1830,7 +1830,11 @@ export default {
     "ui:브라우저에서 열기 ↗": "브라우저에서 열기 ↗",
     "ui:문제 닫기": "문제 닫기",
     "ui:좌우 바꾸기 ⇄": "좌우 바꾸기 ⇄",
-    "ui:백준 공식 문제 페이지를 여는 중…": "백준 공식 문제 페이지를 여는 중…"
+    "ui:백준 공식 문제 페이지를 여는 중…": "백준 공식 문제 페이지를 여는 중…",
+    "ui:개인정보와 약관": "개인정보와 약관",
+    "ui:앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.": "앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.",
+    "ui:개인정보 처리방침 ↗": "개인정보 처리방침 ↗",
+    "ui:이용약관 ↗": "이용약관 ↗"
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3662,7 +3666,11 @@ export default {
     "ui:브라우저에서 열기 ↗": "Open in browser ↗",
     "ui:문제 닫기": "Close problem",
     "ui:좌우 바꾸기 ⇄": "Swap sides ⇄",
-    "ui:백준 공식 문제 페이지를 여는 중…": "Opening the official Baekjoon problem page…"
+    "ui:백준 공식 문제 페이지를 여는 중…": "Opening the official Baekjoon problem page…",
+    "ui:개인정보와 약관": "Privacy and terms",
+    "ui:앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.": "What the app stores and sends, the terms of use and whom to contact are on the website.",
+    "ui:개인정보 처리방침 ↗": "Privacy policy ↗",
+    "ui:이용약관 ↗": "Terms of use ↗"
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5494,6 +5502,10 @@ export default {
     "ui:브라우저에서 열기 ↗": "ブラウザーで開く ↗",
     "ui:문제 닫기": "問題を閉じる",
     "ui:좌우 바꾸기 ⇄": "左右を入れ替え ⇄",
-    "ui:백준 공식 문제 페이지를 여는 중…": "Baekjoon の公式問題ページを開いています…"
+    "ui:백준 공식 문제 페이지를 여는 중…": "Baekjoon の公式問題ページを開いています…",
+    "ui:개인정보와 약관": "プライバシーと規約",
+    "ui:앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.": "アプリが保存し送る情報、利用条件、問い合わせ先をウェブサイトに書いています。",
+    "ui:개인정보 처리방침 ↗": "プライバシーポリシー ↗",
+    "ui:이용약관 ↗": "利用規約 ↗"
   }
 };

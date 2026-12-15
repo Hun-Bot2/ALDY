@@ -11,10 +11,10 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
 <p align="center">
-  <a href="https://aldy.hun-bot.dev"><picture>
+  <a href="https://aldy.hun-bot.dev/en/"><picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-homepage-dark.svg">
     <img src="docs/assets/icon-homepage-light.svg" alt="Homepage" height="20" align="absmiddle">
-  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev"><b>aldy.hun-bot.dev</b></a>
+  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev/en/"><b>aldy.hun-bot.dev/en</b></a>
 </p>
 
 ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.
@@ -90,7 +90,7 @@ The same flow with a Codeforces problem, including picking the tags the app sugg
 - **One real pick**: in a pick the app saved on 2026-12-10, the top problem's estimated solve chance was 72% and the other 15 candidates' was 41% (target 70%).
 
 Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on
-[How picks are made and verified](https://aldy.hun-bot.dev/research/) (in Korean). Scripts and data are in [research/evidence](research/evidence/README.md).
+[Method and results](https://aldy.hun-bot.dev/en/research/). Scripts and data are in [research/evidence](research/evidence/README.md).
 <!-- evidence:end -->
 
 <p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge).</sub></p>

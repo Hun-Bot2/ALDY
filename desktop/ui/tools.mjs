@@ -1,5 +1,5 @@
 import {mountRecommendationRemote, ingestionConfirmed, studyMarkdownFiles} from './recommendation-remote.mjs';
-import {uiFormat,uiText} from '../../hosted/public/locale.mjs';
+import {getLocale,uiFormat,uiText} from '../../hosted/public/locale.mjs';
 import { installLocale } from './i18n.mjs';
 import { installAppearance, normalizeAppearance } from '../../hosted/public/appearance.mjs';
 import { installLoadingBot } from '../../hosted/public/loading-bot.mjs';
@@ -227,7 +227,7 @@ $('settings-drawer').querySelectorAll('.panel-note br').forEach(br=>br.replaceWi
 const settingsTabs=[...document.querySelectorAll('[data-settings-target]')];
 const settingsGlyphs={'settings-repository':'code','submission-sync':'external','settings-updates':'building','settings-profile':'flag'};
 // Four tabs; light sections share a tab so the dialog keeps one size and only its content changes.
-const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','submission-sync'],'settings-updates':['settings-catalog','settings-solvedac','settings-updates']};
+const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','submission-sync'],'settings-updates':['settings-catalog','settings-solvedac','settings-updates','settings-legal']};
 const settingsGroupOf=id=>Object.keys(SETTINGS_GROUPS).find(key=>SETTINGS_GROUPS[key].includes(id))??'settings-repository';
 $('settings-drawer').querySelector('.settings-jump').setAttribute('role','tablist');
 function selectSettingsSection(id,{focus=false}={}){
@@ -714,6 +714,10 @@ action('profile-edit', openProfile);
 const ALGORITHM_GUIDE_URL = 'https://hun-bot.dev';
 action('open-algorithm-guide', () => openExternal(ALGORITHM_GUIDE_URL));
 action('open-solvedac-console', () => openExternal('https://backstage.solved.ac/ko/developer/docs'));
+// Privacy policy and terms on the homepage (docs/product.md R28), in the language the app is shown in.
+const legalUrl = page => `https://aldy.hun-bot.dev/${{ en: 'en/', ja: 'ja/' }[getLocale()] ?? ''}${page}/`;
+for (const id of ['open-privacy', 'start-open-privacy']) action(id, () => openExternal(legalUrl('privacy')));
+for (const id of ['open-terms', 'start-open-terms']) action(id, () => openExternal(legalUrl('terms')));
 // Backlog reset: earlier recommendations stop carrying over from this day; recommendations and solve records stay.
 function renderBacklog() { const d = preferencesCache?.backlog_reset_on; $('backlog-summary').textContent = d ? uiFormat('{value1}부터 쌓인 항목만 이월합니다.', { value1: d }) : uiText('풀지 않은 추천은 7일까지 오늘로 이월'); }
 action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); frame.contentWindow.location.reload(); notify(uiText('밀린 항목을 초기화했습니다. 오늘부터 새로 쌓입니다.')); });

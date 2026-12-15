@@ -1828,5 +1828,9 @@
   "ui:브라우저에서 열기 ↗": "Open in browser ↗",
   "ui:문제 닫기": "Close problem",
   "ui:좌우 바꾸기 ⇄": "Swap sides ⇄",
-  "ui:백준 공식 문제 페이지를 여는 중…": "Opening the official Baekjoon problem page…"
+  "ui:백준 공식 문제 페이지를 여는 중…": "Opening the official Baekjoon problem page…",
+  "ui:개인정보와 약관": "Privacy and terms",
+  "ui:앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.": "What the app stores and sends, the terms of use and whom to contact are on the website.",
+  "ui:개인정보 처리방침 ↗": "Privacy policy ↗",
+  "ui:이용약관 ↗": "Terms of use ↗"
 }

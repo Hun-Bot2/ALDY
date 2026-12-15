@@ -31,7 +31,7 @@ def block(lang):
     tot, p90 = q(ph["total_ms"]["median"]), q(ph["total_ms"]["p90"])
     date = w["case_date"]
     top, rest, goal = (round(x * 100) for x in (p["solve_probability"], ru["solve_probability"], w["learner_context"]["tau"]))
-    site = "https://aldy.hun-bot.dev/research/"
+    site = "https://aldy.hun-bot.dev/" + {"ko": "", "en": "en/", "ja": "ja/"}[lang] + "research/"
 
     if lang == "ko":
         return f"""## 추천 방식
@@ -67,7 +67,7 @@ def block(lang):
 - **One real pick**: in a pick the app saved on {date}, the top problem's estimated solve chance was {top}% and the other {tied} candidates' was {rest}% (target {goal}%).
 
 Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on
-[How picks are made and verified]({site}) (in Korean). Scripts and data are in [research/evidence](research/evidence/README.md)."""
+[Method and results]({site}). Scripts and data are in [research/evidence](research/evidence/README.md)."""
 
     return f"""## おすすめの仕組み
 
@@ -83,7 +83,7 @@ Score formulas, the problem catalog, evaluation data, metrics and reproduction s
 - **推薦の計算時間**: 新規プロセスでの推薦1回は中央値 {tot} ms、p90 {p90} ms です（{runs}回）。
 - **実際の推薦1件**: アプリが {date} に保存した推薦では、1位の問題の推定正解確率が {top}%、残りの候補{tied}件が {rest}% でした（目標 {goal}%）。
 
-スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証]({site})（韓国語）にあります。
+スコアの計算式、問題カタログ、評価データと指標、再現方法は[推薦の仕組みと検証]({site})にあります。
 スクリプトとデータは [research/evidence](research/evidence/README.md) にあります。"""
 
 

@@ -17,7 +17,7 @@
 
 /* First-run start panel: shown instead of explorer and editor until a repository is connected. */
 .code-layout.no-repository{display:block;overflow:auto}.code-layout.no-repository>.file-explorer,.code-layout.no-repository>.workspace-resizer,.code-layout.no-repository>.editor-workbench{display:none}
-.workspace-start{max-width:1040px;margin:0 auto;padding:40px 32px 48px;line-height:1.65}.workspace-start header h2{margin:0 0 6px;font-size:var(--text-title,20px)}.workspace-start header p{margin:0;color:var(--text-secondary);max-width:62ch}
+.workspace-start{max-width:1040px;margin:0 auto;padding:40px 32px 48px;line-height:1.65}.workspace-start header h2{margin:0 0 6px;font-size:var(--text-title,20px)}.workspace-start header p{margin:0;color:var(--text-secondary);max-width:62ch}.workspace-start .start-legal{display:flex;gap:12px;margin:28px 0 0}
 .start-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
 .start-option{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--border);border-radius:var(--radius-card,10px);background:var(--background);box-shadow:var(--card-shadow,none)}.start-option h3{margin:0;font-size:var(--text-heading,15px)}.start-option>p{margin:0;color:var(--text-secondary);font-size:var(--text-meta)}.start-option>button[type=submit]{margin-top:auto;align-self:flex-start}
 .path-picker{display:flex;gap:8px}.path-picker input{flex:1}.start-target{margin:0;font-size:var(--text-meta);color:var(--text-secondary);word-break:break-all}.start-target:empty{display:none}
@@ -319,7 +319,7 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section>h3{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-size:13px;font-weight:600}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section{margin:0;padding:0;gap:8px}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section>*{margin-top:0}
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>:is(#settings-solvedac,#settings-updates,#submission-sync){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>:is(#settings-solvedac,#settings-updates,#settings-legal,#submission-sync){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .solvedac-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .boj-credit{display:flex;align-items:center;gap:12px}.boj-credit img{flex:none;width:auto;height:20px}
 #settings-drawer .solvedac-key-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:end}
