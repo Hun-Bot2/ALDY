@@ -54,7 +54,7 @@ impl Bounds {
     }
 }
 
-fn main_only(window: &tauri::WebviewWindow) -> Result<(), String> {
+fn main_only(window: &tauri::Webview) -> Result<(), String> {
     if window.label() == "main" { Ok(()) } else { Err("unsupported window".into()) }
 }
 fn place(view: &tauri::Webview, bounds: Option<Bounds>) -> Result<(), String> {
@@ -70,7 +70,7 @@ fn place(view: &tauri::Webview, bounds: Option<Bounds>) -> Result<(), String> {
 
 /// Opens (or switches) the problem view to one official problem page over the pane.
 #[tauri::command]
-pub fn problem_view_show(app: tauri::AppHandle, window: tauri::WebviewWindow, url: String, bounds: Option<Bounds>) -> Result<(), String> {
+pub fn problem_view_show(app: tauri::AppHandle, window: tauri::Webview, url: String, bounds: Option<Bounds>) -> Result<(), String> {
     main_only(&window)?;
     let url = url::Url::parse(&url).ok().as_ref().and_then(problem_url).ok_or("not a Baekjoon problem page")?;
     if let Some(view) = app.get_webview(LABEL) {
@@ -101,7 +101,7 @@ pub fn problem_view_show(app: tauri::AppHandle, window: tauri::WebviewWindow, ur
         Some(b) => (LogicalPosition::new(b.x, b.y), LogicalSize::new(b.width, b.height)),
         None => (LogicalPosition::new(0.0, 0.0), LogicalSize::new(1.0, 1.0)),
     };
-    let view = window.as_ref().window().add_child(builder, position, size).map_err(|e| e.to_string())?;
+    let view = window.window().add_child(builder, position, size).map_err(|e| e.to_string())?;
     if start.is_none() {
         view.hide().map_err(|e| e.to_string())?;
     }
@@ -110,7 +110,7 @@ pub fn problem_view_show(app: tauri::AppHandle, window: tauri::WebviewWindow, ur
 
 /// Follows the pane: new rectangle, or None while the pane is hidden or covered.
 #[tauri::command]
-pub fn problem_view_bounds(app: tauri::AppHandle, window: tauri::WebviewWindow, bounds: Option<Bounds>) -> Result<(), String> {
+pub fn problem_view_bounds(app: tauri::AppHandle, window: tauri::Webview, bounds: Option<Bounds>) -> Result<(), String> {
     main_only(&window)?;
     match app.get_webview(LABEL) {
         Some(view) => place(&view, bounds),
@@ -119,7 +119,7 @@ pub fn problem_view_bounds(app: tauri::AppHandle, window: tauri::WebviewWindow, 
 }
 
 #[tauri::command]
-pub fn problem_view_close(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<(), String> {
+pub fn problem_view_close(app: tauri::AppHandle, window: tauri::Webview) -> Result<(), String> {
     main_only(&window)?;
     match app.get_webview(LABEL) {
         Some(view) => view.close().map_err(|e| e.to_string()),
@@ -129,7 +129,7 @@ pub fn problem_view_close(app: tauri::AppHandle, window: tauri::WebviewWindow) -
 
 /// "브라우저에서 열기": the same official page in the OS browser.
 #[tauri::command]
-pub fn problem_view_browser(window: tauri::WebviewWindow, url: String) -> Result<(), String> {
+pub fn problem_view_browser(window: tauri::Webview, url: String) -> Result<(), String> {
     main_only(&window)?;
     let url = url::Url::parse(&url).ok().as_ref().and_then(problem_url).ok_or("not a Baekjoon problem page")?;
     if super::open_external(&url) { Ok(()) } else { Err("could not open the browser".into()) }

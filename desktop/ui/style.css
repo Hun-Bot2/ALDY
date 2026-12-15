@@ -387,6 +387,8 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .code-layout.no-repository.has-problem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .code-layout.has-problem>.problem-pane{grid-column:3;grid-row:1/-1}.code-layout.has-problem>.editor-workbench{grid-column:4}
 .code-layout.no-repository.has-problem>.problem-pane{grid-column:1}.code-layout.no-repository.has-problem>.workspace-start{grid-column:2}
+.code-layout.has-problem.problem-right>.problem-pane{grid-column:4;border-right:0;border-left:1px solid var(--border)}.code-layout.has-problem.problem-right>.editor-workbench{grid-column:3}
+.code-layout.no-repository.has-problem.problem-right>.problem-pane{grid-column:2}.code-layout.no-repository.has-problem.problem-right>.workspace-start{grid-column:1}
 .problem-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border);background:var(--surface,var(--background))}
 .problem-pane-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 14px;border-bottom:1px solid var(--border)}
 .problem-pane-head>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-card);font-weight:600}

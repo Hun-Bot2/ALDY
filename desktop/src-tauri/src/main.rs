@@ -281,14 +281,14 @@ async fn first_run_choose(
 }
 /// Repository folders come from a native picker so learners never type absolute paths.
 #[tauri::command]
-async fn pick_folder(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+async fn pick_folder(app: tauri::AppHandle, window: tauri::Webview) -> Result<Option<String>, String> {
     if window.label() != "main" {
         return Err("unsupported window".into());
     }
     tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
             .file()
-            .set_parent(&window)
+            .set_parent(&window.window())
             .set_title("폴더 선택")
             .blocking_pick_folder()
             .and_then(|folder| folder.into_path().ok())
@@ -300,7 +300,7 @@ async fn pick_folder(app: tauri::AppHandle, window: tauri::WebviewWindow) -> Res
 // Keep native traffic lights and the standard content inset. A transparent native
 // title bar reveals the window's neutral surface; this is not an HTML toolbar.
 #[tauri::command]
-fn set_appearance(window: tauri::WebviewWindow, appearance: String) -> Result<(), String> {
+fn set_appearance(window: tauri::Webview, appearance: String) -> Result<(), String> {
     if window.label() != "main" {
         return Err("unsupported window".into());
     }
@@ -310,6 +310,7 @@ fn set_appearance(window: tauri::WebviewWindow, appearance: String) -> Result<()
         "dark" => Some(tauri::Theme::Dark),
         _ => return Err("invalid appearance".into()),
     };
+    let window = window.window();
     window.set_theme(theme).map_err(|e| e.to_string())?;
     let dark = matches!(
         theme.or_else(|| window.theme().ok()),
@@ -460,7 +461,7 @@ fn open_external(url: &url::Url) -> bool {
 fn open_link(app: &tauri::AppHandle, url: &url::Url) {
     if let Some(problem) = problem_view::problem_url(url) {
         let detail = serde_json::to_string(problem.as_str()).unwrap_or_default();
-        let shown = app.get_webview_window("main").is_some_and(|main| {
+        let shown = app.get_webview("main").is_some_and(|main| {
             main.eval(format!("window.dispatchEvent(new CustomEvent('aldy:problem-link',{{detail:{detail}}}))")).is_ok()
         });
         if !shown {
@@ -559,7 +560,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                         let handle=handle.clone();
                         thread::spawn(move ||{
                             thread::sleep(Duration::from_secs(4));
-                            if let Some(main)=handle.get_webview_window("main") {let _=main.eval("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");}
+                            if let Some(main)=handle.get_webview("main") {let _=main.eval("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");}
                             open_link(&handle,&link);
                         });
                     }

@@ -50,7 +50,7 @@ typically `<platform>/YY-MM-DD.md`. Daily dates use Korea Standard Time. The hea
 **Adding a problem does not import your LeetCode code or submission result.** Solve on the platform and paste the code you want to keep into the block.
 For another language, edit the code-fence language yourself.
 
-**Baekjoon problems open inside the app.** Click **Open problem** in the record bar, or a Baekjoon link in your picks, and the code workspace opens with the official problem page, unchanged, in the left half and the editor in the right half, at the same width, so you can read while you type. Opening another problem replaces the left half; **Close problem** folds it away and **Open in browser** shows it in your default browser. While a dialog or Settings is open, the problem page is hidden for a moment.
+**Baekjoon problems open inside the app.** Click **Open problem** in the record bar, or a Baekjoon link in your picks, and the code workspace opens with the official problem page, unchanged, in the left half and the editor in the right half, at the same width, so you can read while you type. **Swap sides** moves the problem to the right, and the app remembers the choice. Opening another problem replaces the page in place; **Close problem** folds it away and **Open in browser** shows it in your default browser. While a dialog or Settings is open, the problem page is hidden for a moment.
 The app never reads or saves the page's content and never submits for you: sign in and submit on that page yourself. Links that leave Baekjoon open in your default browser. LeetCode, Codeforces and AtCoder problems still open in your default browser.
 
 **Open Today Markdown** opens today’s file or creates it if absent. Hover or focus the adjacent `(i)` for an explanation.

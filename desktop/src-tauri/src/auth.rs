@@ -41,7 +41,7 @@ async fn credential(explicit: bool) -> Result<Option<String>, String> {
         .map_err(|_| "OS credential read unavailable".to_string())?
         .map_err(|_| "Keychain 확인이 필요합니다. 계정에서 다시 확인을 누르세요.".into())
 }
-fn check(window: &tauri::WebviewWindow, state: &AuthState) -> Result<(), String> {
+fn check(window: &tauri::Webview, state: &AuthState) -> Result<(), String> {
     if window.label() != "main"
         || window
             .url()
@@ -100,7 +100,7 @@ fn valid_client(value: &str) -> bool {
 }
 #[tauri::command]
 pub async fn auth_begin(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
     input: Begin,
 ) -> Result<Value, String> {
@@ -166,7 +166,7 @@ pub async fn auth_begin(
 }
 #[tauri::command]
 pub async fn auth_complete(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
     input: Complete,
 ) -> Result<Value, String> {
@@ -211,7 +211,7 @@ pub async fn auth_complete(
 #[tauri::command]
 pub async fn auth_status(
     interactive: Option<bool>,
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
@@ -222,7 +222,7 @@ pub async fn auth_status(
 }
 #[tauri::command]
 pub async fn auth_sign_out(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
@@ -308,7 +308,7 @@ fn valid_repository_name(value: &str) -> bool {
 }
 #[tauri::command]
 pub async fn github_repositories(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
@@ -336,7 +336,7 @@ pub struct CreateRepository {
 }
 #[tauri::command]
 pub async fn github_create_repository(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
     input: CreateRepository,
 ) -> Result<Value, String> {
@@ -379,7 +379,7 @@ mod tests {
 
 #[tauri::command]
 pub fn smoke_probe(
-    window: tauri::WebviewWindow,
+    window: tauri::Webview,
     state: State<'_, AuthState>,
     input: Value,
 ) -> Result<(), String> {

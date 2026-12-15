@@ -1829,6 +1829,7 @@ export default {
     "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.",
     "ui:브라우저에서 열기 ↗": "브라우저에서 열기 ↗",
     "ui:문제 닫기": "문제 닫기",
+    "ui:좌우 바꾸기 ⇄": "좌우 바꾸기 ⇄",
     "ui:백준 공식 문제 페이지를 여는 중…": "백준 공식 문제 페이지를 여는 중…"
   },
   "en": {
@@ -3660,6 +3661,7 @@ export default {
     "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY is not an official or affiliated app of Baekjoon Online Judge.",
     "ui:브라우저에서 열기 ↗": "Open in browser ↗",
     "ui:문제 닫기": "Close problem",
+    "ui:좌우 바꾸기 ⇄": "Swap sides ⇄",
     "ui:백준 공식 문제 페이지를 여는 중…": "Opening the official Baekjoon problem page…"
   },
   "ja": {
@@ -5491,6 +5493,7 @@ export default {
     "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません。",
     "ui:브라우저에서 열기 ↗": "ブラウザーで開く ↗",
     "ui:문제 닫기": "問題を閉じる",
+    "ui:좌우 바꾸기 ⇄": "左右を入れ替え ⇄",
     "ui:백준 공식 문제 페이지를 여는 중…": "Baekjoon の公式問題ページを開いています…"
   }
 };

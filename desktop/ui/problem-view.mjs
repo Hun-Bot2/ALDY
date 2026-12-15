@@ -1,4 +1,4 @@
-// Baekjoon problem pane: the official problem page on the left of the code workspace, the editor on the right.
+// Baekjoon problem pane: the official problem page beside the editor at equal width, left by default, right on request.
 // The page is a native child webview (acmicpc.net forbids framing) that the desktop shell places over #problem-pane-view.
 // Display only, as Baekjoon allowed (docs/legal/boj-terms-2026-12-09.md): this module never reads the page; it only
 // reports where the pane is, and hides the view while a dialog or popover would sit under it.
@@ -15,8 +15,14 @@ export function paneBounds({ rect, shown, covered }) {
   return { x: Math.round(rect.left), y: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height) };
 }
 
-export function installProblemPane({ $, native, navigate, uiText, report }) {
+/** Which side the pane sits on: 'left' unless the learner chose 'right'. */
+export function paneSide(stored) { return stored === 'right' ? 'right' : 'left'; }
+
+export function installProblemPane({ $, native, navigate, uiText, report, storage = globalThis.localStorage }) {
   const pane = $('problem-pane'), slot = $('problem-pane-view'), layout = $('code-layout');
+  const readSide = () => { try { return paneSide(storage?.getItem('aldy.problem.side')); } catch { return 'left'; } };
+  const applySide = side => layout.classList.toggle('problem-right', side === 'right');
+  applySide(readSide());
   let current = null, sent = '', frame = 0;
   const available = typeof native?.problemViewShow === 'function';
   const open_ = selector => { try { return Boolean(document.querySelector(selector)); } catch { return false; } };
@@ -55,6 +61,10 @@ export function installProblemPane({ $, native, navigate, uiText, report }) {
     // Baekjoon links clicked anywhere in the app (picks, explorer) arrive from the shell as this event.
     window.addEventListener('aldy:problem-link', event => { if (!open(event.detail)) native.problemViewBrowser(String(event.detail)).catch(report); });
     $('problem-pane-close').addEventListener('click', close);
+    $('problem-pane-swap').addEventListener('click', () => {
+      const side = readSide() === 'right' ? 'left' : 'right'; applySide(side);
+      try { storage?.setItem('aldy.problem.side', side); } catch { /* the swap still applies for this session */ }
+    });
     $('problem-pane-browser').addEventListener('click', () => { if (current) native.problemViewBrowser(current.url).catch(report); });
   }
   return { open, close, get current() { return current; } };
