@@ -38,8 +38,9 @@ node ci/long-lines.mjs origin/main
 
 ## 지켜야 할 것
 
-- **문제 본문은 넣지 않습니다.** 코드, 테스트, 데이터 어디에도 Codeforces, AtCoder, LeetCode, 백준의 문제 본문, 예제, 해설을 넣지 않습니다. 앱은 문제 번호, 제목, 공식 링크만 씁니다. 근거는 [docs/legal/distribution.md](docs/legal/distribution.md)에 있습니다.
-- **백준(acmicpc.net)은 자동으로 가져오지 않습니다.** 백준 정보는 사용자 본인의 solved.ac 키로만 받습니다.
+- **문제 본문은 넣지 않습니다.** 코드, 테스트, 데이터 어디에도 Codeforces, AtCoder, LeetCode, 백준의 문제 본문, 예제, 테스트데이터, 해설을 넣지 않습니다. 앱은 문제 번호, 제목, 공식 링크만 씁니다. 근거는 [docs/legal/distribution.md](docs/legal/distribution.md)에 있습니다.
+- **백준(acmicpc.net)은 자동으로 가져오거나 제출하지 않습니다.** 공식 문제 페이지는 사용자가 누를 때 보여 주기만 하고, 그 내용을 읽거나 저장하지 않습니다. 백준 정보는 사용자 본인의 solved.ac 키로만 받습니다.
+- **백준 로고를 쓰면 비공식 표기를 함께 둡니다.** 로고가 보이는 곳에 "ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다."를 같이 보입니다. 근거는 [docs/legal/boj-terms-2026-12-09.md](docs/legal/boj-terms-2026-12-09.md)에 있습니다.
 - **비밀값은 커밋하지 않습니다.** 토큰과 키는 `.env`나 OS 키체인에만 둡니다.
 - **학습 기록은 사용자 컴퓨터에 남깁니다.** 사용자 기록을 외부 서버로 보내는 기능은 받지 않습니다.
 

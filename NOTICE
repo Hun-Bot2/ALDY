@@ -11,12 +11,13 @@ Licenses
 Provenance
 - The authors wrote the code, documentation and data, using AI-assisted development tools under the authors' direction and review.
 - Data labelled by AI models (for example pipeline/data/mastery/concept-map.v1.json) records the models, prompts and status in the file. It is not ground truth.
-- No problem statements from any platform are included. Platform data that ALDY reads at run time (Codeforces, AtCoder, solved.ac) stays on the user's device and is never redistributed.
+- No problem statements, examples or test data from any platform are included. Platform data that ALDY reads at run time (Codeforces, AtCoder, solved.ac) stays on the user's device and is never redistributed.
 
 Third-party material (not covered by the licenses above)
 - Codeforces, AtCoder, Baekjoon Online Judge and solved.ac problem identifiers, titles, URLs, tag keys and difficulty values belong to their owners. They appear here only as references (identifiers and links).
 - hosted/public/solvedac-tier/*.svg are the official solved.ac tier icons 0-30, unchanged from solved.ac's repository https://github.com/solved-ac/plugin (svg/, commit cf91bfa, MIT). 티어 아이콘은 solved.ac의 자산입니다 (the tier icons are the property of solved.ac). Used with solved.ac's permission (email, 2026-12-13) on the condition that the app states this; see docs/legal/solved-ac.md.
 - The solved.ac name and logo belong to solved.ac. ALDY is not an official solved.ac product.
+- The Baekjoon Online Judge (백준 온라인 저지) name and logo belong to DAYONE Company (데이원컴퍼니). ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge). hosted/public/boj/logo.png is the official Baekjoon Online Judge logo, unchanged, used for showing the problem source with BOJ's permission (email, 2026-12-15); see hosted/public/boj/NOTICE.txt and docs/legal/boj-terms-2026-12-09.md.
 - hosted/mastery/boj-steps.v1.json lists the section numbers, titles and order of BOJ "단계별로 풀어보기" (https://www.acmicpc.net/step) as references. The concept assignments in that file are the authors' own.
 - Research results under research/ were computed from:
   - denkCF/UsersCodeforcesSubmissionsEnd2024 (Hugging Face, revision 94ac693), licensed CC BY 4.0.
