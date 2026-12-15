@@ -381,3 +381,14 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 #problem-form{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 8px}#problem-form>label[for=problem-url]{grid-column:1;margin:0}#problem-form>.info-tip{grid-column:2;justify-self:start}#problem-form>#problem-url{grid-column:1/3;margin:0}#problem-form>button[type=submit]{grid-column:3;margin:0;white-space:nowrap}
 #problem-dialog,#problem-dialog #problem-form{overflow:visible}
 .topbar-clock{flex:none;font-family:var(--font-code);font-size:var(--text-meta);font-variant-numeric:tabular-nums;color:var(--text-secondary);letter-spacing:.02em}
+/* Baekjoon problem pane: official page left, editor right, equal widths (the native view covers .problem-pane-view). */
+.code-layout.has-problem{grid-template-columns:var(--explorer-width) var(--splitter-size) minmax(0,1fr) minmax(0,1fr)}
+.code-layout.explorer-collapsed.has-problem{grid-template-columns:0 0 minmax(0,1fr) minmax(0,1fr)}
+.code-layout.no-repository.has-problem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.code-layout.has-problem>.problem-pane{grid-column:3;grid-row:1/-1}.code-layout.has-problem>.editor-workbench{grid-column:4}
+.code-layout.no-repository.has-problem>.problem-pane{grid-column:1}.code-layout.no-repository.has-problem>.workspace-start{grid-column:2}
+.problem-pane{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--border);background:var(--surface,var(--background))}
+.problem-pane-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:0 12px;border-bottom:1px solid var(--border)}
+.problem-pane-head>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.problem-pane-actions{display:flex;gap:8px;flex:none}
+.problem-pane-view{flex:1;min-height:0;display:grid;place-items:center}

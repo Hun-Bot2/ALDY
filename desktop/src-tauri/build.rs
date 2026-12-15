@@ -48,6 +48,10 @@ fn main() {
             "solvedac_key_save",
             "solvedac_key_delete",
             "app_memory",
+            "problem_view_show",
+            "problem_view_bounds",
+            "problem_view_close",
+            "problem_view_browser",
         ]),
     ))
     .expect("Tauri candidate build configuration failed");

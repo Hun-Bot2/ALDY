@@ -8,7 +8,8 @@ description = "DA-0 Tauri candidate spike, not a selected release shell"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+# unstable: child webviews (Window::add_child) for the Baekjoon problem pane.
+tauri = { version = "2", features = ["unstable"] }
 serde_json = "1"
 url = "2"
 keyring = { version = "=3.6.3", features = ["apple-native", "windows-native"] }

@@ -19,6 +19,7 @@ import { topicLabel } from '../../hosted/public/analytics-data.mjs';
 import { suggestConcepts, problemCodeBlock, problemNotes, CONCEPT_KEYWORDS } from '../../hosted/mastery/concept-suggest.mjs';
 import { createAccountRestorer, accountErrorMessage } from './account-session.mjs';
 import { normalizeLayout, startupLayout, normalizeRoute, validatedProblem, problemFromUrl } from './layout-state.mjs';
+import { installProblemPane } from './problem-view.mjs';
 
 const $ = id => document.getElementById(id);
 installClock($('topbar-clock'));
@@ -374,6 +375,7 @@ action('push', async () => { notify('Push: ' + (await command('push', { repoId: 
 action('use-catalog', async () => { if (!$('catalogs').value) throw Error('카탈로그를 설치하면 여기에 표시됩니다.'); await command('catalog', { version: $('catalogs').value }); void loadFooterCatalog(); frame.contentWindow.location.reload(); notify('카탈로그를 선택했습니다.'); });
 
 const nativeAuth = globalThis.algorithmNativeAuth;
+const problemPane = installProblemPane({ $, native: nativeAuth, navigate, uiText, report });
 // Footer: memory of the whole app (window, learning engine, web content), refreshed every 5 s while visible.
 const memoryLabel = document.createElement('span'); memoryLabel.id = 'app-memory'; memoryLabel.className = 'app-version app-memory'; memoryLabel.hidden = true; catalogLabel.before(memoryLabel);
 const memoryPart = { shell: () => uiText('앱 창'), engine: () => uiText('학습 엔진'), view: () => uiText('화면 표시') };
@@ -597,7 +599,7 @@ function renderCapture() {
 }
 function startCapture(problem) { if (capture && capture.url === problem.url) return renderCapture(); capture = { platform: problem.platform, id: problem.id, url: problem.url, title: problem.title, folder: problem.folder, date: problem.date, repoId: problem.repoId, startedAt: null }; persistCapture(); renderCapture(); }
 function openExternal(url) { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; document.body.append(link); link.click(); link.remove(); }
-action('capture-open', () => { if (!capture) return; if (!capture.startedAt) { capture.startedAt = Date.now(); persistCapture(); renderCapture(); } openExternal(capture.url); });
+action('capture-open', () => { if (!capture) return; if (!capture.startedAt) { capture.startedAt = Date.now(); persistCapture(); renderCapture(); } if (!problemPane.open(capture.url, capture.title)) openExternal(capture.url); });
 action('capture-wrong', () => { if (!capture) return; if (!capture.startedAt) { notify('문제 열기를 누르면 타이머가 시작됩니다'); return; } capture.spentMs = elapsedMs(); capture.startedAt = null; capture.attempts = (capture.attempts ?? 0) + 1; persistCapture(); renderCapture(); notify(uiFormat('시도 {value1}회를 남겼어요. 다시 풀 때 문제 열기를 누르면 시간이 이어서 쌓여요.', { value1: capture.attempts })); });
 action('capture-cancel', () => { capture = null; persistCapture(); renderCapture(); notify('기록을 취소했습니다. 표의 빈 행은 편집기에서 지울 수 있습니다.'); });
 // concept-suggest: every concept is a checkbox. The suggester's top five come first: the ones the body explanation or

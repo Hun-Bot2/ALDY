@@ -13,6 +13,7 @@ mod auth;
 mod credentials;
 mod legacy_data;
 mod memory;
+mod problem_view;
 mod lifecycle;
 use lifecycle::Lifecycle;
 use tauri::{Manager, WebviewUrl, WebviewWindowBuilder};
@@ -453,6 +454,22 @@ fn open_external(url: &url::Url) -> bool {
     let opened = false;
     opened
 }
+/// A link the learner clicked in the main window: a Baekjoon problem goes to the main page,
+/// which opens it in the problem pane (display only, see problem_view.rs); other allowlisted
+/// links go to the OS browser.
+fn open_link(app: &tauri::AppHandle, url: &url::Url) {
+    if let Some(problem) = problem_view::problem_url(url) {
+        let detail = serde_json::to_string(problem.as_str()).unwrap_or_default();
+        let shown = app.get_webview_window("main").is_some_and(|main| {
+            main.eval(format!("window.dispatchEvent(new CustomEvent('aldy:problem-link',{{detail:{detail}}}))")).is_ok()
+        });
+        if !shown {
+            let _ = open_external(&problem);
+        }
+        return;
+    }
+    let _ = open_external(url);
+}
 fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     if app.state::<Lifecycle>().is_stopping() {
         return Err("application is closing".into());
@@ -501,6 +518,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let origin = url.origin();
     let ready_address = address.clone();
     let handle = app.clone();
+    let (links, new_window_links) = (app.clone(), app.clone());
     app.manage(supervisor);
     app.manage(auth::AuthState::new(origin.ascii_serialization()));
     app.add_capability(
@@ -521,17 +539,30 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .permission("allow-solvedac-key-save")
             .permission("allow-solvedac-key-delete")
             .permission("allow-app-memory")
+            .permission("allow-problem-view-show")
+            .permission("allow-problem-view-bounds")
+            .permission("allow-problem-view-close")
+            .permission("allow-problem-view-browser")
             .permission("core:window:allow-start-dragging")
             .permission("core:window:allow-internal-toggle-maximize"),
     )?;
     let (width, height) = main_window_size(app);
     main_window_chrome(WebviewWindowBuilder::new(app,"main",WebviewUrl::External(url))).title("ALDY — Algorithm Daily")
-            .inner_size(width,height).center().on_new_window(|url,_| {
-                let _=open_external(&url);
+            .inner_size(width,height).center().on_new_window(move |url,_| {
+                open_link(&new_window_links,&url);
                 tauri::webview::NewWindowResponse::Deny
-            }).initialization_script(String::from("if(window===window.top){const invoke=window.__TAURI_INTERNALS__.invoke;document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>invoke('smoke_probe',{input:{title:document.title,bridge:typeof window.algorithmNativeAuth==='object',signin_disabled:document.querySelector('#github-sign-in')?.disabled??true,auth_status:document.querySelector('#github-status')?.textContent??''}}).catch(()=>{}),300));Object.defineProperty(window,'algorithmNativeAuth',{value:Object.freeze({begin:input=>invoke('auth_begin',{input}),complete:input=>invoke('auth_complete',{input}),status:(input={})=>invoke('auth_status',input),signOut:()=>invoke('auth_sign_out'),appearance:appearance=>invoke('set_appearance',{appearance}),pickFolder:()=>invoke('pick_folder'),githubRepositories:()=>invoke('github_repositories'),githubCreateRepository:input=>invoke('github_create_repository',{input}),solvedacKeyStatus:()=>invoke('solvedac_key_status'),solvedacKeySave:(clientId,clientSecret)=>invoke('solvedac_key_save',{clientId,clientSecret}),solvedacKeyDelete:()=>invoke('solvedac_key_delete'),appMemory:()=>invoke('app_memory'),githubClientId:")+&serde_json::to_string(&option_env!("ALDY_GITHUB_CLIENT_ID")).unwrap()+"})});}").on_page_load(move |_,payload| {
+            }).initialization_script(String::from("if(window===window.top){const invoke=window.__TAURI_INTERNALS__.invoke;document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>invoke('smoke_probe',{input:{title:document.title,bridge:typeof window.algorithmNativeAuth==='object',signin_disabled:document.querySelector('#github-sign-in')?.disabled??true,auth_status:document.querySelector('#github-status')?.textContent??''}}).catch(()=>{}),300));Object.defineProperty(window,'algorithmNativeAuth',{value:Object.freeze({begin:input=>invoke('auth_begin',{input}),complete:input=>invoke('auth_complete',{input}),status:(input={})=>invoke('auth_status',input),signOut:()=>invoke('auth_sign_out'),appearance:appearance=>invoke('set_appearance',{appearance}),pickFolder:()=>invoke('pick_folder'),githubRepositories:()=>invoke('github_repositories'),githubCreateRepository:input=>invoke('github_create_repository',{input}),solvedacKeyStatus:()=>invoke('solvedac_key_status'),solvedacKeySave:(clientId,clientSecret)=>invoke('solvedac_key_save',{clientId,clientSecret}),solvedacKeyDelete:()=>invoke('solvedac_key_delete'),appMemory:()=>invoke('app_memory'),problemViewShow:(url,bounds)=>invoke('problem_view_show',{url,bounds}),problemViewBounds:bounds=>invoke('problem_view_bounds',{bounds}),problemViewClose:()=>invoke('problem_view_close'),problemViewBrowser:url=>invoke('problem_view_browser',{url}),githubClientId:")+&serde_json::to_string(&option_env!("ALDY_GITHUB_CLIENT_ID")).unwrap()+"})});}").on_page_load(move |_,payload| {
                 if matches!(payload.event(),tauri::webview::PageLoadEvent::Finished) {
                     close_splash(&handle);
+                    // Smoke only: once startup dialogs are up, close them and open a problem link the way a click does.
+                    if let Some(link) = std::env::var("DESKTOP_PROBLEM_SMOKE").ok().and_then(|s| url::Url::parse(&s).ok()) {
+                        let handle=handle.clone();
+                        thread::spawn(move ||{
+                            thread::sleep(Duration::from_secs(4));
+                            if let Some(main)=handle.get_webview_window("main") {let _=main.eval("document.querySelectorAll('dialog[open]').forEach(d=>d.close())");}
+                            open_link(&handle,&link);
+                        });
+                    }
                     println!("{}",serde_json::json!({"type":"shell-ready","candidate":"tauri","shell_pid":std::process::id(),"adapter_pid":adapter_pid,"url":ready_address}));
                     if std::env::var("DESKTOP_SPIKE_SMOKE").ok().as_deref()==Some("1") || std::env::var("DESKTOP_ONBOARDING_SMOKE").ok().as_deref()==Some("new") {
                         let handle=handle.clone();thread::spawn(move ||{let hold=std::env::var("DESKTOP_SPIKE_HOLD_MS").ok().and_then(|s|s.parse::<u64>().ok()).unwrap_or(800).clamp(800,300000);thread::sleep(Duration::from_millis(hold));handle.exit(0);});
@@ -541,7 +572,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
                 // WebKit asks this handler before createWebView for target=_blank links, so
                 // allowlisted external pages must be handed to the OS browser here.
                 if next.origin()==origin {return true;}
-                let _=open_external(next);
+                open_link(&links,next);
                 false
             }).build()?;
     Ok(())
@@ -645,7 +676,11 @@ fn main() {
             solvedac_key_status,
             solvedac_key_save,
             solvedac_key_delete,
-            app_memory
+            app_memory,
+            problem_view::problem_view_show,
+            problem_view::problem_view_bounds,
+            problem_view::problem_view_close,
+            problem_view::problem_view_browser
         ])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
