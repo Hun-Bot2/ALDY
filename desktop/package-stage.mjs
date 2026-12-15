@@ -31,7 +31,7 @@ export function stagePrototype({output,root=ROOT,nodeBinary=process.env.DESKTOP_
  try{
   const prototype=join(output,'prototype');
   for(const file of FILES)copy(join(root,file),join(prototype,file));
-  for(const dir of DIRECTORIES)for(const file of files(join(root,dir))){if(basename(file)==='README.md')continue;if(!/\.(mjs|json|sql|html|css|woff2|txt)$/.test(file)&&!/[\\/]hosted[\\/]public[\\/]solvedac-tier[\\/]\d+\.svg$/.test(file))throw Error('unexpected source extension: '+file);copy(file,join(prototype,relative(root,file)));}
+  for(const dir of DIRECTORIES)for(const file of files(join(root,dir))){if(basename(file)==='README.md')continue;if(!/\.(mjs|json|sql|html|css|woff2|txt)$/.test(file)&&!/[\\/]hosted[\\/]public[\\/]solvedac-tier[\\/]\d+\.svg$/.test(file)&&!/[\\/]hosted[\\/]public[\\/]boj[\\/]logo\.png$/.test(file))throw Error('unexpected source extension: '+file);copy(file,join(prototype,relative(root,file)));}
   copy(nodeBinary,join(output,'runtime',process.platform==='win32'?'node.exe':'node'));const license=[join(dirname(nodeBinary),'LICENSE'),join(dirname(nodeBinary),'../LICENSE')].find(existsSync);if(!license)throw Error('Node runtime license is required');copy(license,join(output,'runtime/NODE-LICENSE.txt'));if(process.platform!=='win32')chmodSync(join(output,'runtime/node'),0o755);
   const nativeHelper=join(root,'desktop/native-runner/target/release',process.platform==='win32'?'mastery-native-runner.exe':'mastery-native-runner');if(existsSync(nativeHelper))copy(nativeHelper,join(output,'runtime',basename(nativeHelper)));if(process.platform==='win32'&&!existsSync(nativeHelper))throw Error('Windows package needs built native Job Object runner');
   for(const {directory:dataset,receipt,version} of selection.approved){

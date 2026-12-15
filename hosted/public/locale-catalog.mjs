@@ -1824,7 +1824,9 @@ export default {
     "ui:한 달치 받기 진행": "한 달치 받기 진행",
     "ui:검색 {value1}/{value2} · 문제 {value3}개": "검색 {value1}/{value2} · 문제 {value3}개",
     "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개",
-    "ui:최근 한 달치 받기 {value1} · {value2}문제": "최근 한 달치 받기 {value1} · {value2}문제"
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "최근 한 달치 받기 {value1} · {value2}문제",
+    "ui:백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.": "백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.",
+    "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다."
   },
   "en": {
     "today": "Open Today Markdown",
@@ -3650,7 +3652,9 @@ export default {
     "ui:한 달치 받기 진행": "Month fetch progress",
     "ui:검색 {value1}/{value2} · 문제 {value3}개": "Search {value1}/{value2} · {value3} problems",
     "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "Fetched {value1} Baekjoon problems for a month · based on {value2} · {value3} concepts",
-    "ui:최근 한 달치 받기 {value1} · {value2}문제": "Last month fetch {value1} · {value2} problems"
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "Last month fetch {value1} · {value2} problems",
+    "ui:백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.": "Baekjoon problems come from Baekjoon Online Judge. Problem links open the official problem page.",
+    "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY is not an official or affiliated app of Baekjoon Online Judge."
   },
   "ja": {
     "today": "今日のMarkdownを開く",
@@ -5476,6 +5480,8 @@ export default {
     "ui:한 달치 받기 진행": "1か月分の取得の進行",
     "ui:검색 {value1}/{value2} · 문제 {value3}개": "検索 {value1}/{value2} · {value3} 問",
     "ui:한 달치 백준 {value1}문제를 받았어요 · {value2} 기준 · 개념 {value3}개": "1か月分の Baekjoon {value1} 問を取得しました · {value2} 基準 · 概念 {value3} 個",
-    "ui:최근 한 달치 받기 {value1} · {value2}문제": "直近の1か月分取得 {value1} · {value2} 問"
+    "ui:최근 한 달치 받기 {value1} · {value2}문제": "直近の1か月分取得 {value1} · {value2} 問",
+    "ui:백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.": "Baekjoon の問題の出典は Baekjoon Online Judge（백준 온라인 저지）です。問題リンクは公式の問題ページを開きます。",
+    "ui:ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.": "ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません。"
   }
 };

@@ -321,6 +321,7 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section>*{margin-top:0}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>:is(#settings-solvedac,#settings-updates,#submission-sync){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .solvedac-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.boj-credit{display:flex;align-items:center;gap:12px}.boj-credit img{flex:none;width:auto;height:20px}
 #settings-drawer .solvedac-key-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:end}
 #settings-drawer .drawer-body .solvedac-key-form label:not(.checkbox-label){grid-template-columns:1fr;gap:4px}
 .settings-block-head{display:flex;align-items:baseline;gap:12px;min-width:0}.settings-head-action{margin-left:auto;flex:none}.settings-block-head>h3{margin:0;font-size:13px;font-weight:600;flex:none}.settings-block-head>.solvedac-status{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

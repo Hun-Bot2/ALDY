@@ -109,4 +109,6 @@ ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기�
 - [추천 사례 데이터](research/evidence/viz/why-this-problem.json)
 <!-- evidence:end -->
 
+<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="24"><br><sub>백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</sub></p>
+
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>

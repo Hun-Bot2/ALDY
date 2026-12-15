@@ -1,0 +1,11 @@
+Baekjoon Online Judge logo
+
+ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.
+logo.png is the official Baekjoon Online Judge (백준 온라인 저지) logo, the property of DAYONE Company (데이원컴퍼니).
+It is not covered by ALDY's Apache-2.0 or CC BY 4.0 licenses.
+
+Source: https://d2gd6pc034wcta.cloudfront.net/images/logo@2x.png (the logo served on https://www.acmicpc.net),
+downloaded once by hand on 2026-12-15, unchanged (524x120 PNG).
+Permission: Baekjoon Online Judge (email reply, 2026-12-15) allows the name and official logo for showing the
+problem source in the README and the app, on the condition that the sentence above is shown with the logo.
+ALDY shows that sentence next to the logo. See docs/legal/boj-terms-2026-12-09.md.

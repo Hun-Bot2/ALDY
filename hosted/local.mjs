@@ -20,9 +20,11 @@ import {createDatabase} from './runtime/database.mjs';
 
 const ROOT=fileURLToPath(new URL('..',import.meta.url));
 const PUBLIC = new URL('./public/',import.meta.url);
-const TYPES = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.json':'application/json','.svg':'image/svg+xml'};
+const TYPES = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 // Official solved.ac tier icons (0 = unrated, 1–30), bundled; solved.ac's asset, see hosted/public/solvedac-tier/NOTICE.txt.
 const SOLVEDAC_TIER = /^solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/;
+// Official Baekjoon Online Judge logo for the problem-source credit; BOJ's asset, see hosted/public/boj/NOTICE.txt.
+const BOJ_LOGO = /^boj\/(?:logo\.png|NOTICE\.txt)$/;
 export async function startLocal({port=8787,database=resolve(ROOT,'private-learning/hosted.sqlite3'),learnerId='local-owner',
   curriculum,annotations={},catalogRoot=resolve(ROOT,'private-learning/mastery'),catalogProvider=null,gitSyncIntervalMs=5000,autoGitSync=true,explanationEnv=process.env,contestFetcher,progressionVersion='engine-3',predictionPath=null,companyRoot=catalogRoot,companyProvider=null,comparisonFetcher,submissionFetcher,submissionSleep,solvedacGet,apiOnly=false,appToken=null,allowedOrigin=null}={}) {
   progressionVersion=engineId(progressionVersion);
@@ -34,7 +36,7 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
   const assets = {async fetch(request) {
     const pathname = new URL(request.url).pathname;
     const filename = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename)) return new Response('Not found',{status:404});
+    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename) && !BOJ_LOGO.test(filename)) return new Response('Not found',{status:404});
     try { return new Response(await readFile(new URL(filename,PUBLIC)),{headers:{'content-type':TYPES[extname(filename)]}}); }
     catch { return new Response('Not found',{status:404}); }
   }};

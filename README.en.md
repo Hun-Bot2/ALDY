@@ -109,4 +109,6 @@ The same flow with a Codeforces problem, including picking the tags the app sugg
 - [Pick example data](research/evidence/viz/why-this-problem.json)
 <!-- evidence:end -->
 
+<p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="24"><br><sub>Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge).</sub></p>
+
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>
