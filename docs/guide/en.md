@@ -126,7 +126,7 @@ Developer Client ID input is a fallback for builds without a configured login ap
 
 ## 8. Import submissions and back up
 
-Baekjoon problems (recommendations and the explorer) need a solved.ac app key. In Settings → **solved.ac client key**, follow **How to get a key** to create a solved.ac app, then save its Client ID and Client Secret. The key is stored only in this computer's keychain. Without it, ALDY uses Codeforces and AtCoder only, and the Baekjoon views ask for the key.
+Baekjoon problems (recommendations and the explorer) need a solved.ac app key. In Settings → **solved.ac key**, follow **How to get a key** to create a solved.ac app, then save its Client ID and Client Secret. The key is stored only in this computer's keychain. Without it, ALDY uses Codeforces and AtCoder only, and the Baekjoon views ask for the key.
 
 In Settings, submission import (`플랫폼 제출 가져오기`) uses a Codeforces handle or AtCoder ID to fetch **results**.
 It does not fetch solution code or LeetCode submissions. Large additions may require confirmation; files with unsaved drafts may be skipped.

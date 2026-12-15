@@ -163,7 +163,7 @@ function renderAccountStrip(accounts = lastAccounts) {
         const label = document.createElement('span'); label.className = 'platform-account-name'; label.textContent = name + ':';
         const value = document.createElement('span'); value.className = 'platform-account-handle'; value.textContent = handle || '—';
         b.append(label, value); b.title = handle ? name + ' · ' + handle : uiText('설정 › 플랫폼 제출 가져오기에서 입력');
-        if (key === 'solvedac' && solvedacKeyStored !== null) { const k = document.createElement('span'); k.className = 'platform-account-key'; k.dataset.stored = String(solvedacKeyStored); k.textContent = uiText(solvedacKeyStored ? '연결 키 저장됨' : '연결 키 없음'); b.append(k); b.title += ' · ' + uiText(solvedacKeyStored ? 'solved.ac 연결 키가 키체인에 저장되어 있어요' : '설정 › 앱 정보에서 solved.ac 연결 키를 저장하면 백준 추천을 받아요'); }
+        if (key === 'solvedac' && solvedacKeyStored !== null) { const k = document.createElement('span'); k.className = 'platform-account-key'; k.dataset.stored = String(solvedacKeyStored); k.textContent = uiText(solvedacKeyStored ? 'solved.ac 키 저장됨' : 'solved.ac 키 없음'); b.append(k); b.title += ' · ' + uiText(solvedacKeyStored ? 'solved.ac 키가 키체인에 저장되어 있어요' : '설정 › 앱 정보에서 solved.ac 키를 저장하면 백준 추천을 받아요'); }
         return b;
     }));
     accountStrip.hidden = false;
@@ -391,7 +391,7 @@ async function loadMemory() {
     catch { memoryLabel.hidden = true; }
 }
 void loadMemory(); setInterval(() => void loadMemory(), 5000); document.addEventListener('visibilitychange', () => void loadMemory());
-// solved.ac client key: saved to / removed from the OS keychain by the native shell; the engine reads it on each BOJ request.
+// solved.ac key: saved to / removed from the OS keychain by the native shell; the engine reads it on each BOJ request.
 async function refreshSolvedacKey() {
     const status = $('solvedac-key-status'), form = $('solvedac-key-form');
     if (!nativeAuth?.solvedacKeyStatus) { status.textContent = uiText('브라우저 미리보기에서는 .env의 SOLVED_AC_CLIENT_ID · SOLVED_AC_CLIENT_SECRET을 씁니다.'); form.dataset.unavailable = ''; for (const control of form.elements) control.disabled = true; return; }

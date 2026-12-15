@@ -724,7 +724,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       const post=body=>adapters.request?adapters.request('/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
       const response=await post({query:query.value,tier,page:boj.page}).catch(()=>({error:true}));
       boj.busy=false;
-      if(response.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');return;}
+      if(response.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');return;}
       if(response.error){boj.note=uiText('solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.');return;}
       const added=response.added??[];boj.added=new Set(added);boj.page++;boj.done=response.has_more===false;
       boj.note=added.length?uiFormat('새로 받은 백준 {value1}문제 · 목록에 반영했어요',{value1:added.length}):uiText('이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요');
@@ -738,7 +738,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       try{
         for(;;){
           const r=await post({offset}).catch(()=>({error:true}));
-          if(r.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 연결 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');break;}
+          if(r.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');break;}
           if(r.error||!Number.isInteger(r.done)){boj.note=uiText('solved.ac 연결이 실패했습니다. 잠시 후 다시 눌러 주세요.');break;}
           added.push(...(r.added??[]).map(id=>'baekjoon:'+id));boj.month={done:r.done,total:r.total,kept:r.kept};
           if(bar.isConnected){bar.max=r.total;bar.value=r.done;label.textContent=uiFormat('검색 {value1}/{value2} · 문제 {value3}개',{value1:r.done,value2:r.total,value3:r.kept});}
