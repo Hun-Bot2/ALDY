@@ -11,6 +11,13 @@ import {deleteStudyFile,restoreStudyFile} from './backend/study-files.mjs';
 import * as repositories from './backend/repositories.mjs';
 import {saveDraft,loadDraft} from './backend/drafts.mjs';
 import {prepareDailyLog,openDailyLog,addProblemToDaily,readDailyOrTemplate,withResultRows,completeDailyRow} from './backend/dailylog.mjs';
+import {updateSolveIndex,SOLVE_INDEX} from './backend/solve-index.mjs';
+import {dailyPath} from '../hosted/mastery/daily-log.mjs';
+// A commit that touches a daily log also refreshes SOLVES.md, the repository's newest-first solve list.
+function commitWithIndex(root,paths,message){
+ const index=Array.isArray(paths)&&paths.some(p=>dailyPath(p))&&!paths.includes(SOLVE_INDEX)?updateSolveIndex(root):null;
+ return repositories.commitFiles(root,index?[...paths,index]:paths,message);
+}
 import {createUpdater} from './backend/updates.mjs';
 import {availableCatalogs,installDatasets} from './backend/datasets.mjs';
 import {detectToolchains,runFile} from './backend/runner.mjs';
@@ -116,7 +123,7 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
       const key=(validated.rows??[]).find(r=>r.metadata.study?.url===input.url||r.raw.includes(input.url))?.metadata.problem_key;
       if(!key)throw Error('Daily log validation failed: '+((validated.flags??[]).join(', ')||'row not recognised'));
       repositories.saveFile(repo.path,file.relative,content);if(draft)saveDraft(appData,repo.path,file.relative,content);
-      const committed=repositories.commitFiles(repo.path,[file.relative],'study: solve '+key);
+      const committed=commitWithIndex(repo.path,[file.relative],'study: solve '+key);
       return {relative:file.relative,content,problem_key:key,commit:committed.commit};
      });
      try{const registration=await registerEngine(repo);return {...result,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}
@@ -124,7 +131,7 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
     }
     case 'submissions-log':return await repositories.withRepositoryLock(repo.path,()=>appendSubmissionRows(repo,input.confirmed===true));
     case 'preview':return repositories.previewCommit(repo.path,input.paths);
-    case 'commit':{const committed=await repositories.withRepositoryLock(repo.path,()=>repositories.commitFiles(repo.path,input.paths,input.message));try{const registration=await registerEngine(repo);return {...committed,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}catch(error){return {...committed,ingestion:{status:'error',error:error.message},notice:'Commit saved locally; retry ingestion, not commit.'};}}
+    case 'commit':{const committed=await repositories.withRepositoryLock(repo.path,()=>commitWithIndex(repo.path,input.paths,input.message));try{const registration=await registerEngine(repo);return {...committed,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}catch(error){return {...committed,ingestion:{status:'error',error:error.message},notice:'Commit saved locally; retry ingestion, not commit.'};}}
     case 'run':{const controller=new AbortController();const pending=runFile(repo.path,input.path,{signal:controller.signal,input:input.input??'',line:Number.isInteger(input.line)&&input.line>0?input.line:1,...(input.tests?{tests:input.tests}:{})});runs.set(controller,pending);activeRuns.set(repo.id,controller);try{return await pending;}finally{runs.delete(controller);activeRuns.delete(repo.id);}}
     case 'sync':{const result=await repositories.withRepositoryLock(repo.path,()=>syncRepository(repo.path,{enabled:repo.sync}));if(result.state==='fast_forwarded')await engine('/api/local/ingest',{method:'POST',body:{}});return result;}
     case 'push':return repositories.withRepositoryLock(repo.path,()=>pushRepository(repo.path));

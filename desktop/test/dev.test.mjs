@@ -38,7 +38,8 @@ test('desktop bridge authenticates, edits, tests, records, commits and triggers 
   const recorded=await command('record',{repoId,date:'2026-10-29',folder:'leetcode',url:'https://leetcode.com/problems/authored/',solved:true,minutes:'15',review:false,memo:'authored'});
   const preview=await command('preview',{repoId,paths:[path,recorded.relative]});assert.equal(preview.untracked.length,2);
   const result=await command('commit',{repoId,paths:[path,recorded.relative],message:'study: fixture'});assert.match(result.commit,/^[a-f0-9]{40}$/);assert.ok(calls.includes('/api/local/repositories'));assert.ok(calls.includes('/api/local/ingest'));
-  assert.equal(execFileSync('git',['-C',created.path,'ls-files'],{encoding:'utf8'}).trim().split('\n').length,2);
+  const tracked=execFileSync('git',['-C',created.path,'ls-files'],{encoding:'utf8'}).trim().split('\n').sort();
+  assert.deepEqual(tracked,['SOLVES.md',path,recorded.relative].sort(),'a daily log commit brings the solve index');
   const bad=await request('/desktop/api/command',{method:'POST',body:JSON.stringify({command:'save',repoId,path:'.git/config',content:'bad'})});assert.equal(bad.status,400);
   assert.ok(!readFileSync(join(created.path,'.git/config'),'utf8').includes('bad'));
   assert.equal((await command('sync',{repoId})).state,'disabled');

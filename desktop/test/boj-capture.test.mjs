@@ -68,7 +68,8 @@ test('capture command fills, validates and commits only today\'s Baekjoon file, 
   assert.equal(done.status,200,JSON.stringify(done.data));
   assert.equal(done.data.problem_key,'baekjoon:1000');
   assert.equal(git('log','-1','--format=%s'),'study: solve baekjoon:1000');
-  assert.deepEqual(git('show','--name-only','--format=','HEAD').split('\n'),['baekjoon/26-12-09.md']);
+  assert.deepEqual(git('show','--name-only','--format=','HEAD').split('\n'),['SOLVES.md','baekjoon/26-12-09.md'],'the daily file and the solve index, nothing else');
+  assert.match(readFileSync(join(created.path,'SOLVES.md'),'utf8'),/\| 2026-12-10 \| Baekjoon \| \[1000 · A\+B\]\(https:\/\/www\.acmicpc\.net\/problem\/1000\) \| Solved \| 12m \|/);
   assert.ok(readFileSync(join(created.path,'baekjoon/26-12-09.md'),'utf8').includes(`| ${url} | 1 | 12m | 0 | solved_at: 2026-12-10; date_source: app; time_source: timer |`));
   assert.match(git('status','--porcelain'),/\?\? notes\.txt/,'unrelated work stays uncommitted');
   assert.ok(calls.includes('/api/local/ingest'));

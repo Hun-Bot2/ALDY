@@ -45,7 +45,7 @@ https://atcoder.jp/contests/abc100/tasks/abc100_a
 ```
 
 ALDY identifies the platform and problem ID locally. It adds a link row and an empty Python code block to the daily file,
-typically `<platform>/YY-MM-DD.md`. Daily dates use Korea Standard Time. The heading defaults to the URL’s problem ID.
+typically `<platform>/YY-MM-DD.md`. Daily dates use Korea Standard Time. `SOLVES.md` at the top of the repository lists every solve across platforms, newest first and grouped by month: date, platform, problem number and title linked to the official page, result, time, concepts and a link to that day's log. ALDY rebuilds it and adds it to every commit that touches a daily log; it never holds problem statements. Edit the daily log, not this file. A `SOLVES.md` you wrote yourself is left alone. The heading defaults to the URL’s problem ID.
 
 **Adding a problem does not import your LeetCode code or submission result.** Solve on the platform and paste the code you want to keep into the block.
 For another language, edit the code-fence language yourself.
