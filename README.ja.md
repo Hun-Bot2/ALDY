@@ -11,10 +11,10 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="最新版のダウンロード数" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
 </p>
 <p align="center">
-  <a href="https://aldy.hun-bot.dev"><b>ホームページ（韓国語）</b> aldy.hun-bot.dev</a> ·
-  <a href="https://aldy.hun-bot.dev/research/">推薦の仕組みと検証</a> ·
-  <a href="https://aldy.hun-bot.dev/privacy/">プライバシーポリシー</a> ·
-  <a href="https://aldy.hun-bot.dev/terms/">利用規約</a>
+  <a href="https://aldy.hun-bot.dev"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-homepage-dark.svg">
+    <img src="docs/assets/icon-homepage-light.svg" alt="ホームページ" height="20" align="absmiddle">
+  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev"><b>aldy.hun-bot.dev</b></a>
 </p>
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。
