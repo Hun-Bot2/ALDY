@@ -7,9 +7,9 @@ on:
     paths:
       - 'site/**'
       - 'branding/aldy-icon*'
-      - 'docs/assets/flow.png'
+      - 'docs/assets/flow*.png'
       - 'docs/assets/screens/**'
-      - 'docs/assets/evidence/*-ko-light.svg'
+      - 'docs/assets/evidence/*-light.svg'
       - 'hosted/public/fonts/Pretendard-LICENSE.txt'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

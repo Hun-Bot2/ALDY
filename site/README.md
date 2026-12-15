@@ -7,15 +7,18 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | `pages/index.html` | Home: what the app is, demo, flow, screens, summary of the method, install steps |
 | `pages/research.html` | How picks are made, score formulas, catalog sizes, the three README results with their checks, reproduction |
 | `pages/privacy.html`, `pages/terms.html` | Privacy policy and terms of use (docs/product.md R28) |
-| `layout.mjs` | Head, header and footer shared by every page |
+| `pages/en/`, `pages/ja/` | The same four pages in English and Japanese |
+| `layout.mjs` | Head, header (with the language links) and footer shared by every page, in each language |
 | `styles.css`, `main.js` | Styles and behaviour. Chrome is neutral ink, as in the app |
 | `build.mjs` | Wraps each page in the layout, copies the README assets the pages show, and checks the result |
 | `media/` | The two README demo GIFs as MP4 (about 0.5 MB each instead of 3 MB) with their first frames |
-| `fonts/` | Pretendard cut down to the characters on the pages; `glyphs.txt` lists them |
+| `fonts/` | Pretendard cut down to the characters on the pages; `glyphs.txt` lists them. Pretendard has no kana or kanji, so Japanese text uses the visitor's Japanese system font |
 | `subset-font.mjs` | Rebuilds the font subset |
 | `og.html`, `og.png` | Link preview image (1200×630) and its source |
 
-Pages are Korean. They are served at `/`, `/research/`, `/privacy/` and `/terms/`; these addresses are linked from the app and from platform registrations, so keep them. Inside a page, write `%ROOT%` in front of a site-relative address (`%ROOT%assets/flow.png`, `%ROOT%privacy/`).
+Korean pages are served at `/`, `/research/`, `/privacy/` and `/terms/`, English ones under `/en/` and Japanese ones under `/ja/` (`/en/privacy/`, `/ja/terms/`). These addresses are linked from the app, the README and platform registrations, so keep them. Inside a page, write `%ROOT%` in front of an address from the site root (`%ROOT%assets/flow-en.png`) and `%HOME%` in front of another page of the same language (`%HOME%privacy/`). Line breaks inside a Japanese sentence are joined when the page is built, so the sources can keep short lines.
+
+The privacy policy and terms in English and Japanese are translations; each says that the Korean text applies where they differ. Change all three together and keep the effective date and version the same.
 
 ## Preview
 
@@ -28,7 +31,7 @@ The download buttons read the latest release from the GitHub API in the visitor'
 
 ## When something changes
 
-- **Text**: edit the page in `pages/`, then run `node site/build.mjs`. If it reports characters missing from the font, run `node site/subset-font.mjs` (needs `pip install fonttools brotli`) and commit `fonts/`.
+- **Text**: edit the page in `pages/` and its English and Japanese versions, then run `node site/build.mjs`. If it reports characters missing from the font, run `node site/subset-font.mjs` (needs `pip install fonttools brotli`) and commit `fonts/`.
 - **Demo videos**: after replacing a README GIF, convert it again.
 
   ```sh
@@ -45,7 +48,7 @@ The download buttons read the latest release from the GitHub API in the visitor'
     --screenshot=site/og.png "file://$PWD/site/og.html"
   ```
 
-- **Figures and screenshots** come from `docs/assets/` and `branding/`; the list is `FILES` in `build.mjs`.
+- **Figures and screenshots** come from `docs/assets/` and `branding/`; the list is `FILES` in `build.mjs`. Each language shows its own `flow-<lang>.png` and `*-<lang>-light.svg`; the screenshots and videos show the Korean app.
 - **Numbers and method** on `research.html` follow `research/evidence/README.md`, `research/evidence/MECHANISM.md` and `docs/legal/distribution.md`. The page shows only results the owner has reviewed and published in the README; other studies under `research/` stay off the site until the owner has written them up.
 - **Privacy policy and terms**: they describe what the released app and this site do. Before the app starts sending anything to a server run by ALDY (for example the solved.ac relay), change the policy first, raise its version and date, and keep the earlier text reachable through the commit history the page links to.
 

@@ -45,7 +45,8 @@ function showRelease(release) {
   const version = document.querySelector('[data-release-version]');
   if (version && release.tag_name) {
     const date = (release.published_at || '').slice(0, 10);
-    version.textContent = `버전 ${release.tag_name.replace(/^v/, '')}${date ? ` (${date})` : ''}`;
+    const word = { en: 'Version', ja: 'バージョン' }[document.documentElement.lang] || '버전';
+    version.textContent = `${word} ${release.tag_name.replace(/^v/, '')}${date ? ` (${date})` : ''}`;
     version.hidden = false;
   }
 }
@@ -84,8 +85,10 @@ function setUpDemo() {
       for (const caption of document.querySelectorAll('[data-demo-caption]')) {
         caption.hidden = caption.dataset.demoCaption !== name;
       }
-      video.poster = `media/demo-${name}.jpg`;
-      video.src = `media/demo-${name}.mp4`;
+      // The page may sit in a folder (en/, ja/), so keep the folder the video was first loaded from.
+      const folder = video.getAttribute('src').replace(/demo-[^/]+$/, '');
+      video.poster = `${folder}demo-${name}.jpg`;
+      video.src = `${folder}demo-${name}.mp4`;
       if (!still) video.play().catch(() => {});
     });
   }

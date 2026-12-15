@@ -1,0 +1,276 @@
+<section class="page-head wrap">
+  <h1>推薦の仕組みと検証</h1>
+  <p class="lead">ALDY が次の問題を選ぶ方法、スコアの計算式、アプリに入っている問題数、そして数値ごとの評価データと
+    指標を一か所にまとめました。</p>
+  <nav class="toc" aria-label="このページの内容">
+    <a href="#method">推薦の仕組み</a>
+    <a href="#catalog">問題カタログ</a>
+    <a href="#evidence">検証した結果</a>
+    <a href="#reproduce">再現方法</a>
+  </nav>
+</section>
+
+<section class="section wrap" id="method">
+  <h2>推薦の仕組み</h2>
+  <p class="section-lead">解いた記録だけを読んで概念ごとの習熟度とプラットフォームごとの実力を推定し、候補を絞り込んでから、
+    手動で決めた加重和でスコアを付けて順位を決めます。既定のエンジンは aldy-engine-3 で、Baekjoon は別に推薦します。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:292">
+    <img src="%ROOT%assets/mechanism-ja-light.svg" width="1080" height="360" loading="lazy"
+      alt="解答記録から概念、実力推定、候補の絞り込み、スコア、順位までの6段階と基準別の重み">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+
+  <div class="steps-detail">
+  <h3>1. 入力</h3>
+  <ul class="facts">
+    <li>学習者の Git リポジトリにある日付ごとの Markdown ファイルから、表 <code>Problem | Result | Time | Review | Memo</code>
+      を読みます。</li>
+    <li>Result が数字 <code>1</code> または英字 <code>O</code> の行が正解で、エンジンが使う観測は正解した行です。
+      「不正解」はタイマーを止めるだけで、失敗としては記録されません。</li>
+    <li>Time は自分で記録した時間です。空欄なら不明な値として扱います。</li>
+    <li>Review <code>1</code> は AI や検索の助けを借りて解いた解答、<code>0</code> は自力で解いた解答です。</li>
+    <li>Memo の <code>tags:</code> が学習者の確定した概念です。</li>
+    <li>Git のコミット時刻は同期時刻としてだけ使い、解答時刻としては使いません。</li>
+  </ul>
+
+  <h3>2. 概念</h3>
+  <ul class="facts">
+    <li>解答を保存するとき、メモとコードから概念を最大5件提案します。学習済みモデルを使わず、ルールで動きます。</li>
+    <li>メモのキーワードが一致すると +0.5、コードのキーワードや標準ライブラリ名が一致すると +0.5 です。
+      コード側のスコアは、メモに具体的な概念の語がないときだけ足します。残りの枠は公式タグの頻度で埋めます。</li>
+    <li>提案は自動では適用されません。学習者が選んだ概念だけが <code>tags:</code> に入ります。</li>
+    <li>エンジンは Memo の <code>tags:</code> と検証済みのカタログ対応だけを概念として使います。</li>
+  </ul>
+
+  <h3>3. 学習者の状態</h3>
+  <p><b>概念の習熟度（0–1）</b>は、下の項目のうち値があるものの平均です。</p>
+  <table class="table">
+    <thead><tr><th scope="col">項目</th><th scope="col">計算</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">正解数</th><td><code>n / (n + 3)</code>、n はその概念を解いた回数</td></tr>
+      <tr><th scope="row">難易度</th><td>解いた問題の難易度が、そのプラットフォームのカタログで占める分位</td></tr>
+      <tr><th scope="row">速さ</th><td><code>1 / (1 + 自分の時間 / 同じプラットフォーム・難易度の平均時間)</code>。
+        時間の記録があるときだけ使います</td></tr>
+      <tr><th scope="row">復習</th><td><code>1 − 復習の印がある行の割合</code>。印があるときだけ使います</td></tr>
+    </tbody>
+  </table>
+  <p><b>プラットフォームの実力</b>（Codeforces、AtCoder）は正規分布の近似 (μ, σ) で表します。</p>
+  <ul class="facts">
+    <li>初期値は公式レーティング、なければアンケートに書いたレーティング、それもなければ solved.ac のティアをコミュニティの
+      換算表で変換した値です。</li>
+    <li>観測1件ごとにロジスティックのニュートン更新を1回行い（ラプラス近似）、週ごとに25点の変動幅を加えます。</li>
+    <li>aldy-engine-3 は実力の推定でだけ、助けを借りた解答を y = 0、自力の解答を y = 1 と区別します。
+      スコアと順位の計算は同じです。</li>
+  </ul>
+
+  <h3>4. 候補の絞り込み</h3>
+  <p>次をすべて満たす問題だけが候補に残ります。</p>
+  <ul class="facts">
+    <li>Codeforces または AtCoder の無料の問題で、推薦できる状態であること。AtCoder の実験モデルの問題は除きます。</li>
+    <li>まだ解いておらず、直近30日以内に推薦されていないこと。</li>
+    <li>検証済みの概念が1つ以上付いていること。</li>
+    <li>目的がコーディングテストか基礎のときは、問題のすべての概念が面接カリキュラムに入っていること。</li>
+  </ul>
+
+  <h3>5. スコア</h3>
+  <p>まず問題ごとに解ける確率 p を計算します。</p>
+  <p class="formula">p = σ( a(μ − d) / √(1 + π a² σ² / 8) )</p>
+  <p>外側の σ( ) はロジスティック関数、式の中の μ と σ は実力推定の平均と標準偏差、d は問題の難易度です。
+    a は Codeforces では ln 10 / 400、AtCoder では問題ごとの識別力です。</p>
+  <table class="table score">
+    <thead><tr><th scope="col">基準</th><th scope="col">計算（各 0–1）</th><th scope="col">重み</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">D · 難易度の適合</th>
+        <td><code>1 − |p − τ| / max(τ, 1 − τ)</code>。目標の正解確率 τ は 0.7、目的が基礎のときは 0.8</td><td>0.5</td></tr>
+      <tr><th scope="row">I · 情報量</th>
+        <td><code>f / (1 + f)</code>、<code>f = σ² a² p (1 − p)</code></td><td>0.3</td></tr>
+      <tr><th scope="row">C · 学習の必要性</th>
+        <td>候補の概念の <code>1 − 習熟度</code> の平均</td><td>0.2</td></tr>
+      <tr><th scope="row">F · 明示的な復習の必要</th>
+        <td>候補の概念の復習の印の割合の平均。印がなければ 0</td><td>0.3</td></tr>
+      <tr><th scope="row">K · 記録との概念のつながり</th>
+        <td>候補の概念のうち自分の記録にある概念の割合</td><td>0.2</td></tr>
+      <tr><th scope="row">G · 目標コンテストに足りない概念</th>
+        <td><code>(概念の優先度の最大値 / 最上位の優先度) × max(0, 1 − |共通の難易度 − 今週の目標| / 300)</code>。
+          アンケートに目標レーティングと日付があるときだけ足します</td><td>0.5</td></tr>
+    </tbody>
+  </table>
+  <p class="formula">B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)</p>
+  <p>B の最大値は 1.50、G があれば 2.00 です。重みは手動で決めた値で、データに合わせて推定した値ではありません。</p>
+
+  <h3>6. 順位とおすすめの理由</h3>
+  <ul class="facts">
+    <li>B の大きい順に並べ、同じなら問題キーの順にします。</li>
+    <li>1位の問題が今日のおすすめです。復習の印がある解答は復習の行に別に表示されます。</li>
+    <li>上位16件の候補ごとにおすすめの理由を付けます。概念と自分の記録のつながり、プラットフォーム固有の難易度、
+      その概念の実際の記録、目標があるときの目標、そして下の順位の候補の平均を上回った基準を最大2つまで示します。</li>
+    <li>上回った基準がないときは、同点のため問題番号順に決めたと表示します。</li>
+  </ul>
+
+  <h3>7. Baekjoon</h3>
+  <ul class="facts">
+    <li>solved.ac のレベル（1–30）の軸で別に推薦し、スコア B とは混ぜません。</li>
+    <li>概念の順序は Baekjoon の「ステップごとに解く」に従います。</li>
+    <li>候補は、学習者が新しく受け取るを押したときに solved.ac の検索で取得します。acmicpc.net は自動では読みません。</li>
+  </ul>
+  </div>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">スコアの計算式の原文（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="catalog">
+  <h2>問題カタログ</h2>
+  <p class="section-lead">アプリには 25,388 問の識別情報が入っています。問題文は入れず、公式リンクで開きます。</p>
+  <table class="table catalog">
+    <thead><tr><th scope="col">プラットフォーム</th><th scope="col">問題数</th><th scope="col">出典</th><th scope="col">含まれる項目</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Codeforces</th><td>11,457</td><td>Codeforces 公式 API</td>
+        <td>問題番号、タイトル、公式リンク、レーティング、公式タグ、コンテスト情報</td></tr>
+      <tr><th scope="row">AtCoder</th><td>9,793</td><td>AtCoder Problems (kenkoooo)</td>
+        <td>問題番号、タイトル、公式リンク、推定難易度、コンテスト情報</td></tr>
+      <tr><th scope="row">LeetCode</th><td>4,138</td><td>noworneverev/leetcode-api (MIT)</td>
+        <td>番号、タイトル、公式リンク、Easy/Medium/Hard、有料かどうか、分類、タグ名</td></tr>
+      <tr><th scope="row">Baekjoon</th><td>端末で取得</td><td>solved.ac API</td>
+        <td>ユーザー自身の solved.ac キーで、各自のパソコンでタイトル、レベル、タグを取得します</td></tr>
+    </tbody>
+  </table>
+  <ul class="facts">
+    <li>データセット名は aldy-cfatbjlc-v1 です。すべてのプラットフォームの問題に、ALDY が作った概念ラベルと概念どうしの
+      つながりが付いています。</li>
+    <li>企業別の過去問リスト aldy-company-lc-v1 には、企業 470 社と LeetCode の問題 3,396 問の問題キー、順位、頻度が
+      あります。</li>
+    <li>どのプラットフォームの問題文、入出力例、テストデータ、解説も入っていません。</li>
+    <li>スコア B で推薦する候補は Codeforces と AtCoder の問題です。LeetCode の問題は問題を探すと企業別の過去問リストに
+      使われます。</li>
+  </ul>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/docs/legal/distribution.md">カタログの出典と配布の判断（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="evidence">
+  <h2>検証した結果</h2>
+  <p class="section-lead">数値ごとに、データの規模、計算方法、再実行した結果を書いています。
+    すべてオフラインで測った値で、学習効果やレーティングの上昇は測定の対象ではありません。</p>
+
+  <article class="result">
+  <h3>解答保存時の概念タグの提案</h3>
+  <p>解答を保存すると、メモとコードを読んでアルゴリズムのタグを5件提案します。87.6% はこの提案の段階の正確さです。
+    選んだタグは概念ごとの習熟度になり、次の推薦に使われます。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:492">
+    <img src="%ROOT%assets/concept-benchmark-ja-light.svg" width="1080" height="560" loading="lazy"
+      alt="提案タグ5件に正解の概念が入った割合 87.6%">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="checks">
+    <div><dt>データ</dt>
+      <dd>公開解答記事 97 件（著者 32 人、Baekjoon の問題 87 問）。中心の概念が1つの記事です。</dd></div>
+    <div><dt>正解の基準</dt>
+      <dd>問題の solved.ac 公式タグを ALDY の概念に変換した値です。</dd></div>
+    <div><dt>指標</dt>
+      <dd>正解の概念が提案5件に入った記事の割合です。85 / 97 = 87.6%。</dd></div>
+    <div><dt>信頼区間</dt>
+      <dd>95%区間 81–95%。著者単位のブートストラップ 2,000 回で計算しました。</dd></div>
+    <div><dt>提案の方法</dt>
+      <dd>手で書いたキーワードのルールと solved.ac のタグ頻度で提案します（concept-suggest-v3）。学習済みモデルなしで
+        動きます。</dd></div>
+    <div><dt>評価の分離</dt>
+      <dd>提案のルールを固定した後に集めた記事です。ルールを作るときに使った記事と重なる著者と記事は 0 です。問題が重なる
+        38 件中 34 件、残りの 59 件中 51 件で当たりました。</dd></div>
+    <div><dt>再実行</dt>
+      <dd>再実行した結果が保存した結果と完全に一致します。</dd></div>
+  </dl>
+  </article>
+  <article class="result">
+  <h3>推薦の計算時間</h3>
+  <p>新規プロセスで推薦1回を計算するのにかかった時間です。中央値 348.9 ms、p90 393.5 ms です。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:202">
+    <img src="%ROOT%assets/performance-ja-light.svg" width="1080" height="270" loading="lazy"
+      alt="新規プロセスでの推薦1回の中央値 348.9 ms">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="checks">
+    <div><dt>環境</dt>
+      <dd>Apple M4 Pro、Node v26.8.1。毎回新規プロセスで20回測定しました。</dd></div>
+    <div><dt>データ</dt>
+      <dd>インストールしたアプリの学習記録のコピー（解答 15 件）と、研究用の問題カタログ catalog-v4（24,303 問）です。</dd></div>
+    <div><dt>段階ごとの中央値</dt>
+      <dd>問題カタログの読み込み 310.8 ms、エンジンのスコア計算 20.5 ms、エンジンの読み込み 16.7 ms、記録DBの読み取り
+        2.4 ms。</dd></div>
+    <div><dt>クロスチェック</dt>
+      <dd>画面全体を作る別のスクリプトで測った中央値は 351.1 ms です。</dd></div>
+    <div><dt>測定の範囲</dt>
+      <dd>推薦の計算までを測った値です。ウィンドウの描画とアプリの起動時間は含まれていません。</dd></div>
+  </dl>
+  </article>
+  <article class="result">
+  <h3>実際の推薦1件</h3>
+  <p>記録から問題ごとの解ける確率を推定し、目標の 70% に近い問題に最も大きな重み（0.5）を置きます。
+    アプリが 2026-12-10 に保存した推薦では、1位の問題は 72%、残りの候補15件は 41% でした。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:262">
+    <img src="%ROOT%assets/why-this-problem-ja-light.svg" width="1080" height="330" loading="lazy"
+      alt="推定正解確率: 1位 72%、残りの候補15件 41%、目標 70%">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="checks">
+    <div><dt>対象</dt>
+      <dd>インストールしたアプリが 2026-12-10 に保存した推薦です（aldy-engine-1、目標の正解確率 0.70、候補 16 件）。</dd></div>
+    <div><dt>1位のスコア</dt>
+      <dd>D 0.484 + I 0.118 + C 0.165 + F 0 + K 0.2 = 0.967。</dd></div>
+    <div><dt>2–16位のスコア</dt>
+      <dd>15件が 0.907 で同じです。1位との差は 0.060 です。</dd></div>
+    <div><dt>確認</dt>
+      <dd>保存した推薦と、今のコードで計算し直した結果の順序とスコアが同じです。</dd></div>
+    <div><dt>公開の範囲</dt>
+      <dd>公開したデータには学習者の記録の件数だけがあります。問題キー、日付、メモ、アカウント情報は除きました。</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="reproduce">
+  <h2>再現方法</h2>
+  <p class="section-lead">評価スクリプトと集計結果（JSON）は公開リポジトリにあります。元データである公開解答記事の一覧と
+    学習記録には著者の情報があるため、リポジトリには入れていません。</p>
+  <dl class="checks">
+    <div><dt>環境</dt>
+      <dd>Node v26.8.1、Python 3.15.2</dd></div>
+    <div><dt>公開しているもの</dt>
+      <dd>評価スクリプト（<code>research/korean_solutions</code>、<code>research/evidence</code>）と
+        集計ファイル（<code>research/evidence/viz/*.json</code>）</dd></div>
+    <div><dt>データの場所</dt>
+      <dd>スクリプトは <code>private-learning/</code> の下のデータを読みます。同じ形式のデータをそこに置くと、
+        下のコマンドで計算し直します。</dd></div>
+  </dl>
+<pre class="code"><code>O=private-learning/evidence-v1
+CAT=private-learning/mastery/catalog-v4/catalog-v4.sqlite3
+
+# 概念タグの提案（Hit@5 と信頼区間）
+python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-solutions-v3 \
+  $CAT hosted/mastery/solvedac-tag-map.v2.json $O/items-v3.json
+node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
+  $O/concept-v3.json $O/concept-v3-items.jsonl
+
+# 推薦の計算時間（新規プロセス 20 回）
+sh research/evidence/run_latency.sh "$APP/learner.sqlite3" "$APP/catalogs" $O/latency-app.jsonl 20
+
+# 集計ファイルと図を作り直す
+python3 research/evidence/build_viz.py
+python3 research/evidence/figures.py</code></pre>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">評価データ、指標、再現方法の原文（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/viz/why-this-problem.json">推薦事例のデータ
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>

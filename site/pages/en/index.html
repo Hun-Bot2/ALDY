@@ -1,0 +1,182 @@
+<section class="hero wrap" id="top">
+  <h1>Your next problem,<br>from your own log.</h1>
+  <p class="lead">ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses
+    that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.</p>
+  <div class="downloads" data-downloads>
+    <a class="btn primary download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="download-text"><b>Download for macOS</b><small data-detail>Apple Silicon</small></span>
+    </a>
+    <a class="btn outline download" data-os="win" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="download-text"><b>Download for Windows</b><small data-detail>x64</small></span>
+    </a>
+  </div>
+  <p class="hero-meta"><span data-release-version hidden></span><span>Free</span><span>Open source (Apache-2.0)</span>
+    <a href="#install">How to install</a></p>
+</section>
+
+<section class="demo wrap" aria-labelledby="demo-title">
+  <h2 id="demo-title" class="sr-only">Videos</h2>
+  <div class="segmented" role="group" aria-label="Choose a video">
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true">Baekjoon · 1158 Josephus problem</button>
+    <button type="button" class="segment" data-demo="codeforces" aria-pressed="false">Codeforces · 2284A1</button>
+  </div>
+  <div class="window">
+    <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
+      autoplay muted loop playsinline controls preload="metadata"
+      aria-label="Screen recording of opening a problem in ALDY, writing up the solution and committing it"></video>
+  </div>
+  <p class="caption" data-demo-caption="baekjoon">Open the problem, write the approach and the code, pick tags, and
+    commit. The solve then shows up in the study calendar and the progress page. 2× speed; the app is shown with its
+    Korean interface.</p>
+  <p class="caption" data-demo-caption="codeforces" hidden>The same flow with a Codeforces problem, including picking the
+    tags the app suggests when saving. 2× speed; the app is shown with its Korean interface.</p>
+</section>
+
+<section class="section wrap" id="flow">
+  <h2>How it works</h2>
+  <p class="section-lead">Answer the survey and today's picks appear. Solve a problem, write it up and commit, and the
+    next picks are recalculated. Your record stays in your own Git repository and on this computer.</p>
+  <ol class="steps">
+    <li>
+      <span class="step-no">1</span>
+      <h3>Start survey</h3>
+      <p>Your goal, level, target date and daily study time. Only the goal is required, and the answers stay on this
+        computer.</p>
+    </li>
+    <li>
+      <span class="step-no">2</span>
+      <h3>Today's picks</h3>
+      <p>From the survey and your record, ALDY estimates your mastery of each concept and your chance of solving each
+        problem. The dashboard shows today's problems and why each was picked.</p>
+    </li>
+    <li>
+      <span class="step-no">3</span>
+      <h3>Write up and commit</h3>
+      <p>Paste your code into the Markdown log and write your approach above it. Pick the concepts the app suggests and
+        press Ctrl+Enter to commit the log to your own Git repository.</p>
+    </li>
+    <li>
+      <span class="step-no">4</span>
+      <h3>Next picks</h3>
+      <p>As the record grows, the next picks are recalculated. The same record feeds the study calendar, progress,
+        problem explorer and contest schedule.</p>
+    </li>
+  </ol>
+  <div class="figure-scroll">
+  <a class="figure-link" href="%ROOT%assets/flow-en.png">
+    <img src="%ROOT%assets/flow-en.png" width="2248" height="1286" loading="lazy"
+    alt="The learner answers a survey, the recommender builds today's picks, and each solve that is written up and committed updates the study record DB, which feeds the next picks">
+  </a>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+</section>
+
+<section class="section wrap" id="screens">
+  <h2>Screens</h2>
+  <p class="section-lead">The app on first launch with an empty profile, in its Korean interface. Click a screen to
+    enlarge it.</p>
+  <ul class="screens">
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/survey.jpg">
+      <img src="%ROOT%assets/screens/survey.jpg" width="1440" height="900" loading="lazy"
+        alt="Start survey: goal, level, rating, target date, daily study time"></button>
+      <p><b>Start survey</b><span>Goal, level, rating, target date, daily study time</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/dashboard.jpg">
+      <img src="%ROOT%assets/screens/dashboard.jpg" width="1440" height="900" loading="lazy"
+        alt="Dashboard: today's picks and why each was picked"></button>
+      <p><b>Dashboard</b><span>Today's picks and why each was picked</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/workspace.jpg">
+      <img src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
+        alt="Code workspace: connecting the solution repository"></button>
+      <p><b>Code workspace</b><span>Connecting the solution repository</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/calendar.jpg">
+      <img src="%ROOT%assets/screens/calendar.jpg" width="1440" height="900" loading="lazy"
+        alt="Study calendar: weekly plan and scheduled problems"></button>
+      <p><b>Study calendar</b><span>Weekly plan and scheduled problems</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/analytics.jpg">
+      <img src="%ROOT%assets/screens/analytics.jpg" width="1440" height="900" loading="lazy"
+        alt="Progress: solved problems, yearly activity map, recent solves"></button>
+      <p><b>Progress</b><span>Solved problems, yearly activity map, recent solves</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/settings.jpg">
+      <img src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
+        alt="Settings: repository and account links"></button>
+      <p><b>Settings</b><span>Repository and account links</span></p></li>
+  </ul>
+</section>
+
+<section class="section wrap" id="method">
+  <h2>Method and results</h2>
+  <p class="section-lead">ALDY estimates concepts and ability from your solve records, filters the candidates, adds up a
+    score per criterion and ranks them. Each number below comes with its data size and how it was computed.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:292">
+    <img src="%ROOT%assets/mechanism-en-light.svg" width="1080" height="360" loading="lazy"
+      alt="Six steps from solve records to concepts, ability, filter, score and rank, with the weight of each criterion">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="numbers">
+    <div>
+      <dt>72<small>%</small></dt>
+      <dd><b>Estimated solve chance of the top pick</b>The target is 70%. In a pick the app saved on 2026-12-10, the
+        other 15 candidates were at 41%.</dd>
+    </div>
+    <div>
+      <dt>87.6<small>%</small></dt>
+      <dd><b>Right concept among the 5 suggested tags</b>85 of 97 public solution posts (95% confidence interval
+        81–95%).</dd>
+    </div>
+    <div>
+      <dt>348.9<small>ms</small></dt>
+      <dd><b>Time to compute one pick (median)</b>20 runs, each in a fresh process; p90 is 393.5 ms.</dd>
+    </div>
+  </dl>
+  <p class="more">
+    <a class="btn outline" href="%HOME%research/">Score formulas, evaluation data and problem catalog<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="install">
+  <h2>Install</h2>
+  <p class="section-lead">Installers are on GitHub Releases. The first launch goes through one confirmation from the
+    operating system.</p>
+  <div class="install">
+    <div>
+      <h3>macOS <span>Apple Silicon</span></h3>
+      <p>ALDY is not notarized by Apple, so macOS blocks it the first time.</p>
+      <ol>
+        <li>Open the <code>.dmg</code> and move ALDY to the Applications folder.</li>
+        <li>Open ALDY. When the warning appears, click "Done" to close it.</li>
+        <li>Go to System Settings › Privacy &amp; Security and click <b>Open Anyway</b> in the Security section near the
+          bottom.</li>
+        <li>Enter your password and click "Open" again. From then on it opens normally.</li>
+      </ol>
+      <a class="btn outline download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="download-text"><b>Download for macOS</b><small data-detail>Apple Silicon</small></span>
+      </a>
+    </div>
+    <div>
+      <h3>Windows <span>x64</span></h3>
+      <p>The installer is unsigned, so SmartScreen may appear when you run it.</p>
+      <ol>
+        <li>Run <code>ALDY_&lt;version&gt;_x64-setup.exe</code>.</li>
+        <li>If SmartScreen appears, click <b>More info › Run anyway</b>.</li>
+      </ol>
+      <a class="btn outline download" data-os="win" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="download-text"><b>Download for Windows</b><small data-detail>x64</small></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<dialog class="lightbox" data-lightbox aria-label="Enlarged screen">
+  <form method="dialog">
+    <button class="btn outline small lightbox-close">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>Close
+    </button>
+  </form>
+  <img alt="" data-lightbox-image>
+</dialog>

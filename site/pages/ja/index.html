@@ -1,0 +1,176 @@
+<section class="hero wrap" id="top">
+  <h1>次に解く問題を、<br>自分の記録から。</h1>
+  <p class="lead">ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く
+    Codeforces・AtCoder・Baekjoon の問題をおすすめするデスクトップアプリです。</p>
+  <div class="downloads" data-downloads>
+    <a class="btn primary download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="download-text"><b>macOS 版をダウンロード</b><small data-detail>Apple Silicon</small></span>
+    </a>
+    <a class="btn outline download" data-os="win" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+      <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+      <span class="download-text"><b>Windows 版をダウンロード</b><small data-detail>x64</small></span>
+    </a>
+  </div>
+  <p class="hero-meta"><span data-release-version hidden></span><span>無料</span><span>ソースコード公開 (Apache-2.0)</span>
+    <a href="#install">インストール方法</a></p>
+</section>
+
+<section class="demo wrap" aria-labelledby="demo-title">
+  <h2 id="demo-title" class="sr-only">動画</h2>
+  <div class="segmented" role="group" aria-label="動画を選ぶ">
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true">Baekjoon · 1158 ヨセフス問題</button>
+    <button type="button" class="segment" data-demo="codeforces" aria-pressed="false">Codeforces · 2284A1</button>
+  </div>
+  <div class="window">
+    <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
+      autoplay muted loop playsinline controls preload="metadata"
+      aria-label="ALDY で問題を開き、解法を記録してコミットする画面の録画"></video>
+  </div>
+  <p class="caption" data-demo-caption="baekjoon">問題を開き、解法とコードを書き、タグを選んでコミットすると、学習カレンダーと
+    学習管理に記録されるまでの流れです。2倍速で、アプリは韓国語の画面で表示されています。</p>
+  <p class="caption" data-demo-caption="codeforces" hidden>同じ流れを Codeforces の問題で行います。保存時にアプリが提案した
+    タグを選ぶ場面があります。2倍速で、アプリは韓国語の画面で表示されています。</p>
+</section>
+
+<section class="section wrap" id="flow">
+  <h2>使い方</h2>
+  <p class="section-lead">アンケートに答えると今日のおすすめが表示され、問題を解いて記録しコミットすると次のおすすめが
+    計算し直されます。記録は自分の Git リポジトリとこのパソコンに保存されます。</p>
+  <ol class="steps">
+    <li>
+      <span class="step-no">1</span>
+      <h3>はじめのアンケート</h3>
+      <p>学習の目的とレベル、目標日、1日の学習時間に答えます。必須は目的だけで、回答はこのパソコンにだけ保存されます。</p>
+    </li>
+    <li>
+      <span class="step-no">2</span>
+      <h3>今日のおすすめ</h3>
+      <p>アンケートと学習記録から、概念ごとの習熟度と問題ごとの解ける確率を計算します。ダッシュボードに今日解く問題と
+        おすすめの理由が表示されます。</p>
+    </li>
+    <li>
+      <span class="step-no">3</span>
+      <h3>解法の記録とコミット</h3>
+      <p>Markdown の記録にコードを貼り付け、その上に解き方を書きます。アプリが提案した概念を選び、Ctrl+Enter で
+        コミットすると、記録が自分の Git リポジトリに残ります。</p>
+    </li>
+    <li>
+      <span class="step-no">4</span>
+      <h3>次のおすすめ</h3>
+      <p>記録が増えると次のおすすめが計算し直されます。同じ記録は学習カレンダー、学習管理、問題を探す、コンテスト予定でも
+        見られます。</p>
+    </li>
+  </ol>
+  <div class="figure-scroll">
+  <a class="figure-link" href="%ROOT%assets/flow-ja.png">
+    <img src="%ROOT%assets/flow-ja.png" width="2248" height="1286" loading="lazy"
+    alt="学習者がアンケートに答えると推薦エンジンが今日のおすすめを作り、問題を解いて記録しコミットすると学習記録DBが更新され、次のおすすめにつながる">
+  </a>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+</section>
+
+<section class="section wrap" id="screens">
+  <h2>画面</h2>
+  <p class="section-lead">空のプロフィールで初めて起動したときの画面で、アプリは韓国語の表示です。図を押すと拡大できます。</p>
+  <ul class="screens">
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/survey.jpg">
+      <img src="%ROOT%assets/screens/survey.jpg" width="1440" height="900" loading="lazy"
+        alt="はじめのアンケート: 目的、レベル、レーティング、目標日、1日の学習時間"></button>
+      <p><b>はじめのアンケート</b><span>目的、レベル、レーティング、目標日、1日の学習時間</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/dashboard.jpg">
+      <img src="%ROOT%assets/screens/dashboard.jpg" width="1440" height="900" loading="lazy"
+        alt="ダッシュボード: 今日のおすすめとその理由"></button>
+      <p><b>ダッシュボード</b><span>今日のおすすめとその理由</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/workspace.jpg">
+      <img src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
+        alt="コードワークスペース: 解答リポジトリの接続"></button>
+      <p><b>コードワークスペース</b><span>解答リポジトリの接続</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/calendar.jpg">
+      <img src="%ROOT%assets/screens/calendar.jpg" width="1440" height="900" loading="lazy"
+        alt="学習カレンダー: 曜日ごとの学習計画と予定の問題"></button>
+      <p><b>学習カレンダー</b><span>曜日ごとの学習計画と予定の問題</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/analytics.jpg">
+      <img src="%ROOT%assets/screens/analytics.jpg" width="1440" height="900" loading="lazy"
+        alt="学習管理: 解いた問題、年間アクティビティ、最近の解答"></button>
+      <p><b>学習管理</b><span>解いた問題、年間アクティビティ、最近の解答</span></p></li>
+    <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/settings.jpg">
+      <img src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
+        alt="設定: リポジトリとアカウントの連携"></button>
+      <p><b>設定</b><span>リポジトリとアカウントの連携</span></p></li>
+  </ul>
+</section>
+
+<section class="section wrap" id="method">
+  <h2>推薦の仕組みと検証</h2>
+  <p class="section-lead">解答記録から概念と実力を推定し、候補を絞り込んで基準ごとのスコアを足し、順位を決めます。
+    数値ごとにデータの規模と計算方法を書いています。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:292">
+    <img src="%ROOT%assets/mechanism-ja-light.svg" width="1080" height="360" loading="lazy"
+      alt="解答記録から概念、実力推定、候補の絞り込み、スコア、順位までの6段階と基準別の重み">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="numbers">
+    <div>
+      <dt>72<small>%</small></dt>
+      <dd><b>1位のおすすめ問題の推定正解確率</b>目標は 70% です。アプリが 2026-12-10 に保存した推薦では、残りの候補15件は
+        41% でした。</dd>
+    </div>
+    <div>
+      <dt>87.6<small>%</small></dt>
+      <dd><b>提案タグ5件に正解の概念が入った割合</b>公開解答記事 97 件中 85 件です（95%信頼区間 81–95%）。</dd>
+    </div>
+    <div>
+      <dt>348.9<small>ms</small></dt>
+      <dd><b>推薦1回の計算時間（中央値）</b>新規プロセスで20回測定し、p90 は 393.5 ms です。</dd>
+    </div>
+  </dl>
+  <p class="more">
+    <a class="btn outline" href="%HOME%research/">スコアの計算式、評価データ、問題カタログを見る<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="install">
+  <h2>インストール</h2>
+  <p class="section-lead">インストーラーは GitHub のリリースから入手します。初回の起動時に OS の確認画面を一度通ります。</p>
+  <div class="install">
+    <div>
+      <h3>macOS <span>Apple Silicon</span></h3>
+      <p>ALDY は Apple の公証を受けていないため、初回だけ macOS が起動をブロックします。</p>
+      <ol>
+        <li><code>.dmg</code> を開き、ALDY を「アプリケーション」フォルダに移動します。</li>
+        <li>ALDY を起動し、警告が表示されたら「完了」を押して閉じます。</li>
+        <li>システム設定 › プライバシーとセキュリティ を開き、下の「セキュリティ」にある <b>このまま開く</b> を押します。</li>
+        <li>パスワードを入力して、もう一度「開く」を押します。次回からはそのまま起動します。</li>
+      </ol>
+      <a class="btn outline download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="download-text"><b>macOS 版をダウンロード</b><small data-detail>Apple Silicon</small></span>
+      </a>
+    </div>
+    <div>
+      <h3>Windows <span>x64</span></h3>
+      <p>署名のないインストーラーのため、実行時に SmartScreen が表示されることがあります。</p>
+      <ol>
+        <li><code>ALDY_&lt;バージョン&gt;_x64-setup.exe</code> を実行します。</li>
+        <li>SmartScreen が表示されたら <b>詳細情報 › 実行</b> を押します。</li>
+      </ol>
+      <a class="btn outline download" data-os="win" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+        <span class="download-text"><b>Windows 版をダウンロード</b><small data-detail>x64</small></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<dialog class="lightbox" data-lightbox aria-label="画面の拡大表示">
+  <form method="dialog">
+    <button class="btn outline small lightbox-close">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>閉じる
+    </button>
+  </form>
+  <img alt="" data-lightbox-image>
+</dialog>

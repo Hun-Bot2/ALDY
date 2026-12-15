@@ -1,5 +1,6 @@
 // The shell every page shares: head, icon sprite, header and footer. `root` is the path from the page back to the
-// site root ('' for the home page, '../' for a page in a folder), so the built site also works under a sub-path.
+// site root ('' for the home page, '../' for a page in a folder, '../../' for en/research), so the built site also works
+// under a sub-path. Korean pages sit at the root; English and Japanese ones under en/ and ja/.
 export const DOMAIN = 'aldy.hun-bot.dev';
 const REPO = 'https://github.com/Hun-Bot2/ALDY';
 
@@ -35,20 +36,67 @@ const MARK = `<svg class="brand-mark" viewBox="100 100 824 824" aria-hidden="tru
           stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
 
-// path: '' for the home page, otherwise the folder name ('research', 'privacy', 'terms').
-export function page({ path, title, description, body }) {
-  const root = path ? '../' : '';
-  const url = `https://${DOMAIN}/${path ? `${path}/` : ''}`;
-  const home = root || './';
-  const current = name => (path === name ? ' aria-current="page"' : '');
+export const LANGS = ['ko', 'en', 'ja'];
+// Folder each language lives in.
+export const PREFIX = { ko: '', en: 'en/', ja: 'ja/' };
+
+// The not-affiliated sentence stays in Korean on every page, as the README does, with a translation next to it
+// (docs/legal/boj-terms-2026-12-09.md).
+const NOT_AFFILIATED = 'ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.';
+
+const TEXT = {
+  ko: {
+    locale: 'ko_KR', skip: '본문으로 건너뛰기', home: 'ALDY 처음으로', menu: '주요 메뉴', languages: '언어',
+    flow: '사용 흐름', screens: '화면', research: '추천 방식과 검증', install: '설치',
+    privacy: '개인정보 처리방침', terms: '이용약관', repo: 'GitHub 저장소',
+    credit: `백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다.
+      ${NOT_AFFILIATED}`,
+  },
+  en: {
+    locale: 'en_US', skip: 'Skip to content', home: 'ALDY home', menu: 'Main menu', languages: 'Language',
+    flow: 'How it works', screens: 'Screens', research: 'Method and results', install: 'Install',
+    privacy: 'Privacy policy', terms: 'Terms of use', repo: 'GitHub repository',
+    credit: `Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>.
+      ${NOT_AFFILIATED} (ALDY is not an official or affiliated app of Baekjoon Online Judge.)`,
+  },
+  ja: {
+    locale: 'ja_JP', skip: '本文へ移動', home: 'ALDY トップ', menu: 'メインメニュー', languages: '言語',
+    flow: '使い方', screens: '画面', research: '推薦の仕組みと検証', install: 'インストール',
+    privacy: 'プライバシーポリシー', terms: '利用規約', repo: 'GitHub リポジトリ',
+    credit: `Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。
+      ${NOT_AFFILIATED}（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません。）`,
+  },
+};
+const LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語' };
+
+// lang: 'ko', 'en' or 'ja'. section: '' for the home page, otherwise 'research', 'privacy' or 'terms'.
+export function pagePath(lang, section) {
+  return `${PREFIX[lang]}${section ? `${section}/` : ''}`;
+}
+
+export function page({ lang = 'ko', section = '', title, description, body }) {
+  const t = TEXT[lang];
+  const path = pagePath(lang, section);
+  const root = '../'.repeat(path.split('/').filter(Boolean).length);
+  const url = `https://${DOMAIN}/${path}`;
+  const base = `${root}${PREFIX[lang]}`; // this language's home, relative to the page
+  const home = base || './';
+  const current = name => (section === name ? ' aria-current="page"' : '');
+  const alternates = LANGS.map(other => `<link rel="alternate" hreflang="${other}" href="https://${DOMAIN}/${pagePath(other, section)}">`)
+    .concat(`<link rel="alternate" hreflang="x-default" href="https://${DOMAIN}/${pagePath('ko', section)}">`).join('\n');
+  const switcher = LANGS.map(other => {
+    const href = `${root}${pagePath(other, section)}` || './';
+    return `<a href="${href}" hreflang="${other}" lang="${other}"${other === lang ? ' aria-current="true"' : ''}>${LANG_NAME[other]}</a>`;
+  }).join('\n      ');
   return `<!doctype html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${url}">
+${alternates}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ALDY">
 <meta property="og:title" content="${title}">
@@ -57,7 +105,7 @@ export function page({ path, title, description, body }) {
 <meta property="og:image" content="https://${DOMAIN}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="${t.locale}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="${root}favicon.svg" type="image/svg+xml">
@@ -67,22 +115,25 @@ export function page({ path, title, description, body }) {
 <script src="${root}main.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<a class="skip-link" href="#main">${t.skip}</a>
 
 ${SPRITE}
 
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="brand" href="${home}" aria-label="ALDY 처음으로">
+    <a class="brand" href="${home}" aria-label="${t.home}">
       ${MARK}
       <span class="brand-name">ALDY</span>
       <span class="brand-sub">Algorithm Daily</span>
     </a>
-    <nav class="site-nav" aria-label="주요 메뉴">
-      <a href="${root}#flow">사용 흐름</a>
-      <a href="${root}#screens">화면</a>
-      <a href="${root}research/"${current('research')}>추천 방식과 검증</a>
-      <a href="${root}#install">설치</a>
+    <nav class="site-nav" aria-label="${t.menu}">
+      <a href="${home}#flow">${t.flow}</a>
+      <a href="${home}#screens">${t.screens}</a>
+      <a href="${base}research/"${current('research')}>${t.research}</a>
+      <a href="${home}#install">${t.install}</a>
+    </nav>
+    <nav class="lang-nav" aria-label="${t.languages}">
+      ${switcher}
     </nav>
     <a class="btn outline small" href="${REPO}">
       <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub
@@ -92,19 +143,18 @@ ${SPRITE}
 
 <main id="main">
 
-${body.replaceAll('%ROOT%', root).trim()}
+${body.replaceAll('%HOME%', base).replaceAll('%ROOT%', root).trim()}
 
 </main>
 
 <footer class="site-footer">
   <div class="wrap footer-row">
-    <p class="credit">백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다.
-      ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</p>
+    <p class="credit">${t.credit}</p>
     <p class="footer-links">
-      <a href="${root}research/">추천 방식과 검증</a>
-      <a href="${root}privacy/"${current('privacy')}>개인정보 처리방침</a>
-      <a href="${root}terms/"${current('terms')}>이용약관</a>
-      <a href="${REPO}">GitHub 저장소</a>
+      <a href="${base}research/"${current('research')}>${t.research}</a>
+      <a href="${base}privacy/"${current('privacy')}>${t.privacy}</a>
+      <a href="${base}terms/"${current('terms')}>${t.terms}</a>
+      <a href="${REPO}">${t.repo}</a>
       <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a>
     </p>
   </div>

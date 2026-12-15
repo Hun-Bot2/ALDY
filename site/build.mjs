@@ -7,32 +7,52 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOMAIN, page } from './layout.mjs';
+import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
 
 export { DOMAIN };
 const SITE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(SITE, '..');
 
-// path: folder the page is served from ('' is the home page). The source fragment is site/pages/<source>.html.
-export const PAGES = [
-  {
-    path: '', source: 'index', title: 'ALDY · 매일 풀 문제를, 내 기록으로',
-    description: 'ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기록만으로 다음에 풀 '
-      + 'Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.',
+// One entry per page and language. section: '' for the home page, otherwise the folder name. The source fragment is
+// site/pages/<section or index>.html for Korean and site/pages/<lang>/<...>.html for English and Japanese; path is the
+// folder the page is served from.
+const META = {
+  ko: {
+    '': ['ALDY · 매일 풀 문제를, 내 기록으로',
+      'ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기록만으로 다음에 풀 '
+        + 'Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.'],
+    research: ['추천 방식과 검증 · ALDY',
+      'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.'],
+    privacy: ['개인정보 처리방침 · ALDY', 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.'],
+    terms: ['이용약관 · ALDY', 'ALDY 데스크톱 앱과 홈페이지의 이용 조건.'],
   },
-  {
-    path: 'research', source: 'research', title: '추천 방식과 검증 · ALDY',
-    description: 'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.',
+  en: {
+    '': ['ALDY · Your next problem, from your own log',
+      'ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log '
+        + 'alone to recommend the next Codeforces, AtCoder and Baekjoon problems.'],
+    research: ['Method and results · ALDY',
+      'How ALDY picks problems: score formulas, catalog size, evaluation data and metrics, and how to reproduce them.'],
+    privacy: ['Privacy policy · ALDY',
+      'What the ALDY desktop app and website handle, where it is stored, which services they connect to, and whom to contact.'],
+    terms: ['Terms of use · ALDY', 'Terms for using the ALDY desktop app and website.'],
   },
-  {
-    path: 'privacy', source: 'privacy', title: '개인정보 처리방침 · ALDY',
-    description: 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.',
+  ja: {
+    '': ['ALDY · 次に解く問題を、自分の記録から',
+      'ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけから次に解く '
+        + 'Codeforces・AtCoder・Baekjoon の問題を推薦するデスクトップアプリです。'],
+    research: ['推薦の仕組みと検証 · ALDY',
+      'ALDY が問題を推薦する仕組み、スコアの計算式、問題カタログの規模、評価データと指標、再現方法。'],
+    privacy: ['プライバシーポリシー · ALDY',
+      'ALDY デスクトップアプリとウェブサイトが扱う情報、保存場所、外部サービスとの接続、問い合わせ先。'],
+    terms: ['利用規約 · ALDY', 'ALDY デスクトップアプリとウェブサイトの利用条件。'],
   },
-  {
-    path: 'terms', source: 'terms', title: '이용약관 · ALDY',
-    description: 'ALDY 데스크톱 앱과 홈페이지의 이용 조건.',
-  },
-];
+};
+
+export const PAGES = LANGS.flatMap(lang => Object.entries(META[lang]).map(([section, [title, description]]) => ({
+  lang, section, title, description,
+  path: pagePath(lang, section).replace(/\/$/, ''),
+  source: `${lang === 'ko' ? '' : `${lang}/`}${section || 'index'}`,
+})));
 
 // [path in the repository, path in the output]
 const FILES = [
@@ -47,9 +67,9 @@ const FILES = [
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],
   ['branding/aldy-icon-256.png', 'assets/aldy-icon-256.png'],
-  ['docs/assets/flow.png', 'assets/flow.png'],
-  ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem']
-    .map(name => [`docs/assets/evidence/${name}-ko-light.svg`, `assets/${name}-ko-light.svg`]),
+  ...['flow', 'flow-en', 'flow-ja'].map(name => [`docs/assets/${name}.png`, `assets/${name}.png`]),
+  ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem'].flatMap(name => LANGS
+    .map(lang => [`docs/assets/evidence/${name}-${lang}-light.svg`, `assets/${name}-${lang}-light.svg`])),
   ...['survey', 'dashboard', 'workspace', 'calendar', 'analytics', 'settings']
     .map(name => [`docs/assets/screens/${name}.jpg`, `assets/screens/${name}.jpg`]),
 ];
@@ -59,14 +79,19 @@ const TEXT_SOURCES = [
   'site/layout.mjs', 'site/main.js', 'site/build.mjs',
   ...PAGES.map(({ source }) => `site/pages/${source}.html`),
 ];
+// Pretendard has no kana, kanji or full-width forms. Those characters are drawn by the visitor's Japanese system font
+// (the Japanese font list in styles.css), so the subset leaves them out.
+const JAPANESE = /[\u3000-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef]/u;
+const JAPANESE_BREAK = new RegExp(`(${JAPANESE.source})\\n\\s*(${JAPANESE.source})`, 'gu');
 
 // Every character the pages can show: printable ASCII plus whatever else the sources contain.
 export async function pageCharacters() {
   const chars = new Set();
   for (let code = 0x20; code < 0x7f; code += 1) chars.add(String.fromCodePoint(code));
-  for (const file of TEXT_SOURCES) {
-    for (const char of await readFile(join(ROOT, file), 'utf8')) {
-      if (char.codePointAt(0) > 0x7e) chars.add(char);
+  const texts = await Promise.all(TEXT_SOURCES.map(file => readFile(join(ROOT, file), 'utf8')));
+  for (const text of texts) {
+    for (const char of text) {
+      if (char.codePointAt(0) > 0x7e && !JAPANESE.test(char)) chars.add(char);
     }
   }
   return [...chars].sort((a, b) => a.codePointAt(0) - b.codePointAt(0));
@@ -88,9 +113,11 @@ export async function build(outDir = join(SITE, 'dist')) {
   await writeFile(join(outDir, 'CNAME'), `${DOMAIN}\n`);
 
   const missing = [];
-  for (const { path, source, title, description } of PAGES) {
-    const body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
-    const html = page({ path, title, description, body });
+  for (const { lang, section, path, source, title, description } of PAGES) {
+    let body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
+    // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
+    if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
+    const html = page({ lang, section, title, description, body });
     const dir = join(outDir, path);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'index.html'), html);

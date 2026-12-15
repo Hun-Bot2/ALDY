@@ -1,0 +1,123 @@
+<article class="doc wrap">
+  <h1>Privacy policy</h1>
+  <p class="doc-meta">Effective 2026-12-14 · Version 1.0</p>
+  <p class="doc-meta">This is a translation. If it differs from the <a href="%ROOT%privacy/">Korean original</a>, the
+    Korean original applies.</p>
+
+  <p>ALDY is a desktop app that runs on your computer. The ALDY operator does not receive app users' study records, code
+    or account details, and runs no server that collects them. This policy explains where information is stored and
+    where it is sent by the ALDY desktop app and website (aldy.hun-bot.dev).</p>
+
+  <h2>1. Personal information the operator handles</h2>
+  <table class="table">
+    <thead><tr><th scope="col">When</th><th scope="col">Items</th><th scope="col">Purpose</th><th scope="col">Kept for</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Email inquiries</th><td>Email address, the message sent</td><td>Answering inquiries, handling
+        security vulnerabilities</td>
+        <td>7 days from the reply, then deleted</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>The items above are all the personal information the operator collects. The app sends no usage statistics, error
+      reports or advertising identifiers.</li>
+    <li>Issues and discussions written in the GitHub repository are public on GitHub and fall under GitHub's privacy
+      policy.</li>
+  </ul>
+
+  <h2>2. Information the app stores on your computer</h2>
+  <p>The information below is stored only on your computer and is not sent to the operator.</p>
+  <table class="table">
+    <thead><tr><th scope="col">Information</th><th scope="col">Stored in</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Solve logs (Markdown) and code</th><td>The Git repository folder you connected</td></tr>
+      <tr><th scope="row">Study record (problems solved, time, concepts), picks, start survey answers</th>
+        <td>A SQLite database in the app data folder</td></tr>
+      <tr><th scope="row">Connection settings such as your Codeforces handle and AtCoder ID</th><td>The app data
+        folder</td></tr>
+      <tr><th scope="row">GitHub sign-in token, solved.ac key</th><td>The operating system keychain</td></tr>
+      <tr><th scope="row">Titles, levels and tags of Baekjoon problems received from solved.ac</th><td>A local cache in
+        the app data folder</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Deleting the app data folder and the keychain entries (<code>dev.hun-bot.aldy</code>) removes what the app
+      stored. On macOS the app data folder is <code>~/Library/Application Support/dev.hun-bot.aldy</code>.</li>
+    <li>The solution repository is yours and stays when the app is removed.</li>
+    <li>Signing out of GitHub in the app deletes the stored sign-in.</li>
+  </ul>
+
+  <h2>3. External services the app connects to</h2>
+  <p>These connections go directly from your computer to each service and do not pass through the ALDY operator. Each
+    service may receive access logs (including your IP address), handled under that service's privacy policy.</p>
+  <table class="table">
+    <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What is sent</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">GitHub</th><td>When you sign in to GitHub, clone a repository, push, or sync the contest
+        schedule</td>
+        <td>Sign-in requests, the commits you push</td></tr>
+      <tr><th scope="row">Codeforces</th><td>When you import submissions or sync the contest schedule</td><td>The handle you
+        entered</td></tr>
+      <tr><th scope="row">AtCoder, AtCoder Problems</th><td>When you import submissions or sync the contest
+        schedule</td><td>The ID you entered</td></tr>
+      <tr><th scope="row">solved.ac</th><td>When you search Baekjoon problems or ask for new picks</td>
+        <td>The solved.ac key you issued and saved yourself, the search conditions</td></tr>
+      <tr><th scope="row">Baekjoon Online Judge</th><td>When you open a Baekjoon problem link</td>
+        <td>A window in the app opens the official problem page as it is. You sign in and submit on that page yourself,
+          and it may connect to Google reCAPTCHA to check the sign-in. The app does not read or store that page's
+          content</td></tr>
+      <tr><th scope="row">Google Gemini, NVIDIA API</th><td>Only if you set your own API key as an environment
+        variable</td>
+        <td>The evidence behind a pick, used to write its explanation. Without a key there is no connection</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Website</h2>
+  <ul>
+    <li>The website is served by GitHub Pages. GitHub may process access logs that include visitors' IP addresses for
+      security and operation. The operator does not receive these logs.</li>
+    <li>To show the latest version on the download buttons, the visitor's browser fetches release information from the
+      GitHub API (api.github.com). The version information is kept in session storage until the browser tab is
+      closed.</li>
+    <li>The website uses no cookies, analytics or advertising.</li>
+  </ul>
+
+  <h2>5. Sharing, processors and transfers abroad</h2>
+  <ul>
+    <li>The operator does not share personal information with third parties or entrust its processing to others.</li>
+    <li>Email inquiries are kept in the email service the operator uses, whose servers may be outside Korea.</li>
+    <li>The connections in sections 3 and 4 are made directly between you and each service. The servers of GitHub,
+      Codeforces, AtCoder and the others are outside Korea.</li>
+  </ul>
+
+  <h2>6. Deletion</h2>
+  <p>Email inquiries are deleted from the inbox and archive 7 days after the reply. To have them deleted sooner, ask at
+    the contact below.</p>
+
+  <h2>7. Your rights</h2>
+  <p>You can ask to see, correct, delete or stop the processing of your personal information that the operator keeps.
+    Ask at the contact below and you will hear the outcome within 10 days. Information stored on your computer can be
+    deleted yourself as described in section 2.</p>
+
+  <h2>8. Security measures</h2>
+  <ul>
+    <li>The GitHub token and the solved.ac key are stored only in the operating system keychain and are never written to
+      logs or settings files.</li>
+    <li>The engine inside the app accepts connections only from this computer (127.0.0.1).</li>
+    <li>Security vulnerabilities are received under the <a
+      href="https://github.com/Hun-Bot2/ALDY/blob/main/SECURITY.md">security policy</a>.</li>
+  </ul>
+
+  <h2>9. Contact</h2>
+  <p>Privacy officer: Hun-Bot (ALDY operator) · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>
+  <p>For privacy complaints you can also contact the Korean Personal Information Infringement Report Center
+    (privacy.kisa.or.kr, 118 within Korea) and the Personal Information Dispute Mediation Committee (kopico.go.kr,
+    1833-6972).</p>
+
+  <h2>10. Changes to this policy</h2>
+  <ul>
+    <li>Changes are announced on this page 7 days before they take effect. The changes can be seen in the <a
+      href="https://github.com/Hun-Bot2/ALDY/commits/main/site/pages/privacy.html">change history</a>.</li>
+    <li>Before starting a feature through which the operator receives information (for example a solved.ac sign-in
+      relay server), this policy is updated and announced first.</li>
+  </ul>
+</article>

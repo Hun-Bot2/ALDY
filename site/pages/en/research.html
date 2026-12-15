@@ -1,0 +1,294 @@
+<section class="page-head wrap">
+  <h1>Method and results</h1>
+  <p class="lead">How ALDY picks the next problem, the score formulas, how many problems the app holds, and the
+    evaluation data and metrics behind each number, in one place.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#method">Method</a>
+    <a href="#catalog">Problem catalog</a>
+    <a href="#evidence">Verified results</a>
+    <a href="#reproduce">Reproduce</a>
+  </nav>
+</section>
+
+<section class="section wrap" id="method">
+  <h2>Method</h2>
+  <p class="section-lead">ALDY reads only solved records to estimate your mastery of each concept and your ability on
+    each platform, filters the candidates, and ranks them by a hand-set weighted sum. The default engine is
+    aldy-engine-3; Baekjoon is picked separately.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:292">
+    <img src="%ROOT%assets/mechanism-en-light.svg" width="1080" height="360" loading="lazy"
+      alt="Six steps from solve records to concepts, ability, filter, score and rank, with the weight of each criterion">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+
+  <div class="steps-detail">
+  <h3>1. Input</h3>
+  <ul class="facts">
+    <li>ALDY reads the table <code>Problem | Result | Time | Review | Memo</code> from the dated Markdown files in the
+      learner's Git repository.</li>
+    <li>A row whose Result is the number <code>1</code> or the letter <code>O</code> is a solve, and solved rows are the
+      observations the engine uses. "Wrong" only stops the timer and is not recorded as a failure.</li>
+    <li>Time is the time the learner recorded. When it is empty it is treated as unknown.</li>
+    <li>Review <code>1</code> marks a solve with help from AI or a web search, <code>0</code> a solve on your own.</li>
+    <li><code>tags:</code> in Memo holds the concepts the learner confirmed.</li>
+    <li>Git commit times are used only as sync times, never as solve times.</li>
+  </ul>
+
+  <h3>2. Concepts</h3>
+  <ul class="facts">
+    <li>When a solve is saved, ALDY suggests up to 5 concepts from the memo and the code. It works by rules, with no
+      trained model.</li>
+    <li>A keyword match in the memo adds +0.5, and a keyword or standard-library name in the code adds +0.5. The code
+      score is added only when the memo has no specific concept word. Remaining slots are filled by official tag
+      frequency.</li>
+    <li>Suggestions are never applied on their own. Only the concepts the learner picks go into <code>tags:</code>.</li>
+    <li>The engine uses only Memo's <code>tags:</code> and verified catalog mappings as concepts.</li>
+  </ul>
+
+  <h3>3. Learner state</h3>
+  <p><b>Concept mastery (0–1)</b> is the mean of whichever of the items below have a value.</p>
+  <table class="table">
+    <thead><tr><th scope="col">Item</th><th scope="col">Computation</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Solves</th><td><code>n / (n + 3)</code>, where n is the number of solves with that
+        concept</td></tr>
+      <tr><th scope="row">Difficulty</th><td>The quantile of the solved problems' difficulty within that platform's
+        catalog</td></tr>
+      <tr><th scope="row">Speed</th><td><code>1 / (1 + my time / mean time on the same platform and difficulty)</code>.
+        Used only when time is recorded</td></tr>
+      <tr><th scope="row">Review</th><td><code>1 − share of rows marked for review</code>. Used only when the mark is
+        present</td></tr>
+    </tbody>
+  </table>
+  <p><b>Platform ability</b> (Codeforces, AtCoder) is a normal approximation (μ, σ).</p>
+  <ul class="facts">
+    <li>It starts from the official rating; without one, from the rating given in the survey; without that, from the
+      solved.ac tier converted with a community table.</li>
+    <li>Each observation applies one logistic Newton update (Laplace approximation), and 25 points of drift are added
+      per week.</li>
+    <li>aldy-engine-3 treats helped solves as y = 0 and solves on your own as y = 1, in the ability estimate only. Scoring
+      and ranking are unchanged.</li>
+  </ul>
+
+  <h3>4. Candidate filter</h3>
+  <p>Only problems that meet all of the following stay as candidates.</p>
+  <ul class="facts">
+    <li>A free Codeforces or AtCoder problem that can be recommended. AtCoder's experimental-model problems are left
+      out.</li>
+    <li>Not yet solved, and not picked in the last 30 days.</li>
+    <li>At least one verified concept attached.</li>
+    <li>When the goal is coding tests or the basics, every concept of the problem is in the interview curriculum.</li>
+  </ul>
+
+  <h3>5. Score</h3>
+  <p>First, the chance p of solving each problem.</p>
+  <p class="formula">p = σ( a(μ − d) / √(1 + π a² σ² / 8) )</p>
+  <p>The outer σ( ) is the logistic function; μ and σ inside are the mean and standard deviation of the ability
+    estimate, and d is the problem's difficulty. a is ln 10 / 400 on Codeforces and the per-problem discrimination on
+    AtCoder.</p>
+  <table class="table score">
+    <thead><tr><th scope="col">Criterion</th><th scope="col">Computation (each 0–1)</th><th scope="col">Weight</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">D · Difficulty fit</th>
+        <td><code>1 − |p − τ| / max(τ, 1 − τ)</code>. The target solve chance τ is 0.7, or 0.8 for the basics
+          goal</td><td>0.5</td></tr>
+      <tr><th scope="row">I · Information</th>
+        <td><code>f / (1 + f)</code>, <code>f = σ² a² p (1 − p)</code></td><td>0.3</td></tr>
+      <tr><th scope="row">C · Need to learn</th>
+        <td>Mean of <code>1 − mastery</code> over the candidate's concepts</td><td>0.2</td></tr>
+      <tr><th scope="row">F · Marked for review</th>
+        <td>Mean share of review marks over the candidate's concepts; 0 when there are none</td><td>0.3</td></tr>
+      <tr><th scope="row">K · Link to your record</th>
+        <td>Share of the candidate's concepts that appear in your record</td><td>0.2</td></tr>
+      <tr><th scope="row">G · Gap for the target contest</th>
+        <td><code>(highest concept priority / top priority) × max(0, 1 − |common difficulty − this week's target| / 300)</code>.
+          Added only when the survey has a target rating and date</td><td>0.5</td></tr>
+    </tbody>
+  </table>
+  <p class="formula">B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)</p>
+  <p>B is at most 1.50, or 2.00 with G. The weights are set by hand, not fitted to data.</p>
+
+  <h3>6. Rank and reasons</h3>
+  <ul class="facts">
+    <li>Candidates are sorted by B, highest first; ties go by problem key.</li>
+    <li>The top problem is today's pick. Solves marked for review appear separately in the review row.</li>
+    <li>Each of the top 16 candidates gets reasons: whether its concepts link to your record, its native difficulty, your
+      actual record on that concept, the target when one is set, and up to two criteria where it beats the mean of the
+      candidates ranked below it.</li>
+    <li>When no criterion is ahead, it says the tie was broken by problem number.</li>
+  </ul>
+
+  <h3>7. Baekjoon</h3>
+  <ul class="facts">
+    <li>Picked separately on the solved.ac level scale (1–30) and not mixed with score B.</li>
+    <li>The concept order follows Baekjoon's step-by-step problem sets.</li>
+    <li>Candidates are fetched by a solved.ac search when the learner asks for new picks. acmicpc.net is never read
+      automatically.</li>
+  </ul>
+  </div>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">Score formulas, full text (Korean)
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="catalog">
+  <h2>Problem catalog</h2>
+  <p class="section-lead">The app holds identifying data for 25,388 problems. Problem statements are not included; each
+    problem opens at its official link.</p>
+  <table class="table catalog">
+    <thead><tr><th scope="col">Platform</th><th scope="col">Problems</th><th scope="col">Source</th><th scope="col">What is included</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Codeforces</th><td>11,457</td><td>Codeforces official API</td>
+        <td>Problem ID, title, official link, rating, official tags, contest</td></tr>
+      <tr><th scope="row">AtCoder</th><td>9,793</td><td>AtCoder Problems (kenkoooo)</td>
+        <td>Problem ID, title, official link, estimated difficulty, contest</td></tr>
+      <tr><th scope="row">LeetCode</th><td>4,138</td><td>noworneverev/leetcode-api (MIT)</td>
+        <td>Number, title, official link, Easy/Medium/Hard, paid or free, category, tag names</td></tr>
+      <tr><th scope="row">Baekjoon</th><td>Fetched on device</td><td>solved.ac API</td>
+        <td>Title, level and tags, fetched on each user's own computer with their own solved.ac key</td></tr>
+    </tbody>
+  </table>
+  <ul class="facts">
+    <li>The dataset is named aldy-cfatbjlc-v1. Problems from every platform come with concept labels made by ALDY and
+      the links between concepts.</li>
+    <li>The company problem lists, aldy-company-lc-v1, hold problem keys, ranks and frequencies for 470 companies and
+      3,396 LeetCode problems.</li>
+    <li>No platform's statements, examples, test data or editorials are included.</li>
+    <li>Candidates scored by B are Codeforces and AtCoder problems. LeetCode problems are used in the problem explorer
+      and the company lists.</li>
+  </ul>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/docs/legal/distribution.md">Catalog sources and distribution
+      decisions (Korean)
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="evidence">
+  <h2>Verified results</h2>
+  <p class="section-lead">Each number comes with its data size, how it was computed, and the result of running it again.
+    All values were measured offline; learning gains and rating changes are not what was measured.</p>
+
+  <article class="result">
+  <h3>Concept tag suggestions on save</h3>
+  <p>When a solve is saved, ALDY reads the memo and the code and suggests 5 algorithm tags. 87.6% is the accuracy of
+    this suggestion step. The tags you pick build concept mastery and feed the next picks.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:492">
+    <img src="%ROOT%assets/concept-benchmark-en-light.svg" width="1080" height="560" loading="lazy"
+      alt="The right concept is among the 5 suggested tags in 87.6% of cases">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="checks">
+    <div><dt>Data</dt>
+      <dd>97 public solution posts (32 authors, 87 Baekjoon problems), each with one core concept.</dd></div>
+    <div><dt>Ground truth</dt>
+      <dd>The problem's official solved.ac tags, mapped to ALDY concepts.</dd></div>
+    <div><dt>Metric</dt>
+      <dd>Share of posts whose right concept is among the 5 suggestions. 85 / 97 = 87.6%.</dd></div>
+    <div><dt>Confidence interval</dt>
+      <dd>95% interval 81–95%, from 2,000 bootstrap resamples by author.</dd></div>
+    <div><dt>Method</dt>
+      <dd>Hand-written keyword rules plus solved.ac tag frequency (concept-suggest-v3), with no trained model.</dd></div>
+    <div><dt>Held out</dt>
+      <dd>The posts were collected after the rules were frozen; no author or post overlaps with those used to write the
+        rules. It was right on 34 of the 38 posts whose problem overlaps and on 51 of the other 59.</dd></div>
+    <div><dt>Rerun</dt>
+      <dd>Running it again gives exactly the stored result.</dd></div>
+  </dl>
+  </article>
+  <article class="result">
+  <h3>Time to compute a pick</h3>
+  <p>The time to compute one pick in a fresh process: a median of 348.9 ms and a p90 of 393.5 ms.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:202">
+    <img src="%ROOT%assets/performance-en-light.svg" width="1080" height="270" loading="lazy"
+      alt="One pick in a fresh process takes a median of 348.9 ms">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="checks">
+    <div><dt>Setup</dt>
+      <dd>Apple M4 Pro, Node v26.8.1. 20 runs, each in a fresh process.</dd></div>
+    <div><dt>Data</dt>
+      <dd>A copy of the installed app's study record (15 solves) and the research catalog catalog-v4 (24,303
+        problems).</dd></div>
+    <div><dt>Median by step</dt>
+      <dd>Loading the problem catalog 310.8 ms, engine scoring 20.5 ms, loading the engine 16.7 ms, reading the record
+        DB 2.4 ms.</dd></div>
+    <div><dt>Cross-check</dt>
+      <dd>Another script that builds the whole view measured a median of 351.1 ms.</dd></div>
+    <div><dt>Scope</dt>
+      <dd>Measured up to the computed pick. Drawing the window and starting the app are not included.</dd></div>
+  </dl>
+  </article>
+  <article class="result">
+  <h3>One real pick</h3>
+  <p>ALDY estimates the chance of solving each problem from the record and gives the largest weight (0.5) to problems
+    near the 70% target. In a pick the app saved on 2026-12-10, the top problem was at 72% and the other 15 candidates at
+    41%.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:262">
+    <img src="%ROOT%assets/why-this-problem-en-light.svg" width="1080" height="330" loading="lazy"
+      alt="Estimated solve chance: top pick 72%, other 15 candidates 41%, target 70%">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="checks">
+    <div><dt>Subject</dt>
+      <dd>A pick the installed app saved on 2026-12-10 (aldy-engine-1, target solve chance 0.70, 16 candidates).</dd></div>
+    <div><dt>Top score</dt>
+      <dd>D 0.484 + I 0.118 + C 0.165 + F 0 + K 0.2 = 0.967.</dd></div>
+    <div><dt>Ranks 2–16</dt>
+      <dd>All 15 score 0.907, 0.060 below the top.</dd></div>
+    <div><dt>Check</dt>
+      <dd>Recomputing with the current code gives the same order and scores as the saved pick.</dd></div>
+    <div><dt>What is public</dt>
+      <dd>The published data holds only the number of the learner's records. Problem keys, dates, memos and account
+        details were removed.</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="reproduce">
+  <h2>Reproduce</h2>
+  <p class="section-lead">The evaluation scripts and the aggregated results (JSON) are in the public repository. The raw
+    data, the list of public solution posts and the study record, identify their authors and are not in the
+    repository.</p>
+  <dl class="checks">
+    <div><dt>Setup</dt>
+      <dd>Node v26.8.1, Python 3.15.2</dd></div>
+    <div><dt>Public</dt>
+      <dd>Evaluation scripts (<code>research/korean_solutions</code>, <code>research/evidence</code>) and aggregated
+        files (<code>research/evidence/viz/*.json</code>)</dd></div>
+    <div><dt>Data location</dt>
+      <dd>The scripts read data under <code>private-learning/</code>. Put data in the same format there and the commands
+        below compute the results again.</dd></div>
+  </dl>
+<pre class="code"><code>O=private-learning/evidence-v1
+CAT=private-learning/mastery/catalog-v4/catalog-v4.sqlite3
+
+# Concept tag suggestions (Hit@5 and confidence interval)
+python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-solutions-v3 \
+  $CAT hosted/mastery/solvedac-tag-map.v2.json $O/items-v3.json
+node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
+  $O/concept-v3.json $O/concept-v3-items.jsonl
+
+# Time to compute a pick (20 fresh processes)
+sh research/evidence/run_latency.sh "$APP/learner.sqlite3" "$APP/catalogs" $O/latency-app.jsonl 20
+
+# Rebuild the aggregated files and figures
+python3 research/evidence/build_viz.py
+python3 research/evidence/figures.py</code></pre>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">Evaluation data, metrics and
+      reproduction, full text (Korean)
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/viz/why-this-problem.json">Data for the real pick
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
