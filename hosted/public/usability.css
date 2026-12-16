@@ -601,7 +601,8 @@
 .graph-canvas .graph-edge.is-near{stroke:var(--text-secondary);stroke-width:.8;opacity:.6}
 .graph-canvas .concept-problem.is-near>.problem-mark{opacity:.7}
 .recommendation-graph :is(.graph-edge,.graph-nodes>g,.tree-label){transition:opacity var(--dur-fast,120ms) ease-out}
-.recommendation-graph.is-focus :is(.graph-edge,.graph-nodes>g,.tree-label):not(.is-kept){opacity:.12}
+.recommendation-graph.is-focus .graph-edge:not(.is-kept){opacity:.18}
+.recommendation-graph.is-focus .graph-nodes>g.is-kept .tree-label{font-weight:600}
 .graph-legend i.legend-edge{width:18px;height:0;border:0;border-top:2px solid var(--text-primary);border-radius:0;vertical-align:middle;background:none}
 .graph-legend i.legend-edge.reason-F{border-top-style:dashed}.graph-legend i.legend-edge.reason-K{border-top-style:dotted}
 .graph-legend i.legend-edge.is-near{border-top:1px solid color-mix(in srgb,var(--text-secondary) 60%,var(--background))}
@@ -632,7 +633,7 @@
 .graph-map-size-row input[type=range]{width:100%;accent-color:var(--text-primary)}
 .problem-explorer-tabs{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--border);margin:0 0 12px}
 .problem-explorer-tabs>.plan-tabs{border-bottom:0;margin:0}
-.problem-explorer-tabs>.page-actions{align-self:center}
+.problem-explorer-tabs>.page-actions{display:flex;align-items:center;gap:12px;align-self:center}
 .explorer-full-list>.explorer-result-count{margin:8px 0}
 /* Map marks: shape = platform (legend in ink), colour = the platform's own difficulty colour; 백준 = solved.ac tier icon. */
 .graph-canvas .graph-legend-platforms i.platform-cf{background:var(--text-primary);border:0;border-radius:50%}

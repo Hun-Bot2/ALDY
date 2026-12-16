@@ -1,4 +1,5 @@
 import {problemKey} from './events.mjs';
+import {normalizeStartPoint} from '../mastery/placement.mjs';
 export const DEFAULT_RHYTHM = ['practice','review','practice','review','practice','virtual','upsolve'];
 export const defaultPreferences = () => ({weekday_minutes:60,target_keys:[],weekly_rhythm:[...DEFAULT_RHYTHM]});
 // Optional mastery-system settings (specs/mastery-system/design.md section 5). Absent means defaults;
@@ -23,15 +24,20 @@ export function normalizeMastery(input={}) {
 }
 // First-run survey (product R29). Every value is the learner's own answer, labelled self_report; none of it is
 // evidence of mastery, and platform scales stay separate (no CF/AtCoder/solved.ac conversion).
+export const PLATFORM_SCOPES=['all','baekjoon'];
 export const PROFILE_PURPOSES=['coding_test','contest','fundamentals'];
 // self_level: 1–5 confidence relative to the learner's own tier (1 기억이 안 나요 … 3 적당한 것 … 5 자신 있어요).
 // Answers saved with the first survey draft (new/basic/intermediate/advanced) had another meaning and become unknown.
 export const PROFILE_LEVELS=[1,2,3,4,5];
 const LEGACY_LEVELS=['new','basic','intermediate','advanced'];
 export const SOLVEDAC_TIERS=['unrated',...['bronze','silver','gold','platinum','diamond','ruby'].flatMap(t=>[5,4,3,2,1].map(n=>t+n)),'master'];
+// Returning learners (X5, direction.md section 6.1): the learner's agreement to answer truthfully, how long they paused
+// algorithm practice, and the date of their last solve without AI help. Recorded only; they do not move the start.
+export const BREAK_LENGTHS=['none','lt1m','1to6m','6to12m','gt1y'];
 const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
 export function normalizeProfile(input){
-  const keys=['schema_version','purpose','self_level','self_ratings','target_ratings','solvedac_tier','goal_text','target_date','answered_at'];
+  const keys=['schema_version','purpose','self_level','self_ratings','target_ratings',
+    'solvedac_tier','platform_scope','target_tier','goal_text','target_date','answered_at','truthful_consent','break_length','last_unaided_solve'];
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!keys.includes(k)))throw new Error('invalid learner profile');
   const p={schema_version:1,self_level:null,self_ratings:{},target_ratings:{},solvedac_tier:null,goal_text:null,target_date:null,...structuredClone(input)};
   if(p.schema_version!==1||!PROFILE_PURPOSES.includes(p.purpose))throw new Error('invalid profile purpose');
@@ -45,14 +51,22 @@ export function normalizeProfile(input){
   if(!g||typeof g!=='object'||Array.isArray(g)||Object.keys(g).some(k=>!['codeforces','atcoder'].includes(k)||!Number.isInteger(g[k])||g[k]<0||g[k]>4000))throw new Error('invalid target ratings');
   for(const k of Object.keys(g))if(g[k]===0)delete g[k];
   if(p.solvedac_tier!==null&&!SOLVEDAC_TIERS.includes(p.solvedac_tier))throw new Error('invalid solved.ac tier');
+  // Where the learner solves (R38): 'baekjoon' keeps new problems and reviews on Baekjoon; absent means all platforms.
+  for(const k of ['platform_scope','target_tier'])if(p[k]===undefined||p[k]===null)delete p[k];
+  if('platform_scope' in p&&!PLATFORM_SCOPES.includes(p.platform_scope))throw new Error('invalid platform scope');
+  if('target_tier' in p&&(p.target_tier==='unrated'||!SOLVEDAC_TIERS.includes(p.target_tier)))throw new Error('invalid target tier');
   if(p.goal_text!==null&&(typeof p.goal_text!=='string'||p.goal_text.length>200||/[\u0000-\u001f]/.test(p.goal_text)))throw new Error('invalid goal text');
   if(p.goal_text!==null)p.goal_text=p.goal_text.trim()||null;
   if(p.target_date!==null&&!isDate(p.target_date))throw new Error('invalid target date');
   if(typeof p.answered_at!=='string'||!Number.isFinite(Date.parse(p.answered_at)))throw new Error('invalid profile timestamp');
+  for(const k of ['truthful_consent','break_length','last_unaided_solve'])if(p[k]===undefined||p[k]===null)delete p[k];
+  if('truthful_consent' in p&&typeof p.truthful_consent!=='boolean')throw new Error('invalid truthful-answer consent');
+  if('break_length' in p&&!BREAK_LENGTHS.includes(p.break_length))throw new Error('invalid break length');
+  if('last_unaided_solve' in p&&(!isDate(p.last_unaided_solve)||p.last_unaided_solve>p.answered_at.slice(0,10)))throw new Error('invalid last unaided solve date');
   return p;
 }
 export function normalizePreferences(input) {
-  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on'].includes(k))) throw new Error('invalid preferences');
+  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on','start_point'].includes(k))) throw new Error('invalid preferences');
   const next={...defaultPreferences(),...input};
   if(!Number.isInteger(next.weekday_minutes)||next.weekday_minutes<1||next.weekday_minutes>480||!Array.isArray(next.target_keys)||new Set(next.target_keys).size!==next.target_keys.length)throw new Error('invalid preferences');
   next.target_keys.forEach(problemKey);
@@ -77,5 +91,6 @@ export function normalizePreferences(input) {
   // Backlog reset (owner 2026-12-09): plans dated before this day stop carrying over. Display only; nothing is deleted.
   if ('backlog_reset_on' in next && next.backlog_reset_on!==null){const v=next.backlog_reset_on;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw new Error('invalid backlog reset date');}
   if ('learner_profile' in next && next.learner_profile!==null) next.learner_profile=normalizeProfile(next.learner_profile);
+  if ('start_point' in next) next.start_point=normalizeStartPoint(next.start_point);
   return structuredClone(next);
 }

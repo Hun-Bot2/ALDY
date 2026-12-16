@@ -127,8 +127,8 @@
 .target-fit-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 8px;font-size:12px;color:var(--text-secondary)}
 .fit-legend-item{display:inline-flex;align-items:center;gap:6px}
 .fit-legend-target{display:inline-block;width:2px;height:14px;background:var(--text-primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 14%,transparent)}
-.fit-reasons{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.fit-reason{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:2px 10px;border:1px solid var(--border);border-radius:999px;background:var(--background);font-size:12px;color:var(--text-primary);cursor:pointer}
+.fit-reasons{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.fit-reason{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 8px;white-space:nowrap;border:1px solid var(--border);border-radius:999px;background:var(--background);font-size:12px;color:var(--text-primary);cursor:pointer}
 .fit-reason[aria-pressed=true]{border-color:var(--factor-color);box-shadow:inset 0 0 0 1px var(--factor-color);font-weight:600}
 .fit-swatch{width:10px;height:10px;border-radius:2px;background:var(--factor-color)}
 .target-fit-grid{display:flex;flex-direction:column}
@@ -164,14 +164,14 @@
 
 /* Phase 2–3: A+B with C beside (wide), stacked below 1180px; D as an overview band above. */
 .insight-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-@media(min-width:1180px){.insight-grid{grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr)}}
+@media(min-width:1180px){.insight-grid{grid-template-columns:minmax(0,2.75fr) minmax(220px,1fr)}}
 .insight-main{min-width:0}
 .fit-empty{padding:12px 8px;border-top:1px solid var(--border)}
 .concept-view{margin-top:20px;border-top:1px solid var(--border);padding-top:14px;min-width:0}
 .concept-view .section-heading{display:flex;gap:4px}
 .concept-view .section-heading h2{font-size:var(--text-section)}
 
-.concept-row{display:grid;grid-template-columns:minmax(80px,1fr) minmax(90px,1.3fr) auto;gap:10px;align-items:center}
+.concept-row{display:grid;grid-template-columns:minmax(72px,1.3fr) minmax(52px,1fr) auto;gap:8px;align-items:center}
 .concept-axis{min-height:18px;font-size:11px;color:var(--text-secondary)}
 .concept-axis .concept-scale{position:relative;height:16px}
 .concept-list{display:flex;flex-direction:column}
@@ -179,7 +179,7 @@
 .concept-item:hover,.concept-item.is-linked{background:color-mix(in srgb,var(--primary) 5%,transparent)}
 .concept-item.is-linked .concept-name{font-weight:700}
 .concept-item[aria-pressed=true]{background:color-mix(in srgb,var(--primary) 9%,transparent);box-shadow:inset 3px 0 0 var(--primary)}
-.concept-name{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.concept-name{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .concept-track{position:relative;height:20px}
 .concept-track::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
 .concept-item.is-linked .concept-dot{transform:scale(1.3)}
@@ -291,7 +291,6 @@
 .rec-basis{margin-top:8px}
 
 /* Contribution key in the 오늘의 학습 heading: coloured strand + criterion name, then the thickness rule. */
-.pipeline-legend-strand{display:inline-block;width:14px;height:3px;border-radius:2px}
 .pipeline-legend-note{color:var(--text-secondary)}
 .boj-refresh-status{margin:0 0 6px;color:var(--accent-ink,var(--primary))}.boj-refresh-status:empty{display:none}
 /* ⓘ detail tooltip (same idea as the workspace ⁽ⁱ⁾ help). */
@@ -305,4 +304,10 @@
 .learning-pipeline .insight-grid :is(.target-fit-legend,.concept-sub,.concept-body,.target-fit-grid){align-self:start}
 .learning-pipeline .insight-grid>:is(.insight-main,.concept-view),.learning-pipeline .insight-main>.target-fit{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start;min-width:0}
 .learning-pipeline .insight-grid :is(.target-fit,.concept-view)>.section-heading{align-self:start}
+.concept-body{min-width:0}
+.learning-pipeline .insight-grid>.concept-view{grid-template-columns:minmax(0,1fr)}
 .concept-body>.concept-axis{margin-top:16px}
+/* Baekjoon only (R38): the level chart takes the place of the probability chart next to the concepts. */
+.insight-grid.is-boj .boj-group{margin-top:0;padding-top:0;border-top:0}
+.learning-pipeline .insight-grid.is-boj{grid-template-rows:auto}
+.learning-pipeline .insight-grid.is-boj>:is(.insight-main,.concept-view){display:block;grid-row:auto}

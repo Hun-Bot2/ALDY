@@ -78,10 +78,6 @@
 .settings-row p{margin:0;min-width:0}
 .settings-row button{flex:none}
 .catalog-info{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.6fr) minmax(0,1.2fr);gap:10px 0;margin:0;font-size:12px}
-.catalog-stat{display:grid;align-content:start;gap:2px;padding:0 16px;border-left:1px solid var(--border)}.catalog-stat:first-child{padding-left:0;border-left:0}
-.catalog-stat-value{font-size:18px;font-weight:600;line-height:22px;font-variant-numeric:tabular-nums;color:var(--text-primary);overflow-wrap:anywhere}
-.catalog-stat:last-of-type .catalog-stat-value{font-size:13px;line-height:22px}
-.catalog-stat-note{color:var(--text-secondary);font-weight:400}
 .catalog-info dt{color:var(--text-secondary)}
 .catalog-info dd{margin:0;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
 .discard-fields{font-weight:500}
@@ -123,8 +119,10 @@
 
 /* Sync / fetch actions (제출 동기화 · 가져오기 · 일정 동기화 · 추천 새로 받기): one teal colour and a ↻ icon everywhere,
  * so they read as the same kind of action; the icon spins while the request runs (aria-busy). */
-.sync-action{--sync:var(--text-primary);display:inline-flex!important;align-items:center;gap:6px;min-height:28px;padding:4px 12px!important;border:1px solid color-mix(in srgb,var(--sync) 45%,var(--border))!important;border-radius:6px!important;background:var(--background)!important;color:color-mix(in srgb,var(--sync) 82%,#000)!important;font-size:12px;font-weight:600;box-shadow:none!important;cursor:pointer}
-.sync-action:hover:not(:disabled){background:var(--background)!important;border-color:var(--sync)!important}
+.sync-action{--sync:var(--role-fetch);display:inline-flex!important;align-items:center;gap:6px;min-height:28px;padding:4px 12px!important;
+ border:1px solid color-mix(in srgb,var(--sync) 45%,var(--border))!important;border-radius:6px!important;background:var(--background)!important;color:var(--sync)!important;
+ font-size:12px;font-weight:600;box-shadow:none!important;cursor:pointer}
+.sync-action:hover:not(:disabled){background:color-mix(in srgb,var(--sync) 8%,var(--background))!important;border-color:var(--sync)!important}
 .sync-action::before{content:'';flex:none;width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 8a5.5 5.5 0 1 1-1.6-3.9'/%3E%3Cpath d='M13.5 2.5v3h-3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 8a5.5 5.5 0 1 1-1.6-3.9'/%3E%3Cpath d='M13.5 2.5v3h-3'/%3E%3C/svg%3E") center/contain no-repeat}
 .sync-action[aria-busy=true]{cursor:progress;opacity:1!important}
 .sync-action[aria-busy=true]::before{animation:sync-spin .8s linear infinite}
@@ -160,7 +158,7 @@
 .dashboard-summary.goal-strip{display:flex;flex-direction:column;align-items:stretch;}
 .goal-item{display:flex;align-items:center;gap:8px;min-width:0;margin:0;font-size:13px;line-height:22px;white-space:nowrap}
 .goal-item>.ui-icon{width:15px;height:15px;flex:none;color:var(--accent-ink,var(--primary))}
-.goal-label{flex:none;width:84px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.goal-label{flex:none;min-width:84px;font-size:12px;font-weight:600;color:var(--text-secondary)}
 .goal-value{flex:none;font-size:14px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums}
 .goal-note{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}
 .goal-pips{display:inline-flex;gap:3px;flex:none}
@@ -205,6 +203,8 @@
 /* Flow legend inline in the 오늘의 학습 heading. */
 .learning-pipeline>.section-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .pipeline-legend-inline{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 0 auto!important;font-size:12px}
+/* The legend wraps inside its own space, so 배치 초기화 always ends the heading line. */
+.learning-pipeline>.section-heading .pipeline-legend{flex:1 1 0;min-width:0}
 .learning-pipeline>.section-heading .pipeline-reset{margin-left:0}
 /* 추천 후보 더 보기: just the button, bottom-right inside the graph box. */
 .pipeline-frame{position:relative}
@@ -213,7 +213,6 @@
 /* Explorer: search without a background card. */
 .graph-search{background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0}
 /* Explorer: legend bottom aligned with the scope line (both 12px from the bottom). */
-.graph-canvas .graph-legend{bottom:12px!important}
 /* Explorer tools: 필터 · 표시 · 확대 · 축소 · 화면에 맞추기 in one row, no box. */
 .graph-canvas .graph-zoom-controls{top:12px!important;right:14px!important;flex-direction:row!important;align-items:center;gap:2px;width:auto!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 .graph-zoom-controls .graph-view-tools{position:static!important;display:flex;gap:2px;margin-right:6px;padding-right:8px;border-right:1px solid var(--border)}
@@ -363,3 +362,113 @@
 .catalog-strip-cell[data-platform]{box-shadow:inset 0 3px 0 var(--platform)}
 @media (max-width:1180px){.rhythm-row{grid-template-columns:1fr}.rhythm-summary{padding-left:0;border-left:0}}
 #settings-drawer #repository-form{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:12px;align-items:center}#settings-drawer #repository-form>label{grid-column:1}#settings-drawer #repository-form>button[type=submit]{grid-column:2;grid-row:2;align-self:center}
+
+/* Button roles. Colour says what pressing does; an icon and the label always say it too, so hue is never the only cue.
+   Ink = the main action of a screen · blue = fetches something · green = starts a test · amber = changes a saved value ·
+   red = deletes or signs out (outline until the final confirmation). Text contrast on the background is at least 4.5:1. */
+:root{--role-fetch:#1f5fa8;--role-start:#2c6e25;--role-caution:#8a5300;--role-danger:#b3261e}
+/* The learning screens are always light, so the dark values apply only where the dark background does. */
+@media (prefers-color-scheme:dark){
+ :root:not([data-theme=light]):not([data-dashboard=true]):not([data-learning-white=true]){--role-fetch:#8cb0d9;--role-start:#7cbf72;--role-caution:#f0b35a;--role-danger:#f09a96}
+}
+:root[data-theme=dark]:not([data-dashboard=true]):not([data-learning-white=true]){--role-fetch:#8cb0d9;--role-start:#7cbf72;--role-caution:#f0b35a;--role-danger:#f09a96}
+body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage){
+ display:inline-flex;align-items:center;gap:6px;width:auto;border:1px solid color-mix(in srgb,var(--role) 55%,var(--border));border-radius:6px;
+ background:var(--background);color:var(--role);font-weight:600}
+body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage)[hidden]{
+ display:none}
+body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage):hover:not(:disabled){
+ background:color-mix(in srgb,var(--role) 8%,var(--background));border-color:var(--role)}
+body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage)::before{
+ content:'';flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--role-icon) center/contain no-repeat;mask:var(--role-icon) center/contain no-repeat}
+body.desktop-app :is(#placement-start,#placement-resume){--role:var(--role-start)}
+body.desktop-app :is(#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset){--role:var(--role-caution)}
+body.desktop-app :is(#solvedac-key-delete,#placement-clear,.file-delete-dialog .destructive,.logout-action,#solvedac-signout){--role:var(--role-danger)}
+body.desktop-app :is(#start-point-import,#update-check,#update-stage){--role:var(--role-fetch)}
+body.desktop-app :is(#placement-start,#placement-resume){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E")}
+body.desktop-app :is(#solvedac-key-form button[type=submit]){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z'/%3E%3Cpath d='M15 11a3 3 0 1 0-.6 2.6M15 8.6V11h-2.4'/%3E%3C/svg%3E")}
+body.desktop-app :is(#backlog-reset){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5'/%3E%3C/svg%3E")}
+body.desktop-app :is(#solvedac-key-delete,#placement-clear,.destructive){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/%3E%3C/svg%3E")}
+body.desktop-app :is(.logout-action,#solvedac-signout){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E")}
+body.desktop-app :is(#start-point-import,#update-check,#update-stage){
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
+
+.settings-row:first-child{padding-top:0}.settings-row:last-child{padding-bottom:0}
+.goal-strip button.goal-value{min-height:0;padding:0;border:0;background:transparent;box-shadow:none;font:inherit;font-weight:600;font-size:inherit;color:var(--text-primary);cursor:pointer}
+.goal-strip button.goal-value:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* 문제 탐색: filters share the search line; the month fetch sits in the tab row, "더 받기" at the end of the list. */
+.problem-explorer-tabs{min-height:44px}.explorer-modes.segmented{padding:2px}.explorer-modes.segmented button{min-height:26px;padding:3px 10px;font-size:12px}
+.explorer-month{display:inline-flex;align-items:center;gap:8px}.explorer-month:empty,.explorer-month[hidden]{display:none}
+.explorer-toolbar .platform-chips{gap:6px}
+.explorer-toolbar .platform-chip{font-size:12px}.explorer-toolbar .platform-chip-toggle{padding:0 6px;gap:5px;font-size:12px}
+.explorer-toolbar .platform-chip .platform-chip-level{max-width:124px;margin-right:2px;padding:0 2px;font-size:11px}
+.explorer-table-head .explorer-result-count{padding:0;font-weight:600;color:var(--text-primary);font-variant-numeric:tabular-nums}
+.explorer-pager{flex-wrap:wrap}.explorer-pager .explorer-boj-source{margin:0 0 0 auto}
+
+/* 개념 연결망 */
+.concept-network{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 272px;height:clamp(420px,calc(100dvh - 104px),860px);
+ --net-between:color-mix(in srgb,var(--text-secondary) 45%,var(--background))}
+.net-stage{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.net-canvas{position:relative;min-height:0;overflow:hidden}.net-svg{position:absolute;inset:0;width:100%;height:100%}
+.net-edge{fill:none;stroke-opacity:.5;stroke-linecap:round;transition:stroke-opacity .14s ease}
+.has-focus .net-edge{stroke-opacity:.16}.has-focus .net-edge.is-on{stroke-opacity:1}
+.net-node{cursor:pointer;outline:none}
+.net-dot{fill:color-mix(in srgb,var(--hue) 22%,var(--background));stroke:var(--hue);stroke-width:2;transition:fill .14s ease,stroke-width .14s ease}
+.net-node.is-solved .net-dot{fill:var(--hue)}
+.net-node:is(:hover,:focus-visible) .net-dot,.net-node[aria-pressed=true] .net-dot{stroke:var(--text-primary);stroke-width:3}
+.net-today{fill:none;stroke:var(--today,#f28e2b);stroke-width:2;stroke-dasharray:4 3}
+.net-label{font:500 12px var(--font-ui);fill:var(--text-primary);paint-order:stroke;stroke:var(--background);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+.net-node.is-on .net-label{font-weight:700}
+.net-legend{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 4px 0;font-size:11px;color:var(--text-secondary)}
+.net-legend span{display:inline-flex;align-items:center;gap:6px}.net-legend i{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%}
+.net-legend .net-key-size{
+ background:radial-gradient(circle at 30% 50%,var(--text-secondary) 0 2px,transparent 2.5px),
+  radial-gradient(circle at 75% 50%,var(--text-secondary) 0 4px,transparent 4.5px);width:18px;border-radius:0}
+.net-legend .net-key-line{height:4px;width:16px;border-radius:2px;background:var(--text-secondary)}
+.net-legend .net-key-solved{background:var(--tableau-blue);border:2px solid var(--tableau-blue)}
+.net-legend .net-key-open{background:color-mix(in srgb,var(--tableau-blue) 22%,var(--background));border:2px solid var(--tableau-blue)}
+.net-legend .net-key-today{border:2px dashed var(--today,#f28e2b)}
+.net-side{overflow:auto;padding:4px 0 8px 20px;border-left:1px solid var(--border);font-size:12px}
+.net-side h2{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:15px}.net-side h2 i,.net-chip i{flex:none;width:10px;height:10px;border-radius:50%}
+.net-side .meta{margin:0 0 8px;line-height:1.6}.net-side-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.net-solved{margin:0 0 10px;font-weight:600}
+.net-back{flex:none;min-height:24px;padding:0;border:0;background:transparent;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.net-open{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:6px 14px;border:0;border-radius:6px;background:var(--primary);
+ color:var(--primary-contrast);font-size:12px;font-weight:600;cursor:pointer}
+.net-open:hover{background:var(--primary-hover)}
+.net-open .ui-icon{width:14px;height:14px}
+.net-group{margin-top:16px}.net-group h3{margin:0 0 6px;font-size:12px;font-weight:600}
+.net-chips{display:flex;flex-direction:column;align-items:stretch}
+.net-chip{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:3px 6px;border:0;border-radius:6px;background:transparent;
+ color:var(--text-primary);font-size:12px;text-align:left;cursor:pointer}
+.net-chip small{margin-left:auto;font-size:11px;color:var(--text-secondary);font-variant-numeric:tabular-nums}.net-chip:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--text-primary)}
+.net-route{margin:0;padding:0;list-style:none}.net-route li+li{border-top:1px dashed var(--border)}
+@media(max-width:900px){.concept-network{grid-template-columns:minmax(0,1fr) 220px}}
+@media(prefers-reduced-motion:reduce){.net-edge,.net-dot{transition:none}}
+
+/* 오늘의 추천 map: legend in one or two lines along the bottom edge. */
+.graph-canvas .graph-legend{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;right:360px;bottom:8px!important}
+.graph-canvas .graph-legend>div{margin:0;gap:10px}
+.graph-legend .graph-legend-line span{display:inline-flex;align-items:center;gap:5px}
+/* 난이도 표시하기 off: marks and legend carry the platform colour of the list, nothing about the level. */
+[data-hide-difficulty=true] .graph-canvas .problem-mark.platform-cf{fill:var(--platform-codeforces);stroke:none}
+[data-hide-difficulty=true] .graph-canvas .problem-mark.platform-ac{fill:var(--platform-atcoder);stroke:none}
+[data-hide-difficulty=true] .graph-canvas .problem-mark.platform-boj{fill:var(--platform-baekjoon);stroke:none}
+[data-hide-difficulty=true] .graph-legend i.platform-cf{background:var(--platform-codeforces);border:0}
+[data-hide-difficulty=true] .graph-legend i.platform-ac{background:var(--platform-atcoder);border:0}
+[data-hide-difficulty=true] .graph-legend i.platform-boj{background:var(--platform-baekjoon);border:0}

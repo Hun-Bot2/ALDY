@@ -10,7 +10,7 @@
  */
 import {record,type Data} from './model.ts';
 import {infoTip} from './target-fit.ts';
-import {tierBadge,TIER_ICON_CREDIT} from '../../../hosted/public/ui.mjs';
+import {tierBadge} from '../../../hosted/public/ui.mjs';
 
 type T=(s:string)=>string;
 const mk=(t:T)=>(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
@@ -92,7 +92,7 @@ export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpe
   section.hidden=!lane;section.replaceChildren();if(!lane)return;
   const head=el('div','section-heading');head.append(el('h2','','백준 추천 · solved.ac 레벨'));
   // Explicit action only: one solved.ac search per press (the dashboard otherwise reads the local cache).
-  if(onRefresh){const refresh=el('button','sync-action boj-refresh','추천 새로 받기') as HTMLButtonElement;refresh.type='button';refresh.onclick=async()=>{refresh.disabled=true;refresh.setAttribute('aria-busy','true');refresh.textContent=t('받는 중…');status.textContent='';try{await onRefresh();}catch(error){const message=String((error as Error)?.message??error);status.textContent=t(/credentials|SOLVED_AC/.test(message)?'solved.ac 키가 앱에 등록되면 추천을 받을 수 있어요.':/already running/.test(message)?'이미 받는 중이에요. 잠시 후 확인해 주세요.':'solved.ac 응답을 받지 못했어요. 잠시 후 다시 눌러 주세요.');}finally{if(refresh.isConnected){refresh.disabled=false;refresh.removeAttribute('aria-busy');refresh.textContent=t('추천 새로 받기');}}};head.append(refresh);}
+  if(onRefresh){const refresh=el('button','sync-action boj-refresh','추천 새로 받기') as HTMLButtonElement;refresh.type='button';refresh.onclick=async()=>{refresh.disabled=true;refresh.setAttribute('aria-busy','true');refresh.textContent=t('받는 중…');status.textContent='';try{await onRefresh();}catch(error){const message=String((error as Error)?.message??error);status.textContent=t(/credentials|SOLVED_AC/.test(message)?'solved.ac 키가 앱에 등록되면 추천을 받을 수 있어요.':/already running/.test(message)?'이미 받는 중이에요. 잠시 후 확인해 주세요.':/[가-힣]/.test(message)?message:'solved.ac 응답을 받지 못했어요. 잠시 후 다시 눌러 주세요.');}finally{if(refresh.isConnected){refresh.disabled=false;refresh.removeAttribute('aria-busy');refresh.textContent=t('추천 새로 받기');}}};head.append(refresh);}
   const status=el('p','meta boj-refresh-status');status.setAttribute('role','status');
   const legend=el('div','target-fit-legend');
   if(lane.level){const item=el('span','fit-legend-item'),line=el('i','boj-legend-level'+(lane.level.source==='recorded_solves'?'':' is-prior'));line.setAttribute('aria-hidden','true');item.append(line,document.createTextNode(t('현재 추정')+' '+lane.level.name+' · '+t(BOJ_SOURCE_LABELS[lane.level.source]??lane.level.source)));legend.append(item);}
@@ -117,7 +117,7 @@ export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpe
    grid.append(a);
   }
   const legendItem=(cls:string,text:string)=>Object.assign(document.createElement('span'),{className:cls,textContent:t(text)});
-  legend.append(legendItem('fit-legend-item meta','가로 위치 = solved.ac 레벨'),legendItem('fit-legend-item meta tier-credit',TIER_ICON_CREDIT));
+  legend.append(legendItem('fit-legend-item meta','가로 위치 = solved.ac 레벨'));
   section.append(head,status,legend,grid);
  }};
 }

@@ -1,6 +1,7 @@
 /** Bounded, read-only catalog projection. Statements, tests, vectors and learner rows are never returned. */
 import {PLATFORM_ORDER,PLATFORM_LEVELS,levelOf} from './public/platform-levels.mjs';
 import {toCommonScale} from './mastery/correspondence.mjs';
+import {conceptNetwork} from './mastery/concept-network.mjs';
 const PLATFORMS=new Set(PLATFORM_ORDER);
 const integer=(value,fallback,max)=>{const n=value===null?fallback:Number(value);if(!Number.isInteger(n)||n<0||n>max)throw Error('invalid catalog pagination');return n;};
 const normalized=value=>String(value??'').normalize('NFC').toLowerCase();
@@ -9,9 +10,10 @@ const LC_DIFFICULTY={1:'easy',2:'medium',3:'hard'};
 // PLATFORM_LEVELS ('unknown' = difficulty not recorded); the older `difficulty` 1/2/3 means LeetCode Easy/Medium/Hard.
 // extraProblems: catalog-shaped rows from other local sources (the solved.ac metadata cache filled by explicit searches).
 export function searchProblems(catalog,params=new URLSearchParams(),{extraProblems=[]}={}){
- const query=params.get('query')??'',platform=params.get('platform')??'',difficulty=params.get('difficulty')??'',tag=params.get('tag')??'';
+ const query=params.get('query')??'',platform=params.get('platform')??'',difficulty=params.get('difficulty')??'',tag=params.get('tag')??'',concept=params.get('concept')??'';
  const facets=params.get('facets')??'',listed=params.get('platforms');
- if(query.length>200||tag.length>200||facets&&!['0','1'].includes(facets)||platform&&!PLATFORMS.has(platform)||difficulty&&!['1','2','3'].includes(difficulty))throw Error('invalid catalog filters');
+ if(query.length>200||tag.length>200||concept.length>80
+  ||facets&&!['0','1'].includes(facets)||platform&&!PLATFORMS.has(platform)||difficulty&&!['1','2','3'].includes(difficulty))throw Error('invalid catalog filters');
  const chosen=listed!==null?listed.split(',').filter(Boolean):platform?[platform]:PLATFORM_ORDER;
  if(chosen.length>PLATFORM_ORDER.length||chosen.some(p=>!PLATFORMS.has(p)))throw Error('invalid catalog filters');
  const levels={};
@@ -22,6 +24,7 @@ export function searchProblems(catalog,params=new URLSearchParams(),{extraProble
  // Text match first: per-platform totals for the platform chips ignore the platform and level choice.
  const pool=[...catalog.problems.values(),...extraProblems.filter(p=>!catalog.problems.has(p.key))].filter(p=>
   terms.every(t=>normalized([p.title,p.key,...p.tags??[],...(p.concepts??[]).map(c=>c.id)].join(' ')).includes(t)));
+ if(concept)for(let i=pool.length-1;i>=0;i--)if(!(pool[i].concepts??[]).some(c=>c.id===concept))pool.splice(i,1);
  const platformTotals=Object.fromEntries(PLATFORM_ORDER.map(p=>[p,0]));for(const p of pool)if(PLATFORMS.has(p.platform))platformTotals[p.platform]++;
  const base=pool.filter(p=>{
   if((listed!==null||platform)&&!include.has(p.platform))return false;
@@ -52,6 +55,13 @@ export function searchProblems(catalog,params=new URLSearchParams(),{extraProble
    topics:rows(topics).slice(0,200),topic_count:topics.size,platforms:rows(platforms)};
  }
  return response;
+}
+
+/** 개념 연결망 of the catalog plus the local Baekjoon cache: counts per concept and pair, never problem rows. */
+export function networkOfProblems(catalog,params=new URLSearchParams(),{solvedByConcept={},extraProblems=[]}={}){
+ const platform=params.get('platform')??'';if(platform&&!EXPLORE_PLATFORMS.includes(platform))throw Error('invalid exploration filter');
+ const rows=[...catalog.problems.values(),...extraProblems.filter(p=>!catalog.problems.has(p.key))].filter(p=>platform?p.platform===platform:EXPLORE_PLATFORMS.includes(p.platform));
+ return {available:true,catalog_version:catalog.version,...conceptNetwork(rows,{solvedByConcept})};
 }
 
 /** Diversity browsing, not a recommender: exact catalog concepts and recorded keys only. */

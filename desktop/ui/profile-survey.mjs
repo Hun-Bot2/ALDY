@@ -1,7 +1,7 @@
 // Survey widgets (R29): solved.ac tier grid, target-date calendar with presets, minutes stepper.
 // Values live in plain inputs (#profile-tier, #profile-date, #profile-minutes) so the form stays the single source.
 import {uiFormat,uiText} from '../../hosted/public/locale.mjs';
-import {icon,tierCredit} from '../../hosted/public/ui.mjs';
+import {icon} from '../../hosted/public/ui.mjs';
 
 export const TIER_FAMILIES=[['bronze','Bronze'],['silver','Silver'],['gold','Gold'],['platinum','Platinum'],['diamond','Diamond'],['ruby','Ruby']];
 const ROMAN=['V','IV','III','II','I'];
@@ -38,12 +38,13 @@ export function installSurvey({today}){
  for(const el of document.querySelectorAll('#profile-dialog [data-icon]'))if(!el.firstChild)el.append(icon(el.dataset.icon));
 
  // solved.ac tier: a 6×5 grid (family × division) plus Unrated / Master, instead of a 32-row list.
- const tierInput=$('profile-tier'),tierButton=$('profile-tier-button'),picker=$('profile-tier-picker');
+ const tierField=id=>{
+ const tierInput=$(id),tierButton=$(id+'-button'),picker=$(id+'-picker');
  const syncTier=()=>{
   const v=tierInput.value,family=v==='master'?'master':(/^[a-z]+/.exec(v)?.[0]??'');
-  const badge=$('profile-tier-badge'),level=tierLevel(v);badge.dataset.tier=v?family:'';badge.classList.toggle('has-icon',level!=null&&level<=30);
+  const badge=$(id+'-badge'),level=tierLevel(v);badge.dataset.tier=v?family:'';badge.classList.toggle('has-icon',level!=null&&level<=30);
   if(level==null||level>30)badge.replaceChildren();else{const img=document.createElement('img');img.src='/solvedac-tier/'+level+'.svg';img.alt='';badge.replaceChildren(img);}
-  $('profile-tier-text').textContent=tierName(v)??uiText('고르지 않음');
+  $(id+'-text').textContent=tierName(v)??uiText('고르지 않음');
  };
  const tierCell=(value,label,family)=>{const b=document.createElement('button');b.type='button';b.className='tier-cell';b.dataset.value=value;b.dataset.tier=family;b.textContent=label;b.title=tierName(value)??label;b.setAttribute('aria-label',tierName(value)??label);return b;};
  const renderPicker=()=>{
@@ -53,7 +54,7 @@ export function installSurvey({today}){
   const clear=tierCell('',uiText('고르지 않음'),'');clear.classList.add('tier-wide');
   extra.append(tierCell('unrated','Unrated','unrated'),tierCell('master','Master','master'),clear);
   for(const cell of [...grid.querySelectorAll('.tier-cell'),...extra.children])cell.setAttribute('aria-selected',String(cell.dataset.value===tierInput.value));
-  picker.replaceChildren(grid,extra,tierCredit());
+  picker.replaceChildren(grid,extra);
  };
  const tierPop=popover(tierButton,picker,renderPicker);
  picker.addEventListener('click',e=>{const cell=e.target.closest('.tier-cell');if(!cell)return;tierInput.value=cell.dataset.value;syncTier();tierPop.close(true);tierButton.classList.remove('pulse');void tierButton.offsetWidth;tierButton.classList.add('pulse');});
@@ -61,6 +62,9 @@ export function installSurvey({today}){
   const cells=[...picker.querySelectorAll('.tier-cell')],i=cells.indexOf(document.activeElement);if(i<0)return;
   const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:5,ArrowUp:-5}[e.key];if(!step)return;e.preventDefault();cells[Math.max(0,Math.min(cells.length-1,i+step))].focus();
  });
+  return {sync:syncTier,close:()=>tierPop.close()};
+ };
+ const tiers=[tierField('profile-tier'),tierField('profile-target-tier')];
 
  // Target date: month calendar + quick presets + D-day.
  const dateInput=$('profile-date'),dateButton=$('profile-date-button'),cal=$('profile-calendar');let view=null;
@@ -112,7 +116,9 @@ export function installSurvey({today}){
  minutes.addEventListener('input',syncMinutes);
 
  // Selected cards animate their check; the dialog closes popovers on its own close.
- $('profile-dialog').addEventListener('close',()=>{tierPop.close();calPop.close();});
- const sync=()=>{syncTier();syncDate();syncMinutes();};
+ $('profile-dialog').addEventListener('close',()=>{tiers.forEach(x=>x.close());calPop.close();});
+ const scope=()=>{$('profile-form').dataset.scope=document.querySelector('[name=platform_scope]:checked')?.value??'all';};
+ for(const r of document.querySelectorAll('[name=platform_scope]'))r.addEventListener('change',scope);
+ const sync=()=>{scope();tiers.forEach(x=>x.sync());syncDate();syncMinutes();};
  return {sync};
 }

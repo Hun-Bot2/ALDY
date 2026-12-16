@@ -3,7 +3,7 @@ import {spawn,spawnSync} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 
-export function createSupervisor({command=process.execPath,args=[],env={},origin,healthTimeoutMs=15000,maxRestarts=3,onState=()=>{}}={}) {
+export function createSupervisor({command=process.execPath,args=[],env={},origin,healthTimeoutMs=15000,maxRestarts=3,onState=()=>{},credentials=null}={}) {
  if(!origin)throw new Error('app origin required');
  const token=randomBytes(32).toString('hex');
  let child=null,stopping=false,starts=[],state='stopped',generation=0,restartTimer=null;
@@ -37,7 +37,14 @@ export function createSupervisor({command=process.execPath,args=[],env={},origin
   if(child)throw new Error('engine already started');
   if(restartTimer){clearTimeout(restartTimer);restartTimer=null;}
   const current=++generation;stopping=false;change('starting');
-  const proc=spawn(command,args,{env:{...process.env,...env,APP_TOKEN:token,APP_ORIGIN:origin},detached:process.platform!=='win32',stdio:['ignore','pipe','pipe']});
+  const proc=spawn(command,args,{env:{...process.env,...env,APP_TOKEN:token,APP_ORIGIN:origin},detached:process.platform!=='win32',stdio:['ignore','pipe','pipe',...(credentials?['ipc']:[])]});
+  // The engine asks for the solved.ac key here (hosted/parent-credentials.mjs); no other key is answered.
+  if(credentials)proc.on('message',message=>{
+   if(message?.type!=='credential-request')return;
+   const reply=answer=>{if(proc.connected)proc.send({type:'credential',id:message.id,...answer},()=>{});};
+   if(message.key!=='solvedac'){reply({error:true});return;}
+   Promise.resolve().then(()=>credentials.get('solvedac')).then(value=>reply({value:value??null}),()=>reply({error:true}));
+  });
   const record={proc,url:null,ready:false,closed:false,spawnError:null,cleanup:null};child=record;
   proc.on('error',error=>{record.spawnError=error;});
   let output='';proc.stdout.on('data',chunk=>{output=(output+chunk).slice(-16384);const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)record.url=match[0];});proc.stderr.resume();proc.once('close',()=>{record.closed=true;});

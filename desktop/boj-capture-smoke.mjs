@@ -33,7 +33,6 @@ try{
  assert.equal(await evaluate("document.querySelectorAll('#profile-tier-picker .tier-row').length+'x'+document.querySelectorAll('#profile-tier-picker .tier-row:first-child .tier-cell').length"),'6x5','tier grid is family × division');
  await evaluate("document.querySelector('#profile-tier-picker [data-value=silver3]').click()");await wait("document.querySelector('#profile-tier-picker').hidden");
  assert.equal(await evaluate("document.querySelector('#profile-tier').value+'|'+document.querySelector('#profile-tier-text').textContent+'|'+document.querySelector('#profile-tier-badge img')?.getAttribute('src')"),'silver3|Silver III|/solvedac-tier/8.svg');checks.push('tier grid picks Silver III in two clicks; the badge shows the official solved.ac icon');
-assert.equal(await evaluate("!!document.querySelector('#profile-tier-picker .tier-credit')"),true,'the tier picker states that the icons belong to solved.ac');
  await evaluate("document.querySelector('[data-months=\"3\"]').click()");assert.match(await evaluate("document.querySelector('#profile-date-dday').textContent"),/^D-\d+$/);assert.equal(await evaluate("document.querySelector('[data-months=\"3\"]').getAttribute('aria-pressed')"),'true');
  await click('profile-date-button');await wait("!document.querySelector('#profile-calendar').hidden");const month=await evaluate("document.querySelector('.cal-head strong').textContent");
  await evaluate("document.querySelector('.cal-nav[data-nav=\"1\"]').click()");assert.notEqual(await evaluate("document.querySelector('.cal-head strong').textContent"),month);
@@ -48,8 +47,8 @@ assert.equal(await evaluate("!!document.querySelector('#profile-tier-picker .tie
  const journal=await(await fetch(engine.url+'/api/journal',{headers:{Origin:desktop.url,'X-App-Token':token}})).json();
  const plan=JSON.stringify(journal);assert.ok(plan.includes('codeforces:1A'));assert.ok(!plan.includes('"problem_key":"codeforces:2A"'),'coding_test scope excludes FFT candidate');checks.push('coding_test purpose narrows the v3 recommendation');
  await click('open-settings');await wait("document.querySelector('#settings-drawer').open");
- await evaluate("document.querySelector('[data-settings-target=settings-updates]').click()");await wait("(()=>{const i=document.querySelector('#settings-solvedac .boj-credit img');return i.complete&&i.naturalWidth===524;})()");await shot('settings-boj-credit.png');
- assert.match(await evaluate("document.querySelector('#settings-solvedac .boj-credit').textContent"),/ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다\./,'the BOJ logo carries the not-official sentence');checks.push('settings shows the bundled BOJ logo with the not-official sentence');
+ await evaluate("document.querySelector('[data-settings-target=submission-sync]').click()");await wait("(()=>{const i=document.querySelector('#settings-solvedac .boj-credit img');return i.complete&&i.naturalWidth===524;})()");await shot('settings-boj-credit.png');
+ assert.match(await evaluate("document.querySelector('#settings-solvedac .boj-credit').textContent"),/ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다\./,'the BOJ logo carries the not-official sentence');assert.match(await evaluate("document.querySelector('#settings-solvedac .boj-credit').textContent"),/티어 아이콘은 solved\.ac의 자산입니다\./,'the tier icon credit is on screen');checks.push('settings shows the bundled BOJ logo with the not-official sentence');
  await evaluate("document.querySelector('[data-settings-target=settings-repository]')?.click()");await value('repo-operation','create');const repo=join(temp,'solutions');await value('repo-path',repo);await evaluate("document.querySelector('#repository-form').requestSubmit()");await wait("document.querySelector('#repositories').options.length===1 && !document.querySelector('#settings-drawer').open");
  execFileSync('git',['-C',repo,'config','user.name','Fixture']);execFileSync('git',['-C',repo,'config','user.email','fixture@example.invalid']);
  await evaluate("document.querySelector('#open-problem')?.click()");await wait("document.querySelector('#problem-dialog').open");await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");
@@ -106,7 +105,7 @@ await fx("d.querySelector('.explorer-toolbar').requestSubmit()");
 const listed="!!d.querySelector('.explorer-boj-note')?.textContent&&!d.querySelector('.explorer-loading')&&[...d.querySelectorAll('.explorer-row strong')].some(n=>n.textContent==='스택 수열')";
 for(let i=0;i<150&&!await fx(listed);i++)await pause(80);
 assert.ok(await fx(listed),'searched Baekjoon problem is listed');
-assert.ok(await fx("d.querySelector('.explorer-row .tier-badge[data-tier=silver] .tier-badge-name')?.textContent.startsWith('Silver')&&!!d.querySelector('.tier-credit')"),'tier shown as badge + text, with the tier icon credit');
+assert.ok(await fx("d.querySelector('.explorer-row .tier-badge[data-tier=silver] .tier-badge-name')?.textContent.startsWith('Silver')"),'tier shown as badge + text');
 assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).length,1,solvedacCalls.slice(before).join(' ; '));assert.ok(solvedacCalls.at(-1).includes('*s'),solvedacCalls.at(-1));checks.push('explorer finds Baekjoon problems through solved.ac with a tier filter');
 
  await fx("[...d.querySelectorAll('.explorer-row')].find(n=>n.textContent.includes('스택 수열')).click()");
@@ -114,9 +113,15 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  assert.ok(await fx("d.querySelector('.problem-details')?.textContent.includes('baekjoon:1874')"),'row opens the problem panel');
  assert.ok(await fx("[...d.querySelectorAll('a[href]')].some(a=>a.href==='https://www.acmicpc.net/problem/1874')"),'panel links the official BOJ page');checks.push('a Baekjoon row opens the panel with the official page link');
  // Map mode with 백준 selected: problems already in the local solved.ac cache join the concept map (no new request).
- const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-tab=visual]').click()");
+ const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-tab=visual]').click()");await pause(300);
+ await fx("d.querySelector('[data-explorer-mode=map]').click()");
  // The map can draw before the cached tier labels arrive: wait for the exact node, not just any BOJ circle.
  const tierOnMap="[...d.querySelectorAll('.concept-problem')].some(n=>n.dataset.key==='baekjoon:1874'&&/Silver/.test(n.getAttribute('aria-label')))";
+ const onMap="[...d.querySelectorAll('.concept-problem')].some(n=>n.dataset.key==='baekjoon:1874')";
+ for(let i=0;i<150&&!await fx(onMap);i++)await pause(80);
+ assert.ok(await fx(onMap)&&!await fx(tierOnMap),'with 난이도 표시하기 off the map names no tier');
+ assert.equal(await fx("d.querySelectorAll('.graph-canvas :is(image,img)').length"),0,'and draws no tier icon');
+ await fx("d.querySelector('.difficulty-toggle').click()");
  for(let i=0;i<150&&!await fx(tierOnMap);i++)await pause(80);
 
  assert.ok(await fx(tierOnMap),'cached BOJ problem sits on the map with its tier name');

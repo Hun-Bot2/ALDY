@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {searchProblems,exploreProblems} from '../local-problems.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {searchProblems,exploreProblems,networkOfProblems} from '../local-problems.mjs';
 const catalog={version:'fixture',problems:new Map([
  ['leetcode:alpha',{key:'leetcode:alpha',title:'Alpha',platform:'leetcode',url:'https://leetcode.com/problems/alpha/',difficulty_value:1,tags:['array'],concepts:[{id:'arrays-hashing',status:'ai_reviewed'}],content:'must not escape',hidden_tests:'secret'}],
  ['codeforces:1A',{key:'codeforces:1A',title:'Beta',platform:'codeforces',difficulty_value:800,tags:['math']}],
@@ -87,4 +87,14 @@ test('map neighbours: on the R33 common scale, near difficulty first, then more 
   {key:'baekjoon:7',title:'near both',platform:'baekjoon',difficulty_value:9,concepts:c('dp','greedy')}];
  const r=exploreProblems(cat,new URLSearchParams('explore=1&around=codeforces:1A&near=3'),{extraProblems:boj});
  assert.deepEqual(r.neighbors.map(n=>n.item.key),['baekjoon:7','baekjoon:8','baekjoon:9']);
+});
+
+test('the concept filter lists the problems counted in the network, and nothing else',()=>{
+ const row=(key,...ids)=>({key,platform:'codeforces',id:key,title:key,difficulty:'1200',tags:[],concepts:ids.map(id=>({id,status:'approved'}))});
+ const input={version:'fixture',problems:new Map([row('codeforces:1A','greedy','sorting'),row('codeforces:2A','greedy'),row('codeforces:3A','trees')].map(p=>[p.key,p]))};
+ const listed=searchProblems(input,new URLSearchParams('concept=greedy'));
+ assert.deepEqual(listed.items.map(p=>p.key).sort(),['codeforces:1A','codeforces:2A']);
+ const network=networkOfProblems(input,new URLSearchParams(),{solvedByConcept:{greedy:1}});
+ assert.equal(network.available,true);
+ for(const node of network.nodes)assert.equal(searchProblems(input,new URLSearchParams('concept='+node.id)).total,node.problems);
 });

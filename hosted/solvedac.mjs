@@ -1,9 +1,23 @@
 // solved.ac API v4 client (roadmap B5–B6, B11). Two modes:
 //   direct: the user's own app credentials from the environment (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)
 //   relay:  ALDY's stateless relay holds the secret; this process never sees it.
-// Tokens go only to an injected store (OS credential store in the app, 0600 file for the CLI). Nothing here logs tokens.
+// Tokens go only to an injected store: a 0600 file in the app-data directory (solvedac-token.json), shared by the desktop
+// app and the CLI. Nothing here logs tokens.
 import {createHash,randomBytes} from 'node:crypto';
 import {createServer} from 'node:http';
+import {existsSync,mkdirSync,readFileSync,writeFileSync,rmSync,chmodSync} from 'node:fs';
+import {platform} from 'node:os';
+import {dirname} from 'node:path';
+
+export function fileStore(path) {
+  const read=()=>existsSync(path) ? JSON.parse(readFileSync(path,'utf8')) : {};
+  return {
+    get:async k=>read()[k] ?? null,
+    set:async(k,v)=>{ mkdirSync(dirname(path),{recursive:true,mode:0o700}); const all=read(); all[k]=v;
+      writeFileSync(path,JSON.stringify(all),{mode:0o600}); if (platform()!=='win32') chmodSync(path,0o600); },
+    delete:async k=>{ const all=read(); delete all[k]; Object.keys(all).length ? writeFileSync(path,JSON.stringify(all),{mode:0o600}) : rmSync(path,{force:true}); },
+  };
+}
 
 export const AUTHORIZE_URL='https://solved.ac/oauth/authorize';
 export const CALLBACK_PORTS=[47823,47824,47825];

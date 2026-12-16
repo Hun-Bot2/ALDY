@@ -20,6 +20,7 @@ import { suggestConcepts, problemCodeBlock, problemNotes, CONCEPT_KEYWORDS } fro
 import { createAccountRestorer, accountErrorMessage } from './account-session.mjs';
 import { normalizeLayout, startupLayout, normalizeRoute, validatedProblem, problemFromUrl } from './layout-state.mjs';
 import { installProblemPane } from './problem-view.mjs';
+import { installStartPoint } from './start-point.mjs';
 
 const $ = id => document.getElementById(id);
 installClock($('topbar-clock'));
@@ -60,11 +61,15 @@ const editor = new EditorView({
 
 let noticeTimer;
 function notify(message, error = false, source = 'general') {
-    clearTimeout(noticeTimer); const notice = $('notice'); notice.dataset.source = source; (document.querySelector('dialog[open]') ?? document.body).append(notice); notice.hidden = false; notice.replaceChildren(document.createTextNode(message)); notice.classList.toggle('error', error);
+    clearTimeout(noticeTimer); const notice = $('notice'); notice.dataset.source = source; (document.querySelector('dialog[open]') ?? document.body).append(notice); notice.hidden = false; notice.replaceChildren(document.createTextNode(uiText(message))); notice.classList.toggle('error', error);
     if (error) { const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.className = 'notice-dismiss'; dismiss.setAttribute('aria-label', uiText('오류 안내 닫기')); const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); const cross = document.createElementNS(svg.namespaceURI, 'path'); cross.setAttribute('d', 'M6 6l12 12M18 6 6 18'); svg.append(cross); dismiss.append(svg); dismiss.addEventListener('click', () => { notice.hidden = true; }); notice.append(dismiss); }
     else noticeTimer = setTimeout(() => { notice.hidden = true; notice.textContent = ''; }, 3500);
 }
-function report(error) { const message = error.message || String(error); if (/OS credential|Keychain/i.test(message)) notify(accountErrorMessage(error), true, 'account'); else notify(message, true); }
+function report(error) {
+    const message = error.message || String(error);
+    if (/OS credential|Keychain/i.test(message)) notify(accountErrorMessage(error), true, 'account');
+    else notify(message, true);
+}
 function clearAccountNotice() { if ($('notice').dataset.source === 'account') { clearTimeout(noticeTimer); $('notice').hidden = true; $('notice').replaceChildren(); } }
 async function request(url, options = {}) { const r = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', 'X-Desktop-Token': token, ...options.headers } }); const data = await r.json(); if (!r.ok) throw Error(data.error || '요청 처리가 실패했습니다.'); return data; }
 function command(command, input = {}) { return request('/desktop/api/command', { method: 'POST', body: JSON.stringify({ command, ...input }) }); }
@@ -201,7 +206,8 @@ const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFra
 new MutationObserver(queueFit).observe(document.querySelector('.dashboard-top-navigation'), { characterData: true, subtree: true, childList: true });
 $('dashboard-route-menu').addEventListener('keydown', event => { if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)&&$('dashboard-route-menu').open){event.preventDefault();const items=[...$('dashboard-navigation').querySelectorAll('button')],at=items.indexOf(document.activeElement),next=event.key==='Home'?0:event.key==='End'?items.length-1:(at+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;items[next]?.focus();} if (event.key === 'Escape') { $('dashboard-route-menu').open = false; $('dashboard-route-menu').querySelector('summary').focus(); } });
 document.addEventListener('pointerdown', event => { if (!$('dashboard-route-menu').contains(event.target)) $('dashboard-route-menu').open = false; });
-action('open-dashboard-settings', () => { $('settings-drawer').showModal(); void loadSubmissionStatus(); void loadCatalogInfo(); });
+action('open-dashboard-settings', () => { $('settings-drawer').showModal(); void loadSubmissionStatus();
+    void startPoint.load(); });
 function updateNavigation(view) {
     const learningShell = applyLearningShell(document.documentElement, view);
     window.algorithmNativeAuth?.appearance?.(learningShell ? 'light' : appearance.get()).catch(report);
@@ -221,13 +227,15 @@ function navigate(value, { notifyFrame = true, legacy = false } = {}) {
 }
 frame.addEventListener('load', () => { if (route !== 'workspace') frame.contentWindow.postMessage({ type: 'algorithm-navigate', view: route }, location.origin); });
 action('tools-tab', () => navigate('workspace')); action('workspace-tab', () => navigate('calendar'));
-action('open-settings', () => { $('settings-drawer').showModal(); void loadSubmissionStatus(); void loadCatalogInfo(); }); action('connect-repository', () => { $('settings-drawer').close(); navigate('workspace'); $('workspace-start').querySelector('input')?.focus(); });
+action('open-settings', () => { $('settings-drawer').showModal(); void loadSubmissionStatus();
+    void startPoint.load(); }); action('connect-repository', () => { $('settings-drawer').close(); navigate('workspace'); $('workspace-start').querySelector('input')?.focus(); });
 {const label=document.createElement('span');label.dataset.uiPhrase='닫기';label.textContent=uiText('닫기');$('close-settings').replaceChildren(icon('close'),label);$('close-settings').classList.add('labelled-close');}
 $('settings-drawer').querySelectorAll('.panel-note br').forEach(br=>br.replaceWith(document.createTextNode(' ')));
 const settingsTabs=[...document.querySelectorAll('[data-settings-target]')];
-const settingsGlyphs={'settings-repository':'code','submission-sync':'external','settings-updates':'building','settings-profile':'flag'};
+const settingsGlyphs={'settings-repository':'code','settings-profile':'flag','submission-sync':'external','settings-updates':'building'};
 // Four tabs; light sections share a tab so the dialog keeps one size and only its content changes.
-const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','submission-sync'],'settings-updates':['settings-catalog','settings-solvedac','settings-updates','settings-legal']};
+const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','start-point'],
+ 'submission-sync':['submission-sync','settings-solvedac'],'settings-updates':['settings-updates','settings-legal']};
 const settingsGroupOf=id=>Object.keys(SETTINGS_GROUPS).find(key=>SETTINGS_GROUPS[key].includes(id))??'settings-repository';
 $('settings-drawer').querySelector('.settings-jump').setAttribute('role','tablist');
 function selectSettingsSection(id,{focus=false}={}){
@@ -331,8 +339,6 @@ async function refreshState({ selectRepoId } = {}) {
     const state = await request('/desktop/api/state'); if (!appearanceHydrated) { appearanceHydrated = true; appearance.set(normalizeAppearance(state.appearance)); } repos = state.repositories; if (state.layout && typeof state.layout === 'object') { layoutSupported = true; if (!layoutHydrated) { layout = startupLayout(state.layout); layoutHydrated = true; applyLayout(); } }
     if (state.version) { $('app-version').textContent = 'ALDY v' + state.version; $('app-version').title = uiText('앱 버전'); $('update-current-version').textContent = 'v' + state.version; }
     $('update-check').disabled = !state.updates?.configured; $('update-status').textContent = uiText(state.updates?.configured ? '업데이트 채널 설정됨' : '서명된 업데이트 채널은 설정 후 쓸 수 있습니다.');
-    const selectedCatalog = $('catalogs').value; $('catalogs').replaceChildren(...(state.catalogs ?? []).map(version => { const option = document.createElement('option'); option.value = version; option.textContent = version; return option; })); if ([...$('catalogs').options].some(o => o.value === selectedCatalog)) $('catalogs').value = selectedCatalog;
-    const noCatalog = !$('catalogs').options.length; $('catalog-state').hidden = !noCatalog; $('use-catalog').disabled = noCatalog; $('catalogs').disabled = noCatalog; if (noCatalog) $('catalogs').append(new Option('설치된 카탈로그 0개', ''));
     const previous = selectRepoId ?? repo?.id; $('repositories').replaceChildren(...repos.map(r => { const option = document.createElement('option'); option.value = r.id; option.textContent = r.path.split(/[\\/]/).filter(Boolean).at(-1); option.title = r.path; return option; }));
     repo = repos.find(r => r.id === previous) ?? repos[0] ?? null; if (repo) { $('repositories').value = repo.id; $('repo-path').value = repo.path; $('sync-enabled').checked = Boolean(repo.sync); $('repo-branch').textContent = repo.path.split(/[\\/]/).at(-1); }
     connectionText(state); await refreshFiles();
@@ -372,7 +378,6 @@ action('commit', async () => { const result = await command('commit', commitInpu
 $('sync-enabled').addEventListener('change', () => { if (repo) command('sync-setting', { repoId: selected(), enabled: $('sync-enabled').checked }).catch(report); else { $('sync-enabled').checked = false; notify('저장소를 먼저 연결하세요.', true); } });
 action('sync', async () => { const b = $('sync'); b.setAttribute('aria-busy', 'true'); b.disabled = true; try { notify('동기화: ' + (await command('sync', { repoId: selected() })).state); } finally { b.removeAttribute('aria-busy'); b.disabled = false; } });
 action('push', async () => { notify('Push: ' + (await command('push', { repoId: selected() })).state); });
-action('use-catalog', async () => { if (!$('catalogs').value) throw Error('카탈로그를 설치하면 여기에 표시됩니다.'); await command('catalog', { version: $('catalogs').value }); void loadFooterCatalog(); frame.contentWindow.location.reload(); notify('카탈로그를 선택했습니다.'); });
 
 const nativeAuth = globalThis.algorithmNativeAuth;
 const problemPane = installProblemPane({ $, native: nativeAuth, navigate, uiText, report });
@@ -392,18 +397,25 @@ async function loadMemory() {
 }
 void loadMemory(); setInterval(() => void loadMemory(), 5000); document.addEventListener('visibilitychange', () => void loadMemory());
 // solved.ac key: saved to / removed from the OS keychain by the native shell; the engine reads it on each BOJ request.
+const KEY_MASK = '************';
 async function refreshSolvedacKey() {
     const status = $('solvedac-key-status'), form = $('solvedac-key-form');
     if (!nativeAuth?.solvedacKeyStatus) { status.textContent = uiText('브라우저 미리보기에서는 .env의 SOLVED_AC_CLIENT_ID · SOLVED_AC_CLIENT_SECRET을 씁니다.'); form.dataset.unavailable = ''; for (const control of form.elements) control.disabled = true; return; }
-    try { const stored = await nativeAuth.solvedacKeyStatus(); solvedacKeyStored = Boolean(stored); renderAccountStrip(); status.textContent = uiText(stored ? '키체인에 저장됨 · 대시보드의 추천 새로 받기에서 바로 씁니다.' : '키를 저장하면 대시보드에서 백준 추천을 받을 수 있어요.'); $('solvedac-key-delete').disabled = !stored; }
+    try { const stored = await nativeAuth.solvedacKeyStatus(); solvedacKeyStored = Boolean(stored); renderAccountStrip(); status.textContent = uiText(stored ? '키체인에 저장됨 · 대시보드의 추천 새로 받기에서 바로 씁니다.' : '키를 저장하면 대시보드에서 백준 추천을 받을 수 있어요.'); $('solvedac-key-delete').disabled = !stored;
+      // The stored values never reach this window: a fixed-length mask shows that both are saved.
+      for (const id of ['solvedac-client-id', 'solvedac-client-secret']) $(id).placeholder = stored ? KEY_MASK : ''; form.dataset.stored = String(Boolean(stored));
+      const save = form.querySelector('button[type=submit] span'); save.dataset.uiPhrase = stored ? '새 키로 바꾸기' : '키체인에 저장'; save.textContent = uiText(save.dataset.uiPhrase); }
     catch { status.textContent = uiText('키체인을 읽지 못했어요. 앱을 다시 열어 주세요.'); }
 }
 $('solvedac-key-form').addEventListener('submit', async event => { event.preventDefault(); if (!nativeAuth?.solvedacKeySave) return;
     try { await nativeAuth.solvedacKeySave($('solvedac-client-id').value, $('solvedac-client-secret').value); $('solvedac-client-id').value = ''; $('solvedac-client-secret').value = ''; markDialogSaved($('settings-drawer'), $('solvedac-client-id'), $('solvedac-client-secret')); }
     catch { $('solvedac-key-status').textContent = uiText('키를 저장하지 못했어요. 두 값을 다시 확인해 주세요.'); return; }
-    await refreshSolvedacKey(); });
-$('solvedac-key-delete').addEventListener('click', async () => { if (!nativeAuth?.solvedacKeyDelete) return; try { await nativeAuth.solvedacKeyDelete(); } catch {} await refreshSolvedacKey(); });
+    await refreshSolvedacKey(); await startPoint.load(); });
+$('solvedac-key-delete').addEventListener('click', async () => { if (!nativeAuth?.solvedacKeyDelete) return; try { await nativeAuth.solvedacKeyDelete(); } catch {}
+    await refreshSolvedacKey(); await startPoint.load(); });
 void refreshSolvedacKey(); void loadFooterCatalog();
+const startPoint = installStartPoint({ $, request, action, notify, problemPane, openExternal: url => openExternal(url),
+    refresh: () => { recommendationRemote.stale(); frame.contentWindow.location.reload(); } });
 // GitHub sign-in (NW-2..NW-6): device flow in the native shell; the renderer only sees codes, the login and repository metadata.
 const builtInClient = nativeAuth?.githubClientId ?? null; let githubAccount = null; let accountState = "loading", accountBusy = false, accountError = '';
 $('github-sign-in').disabled = !nativeAuth; $('github-sign-out').disabled = !nativeAuth; $('github-status').textContent = uiText(nativeAuth ? '로그인 상태 확인 중…' : '브라우저 미리보기에서는 시스템 Git 인증을 사용합니다.');
@@ -501,6 +513,7 @@ action('update-stage', async () => { const result = await command('update-stage'
 window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'algorithm-route-changed') { const value = normalizeRoute(event.data.view); if (value === 'settings' && route !== 'workspace') navigate('today', { notifyFrame: false, legacy: true }); else if (value !== 'workspace' && route !== 'workspace') navigate(value, { notifyFrame: false }); return; }
+    if (event.data?.type === 'algorithm-open-goals') { openGoals(); return; }
     if (event.data?.type === 'algorithm-open-settings') { $('settings-drawer').showModal(); void loadSubmissionStatus(); return; }
     if (event.data?.type !== 'algorithm-open-problem') return; const problem = validatedProblem(event.data.problem); if (!problem) return;
     navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? ''; if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
@@ -523,27 +536,9 @@ applyLayout(); navigate(location.hash.slice(1) || 'dashboard'); refreshState().c
 const SYNC_STATE = { ok: '완료', partial: '일부만 가져옴', error: '실패' };
 function syncLine(info) {
     const counts = uiFormat("저장된 제출 {value1}개 (정답 {value2})", {value1: info.counts.submissions, value2: info.counts.accepted});
-    if (!info.last) return counts + ' · 동기화 전';
+    if (!info.last) return counts + uiText(' · 동기화 전');
     const at = new Date(info.last.recorded_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' });
     return uiFormat("{value1} {value2} · 새 제출 {value3}개 · {value4}{value5}", {value1: at, value2: SYNC_STATE[info.last.status] ?? info.last.status, value3: info.last.fetched, value4: counts, value5: info.last.status === 'ok' ? '' : ' · ' + (info.last.detail ?? '')});
-}
-async function loadCatalogInfo() {
-    // Numbers first (aligned stat cells), then what the catalog holds (one fact per line), then its concepts.
-    const box = $('catalog-info'), el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-    box.replaceChildren();
-    const stat = (label, value, note) => { const cell = el('div', 'catalog-stat'); cell.append(el('dt', '', uiText(label)), el('dd', 'catalog-stat-value', value)); if (note) cell.append(el('dd', 'catalog-stat-note', note)); box.append(cell); return cell; };
-    try {
-        const info = await request('/api/local/catalog-info');
-        if (!info.available) { stat('사용 중', uiText('카탈로그 0개 · 풀이 기록은 그대로 쓸 수 있어요')); return; }
-        const names = { codeforces: 'Codeforces', atcoder: 'AtCoder', leetcode: 'LeetCode', baekjoon: '백준' }, fmt = n => Number(n).toLocaleString();
-        stat('문제', fmt(info.problems), Object.entries(info.by_platform).sort((a, b) => b[1] - a[1]).map(([k, v]) => (names[k] ?? k) + ' ' + fmt(v)).join(' · '));
-        stat('개념', fmt(info.concepts));
-        stat('사용 중', info.version, info.built_at ? String(info.built_at).slice(0, 10) : null);
-        // Details (concepts × platform, difficulty bands) live in 학습 관리 › 학습 카탈로그.
-        const more = el('button', 'text-control catalog-more', uiText('학습 관리 › 학습 카탈로그에서 자세히 보기 ›')); more.type = 'button';
-        more.addEventListener('click', () => { $('settings-drawer').close(); navigate('today', { legacy: true }); frame.contentWindow?.postMessage({ type: 'algorithm-navigate', view: 'catalog' }, location.origin); });
-        $('catalog-more-slot').replaceChildren(more);
-    } catch { stat('사용 중', uiText('정보를 불러오지 못했어요')); }
 }
 async function loadSubmissionStatus() {
     try { const status = await command('submissions-status'); if (preferencesCache) preferencesCache.platform_accounts = { ...(preferencesCache.platform_accounts ?? {}), ...status.accounts }; renderAccountStrip(preferencesCache?.platform_accounts ?? status.accounts ?? {}); if (preferencesCache?.platform_accounts?.solvedac && !$('handle-solvedac').value) $('handle-solvedac').value = preferencesCache.platform_accounts.solvedac; for (const [platform, info] of Object.entries(status.platforms)) { const input = $('handle-' + platform); if (input && !input.value && info.handle) input.value = info.handle; const line = document.querySelector(`[data-sync-status="${platform}"]`); if (line) { line.textContent = syncLine(info); line.title = line.textContent; } } }
@@ -674,13 +669,18 @@ function renderProfileSummary() {
     if (!p) { $('profile-summary').textContent = uiText('모든 개념 대상 · 설문으로 목적을 정할 수 있어요'); return; }
     const days = p.target_date ? Math.ceil((Date.parse(p.target_date + 'T00:00:00+09:00') - Date.now()) / 86400000) : null;
     // Line 1: purpose · level · goal; line 2: target date (D-n) · daily minutes.
-    const profileLines = [[uiText(PURPOSE_TEXT[p.purpose]), p.self_level ? uiText('시작 레벨') + ' ' + p.self_level + ' · ' + uiText(CONFIDENCE_TEXT[p.self_level]) : null, p.goal_text], [p.target_date ? p.target_date + (days !== null && days >= 0 ? ' (D-' + days + ')' : '') : null, uiFormat('하루 {value1}분', { value1: preferencesCache.weekday_minutes })]].map(line => line.filter(Boolean).join(' · ')).filter(Boolean);
+    const profileLines = [[uiText(PURPOSE_TEXT[p.purpose]), p.platform_scope === 'baekjoon' ? uiText('백준만') : null, p.self_level ? uiText('시작 레벨') + ' ' + p.self_level + ' · ' + uiText(CONFIDENCE_TEXT[p.self_level]) : null, p.goal_text], [p.target_date ? p.target_date + (days !== null && days >= 0 ? ' (D-' + days + ')' : '') : null, uiFormat('하루 {value1}분', { value1: preferencesCache.weekday_minutes })]].map(line => line.filter(Boolean).join(' · ')).filter(Boolean);
     $('profile-summary').replaceChildren(...profileLines.map(line => { const s = document.createElement('span'); s.className = 'profile-summary-line'; s.textContent = line; return s; }));
 }
 function fillProfileForm() {
     const p = preferencesCache?.learner_profile ?? {};
     for (const radio of $('profile-form').querySelectorAll('[name=purpose]')) radio.checked = radio.value === p.purpose;
     document.querySelectorAll('input[name="self_level"]').forEach(r => { r.checked = r.value === String(p.self_level ?? ''); }); $('profile-cf').value = p.self_ratings?.codeforces ?? ''; $('profile-ac').value = p.self_ratings?.atcoder ?? '';
+    for (const radio of document.querySelectorAll('[name=platform_scope]')) radio.checked = radio.value === (p.platform_scope ?? 'all');
+    $('profile-target-tier').value = p.target_tier ?? '';
+    $('profile-truthful').checked = p.truthful_consent === true;
+    document.querySelectorAll('input[name="break_length"]').forEach(r => { r.checked = r.value === p.break_length; });
+    $('profile-last-unaided').value = p.last_unaided_solve ?? ''; $('profile-last-unaided').max = todayKst();
     $('profile-target-cf').value = p.target_ratings?.codeforces ?? ''; $('profile-target-ac').value = p.target_ratings?.atcoder ?? '';
     $('profile-tier').value = p.solvedac_tier ?? ''; $('profile-goal').value = p.goal_text ?? ''; $('profile-date').value = p.target_date ?? ''; $('profile-minutes').value = preferencesCache?.weekday_minutes ?? 60; survey.sync();
 }
@@ -702,26 +702,32 @@ $('profile-form').addEventListener('submit', async event => {
         const learner_profile = { schema_version: 1, purpose, self_level: Number(document.querySelector('input[name="self_level"]:checked')?.value) || null, self_ratings: { ...(cf !== null ? { codeforces: cf } : {}), ...(ac !== null ? { atcoder: ac } : {}) },
             target_ratings: { ...(targetCf !== null ? { codeforces: targetCf } : {}),
                 ...(targetAc !== null ? { atcoder: targetAc } : {}) },
-            solvedac_tier: $('profile-tier').value || null, goal_text: $('profile-goal').value.trim() || null, target_date: $('profile-date').value || null, answered_at: new Date().toISOString() };
+            solvedac_tier: $('profile-tier').value || null, goal_text: $('profile-goal').value.trim() || null, target_date: $('profile-date').value || null, answered_at: new Date().toISOString(),
+            platform_scope: document.querySelector('[name=platform_scope]:checked')?.value ?? 'all', target_tier: $('profile-target-tier').value.replace('unrated', '') || null,
+            // X5 returning learners: recorded only (they do not move the start level).
+            truthful_consent: $('profile-truthful').checked || null,
+            break_length: document.querySelector('input[name="break_length"]:checked')?.value || null,
+            last_unaided_solve: $('profile-last-unaided').value || null };
         preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ learner_profile, weekday_minutes: minutes, ...(preferencesCache?.backlog_reset_on ? {} : { backlog_reset_on: todayKst() }) }) });
         $('profile-dialog').close(); renderProfileSummary(); recommendationRemote.stale(); frame.contentWindow.location.reload(); notify('학습 목표를 저장했습니다. 추천에 바로 반영됩니다.');
     } catch (error) { report(error); }
 });
-action('profile-later', () => { try { localStorage.setItem(PROFILE_SKIP, '1'); } catch { } $('profile-dialog').close(); notify('설정 › 학습 · 아이디 연결에서 언제든 답할 수 있어요.'); });
+action('profile-later', () => { try { localStorage.setItem(PROFILE_SKIP, '1'); } catch { } $('profile-dialog').close(); notify('설정 › 목표 · 설문 · 배치 테스트에서 언제든 답할 수 있어요.'); });
 action('close-profile', () => { try { localStorage.setItem(PROFILE_SKIP, '1'); } catch { } $('profile-dialog').close(); });
 action('profile-edit', openProfile);
-// The owner's blog, where the recommendation-algorithm article will live.
-const ALGORITHM_GUIDE_URL = 'https://hun-bot.dev';
-action('open-algorithm-guide', () => openExternal(ALGORITHM_GUIDE_URL));
+// The goal line of the dashboard opens the goal tab of settings.
+function openGoals() { if (document.querySelector('dialog[open]')) return; $('open-dashboard-settings').click(); selectSettingsSection('settings-profile'); renderProfileSummary(); renderBacklog(); void startPoint.load(); }
 action('open-solvedac-console', () => openExternal('https://backstage.solved.ac/ko/developer/docs'));
-// Privacy policy and terms on the homepage (docs/product.md R28), in the language the app is shown in.
-const legalUrl = page => `https://aldy.hun-bot.dev/${{ en: 'en/', ja: 'ja/' }[getLocale()] ?? ''}${page}/`;
-for (const id of ['open-privacy', 'start-open-privacy']) action(id, () => openExternal(legalUrl('privacy')));
-for (const id of ['open-terms', 'start-open-terms']) action(id, () => openExternal(legalUrl('terms')));
+// Pages of the homepage (docs/product.md R28, R40), in the language the app is shown in.
+action('open-algorithm-guide', () => openExternal(homepageUrl('research')));
+action('open-user-guide', () => openExternal(homepageUrl('guide')));
+const homepageUrl = page => `https://aldy.hun-bot.dev/${{ en: 'en/', ja: 'ja/' }[getLocale()] ?? ''}${page}/`;
+for (const id of ['open-privacy', 'start-open-privacy']) action(id, () => openExternal(homepageUrl('privacy')));
+for (const id of ['open-terms', 'start-open-terms']) action(id, () => openExternal(homepageUrl('terms')));
 // Backlog reset: earlier recommendations stop carrying over from this day; recommendations and solve records stay.
 function renderBacklog() { const d = preferencesCache?.backlog_reset_on; $('backlog-summary').textContent = d ? uiFormat('{value1}부터 쌓인 항목만 이월합니다.', { value1: d }) : uiText('풀지 않은 추천은 7일까지 오늘로 이월'); }
 action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); frame.contentWindow.location.reload(); notify(uiText('밀린 항목을 초기화했습니다. 오늘부터 새로 쌓입니다.')); });
-void loadProfile({ prompt: true });
+void loadProfile({ prompt: true }).then(() => startPoint.offer());
 
 // B8 Baekjoon lane: the cache is read on open; solved.ac is called only when "추천 새로 받기" is pressed.
 

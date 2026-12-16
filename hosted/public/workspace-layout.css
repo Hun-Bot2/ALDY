@@ -91,7 +91,6 @@
 /* Contest list: date groups{margin:var(--space-6) 0 var(--space-2);font-size:var(--text-meta);font-weight:var(--weight-semibold);color:var(--text-secondary)}@media(min-width:1100px){}
 /* 전체 문제 리스트: platform chips — each platform in its own colour; checked = listed; the level menu uses that platform's own scale. */
 .platform-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.platform-chips-label{font-size:var(--text-meta);color:var(--text-secondary);margin-right:2px}
 .platform-chip{display:inline-flex;align-items:center;height:32px;border:1px solid color-mix(in srgb,var(--platform) 50%,var(--border));border-left:4px solid var(--platform);border-radius:var(--radius-sm);background:color-mix(in srgb,var(--platform) 7%,var(--background))}
 .platform-chip.is-off{border-color:var(--border);border-left-color:color-mix(in srgb,var(--platform) 30%,var(--background));background:var(--background);color:var(--text-secondary)}
 .platform-chip:hover{border-color:var(--platform)}
@@ -100,16 +99,13 @@
 .platform-chip-count{font-weight:400;font-size:var(--text-micro);color:var(--text-secondary)}
 .platform-chip .platform-chip-level{height:24px;min-height:24px;max-width:190px;margin-right:4px;padding:0 4px;font-size:var(--text-meta);border:0;border-left:1px solid var(--border);border-radius:0;background:transparent;box-shadow:none}
 .platform-chip.is-off .platform-chip-level{display:none}
-.explorer-toolbar:has(.platform-chips){flex-direction:column;align-items:flex-start;gap:8px}
+.explorer-toolbar:has(.platform-chips){align-items:center;gap:8px 12px}
 .level-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--level);margin-right:4px}
 .explorer-boj-source{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 6px}
 .explorer-boj-source .tier-credit{margin-left:auto}
 .explorer-row[data-platform]{box-shadow:inset 3px 0 var(--platform)}
 .explorer-full-list .explorer-row{grid-template-columns:minmax(0,1.6fr) 230px minmax(0,1fr) 90px}
 .platform-chip .platform-chip-level{width:auto;field-sizing:content}
-.explorer-list-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:8px 0}
-.explorer-list-head .explorer-result-count{margin:0}
-.explorer-list-head .explorer-boj-source{margin:0;flex:1}
 .explorer-row .platform-difficulty{display:inline-flex;align-items:center;white-space:pre}
 /* 더 받기: rows new to the local solved.ac cache fade in with a short platform-colour highlight (motion.css turns it off under reduced motion). */
 .explorer-row.is-new{animation:boj-new-row 2.4s ease-out both}

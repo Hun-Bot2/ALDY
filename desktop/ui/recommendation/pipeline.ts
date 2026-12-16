@@ -29,8 +29,9 @@ export function baseProblemEvidence(sources:ReturnType<typeof sourceRecords>){
 export const AI_EXPLANATION=false;
 export function conciseReason(item:Item){
  // engine-1 (and its pre-release name progression-v3) scores C as learning need, F as explicit review, K as concept links.
- const engine=item.raw.policy==='aldy-engine-1'||item.raw.policy==='aldy-engine-3'||item.raw.policy==='progression-v3';
- const labels:Record<string,string>={D:'난이도 적합',I:'불확실성 반영',C:engine?'학습 필요':'새 태그 조합',F:engine?'복습 필요':'보완 연습',K:engine?'개념 연결':'학습 연속성',G:'목표 부족 개념',company_share:'회사 개념 분포'};
+ const engine=item.raw.policy==='aldy-engine-1'||item.raw.policy==='aldy-engine-3'||item.raw.policy==='aldy-engine-4'||item.raw.policy==='progression-v3';
+ const labels:Record<string,string>={D:'난이도 적합',I:'불확실성 반영',C:engine?'학습 필요':'새 태그 조합',F:engine?'복습 필요':'보완 연습',K:engine?'개념 연결':'학습 연속성',G:'목표 부족 개념',
+  S:'학습 순서',L:'레벨 맞음',P:'많이 푼 문제',company_share:'회사 개념 분포'};
  const strongest=item.leading.length?item.leading:item.factors.filter(f=>f.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,2);
  return strongest.length?strongest.map(f=>labels[f.id]??f.label).join(' · '):item.scoreState==='available'?'기여값 모두 0':'계산값 미확인';
 }
@@ -49,9 +50,9 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  // (glyph + the criterion's own label) for both encodings. Glyphs that are not criteria (0, unknown) follow.
  const symbolItem=(id:keyof typeof REASON_SYMBOLS,label:string)=>{const item=el('span','canvas-legend-item'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','-12 -12 24 24');svg.classList.add('pipeline-legend-symbol');svg.setAttribute('aria-hidden','true');svg.append(reasonGlyph(root.ownerDocument,id));item.append(svg,document.createTextNode(t(label)));legend.append(item);};
  const factorKeys=new Map<string,{label:string,color:string}>();for(const row of rows)for(const f of row.item.factors)if(f.color&&!factorKeys.has(f.id))factorKeys.set(f.id,{label:f.label,color:f.color});
- for(const [id,{label,color}] of factorKeys){
+ // Strands without a glyph (the goal gap) are named in 목표 적합도와 점수 구성 and on the strand itself.
+ for(const [id,{label}] of factorKeys){
   if(id in REASON_SYMBOLS)symbolItem(id as keyof typeof REASON_SYMBOLS,label);
-  else{const item=el('span','canvas-legend-item'),sw=el('i','pipeline-legend-strand');sw.style.background=color;item.append(sw,document.createTextNode(t(label)));legend.append(item);}
  }
  if(factorKeys.size)legend.append(el('span','canvas-legend-item pipeline-legend-note','선 굵기 = 기여도'));
  const usedSymbols=[...new Set(rows.flatMap(row=>reasonSymbols(row.item)))].filter(id=>!factorKeys.has(id));
@@ -176,8 +177,10 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  const concepts=createConceptView({translate:t,label:conceptLabel,onFilter:id=>fit.filter(id),countOf:()=>fit.visibleCount(),onHover:id=>fit.highlightConcept(id)});
  const boj=createBojGroup({translate:t,onOpen:openProblem,onRefresh:refreshBoj?async()=>{const result=await refreshBoj() as {error?:unknown}|null;if(result&&typeof result.error==='string')throw new Error(result.error);boj.update(bojLane(result));}:undefined});
  // Candidates (A+B) beside the all-platform concept mastery (C); the Baekjoon lane follows as its own block.
- const insight=el('div','insight-grid'),main=el('div','insight-main');main.append(fit.element);insight.append(main,concepts.element);
- section.append(insight,boj.element);
+ const insight=el('div','insight-grid'),main=el('div','insight-main');// Baekjoon picks have a solved.ac level and no solve probability: their chart is the level chart, not the probability chart.
+ const bojOnly=record(record(plan).progression).platform_scope==='baekjoon';
+ if(bojOnly)insight.classList.add('is-boj');main.append(bojOnly?boj.element:fit.element);insight.append(main,concepts.element);
+ section.append(insight);if(!bojOnly)section.append(boj.element);
  concepts.update(conceptRows(plan,rows.map(r=>rowConcepts(r.raw))));
  loadBoj?.().then(value=>boj.update(bojLane(value))).catch(()=>boj.update(null));
  function draw(){

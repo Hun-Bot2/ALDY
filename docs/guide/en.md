@@ -71,7 +71,7 @@ The file-list toggle only collapses or expands the left file panel.
 | Problem | Problem URL |
 | Result | `1` for solved, `0` for unsolved; leave blank while undecided |
 | Time | Your reported duration, such as `12m`; blank if unknown |
-| Review | `1` if you solved it with AI or web-search help, `0` if on your own (official references only count as `0`) |
+| Review | `1` if you solved it with AI or web-search help, `0` if on your own (official references only count as `0`). Left empty, the solve counts as "help unknown" and is not used for the skill estimate |
 | Memo | Approach, observations or what to revisit |
 
 Korean headers `문제 | 결과 | 시간 | 복습 | 메모` are also supported. A blank result does not become a completed attempt.
@@ -127,6 +127,21 @@ Developer Client ID input is a fallback for builds without a configured login ap
 ## 8. Import submissions and back up
 
 Baekjoon problems (recommendations and the explorer) need a solved.ac app key. In Settings → **solved.ac key**, follow **How to get a key** to create a solved.ac app, then save its Client ID and Client Secret. The key is stored only in this computer's keychain. Without it, ALDY uses Codeforces and AtCoder only, and the Baekjoon views ask for the key.
+
+Steps to get a key (Settings → solved.ac key → **Steps to get a key**):
+
+1. Sign in to solved.ac and create an app in the developer console.
+2. Register three redirect URIs: `http://localhost:47823/oauth/solvedac/callback`, `…47824…`, `…47825…`.
+3. Save the Client ID and Client Secret.
+4. If you reissue the secret, the old one stops working. Save the new one again.
+
+**Coming back after a break.** If you solved Baekjoon problems before and paused, press **Sign in with solved.ac** there, then **Import past Baekjoon solves** in Settings → **Goal · survey · placement test**. Only the levels of solved problems are imported, not dates or solutions. Imported solves set only the start level and are not added to your records. The start is the 25th percentile of your past levels: an old highest level usually overstates your level now, so ALDY starts low.
+
+To check your level now, press **Start placement test**. Baekjoon problems open one at a time; answer with the buttons above the problem. A solve moves the level up, a miss moves it down. **Too easy** and **Too hard** skip a problem without solving it to the end. You can finish after 5 problems; the test ends at 8. The result sets only the start level and is not added to your records. Once you have 3 or more new records, they set the level.
+
+Survey question 5 (Coming back after a break) is optional. It asks you to agree to answer truthfully, how long you paused, and the last day you solved a problem without AI help. These answers are stored only; they do not change the start level.
+
+The sign-in token, the imported summary and the placement result stay on this computer. solved.ac requests go straight from this computer with your own key.
 
 In Settings, submission import (`플랫폼 제출 가져오기`) uses a Codeforces handle or AtCoder ID to fetch **results**.
 It does not fetch solution code or LeetCode submissions. Large additions may require confirmation; files with unsaved drafts may be skipped.

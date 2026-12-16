@@ -3,25 +3,17 @@
 //   node hosted/solvedac-cli.mjs login | status | get <path> [key=value ...] | logout
 // Reads SOLVED_AC_CLIENT_ID plus SOLVED_AC_CLIENT_SECRET (direct) or SOLVED_AC_RELAY_URL (relay) from the environment or
 // ./.env. Tokens are stored in a 0600 file (SOLVEDAC_TOKEN_FILE, default under the ALDY app-data directory).
-import {existsSync,mkdirSync,readFileSync,writeFileSync,rmSync,chmodSync} from 'node:fs';
+import {existsSync} from 'node:fs';
 import {homedir,platform} from 'node:os';
-import {dirname,join} from 'node:path';
+import {join} from 'node:path';
 import {spawn} from 'node:child_process';
-import {createSolvedAcClient,solvedAcConfig,waitForCallback} from './solvedac.mjs';
+import {createSolvedAcClient,solvedAcConfig,waitForCallback,fileStore} from './solvedac.mjs';
 
 function appData() {
   if (process.env.DESKTOP_APP_DATA) return process.env.DESKTOP_APP_DATA;
   if (platform()==='darwin') return join(homedir(),'Library/Application Support/dev.hun-bot.aldy');
   if (platform()==='win32') return join(process.env.APPDATA ?? homedir(),'dev.hun-bot.aldy');
   return join(process.env.XDG_DATA_HOME ?? join(homedir(),'.local/share'),'dev.hun-bot.aldy');
-}
-export function fileStore(path) {
-  const read=()=>existsSync(path) ? JSON.parse(readFileSync(path,'utf8')) : {};
-  return {
-    get:async k=>read()[k] ?? null,
-    set:async(k,v)=>{ mkdirSync(dirname(path),{recursive:true,mode:0o700}); const all=read(); all[k]=v; writeFileSync(path,JSON.stringify(all),{mode:0o600}); if (platform()!=='win32') chmodSync(path,0o600); },
-    delete:async k=>{ const all=read(); delete all[k]; Object.keys(all).length ? writeFileSync(path,JSON.stringify(all),{mode:0o600}) : rmSync(path,{force:true}); },
-  };
 }
 function openBrowser(url) {
   const [cmd,args]=platform()==='darwin' ? ['open',[url]] : platform()==='win32' ? ['cmd',['/c','start','',url]] : ['xdg-open',[url]];

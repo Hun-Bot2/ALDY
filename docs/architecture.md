@@ -1,8 +1,8 @@
 # ALDY architecture (current, implemented)
 
-Pipeline: user-authored committed Markdown → success-only study ledger → mastery metrics → aldy-engine-3 (default since 2026-12-14) → CF/AtCoder recommendations.
+Pipeline: user-authored committed Markdown → success-only study ledger → mastery metrics → aldy-engine-4 (default since 2026-12-15) → CF/AtCoder recommendations.
 
-Default `engine-3` (R35; `--progression engine-1` keeps the old path): the same policy as engine-1, except the ability estimate (`calibration-v1`) takes Review 0 as an independent solve (y=1) and Review 1 or `ai_help` as a helped solve (y=0). Policy id `aldy-engine-3`; engine-1 output is unchanged.
+Default `engine-4` (R35, R36; `--progression engine-3` and `engine-1` keep the older paths): the same policy as engine-1, except the ability estimate (`calibration-v1`) takes Review 0 as an independent solve (y=1), Review 1 or `ai_help` as a helped solve (y=0), and leaves unmarked solves out (they stay solved and count as concept records). Policy id `aldy-engine-4`. `engine-3` counts unmarked solves as independent; engine-1 output is unchanged.
 Research studies: [research/README.md](../research/README.md).
 
 ## Code map
@@ -13,6 +13,7 @@ Research studies: [research/README.md](../research/README.md).
 |---|---|
 | Learner-state engine, ledgers, policies | `hosted/mastery/` |
 | Local server / CLI | `hosted/local-desktop.mjs`, `hosted/cli.mjs` |
+| Start point for returning learners (X5, R37): solved.ac sign-in with the user key, past-solve import, placement test | `hosted/local-start-point.mjs`, `hosted/mastery/placement.mjs`, `desktop/ui/start-point.mjs` |
 | DB migrations (additive only) | `hosted/migrations/` |
 | Desktop app (Tauri + UI) | `desktop/` |
 | solved.ac relay (Cloudflare Worker, not deployed) | `deploy/solvedac-relay/` |
@@ -27,7 +28,7 @@ Keep the `Problem | Result | Time | Review | Memo` table. Daily files live in `d
 
 Desktop capture (B10): paste a URL or a Baekjoon number → today's row + code block → "문제 열기" opens the official page and starts the timer → "맞았어요" → [복습할래요/괜찮아요] fills that row (never overwriting typed values; `solved_at` + `date_source: app`, timer minutes + `time_source: timer`, or `manual` if edited), validates it with the solvedOnly parser, commits only that daily file (`study: solve <key>`) and requests ingest. The same panel asks "어떻게 풀었나요?" (one optional line) and shows up to five concept chips from `hosted/mastery/concept-suggest.mjs` (concept-suggest-v1: memo keywords, else keywords in this problem's code block, else frequent non-generic concepts; no model, under 1 ms). Each chip names its evidence (the memo sentence or code line that matched). Only pressed chips are written, as `tags:` + `tag_source: suggestion_confirmed`; the line goes into Memo with `; : =` replaced so it never reads as a key. An unsaved draft of the same file blocks capture.
 
-Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
+Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
 
 ## 최소 변경과 재사용
 
@@ -78,7 +79,7 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
 
 ## 비밀값과 Keychain (0.1.2)
 
-- 비밀값(GitHub 토큰, solved.ac 키)은 OS 키체인 항목 하나(`dev.hun-bot.aldy` / `credentials`, JSON)에 둔다. 네이티브 셸이 세션마다 최대 한 번 읽어 메모리에 두고, Node 엔진은 stdio 파이프로 받는다. 엔진은 키체인을 직접 열지 않는다.
+- 비밀값(GitHub 토큰, solved.ac 키)은 OS 키체인 항목 하나(`dev.hun-bot.aldy` / `credentials`, JSON)에 둔다. 네이티브 셸이 세션마다 최대 한 번 읽어 메모리에 두고, Node 부트스트랩 프로세스가 stdio 파이프로 받는다. 학습 엔진은 그 자식 프로세스라서 solved.ac 키만 Node IPC로 부모에게 묻는다(`hosted/parent-credentials.mjs`). 엔진은 키체인을 직접 열지 않는다.
 - 근거(2026-12-14 측정, 승인 창을 끈 상태로 실행한 탐침): Apple 팀 ID 없이 서명한 앱이 만든 항목에는 `partition_id: cdhash:<만든 빌드의 코드 해시>`가 붙는다. 다른 빌드는 같은 인증서로 서명해도 항목마다, 동작마다 승인이 필요하고, 같은 빌드는 필요 없다. `keyring`의 삭제와 덮어쓰기는 먼저 값을 읽으므로 남의 항목에서는 승인이 두 번 든다.
 - 따라서: 새 설치와 같은 버전 재실행 0번, 업데이트 뒤 1번(항상 허용이면 그 버전 동안 유지), 0.1.0에서 올 때 옛 항목 2개를 한 번 읽기(삭제하지 않음). 업데이트마다 1번을 없애려면 Developer ID(팀 ID 파티션)가 필요하다.
 - 읽기에 실패하면(거부, 취소, 잠김) 세션 동안 기억해 백그라운드 요청이 승인 창을 다시 띄우지 않는다. 다시 확인, 로그인, 키 저장 같은 사용자 동작만 다시 읽는다.

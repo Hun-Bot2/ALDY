@@ -4,7 +4,7 @@
 // month, spread over the levels the window can reach, so at least 3 choices stay inside the current window.
 import {BOJ_STEPS,entryOrder,levelWindow,CODING_TEST_BAND} from './boj-lane.mjs';
 
-export const PREFETCH_POLICY='boj-prefetch-month-v1';
+export const PREFETCH_POLICY='boj-prefetch-month-v2'; // v2: one search per concept over all levels, then only the short bands
 // Per tier family of the estimated level: concepts reached in a month (95th pct) and problems to keep per concept.
 export const PREFETCH_BY_TIER=Object.freeze({
   bronze:{concepts:26,per_concept:9},silver:{concepts:26,per_concept:9},gold:{concepts:24,per_concept:13},
@@ -34,6 +34,7 @@ export function prefetchPlan({level,purpose=null,conceptCounts={},enough=3}){
   const lo=now.lo,hi=Math.max(now.hi,coding?Math.min(later.hi,CODING_TEST_BAND.hi):later.hi),span=hi-lo+1,n=Math.min(PREFETCH_BANDS,span);
   const bands=Array.from({length:n},(_,i)=>({lo:lo+Math.floor(i*span/n),hi:lo+Math.floor((i+1)*span/n)-1}));
   const keep=Math.ceil(size.per_concept/n);
-  const searches=concepts.flatMap(c=>bands.map(b=>({concept:c.id,query:`(${c.tags.map(t=>'#'+t).join('|')}) *${b.lo}..${b.hi}`,keep})));
-  return {policy:PREFETCH_POLICY,level,tier,purpose,per_concept:keep*n,concepts:concepts.map(c=>c.id),bands,searches,problems:keep*n*concepts.length};
+  const query=(c,from,to)=>`(${c.tags.map(t=>'#'+t).join('|')}) *${from}..${to}`;
+  const groups=concepts.map(c=>({concept:c.id,tags:[...c.tags],keep,query:query(c,lo,hi),bands:bands.map(b=>({...b,query:query(c,b.lo,b.hi)}))}));
+  return {policy:PREFETCH_POLICY,level,tier,purpose,per_concept:keep*n,concepts:concepts.map(c=>c.id),bands,groups,problems:keep*n*concepts.length};
 }

@@ -82,7 +82,8 @@ export function goalSummary(plan,today){
   const profile=plan?.progression?.profile??{},purpose=typeof profile.purpose==='string'?profile.purpose:null;
   const target=typeof profile.target_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(profile.target_date)?profile.target_date:null;
   const dday=target?Math.round((Date.parse(target+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/864e5):null;
-  return {purpose,label:purpose?PURPOSE_LABELS[purpose]??purpose:null,target_date:target,dday};
+  const tier=typeof profile.target_tier==='string'?profile.target_tier:null;
+  return {purpose,label:purpose?PURPOSE_LABELS[purpose]??purpose:null,...(tier?{tier}:{}),target_date:target,dday};
 }
 /** Today's assigned task: the recommended slots of today's plan; done = recorded today. */
 export function todayTask(journal,events,today){

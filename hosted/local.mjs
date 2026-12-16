@@ -15,8 +15,11 @@ import {createApp} from './core/app.mjs';
 import {timingSafeEqual} from 'node:crypto';
 import {createContestSchedule} from './local-contest-sync.mjs';
 import {desktopResponse} from './local-desktop.mjs';
+import {parentCredentialChannel,CREDENTIAL_CHANNEL} from './parent-credentials.mjs';
+import {createStartPointService,startPointResponse} from './local-start-point.mjs';
 import {attachCompanyLayer,loadCompanyLists} from './mastery/company.mjs';
 import {createDatabase} from './runtime/database.mjs';
+import {loadBojCache} from './solvedac-boj.mjs';
 
 const ROOT=fileURLToPath(new URL('..',import.meta.url));
 const PUBLIC = new URL('./public/',import.meta.url);
@@ -26,7 +29,7 @@ const SOLVEDAC_TIER = /^solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/;
 // Official Baekjoon Online Judge logo for the problem-source credit; BOJ's asset, see hosted/public/boj/NOTICE.txt.
 const BOJ_LOGO = /^boj\/(?:logo\.png|NOTICE\.txt)$/;
 export async function startLocal({port=8787,database=resolve(ROOT,'private-learning/hosted.sqlite3'),learnerId='local-owner',
-  curriculum,annotations={},catalogRoot=resolve(ROOT,'private-learning/mastery'),catalogProvider=null,gitSyncIntervalMs=5000,autoGitSync=true,explanationEnv=process.env,contestFetcher,progressionVersion='engine-3',predictionPath=null,companyRoot=catalogRoot,companyProvider=null,comparisonFetcher,submissionFetcher,submissionSleep,solvedacGet,apiOnly=false,appToken=null,allowedOrigin=null}={}) {
+  curriculum,annotations={},catalogRoot=resolve(ROOT,'private-learning/mastery'),catalogProvider=null,gitSyncIntervalMs=5000,autoGitSync=true,explanationEnv=process.env,contestFetcher,progressionVersion='engine-4',predictionPath=null,companyRoot=catalogRoot,companyProvider=null,comparisonFetcher,submissionFetcher,submissionSleep,solvedacGet,startPointService=null,apiOnly=false,appToken=null,allowedOrigin=null}={}) {
   progressionVersion=engineId(progressionVersion);
   if(apiOnly && (typeof appToken!=='string'||appToken.length<32||!allowedOrigin))throw new Error('API-only mode requires APP_TOKEN (at least 32 characters) and APP_ORIGIN');
   const databasePath = database === ':memory:' ? database : resolve(database);
@@ -36,15 +39,19 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
   const assets = {async fetch(request) {
     const pathname = new URL(request.url).pathname;
     const filename = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename) && !BOJ_LOGO.test(filename)) return new Response('Not found',{status:404});
+    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','boj-month.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename) && !BOJ_LOGO.test(filename)) return new Response('Not found',{status:404});
     try { return new Response(await readFile(new URL(filename,PUBLIC)),{headers:{'content-type':TYPES[extname(filename)]}}); }
     catch { return new Response('Not found',{status:404}); }
   }};
   const gitSync=createGitSync({db,learnerId,intervalMs:gitSyncIntervalMs,catalogRoot,catalogProvider,solvedOnly:isStudyEngine(progressionVersion)});
+  // X5: solved.ac sign-in tokens live next to the database (the app-data directory; the CLI uses the same file).
+  const startPoint=startPointService??createStartPointService({tokenPath:databasePath===':memory:'?null:resolve(dirname(databasePath),'solvedac-token.json')});
   const explanations=createExplanationService({cacheRoot:resolve(dirname(databasePath),'explanations'),env:explanationEnv});
   const loadCompany=async catalog=>{if(companyProvider)return companyProvider(catalog);const info=attachCompanyLayer(db.sqlite,companyRoot,catalog);return info.available?{...loadCompanyLists(db.sqlite),...info}:info;};
   const loadCatalog=async()=>{const ledger=await readLedger(db,learnerId);return {ledger,catalog:catalogProvider?await catalogProvider(ledger):activeLocalCatalog(db,ledger,catalogRoot)};};
-  const journal=withExplanations(createJournalService({db,catalogRoot,catalogProvider,progressionVersion,predictionPath,companyProvider:loadCompany}),explanations,db);
+  const bojCachePath=databasePath===':memory:'?null:resolve(dirname(databasePath),'solvedac-boj-cache.json');
+  const bojCache=()=>loadBojCache(bojCachePath);
+  const journal=withExplanations(createJournalService({db,bojCache,catalogRoot,catalogProvider,progressionVersion,predictionPath,companyProvider:loadCompany}),explanations,db);
   const contests=async({learnerId,now})=>{
     const cache=await cachedProviders(db,learnerId,now),ledger=await readLedger(db,learnerId,{cutoff:now.toISOString()});
     let catalog;try{catalog=catalogProvider?await catalogProvider(ledger):activeLocalCatalog(db,ledger,catalogRoot);}catch{/* No catalog: explicit insufficient evidence. */}
@@ -104,7 +111,7 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
         body=Buffer.concat(chunks);
       }
       const request=new Request(url,{method:incoming.method,headers,...(body?{body}:{})});
-      const response = await desktopResponse(request.clone(),{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,...(submissionFetcher?{submissionFetcher}:{}),submissionSleep,bojCachePath:databasePath===':memory:'?null:resolve(dirname(databasePath),'solvedac-boj-cache.json'),...(solvedacGet!==undefined?{solvedacGet}:{})}) ?? await app.fetch(request);
+      const response = await startPointResponse(request.clone(),{db,learnerId,service:startPoint}) ?? await desktopResponse(request.clone(),{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,...(submissionFetcher?{submissionFetcher}:{}),submissionSleep,bojCachePath,...(solvedacGet!==undefined?{solvedacGet}:{})}) ?? await app.fetch(request);
       outgoing.writeHead(response.status,Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));
     } catch(error) { outgoing.writeHead(400,{'content-type':'application/json'});outgoing.end(JSON.stringify({error:error.message??'Local service error'})); }
@@ -117,8 +124,9 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const {curriculum,annotations} = await import('./generated/curriculum.mjs');
+  const credentials=parentCredentialChannel();if(credentials)globalThis[CREDENTIAL_CHANNEL]=credentials;
   const args=process.argv.slice(2),arg=name=>{const i=args.indexOf('--'+name);return i<0?undefined:args[i+1];};
-  const service = await startLocal({apiOnly:args.includes('--api-only'),appToken:process.env.APP_TOKEN,allowedOrigin:process.env.APP_ORIGIN,catalogRoot:arg('catalog-root'),companyRoot:arg('company-root'),port:Number(arg('port')??process.env.PORT ?? 8787),database:arg('database')??process.env.LOCAL_DATABASE,learnerId:process.env.LOCAL_LEARNER_ID ?? 'local-owner',curriculum,annotations,progressionVersion:engineId(process.env.PROGRESSION_VERSION??'engine-3'),predictionPath:arg('prediction-log')??null});
+  const service = await startLocal({apiOnly:args.includes('--api-only'),appToken:process.env.APP_TOKEN,allowedOrigin:process.env.APP_ORIGIN,catalogRoot:arg('catalog-root'),companyRoot:arg('company-root'),port:Number(arg('port')??process.env.PORT ?? 8787),database:arg('database')??process.env.LOCAL_DATABASE,learnerId:process.env.LOCAL_LEARNER_ID ?? 'local-owner',curriculum,annotations,progressionVersion:process.env.PROGRESSION_VERSION||undefined,predictionPath:arg('prediction-log')??null});
   console.log(`Private development service: ${service.url} (loopback only; not Access authentication)`);
   const stop = async()=>{await service.close();process.exit(0);};
   process.once('SIGINT',stop);process.once('SIGTERM',stop);

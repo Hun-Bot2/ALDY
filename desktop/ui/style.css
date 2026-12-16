@@ -316,15 +316,16 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .sync-toggle{flex:none;white-space:nowrap}
 #settings-drawer .drawer-body>section:not([hidden])~section:not([hidden]){margin-top:20px}
 /* 앱 정보: three stacked blocks with visible small headings; one-row key form; fits 600px without scrolling. */
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section>h3{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-size:13px;font-weight:600}
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section{margin:0;padding:0;gap:8px}
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>section>*{margin-top:0}
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=settings-profile])>:is(#settings-solvedac,#settings-updates,#settings-legal,#submission-sync){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section>h3{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-size:13px;font-weight:600}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section{margin:0;padding:0;gap:8px}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section>*{margin-top:0}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>:is(#settings-solvedac,#settings-legal,#start-point){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .solvedac-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .boj-credit{display:flex;align-items:center;gap:12px}.boj-credit img{flex:none;width:auto;height:20px}
 #settings-drawer .solvedac-key-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:end}
 #settings-drawer .drawer-body .solvedac-key-form label:not(.checkbox-label){grid-template-columns:1fr;gap:4px}
-.settings-block-head{display:flex;align-items:baseline;gap:12px;min-width:0}.settings-head-action{margin-left:auto;flex:none}.settings-block-head>h3{margin:0;font-size:13px;font-weight:600;flex:none}.settings-block-head>.solvedac-status{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#settings-drawer .solvedac-key-form[data-stored=true] input::placeholder{color:var(--text-primary);opacity:1;letter-spacing:.08em}
+.settings-block-head{display:flex;align-items:baseline;gap:12px;min-width:0}.settings-block-head>h3{margin:0;font-size:13px;font-weight:600;flex:none}.settings-block-head>.solvedac-status{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .settings-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .settings-column{display:grid;align-content:start;gap:8px;min-width:0}.settings-column>*{margin:0}.settings-column+.settings-column{padding-left:24px;border-left:1px solid var(--border)}
 .settings-column h4{margin:0 0 4px;font-size:13px;font-weight:600}
@@ -357,7 +358,7 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .level-scale .confidence-option{word-break:keep-all}
 
 .info-tip-wrap .info-tip-panel{word-break:keep-all}
-#profile-cf::placeholder,#profile-ac::placeholder{color:#a3a9b1;font-weight:400;font-size:var(--text-body)}
+:is(#profile-cf,#profile-ac,#profile-target-cf,#profile-target-ac)::placeholder{color:#a3a9b1;font-weight:400;font-size:var(--text-body)}
 
 /* Code workspace: quiet surfaces, soft text contrast, muted syntax colours (eye strain fix, 2026-12-12). */
 :root{--code-fg:#30353b;--code-muted:#a0a6ad;--code-heading:#1d2126;--code-link:#30353b;--code-keyword:#7b4f9e;--code-string:#4b7a47;--code-number:#a4622a;--code-comment:#8b9197;--code-def:#1d2126;--code-prop:#8a6a3b;--code-active:rgb(17 24 39/.035)}
@@ -394,3 +395,30 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .problem-pane-head>strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-card);font-weight:600}
 .problem-pane-actions{display:flex;gap:8px;flex:none}
 .problem-pane-view{flex:1;min-height:0;display:grid;place-items:center}
+/* X5 start point: solved.ac sign-in, past solves, placement test (answer bar sits in the Baekjoon pane). */
+.solvedac-guide{margin-top:12px;font-size:var(--text-meta);color:var(--text-secondary)}
+.solvedac-guide summary{cursor:pointer;color:var(--text-primary)}
+.solvedac-guide ol{margin:8px 0 0;padding-left:20px;line-height:1.65}
+.solvedac-guide code{font:var(--text-micro) var(--font-code);overflow-wrap:anywhere}
+.solvedac-account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.solvedac-account .panel-note{margin:0}
+.solvedac-account .button-row{margin:0}
+
+
+#start-point-summary{display:flex;flex-direction:column}
+.profile-returning .level-scale{grid-template-columns:repeat(5,minmax(0,1fr))}
+.profile-returning .level-scale .checkbox-label{justify-content:center;padding:8px 6px;border:1px solid var(--border);border-radius:var(--radius);font-size:var(--text-micro)}
+#placement-offer .button-row{justify-content:flex-end}
+.placement-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid var(--border);font-size:var(--text-meta)}
+.placement-bar>strong{font-weight:600;white-space:nowrap}
+.placement-answers{display:flex;flex-wrap:wrap;gap:6px}
+/* R38: Baekjoon only hides the fields of the other sites; their saved values stay. */
+.choice-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#profile-form[data-scope=baekjoon] :is([data-platform=codeforces],[data-platform=atcoder]){display:none!important}
+#profile-form:not([data-scope=baekjoon]) .target-ratings [data-platform=solvedac]{display:none!important}
+#month-offer .button-row{justify-content:flex-end}
+.month-progress{display:flex;align-items:center;gap:10px}
+.month-progress[hidden]{display:none}
+.month-progress progress{flex:1;accent-color:var(--primary)}
+.month-progress span{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.choice-pair{grid-template-columns:1fr}}

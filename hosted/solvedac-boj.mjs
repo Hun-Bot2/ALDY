@@ -14,42 +14,59 @@ let cacheChain=Promise.resolve();
 function serialCache(fn){const run=cacheChain.then(fn,fn);cacheChain=run.catch(()=>{});return run;}
 export function loadBojCache(path){
   if(!path)return memoryCache?structuredClone(memoryCache):{problems:{},searches:{}};
-  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{},...(d.prefetch?{prefetch:d.prefetch}:{})};}catch{return {problems:{},searches:{}};}
+  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{},...(d.prefetch?{prefetch:d.prefetch}:{}),
+    ...(d.month_skipped_at?{month_skipped_at:d.month_skipped_at}:{})};}catch{return {problems:{},searches:{}};}
 }
 export function saveBojCache(path,cache){
   if(!path){memoryCache=structuredClone(cache);return;}mkdirSync(dirname(path),{recursive:true,mode:0o700});
   const tmp=path+'.tmp';writeFileSync(tmp,JSON.stringify({schema_version:1,source:'solved.ac API v4',...cache}),{mode:0o600});renameSync(tmp,path);
 }
+const PAGE=50; // solved.ac search page size
 const slim=p=>({title:p.titles?.find(t=>t.language==='ko')?.title??p.titles?.[0]?.title??p.titleKo??null,level:Number.isInteger(p.level)?p.level:null,
   tags:(p.tags??[]).map(t=>t.key).filter(k=>typeof k==='string'),solved_count:Number.isInteger(p.solvedUserCount)?p.solvedUserCount:null});
 /** solved.ac client from `.env` (dev) or, in the packaged app, the OS keychain entry saved in 설정 › 앱 정보. */
 export async function solvedAcFetchFromStores({env=process.env,readKeychain=null,...options}={}){
-  const direct=createSolvedAcFetch({env,...options});if(direct)return direct;
+  const key=await solvedAcKeyFromStores({env,readKeychain});
+  return key?createSolvedAcFetch({env:{SOLVED_AC_CLIENT_ID:key.id,SOLVED_AC_CLIENT_SECRET:key.secret},...options}):null;
+}
+/** The user's own solved.ac app key {id, secret}: `.env` (dev) first, else the keychain entry; null when neither. */
+export async function solvedAcKeyFromStores({env=process.env,readKeychain=null}={}){
+  const id=env.SOLVED_AC_CLIENT_ID?.trim(),secret=env.SOLVED_AC_CLIENT_SECRET?.trim();
+  if(id&&secret)return {id,secret};
   let read=readKeychain;
-  // The desktop shell's in-memory credential channel (desktop/runtime/bootstrap.mjs); absent outside the packaged app.
+  // The desktop shell's in-memory credential channel, reached through the parent process (parent-credentials.mjs);
+  // absent outside the packaged app.
   const channel=globalThis[Symbol.for('aldy.nativeCredentials')];
   if(!read&&channel)read=()=>channel.get('solvedac');
   if(!read)return null;
   let stored=null;try{stored=JSON.parse(await read()??'null');}catch{return null;}
-  if(!stored?.id||!stored?.secret)return null;
-  return createSolvedAcFetch({env:{SOLVED_AC_CLIENT_ID:stored.id,SOLVED_AC_CLIENT_SECRET:stored.secret},...options});
+  return stored?.id&&stored?.secret?{id:String(stored.id),secret:String(stored.secret)}:null;
 }
+// Sentences the window shows as they are (in the three locales): what went wrong and what the learner can do.
+export const SOLVEDAC_ERRORS=Object.freeze({
+  key:'solved.ac 키가 맞지 않아요. 설정에서 Client ID와 Client Secret을 다시 저장해 주세요.',
+  limit:'solved.ac 요청 한도에 닿았어요. 잠시 후 다시 눌러 주세요.',
+  offline:'solved.ac에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.',
+});
 export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
   const id=env.SOLVED_AC_CLIENT_ID?.trim(),secret=env.SOLVED_AC_CLIENT_SECRET?.trim();
   if(!id||!secret)return null;
   return async(path,query={})=>{
     for(let attempt=0;attempt<2;attempt++){
-      const r=await fetcher(`${API}${path}?${new URLSearchParams(query)}`,{headers:{'x-client-id':id,'x-client-secret':secret,accept:'application/json'}});
+      const headers={'x-client-id':id,'x-client-secret':secret,accept:'application/json'};
+      const r=await Promise.resolve(fetcher(`${API}${path}?${new URLSearchParams(query)}`,{headers})).catch(()=>{throw new Error(SOLVEDAC_ERRORS.offline);});
+      if(r.status===401||r.status===403)throw new Error(SOLVEDAC_ERRORS.key);
+      if(r.status===429&&attempt>0)throw new Error(SOLVEDAC_ERRORS.limit);
       if(r.status===429&&attempt===0){await sleep(Math.min(30,Number(r.headers.get('retry-after'))||5)*1000);continue;}
       if(!r.ok)throw new Error(`solved.ac ${path} ${r.status}`);
       return r.json();
     }
-    throw new Error('solved.ac rate limited');
+    throw new Error(SOLVEDAC_ERRORS.limit);
   };
 }
 // One refresh: metadata for recorded BOJ solves still missing a level (capped), then one search per next step.
 export function refreshBojLane(options){return serialCache(()=>refreshBojLaneNow(options));}
-async function refreshBojLaneNow({get,cachePath,solves,profile,conceptCounts,now=new Date()}){
+async function refreshBojLaneNow({get,cachePath,solves,profile,startPoint=null,conceptCounts,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),calls={metadata:0,search:0};
   for(const s of solves){
@@ -58,18 +75,18 @@ async function refreshBojLaneNow({get,cachePath,solves,profile,conceptCounts,now
     try{cache.problems[s.id]={...slim(await get(`/problems/${s.id}`)),fetched_at:now.toISOString()};}catch(error){if(/404/.test(error.message))cache.problems[s.id]={title:null,level:null,tags:[],solved_count:null,fetched_at:now.toISOString(),missing:true};else throw error;}
     calls.metadata++;
   }
-  const plan=planBojLane({solves,cache:cache.problems,profile,conceptCounts});
+  const plan=planBojLane({solves,cache:cache.problems,profile,startPoint,conceptCounts});
   for(const q of plan.queries){
     const data=await get('/problems',{q:q.query,sort:'solved',direction:'desc'});calls.search++;
     const ids=[];for(const p of data.problems??data.items??[]){const id=String(p.problemId);cache.problems[id]={...slim(p),fetched_at:now.toISOString()};ids.push(id);}
     cache.searches[q.query]={ids,total:data.total??null,fetched_at:now.toISOString()};
   }
   saveBojCache(cachePath,cache);
-  return {calls,...bojRecommendations({cache,solves,profile,conceptCounts})};
+  return {calls,...bojRecommendations({cache,solves,profile,startPoint,conceptCounts})};
 }
-export function bojRecommendations({cache,solves,profile,conceptCounts}){
+export function bojRecommendations({cache,solves,profile,startPoint=null,conceptCounts,date=null}){
   const results=Object.fromEntries(Object.entries(cache.searches).map(([q,v])=>[q,v.ids]));
-  const plan=planBojLane({solves,cache:cache.problems,profile,conceptCounts,results});
+  const plan=planBojLane({solves,cache:cache.problems,profile,startPoint,conceptCounts,results,date});
   return {...plan,cached_queries:plan.queries.map(q=>({...q,fetched_at:cache.searches[q.query]?.fetched_at??null}))};
 }
 // Explorer search over Baekjoon problems through solved.ac (problems there are BOJ problems). Runs only when the
@@ -96,23 +113,34 @@ async function searchBojNow({get,cachePath,query,tier,tag,page=1,now=new Date()}
 // "한 달치 백준 문제 받기" (plan: mastery/boj-prefetch.mjs). Runs `limit` searches of the plan from `offset`, keeps the top
 // `keep` problems of each search that the learner has not solved, and records progress in the cache. The caller repeats
 // with the returned `done` until it equals `total`, so the screen can show progress between chunks.
+/** "나중에" on the month-fetch offer: the app does not ask again; the explorer button stays. */
+export function skipMonth({cachePath,now=new Date()}){return serialCache(()=>{const cache=loadBojCache(cachePath);saveBojCache(cachePath,{...cache,month_skipped_at:now.toISOString()});});}
 export function prefetchBoj(options){return serialCache(()=>prefetchBojNow(options));}
-async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=6,now=new Date()}){
+// Results come most-solved first, so the first `keep` problems of a level band inside the wide search are the same ones the
+// band's own search would return. Only a band the wide page leaves short is searched by itself. Everything received is kept.
+async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=3,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
-  const cache=loadBojCache(cachePath),solved=new Set(solvedIds.map(String)),added=[],chunk=plan.searches.slice(offset,offset+limit);
-  let kept=0;
-  for(const s of chunk){
-    const data=await get('/problems',{q:s.query,page:'1',sort:'solved',direction:'desc'});let n=0;
-    for(const item of data.problems??data.items??[]){
-      const id=String(item.problemId);if(!/^\d+$/.test(id)||solved.has(id))continue;
-      if(!cache.problems[id]?.title)added.push(id);
-      cache.problems[id]={...slim(item),fetched_at:now.toISOString()};kept++;
-      if(++n>=s.keep)break;
-    }
+  const cache=loadBojCache(cachePath),solved=new Set(solvedIds.map(String)),added=[],total=plan.groups.length;
+  const plan_key=plan.groups.map(g=>g.query).join(' '),last=cache.prefetch;
+  // A run that stopped half way goes on from there when the plan is the same and less than a day old.
+  const unfinished=last?.plan_key===plan_key&&!last.finished_at&&now-new Date(last.started_at)<864e5,from=offset||(unfinished?last.done:0);
+  const previous=from>0&&last?.plan_key===plan_key?last:null;let searches=previous?.searches??0;
+  const search=async q=>{
+    const data=await get('/problems',{q,page:'1',sort:'solved',direction:'desc'}),items=data.problems??data.items??[];searches++;
+    const open=items.filter(p=>/^\d+$/.test(String(p.problemId))&&!solved.has(String(p.problemId)));
+    for(const p of open){const id=String(p.problemId);if(!cache.problems[id]?.title)added.push(id);cache.problems[id]={...slim(p),fetched_at:now.toISOString()};}
+    return {open,complete:Number.isInteger(data.count)?items.length>=data.count:items.length<PAGE};
+  };
+  const chunk=plan.groups.slice(from,from+limit);
+  for(const g of chunk){
+    const wide=await search(g.query);if(wide.complete)continue;
+    for(const b of g.bands)if(b.query!==g.query&&wide.open.filter(p=>p.level>=b.lo&&p.level<=b.hi).length<g.keep)await search(b.query);
   }
-  const done=offset+chunk.length,previous=cache.prefetch?.policy===plan.policy&&offset>0?cache.prefetch:null;
-  cache.prefetch={policy:plan.policy,tier:plan.tier,level:plan.level,concepts:plan.concepts.length,total:plan.searches.length,done,
-    kept:(previous?.kept??0)+kept,started_at:previous?.started_at??now.toISOString(),...(done>=plan.searches.length?{finished_at:now.toISOString()}:{})};
+  const done=from+chunk.length,tags=new Set(plan.groups.flatMap(g=>g.tags)),lo=plan.bands[0].lo,hi=plan.bands.at(-1).hi;
+  // Different problems on this computer that the plan can use; a problem with several concepts counts once.
+  const kept=Object.entries(cache.problems).filter(([id,p])=>!solved.has(id)&&p.level>=lo&&p.level<=hi&&p.tags?.some(x=>tags.has(x))).length;
+  cache.prefetch={policy:plan.policy,plan_key,tier:plan.tier,level:plan.level,concepts:total,total,done,searches,kept,
+    started_at:previous?.started_at??now.toISOString(),...(done>=total?{finished_at:now.toISOString()}:{})};
   saveBojCache(cachePath,cache);
-  return {done,total:plan.searches.length,kept:cache.prefetch.kept,added,prefetch:cache.prefetch};
+  return {done,total,kept,added,prefetch:cache.prefetch};
 }

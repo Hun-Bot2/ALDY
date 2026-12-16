@@ -20,13 +20,14 @@ import patternConfig from './progression-pattern.v1.json' with {type:'json'};
 import {planProgression} from './progression.mjs';
 import {defaultConfig,loadProgressionConfig} from './engine-config.mjs';
 import {canonicalConfigHash} from './progression-hash.mjs';
-import {journalPlanBaselineB,journalPlanEngine1,journalPlanEngine3,v2ReviewQueue,v2Transitions} from './journal-plan.mjs';
+import {journalPlanBaselineB,journalPlanEngine1,journalPlanEngine3,journalPlanEngine4,v2ReviewQueue,v2Transitions} from './journal-plan.mjs';
 import {companyScope} from './company.mjs';
+import {isBojOnly,planBojDaily} from './boj-plan.mjs';
 import {mockExposurePlans,isMockSnapshotKind} from './mock-contest.mjs';
 
 const digest=value=>createHash('sha256').update(canonicalJson(value)).digest('hex');
 const BASELINE_B_POLICY_CODE_HASH=digest(Object.fromEntries(['./journal.mjs','./journal-plan.mjs','./baseline-b.mjs','./observations.mjs','./beta-math.mjs','./engine-config.mjs','./progression-hash.mjs','./reviews-v2.mjs','./related.mjs','./reviews.mjs','./interview-curriculum.v1.json','./calibration.mjs','../core/policy.mjs'].map(path=>[path,readFileSync(new URL(path,import.meta.url),'utf8')])));
-const ENGINE1_POLICY_CODE_HASH=digest({base:BASELINE_B_POLICY_CODE_HASH,files:Object.fromEntries(['./engine-1.mjs','./study-record.mjs','./prediction-tags.mjs','./observations.mjs','./journal-plan.mjs','./solvedac-tags.mjs','./solvedac-tag-map.v2.json','./correspondence.mjs','./platform-correspondence.v1.json','./boj-lane.mjs','./boj-steps.v1.json'].map(p=>[p,readFileSync(new URL(p,import.meta.url),'utf8')]))});
+const ENGINE1_POLICY_CODE_HASH=digest({base:BASELINE_B_POLICY_CODE_HASH,files:Object.fromEntries(['./engine-1.mjs','./study-record.mjs','./prediction-tags.mjs','./observations.mjs','./journal-plan.mjs','./solvedac-tags.mjs','./solvedac-tag-map.v2.json','./correspondence.mjs','./platform-correspondence.v1.json','./boj-lane.mjs','./boj-plan.mjs','./boj-steps.v1.json'].map(p=>[p,readFileSync(new URL(p,import.meta.url),'utf8')]))});
 // Frozen at v2 integration so selecting v1 preserves its historical fingerprint.
 const POLICY_CODE_HASH='12f8632a5039d051bd87b685b892148a021d4364801568ec868325c3298f2669';
 export const JOURNAL_VERSION='journal-v1';
@@ -44,12 +45,13 @@ const nextCandidate=p=>p.next ?? p.candidate ?? stageRows(p).find(x=>x.candidate
 /** Engine ids; v1/v2/v3 stay accepted as aliases for older options and scripts. */
 export const ENGINE_ALIASES=Object.freeze({v1:'baseline-a',v2:'baseline-b',v3:'engine-1'});
 export const engineId=v=>ENGINE_ALIASES[v]??v;
-/** engine-1 and engine-3 share the success-only study path; engine-3 only changes the ability outcome (R35). */
-export const isStudyEngine=v=>v==='engine-1'||v==='engine-3';
-export function journalPlan({date,now,ledger,catalog,preferences,priorPlans=[],progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,learnerId='local-owner',scope=null}) {
+/** engine-1, engine-3 and engine-4 share the success-only study path; they differ only in the ability outcome (R35, R36). */
+export const isStudyEngine=v=>v==='engine-1'||v==='engine-3'||v==='engine-4';
+export function journalPlan({date,now,ledger,catalog,preferences,priorPlans=[],progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,learnerId='local-owner',scope=null,boj=null}) {
   const progressionVersion=engineId(requested);
-  if(progressionVersion==='engine-1')return journalPlanEngine1({date,now,ledger,catalog,preferences,priorPlans,learnerId,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
-  if(progressionVersion==='engine-3')return journalPlanEngine3({date,now,ledger,catalog,preferences,priorPlans,learnerId,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
+  if(progressionVersion==='engine-1')return journalPlanEngine1({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
+  if(progressionVersion==='engine-3')return journalPlanEngine3({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
+  if(progressionVersion==='engine-4')return journalPlanEngine4({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
   if(progressionVersion==='baseline-b')return journalPlanBaselineB({date,now,ledger,catalog,preferences,priorPlans,learnerId,scope,config:progressionConfig,implementationHash:BASELINE_B_POLICY_CODE_HASH});
   if(progressionVersion!=='baseline-a')throw new Error('unknown progression version');
   const rhythm=[...preferences.weekly_rhythm],day=weekInfo(date).weekday;
@@ -81,9 +83,10 @@ export function journalPlan({date,now,ledger,catalog,preferences,priorPlans=[],p
     budget_minutes:budget,curriculum_version:interview.version,progression_config_sha256:digest({interview,patternConfig}),implementation_sha256:POLICY_CODE_HASH};
 }
 
-export function createJournalService({db,catalogRoot,catalogProvider=null,progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,companyProvider=null,predictionPath=null}) {
+export function createJournalService({db,catalogRoot,catalogProvider=null,progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,
+  companyProvider=null,predictionPath=null,bojCache=null}) {
   const progressionVersion=engineId(requested);
-  if(!['baseline-a','baseline-b','engine-1','engine-3'].includes(progressionVersion))throw new Error('unknown progression version');
+  if(!['baseline-a','baseline-b','engine-1','engine-3','engine-4'].includes(progressionVersion))throw new Error('unknown progression version');
   progressionConfig=loadProgressionConfig(progressionConfig);
   const load=async ledger=>{
     const catalog=await (catalogProvider?catalogProvider(ledger):activeLocalCatalog(db,ledger,catalogRoot));
@@ -104,11 +107,14 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     const mockContests=rows.filter(isMock).map(r=>isMockSnapshotKind(r.kind)?{...r.raw,archived:false}:{...r.raw.original_payload,local_date:r.local_date,archived:true});
     const historyPlans=rows.filter(r=>!isMock(r)).map(r=>{const raw=r.raw,archived=raw.archive_type==='recommendation_snapshot',p=archived?raw.original_payload:raw;return {...p,snapshot_id:p.snapshot_id ?? `${archived?raw.original_kind:r.kind}-${r.local_date}`,local_date:r.local_date,archived};});
     const plans=historyPlans.filter(p=>!p.archived);
-    const key='journal-'+digest({...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(['baseline-b','engine-1','engine-3'].includes(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
+    // Baekjoon only (R38): the plan changes when the fetched problems change its picks, not on every fetch.
+    const boj=bojCache&&isStudyEngine(progressionVersion)&&isBojOnly(preferences)?await bojCache():null;
+    const bojPicks=boj?planBojDaily({date,ledger,catalog,preferences,priorPlans:plans,cache:boj}).rows.map(r=>[r.problem_key,r.benefit_proxy]):null;
+    const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(['baseline-b','engine-1','engine-3'].includes(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
     let plan=await getSnapshot(db,learnerId,key,date);
-    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,progressionVersion,progressionConfig,priorPlans:[...plans,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
+    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,progressionVersion,progressionConfig,priorPlans:[...plans,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
     const all=[...historyPlans.filter(p=>p.archived || p.snapshot_id!==key),plan];
-    const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
+    const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog).filter(r=>!boj||r.platform==='baekjoon'):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
     const entries=[];
     for(const a of ledger.attempts){
       const pk=canonicalKey(catalog,a.problem_key),p=isStudyEngine(progressionVersion)?studyProblem({...a,problem_key:pk},catalog):catalog.problems.get(pk);

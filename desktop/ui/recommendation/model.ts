@@ -43,7 +43,14 @@ export function sourceRecords(item: Item, values: unknown[] = []) {
   });
 }
 // Snapshots saved before the public release name the engine progression-v3.
-const isEnginePolicy = (policy: unknown) => policy === 'aldy-engine-1' || policy === 'aldy-engine-3' || policy === 'progression-v3';
+const isEnginePolicy = (policy: unknown) => policy === 'aldy-engine-1' || policy === 'aldy-engine-3' || policy === 'aldy-engine-4' || policy === 'progression-v3';
+/** Baekjoon only (R38): step order, level and solver count; no probability. */
+const isLanePolicy = (policy: unknown) => policy === 'boj-lane-v3';
+const laneTerms = [
+  ['S', 'step', '학습 순서', '단계별로 풀어보기에서 다음에 배울 단계의 문제인지 나타내요.', '#4E79A7'],
+  ['L', 'level', '레벨 맞음', '지금 풀기 좋은 solved.ac 레벨에 얼마나 가까운지 나타내요. 목표 티어와 날짜가 있으면 이번 주 레벨이 기준이에요.', '#F28E2B'],
+  ['P', 'solvers', '많이 푼 문제', 'solved.ac에서 많은 사람이 푼 문제일수록 커져요.', '#59A14F'],
+] as const;
 const isEstimatePolicy = (policy: unknown) => policy === 'progression-v2' || isEnginePolicy(policy);
 const text = (value: unknown): string | null => typeof value === 'string' && value.trim() ? value : null;
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
@@ -52,7 +59,7 @@ export function problemUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   try {
     const u = new URL(value);
-    return u.protocol === 'https:' && ['leetcode.com', 'codeforces.com', 'atcoder.jp'].includes(u.hostname)
+    return u.protocol === 'https:' && ['leetcode.com', 'codeforces.com', 'atcoder.jp', 'www.acmicpc.net'].includes(u.hostname)
       && !u.username && !u.password && !u.port && !u.search && !u.hash && u.pathname !== '/' ? u.href : null;
   } catch { return null; }
 }
@@ -109,6 +116,17 @@ export function decodeItem(value: unknown, planValue: unknown = {}, index = -1,c
         scoreState = 'available'; score = raw.benefit_proxy;
       } else scoreState = 'invalid';
     } else if ('benefit_proxy' in raw || 'components' in raw || 'weights' in raw) scoreState = 'invalid';
+  }
+  if (isLanePolicy(raw.policy)) {
+    const valid = laneTerms.every(([id, w]) => finite(components[id]) && finite(weights[w]) && (weights[w] as number) >= 0);
+    if (valid && finite(raw.benefit_proxy)) {
+      for (const [id, weight, label, description, color] of laneTerms) factors.push({id, label, description, raw: components[id] as number,
+        coefficient: weights[weight] as number, value: (components[id] as number) * (weights[weight] as number), color,
+        pointer: pointer ? `${pointer}/components/${id}` : ''});
+      const sum = factors.reduce((n, f) => n + f.value, 0);
+      if (Math.abs(sum - raw.benefit_proxy) <= 1e-9 * Math.max(1, Math.abs(raw.benefit_proxy))) { scoreState = 'available'; score = raw.benefit_proxy; }
+      else scoreState = 'invalid';
+    } else scoreState = 'invalid';
   }
   const dueDate = date(raw.due_date), snapshotId = text(raw.snapshot_id) ?? text(plan.snapshot_id);
   if (review && dueDate && pointer) evidence.push({id: 'due', label: '복습 기한', value: dueDate, pointer: `${pointer}/due_date`});

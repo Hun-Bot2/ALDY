@@ -15,7 +15,9 @@ export type Estimate={p:number|null;lo:number|null;hi:number|null;prior:string};
 /** engine.config.json `tau`; a test keeps the two equal. */
 export const DEFAULT_TAU=0.7;
 export const PRIOR_LABELS:Record<string,string>={learner:'내 풀이 기록',self_report:'설문 레이팅',community_correspondence:'티어 대응표',authored:'기본값',unknown:'추정 없음'};
-const FACTOR_ORDER=['D','I','C','F','K'];
+// Short names keep every sort criterion on one line; the full name is in the tooltip.
+const SHORT_LABEL:Record<string,string>={G:'목표 부족 개념',D:'난이도 적합',C:'학습 필요',F:'복습 필요',K:'개념 연결'};
+const FACTOR_ORDER=['G','D','I','C','F','K','company_share'];
 
 /** τ from the stored profile; without a survey the policy default from the shipped config. */
 /** ⓘ with the detail lines in a tooltip (hover / keyboard focus); keeps the first-glance text to marks and labels. */
@@ -82,8 +84,8 @@ export function createTargetFit({plan,translate:t,onPick,onHover,detailMeta,conc
   {const b=el('button','fit-reason fit-reason-total') as HTMLButtonElement;b.type='button';b.textContent=t('총점');b.setAttribute('aria-pressed',String(align===null));b.onclick=()=>{if(align===null)return;align=null;renderLegend();renderRows(true);};reasons.append(b);}
   const seen=new Map<string,{label:string;color:string}>();for(const r of rows)for(const f of r.item.factors)if(!seen.has(f.id)&&f.value>0)seen.set(f.id,{label:f.label,color:f.color});
   for(const id of FACTOR_ORDER.filter(id=>seen.has(id))){const f=seen.get(id)!,b=el('button','fit-reason') as HTMLButtonElement;b.type='button';b.dataset.factor=id;b.style.setProperty('--factor-color',f.color);
-   const sw=el('i','fit-swatch');sw.setAttribute('aria-hidden','true');b.append(sw,doc.createTextNode(t(f.label)));b.setAttribute('aria-pressed',String(align===id));
-   b.title=t('이 이유를 막대 맨 앞으로 옮기고 그 값으로 정렬');b.onclick=()=>{align=align===id?null:id;renderLegend();renderRows(true);};reasons.append(b);}
+   const sw=el('i','fit-swatch');sw.setAttribute('aria-hidden','true');b.append(sw,doc.createTextNode(t(SHORT_LABEL[id]??f.label)));b.setAttribute('aria-pressed',String(align===id));
+   b.title=t(f.label)+' · '+t('이 이유를 막대 맨 앞으로 옮기고 그 값으로 정렬');b.onclick=()=>{align=align===id?null:id;renderLegend();renderRows(true);};reasons.append(b);}
   legend.append(target,inside,filled,hollow,tip,reasons);
   headMeta.textContent=concept?t('개념 필터')+': '+conceptLabel(concept)+' · '+t('후보')+' '+rows.length:'';
  }

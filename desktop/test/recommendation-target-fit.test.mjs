@@ -26,6 +26,7 @@ test('aligning a reason moves its segment to the baseline and sorts rows by it',
  const a=item('a',.6,{D:.4,C:.2}),b=item('b',.5,{D:.1,C:.4});
  assert.deepEqual(segmentOrder(a,null).map(f=>f.id),['D','C']);
  assert.deepEqual(segmentOrder(a,'C').map(f=>f.id),['C','D']);
+ assert.deepEqual(segmentOrder(item('g',.9,{D:.4,G:.3,C:.2}),null).map(f=>f.id),['G','D','C'],'the goal gap has its own place and chip');
  assert.deepEqual(sortRows([{item:b},{item:a}],null).map(r=>r.item.problemKey),['a','b']);
  assert.deepEqual(sortRows([{item:a},{item:b}],'C').map(r=>r.item.problemKey),['b','a']);
 });

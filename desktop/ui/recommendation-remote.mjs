@@ -8,7 +8,7 @@ export function remoteCandidates(journal){
   return [...(plan.progression?.recommendation_candidates??[]),...(plan.slots??[]).filter(p=>p.kind==='review')].flatMap(p=>{
     if(!p?.problem_key||seen.has(p.problem_key))return [];
     let problem;try{problem=problemFromUrl(p.url);}catch{return [];}
-    if(!['codeforces','atcoder'].includes(problem.platform))return [];
+    if(!['codeforces','atcoder','baekjoon'].includes(problem.platform))return [];
     seen.add(p.problem_key);
     return [{key:p.problem_key,title:p.title??p.problem_key,url:problem.url,platform:problem.platform,
       difficulty:p.difficulty??p.rating??null,review:p.kind==='review',reason:typeof p.reason==='string'?p.reason:''}];

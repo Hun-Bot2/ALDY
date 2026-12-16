@@ -44,7 +44,9 @@ export function studyMastery(observations,catalog=null){
     });
     const difficultySupport=mean(difficulties);
     const parts=[[coverage,1],...(difficultySupport!==null?[[difficultySupport,1]]:[]),...(fluency!==null?[[fluency,1]]:[]),...(reviewNeed!==null?[[1-reviewNeed,1]]:[])];
-    concepts[concept]={concept,successes:rows.length,score:mean(parts.map(([x])=>x)),coverage,fluency,review_need:reviewNeed,
+    const marks=rows.map(markedOutcome);
+    const independent=marks.filter(y=>y===1).length,helped=marks.filter(y=>y===0).length,unmarked=marks.filter(y=>y===null).length;
+    concepts[concept]={concept,successes:rows.length,independent,helped,unmarked,score:mean(parts.map(([x])=>x)),coverage,fluency,review_need:reviewNeed,
       timed_records:times.length,review_records:review.length,difficulty_support:difficultySupport,difficulty_known:rows.filter(o=>o.difficulty!==null).length,estimate_kind:'success-only-heuristic'};
   }
   return concepts;
@@ -93,7 +95,9 @@ function explain(row,peers,mastery,goal){
   const value=(r,k)=>(r.components[k]??0)*(r.weights[FACTOR_WEIGHT[k]]??0);
   const margins=Object.keys(FACTOR_WEIGHT).filter(k=>k in row.components).map(k=>[k,value(row,k)-(peers.length?peers.reduce((s,r)=>s+value(r,k),0)/peers.length:0)]);
   row.reason_factors=margins.filter(([,m])=>m>1e-9).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,2).map(([k])=>k);
-  const m=mastery[row.concept],history=m?[`누적 성공 ${m.successes}회`,...(m.review_need>0?['복습 표시']:[]),...(m.timed_records?[`기록 시간 ${m.timed_records}회`]:[])]:[];
+  const m=mastery[row.concept];
+  const solved=m&&(row.policy==='aldy-engine-4'?`누적 성공 ${m.successes}회 (혼자 ${m.independent} · 도움 ${m.helped} · 표시 없음 ${m.unmarked})`:`누적 성공 ${m.successes}회`);
+  const history=m?[solved,...(m.review_need>0?['복습 표시']:[]),...(m.timed_records?[`기록 시간 ${m.timed_records}회`]:[])]:[];
   row.reason=[`${row.concept}: ${row.components.K>0?'풀이 기록의 개념과 연결':'새 개념 탐색'}`,`${row.platform} 고유 난이도 ${row.difficulty??'미확인'}`,
     ...(history.length?[history.join(' · ')]:[]),
     ...(goal?[`목표 ${goal.platform} ${goal.target_rating} · D-${goal.days_left}${goal.this_week_common!=null?` · 이번 주 목표 ${goal.this_week_common}`:''}`]:[]),...(row.reason_factors.length?['다른 후보보다 앞선 기준: '+row.reason_factors.map(k=>FACTOR_TEXT[k]).join(' · ')]
@@ -103,17 +107,25 @@ function explain(row,peers,mastery,goal){
 // independent solve (official references allowed). Every row stays a success in the record. Only the ability estimate
 // differs: a helped solve is 'not solved independently' (y = 0), an independent or unmarked solve is y = 1.
 // engine-1 keeps y = 1 for every solve and its output is unchanged.
-export const ABILITY_OUTCOMES=Object.freeze({'engine-1':'all-solves','engine-3':'independent-only'});
-export const POLICY_IDS=Object.freeze({'engine-1':'aldy-engine-1','engine-3':'aldy-engine-3'});
+// engine-4 (owner 2026-12-15, research/x0_baseline): only solves the learner marked update the ability. Review 0 = y 1,
+// Review 1 = y 0; an unmarked solve (official sync, imported history, a Markdown row without Review) is left out of the
+// ability estimate, which then stays on the official rating. Unmarked solves still count as solved and as concept
+// records. X0 showed that counting them as independent (engine-1/engine-3 without marks) predicts worse than the rating.
+export const ABILITY_OUTCOMES=Object.freeze({'engine-1':'all-solves','engine-3':'independent-only','engine-4':'marked-only'});
+export const POLICY_IDS=Object.freeze({'engine-1':'aldy-engine-1','engine-3':'aldy-engine-3','engine-4':'aldy-engine-4'});
 export const independentOutcome=o=>o.review_needed===true||o.ai_help===true?0:1;
+/** engine-4: 0 helped, 1 marked independent, null unmarked (never invented). */
+export const markedOutcome=o=>o.review_needed===true||o.ai_help===true?0:o.review_needed===false||o.ai_help===false?1:null;
 export const planEngine3=input=>planEngine1({...input,engine:'engine-3'});
+export const planEngine4=input=>planEngine1({...input,engine:'engine-4'});
 export function planEngine1({date,ledger,catalog,preferences={},priorPlans=[],config=defaultConfig,learnerId='local-owner',includeCandidates=false,engine='engine-1'}){
   if(!POLICY_IDS[engine])throw new Error('unknown engine');
-  const policyId=POLICY_IDS[engine],independentOnly=ABILITY_OUTCOMES[engine]==='independent-only';
+  const policyId=POLICY_IDS[engine],outcomeMode=ABILITY_OUTCOMES[engine],independentOnly=outcomeMode!=='all-solves';
   const cutoff=ledger.cutoff?Date.parse(ledger.cutoff):Date.parse(`${date}T23:59:59.999+09:00`);
   const attempts=(ledger.attempts??[]).filter(a=>Date.parse(a.recorded_at??a.occurred_at)<=cutoff&&(!a.study?.completed_on||a.study.completed_on<=date));
   const derived=deriveStudyObservations(attempts,catalog),obs=derived.observations,mastery=studyMastery(obs,catalog);
-  const native=obs.filter(o=>o.rating!==null&&o.completed_on!==null).map(o=>({...o,kind:'ability',y:independentOnly?independentOutcome(o):1,occurred_at:`${o.completed_on}T00:00:00+09:00`})).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)||a.id.localeCompare(b.id));
+  const outcomeOf=outcomeMode==='marked-only'?markedOutcome:outcomeMode==='independent-only'?independentOutcome:()=>1;
+  const native=obs.filter(o=>o.rating!==null&&o.completed_on!==null).map(o=>({...o,kind:'ability',y:outcomeOf(o),occurred_at:`${o.completed_on}T00:00:00+09:00`})).filter(o=>o.y!==null).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)||a.id.localeCompare(b.id));
   const profile=profilePolicy(preferences.learner_profile,config),policyConfig=profile.tau===config.tau?config:{...config,tau:profile.tau};
   const abilities=platformAbilities(native,catalog,(ledger.rating_observations??[]).filter(r=>Date.parse(r.recorded_at??r.occurred_at)<=cutoff),profile.self_ratings,profile.cross_priors);
   const goal=goalContext(profile,abilities,catalog,date,obs);

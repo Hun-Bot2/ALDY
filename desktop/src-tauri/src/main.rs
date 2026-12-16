@@ -437,6 +437,7 @@ fn external_link_allowed(url: &url::Url) -> bool {
                     | "solved.ac"
                     | "backstage.solved.ac"
                     | "hun-bot.dev"
+                    | "aldy.hun-bot.dev"
             )
         )
 }
@@ -757,6 +758,7 @@ mod tests {
         assert!(ok("https://www.acmicpc.net/problem/1000"));
         assert!(ok("https://backstage.solved.ac/ko/developer/docs"));
         assert!(ok("https://hun-bot.dev"));
+        assert!(ok("https://aldy.hun-bot.dev/en/guide/"));
         assert!(!ok("https://solved.ac.evil.test/"));
         assert!(!ok("http://leetcode.com/problems/two-sum/"));
         assert!(!ok("https://user:pw@leetcode.com/"));

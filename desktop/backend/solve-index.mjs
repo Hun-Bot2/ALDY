@@ -81,6 +81,12 @@ export function collectSolves(repo) {
   return rows.sort((a,b) => b.date.localeCompare(a.date) || a.log.localeCompare(b.log));
 }
 
+/** True when SOLVES.md is the file ALDY writes (not one the learner wrote). */
+export function ownsSolveIndex(repo) {
+  const target = safePath(repo,SOLVE_INDEX);
+  return existsSync(target) && readFileSync(target,'utf8').startsWith(MARKER);
+}
+
 export function renderSolveIndex(rows) {
   const out = [MARKER,'# Solve index','','ALDY writes this file from the daily logs in this repository; edit the daily log, not this file.',''];
   if (!rows.length) out.push('No solves recorded yet.','');

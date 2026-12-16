@@ -8,7 +8,11 @@ import {decodeItem} from '../recommendation/model.ts';
 import {PLATFORM_LABELS,difficultyText,type Problem} from './discovery.ts';
 import {PLATFORM_LEVELS,levelOf} from '../../../hosted/public/platform-levels.mjs';
 
+import {hueOf} from './network.ts';
+
 type Point={x:number;y:number};
+// 난이도 표시하기 off: no tier icon and no rating colour may give the level away; marks then show the platform only.
+const levelsHidden=()=>document.documentElement.dataset.hideDifficulty==='true';
 type Neighbor={source:string;concept:string;item:Problem};
 type Reason={id:string;label:string;value:number};
 type Rec={key:string;item:Problem;concepts:string[];reasons:Reason[];at:Point;rank:number;near:{key:string;item:Problem;at:Point}[]};
@@ -43,8 +47,8 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  // Persistent view (canvas, zoom, pan); draw() replaces only the scene and the legend, so the controls keep focus.
  let box={left:0,right:1,top:0,bottom:1},legendRef:HTMLElement|null=null,emptyRef:HTMLElement|null=null;
  // View: fit everything, zoom with buttons or ⌘/Ctrl + wheel, pan by dragging the background.
- // The toolbar (top, 56 px) and the legend (bottom, 64 px) overlay the canvas: the fit keeps content between them.
- const PAD_TOP=56,PAD_BOTTOM=64;
+ // The toolbar (top, 56 px) and the legend (bottom, 40 px) overlay the canvas: the fit keeps content between them.
+ const PAD_TOP=56,PAD_BOTTOM=40;
  let scale=1,tx=0,ty=0;
  const apply=()=>{scene.setAttribute('transform',`translate(${tx},${ty}) scale(${scale})`);};
  const fit=()=>{const room=Math.max(120,H-PAD_TOP-PAD_BOTTOM);
@@ -124,11 +128,13 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  const curve=(a:Point,b:Point)=>{const m=(a.x+b.x)/2;return `M${a.x},${a.y} C${m},${a.y} ${m},${b.y} ${b.x},${b.y}`;};
 
  // Edge = concept → problem. Reason = line pattern, contribution = width, arrow at the problem.
+ const hue=new Map(conceptIds.map((c,i)=>[c,hueOf(i)]));
  const maxValue=Math.max(.0001,...recs.flatMap(r=>r.reasons.map(x=>x.value)));
  for(const r of recs)for(const c of r.concepts){
   const top=[...r.reasons].sort((a,b)=>b.value-a.value)[0],has=Boolean(top&&top.value>0),p=concept.get(c)!;
   const line=make('path',{d:curve({x:p.x+10,y:p.y},{x:r.at.x-size(r)-5,y:r.at.y}),class:'graph-edge'+(has?' reason-'+top.id:' is-plain'),
    'stroke-width':String(has?1.2+1.8*top.value/maxValue:1.2),...(has?{'marker-end':'url(#graph-arrow)'}:{})});
+  (line as SVGElement).style.stroke=hue.get(c)!;
   if(has)line.append(make('title',{},`${topicLabel(c)} → ${String(r.item.title??r.key)} · ${t(top.label)}`));
   edges.append(line);link('c:'+c,line);link('p:'+r.key,line);ends.set(line,['c:'+c,'p:'+r.key]);
  }
@@ -139,14 +145,16 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  const problemNode=(key:string,item:Problem,at:Point,r:number,near:boolean,text:string)=>{
   const title=String(item.title??key),platform=String(item.platform);
   const g=make('g',{transform:`translate(${at.x},${at.y})`,tabindex:'0',role:'button',class:'concept-problem '+(near?'is-near':'is-recommended'),'data-key':key,
-   'aria-label':`${title} · ${PLATFORM_LABELS[platform]??platform} · ${difficultyText(item,t)}`});
+   'aria-label':`${title} · ${PLATFORM_LABELS[platform]??platform} · ${levelsHidden()?t('난이도 미표시'):difficultyText(item,t)}`});
   const font=near?11.5:13,width=textWidth(text,font),rowH=near?22:30;
   g.append(make('rect',{x:String(-r-6),y:String(-rowH/2),width:String(r*2+12+width+8),height:String(rowH),rx:'4',class:'graph-hit'}));
   // Shape = platform (Codeforces ●, AtCoder ■); colour = that platform's own difficulty colour. 백준 = its solved.ac tier icon (Unrated icon when unknown).
-  const level=levelFor(item);
-  const mark=platform==='baekjoon'?make('image',{href:`/solvedac-tier/${bojLevel(item)}.svg`,x:String(-r*1.05),y:String(-r*1.35),width:String(r*2.1),height:String(r*2.7)})
+  const hidden=levelsHidden(),level=hidden?null:levelFor(item);
+  const diamond=`M0,${-r*1.1} L${r},0 L0,${r*1.1} L${-r},0 Z`;
+  const mark=platform==='baekjoon'&&hidden?make('path',{d:diamond}):platform==='baekjoon'
+   ?make('image',{href:`/solvedac-tier/${bojLevel(item)}.svg`,x:String(-r*1.05),y:String(-r*1.35),width:String(r*2.1),height:String(r*2.7)})
    :platform==='atcoder'?make('rect',{x:String(-r*.9),y:String(-r*.9),width:String(r*1.8),height:String(r*1.8),rx:String(r*.25)}):make('circle',{r:String(r)});
-  mark.setAttribute('class','problem-mark '+(PLATFORM_CLASS[platform]??'platform-ac')+(level||platform==='baekjoon'?'':' is-unrated'));
+  mark.setAttribute('class','problem-mark '+(PLATFORM_CLASS[platform]??'platform-ac')+(level||hidden||platform==='baekjoon'?'':' is-unrated'));
   if(level&&platform!=='baekjoon'){mark.setAttribute('data-level',level.id);(mark as SVGElement).style.fill=level.color;}
   const label=make('text',{x:String(r+8),y:String(font*.36),class:'tree-label tree-leaf'+(near?' tree-leaf-near':'')},text);
   g.append(mark,label,make('title',{},g.getAttribute('aria-label')!));nodes.append(g);link('p:'+key,g);
@@ -157,6 +165,7 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  for(const [c,at]of concept){const name=topicLabel(c),g=make('g',{transform:`translate(${at.x},${at.y})`,class:'graph-concept','data-concept':c});
   g.append(make('rect',{x:String(-textWidth(name,13.5)-24),y:'-13',width:String(textWidth(name,13.5)+36),height:'26',rx:'4',class:'graph-hit'}));
   g.append(make('circle',{r:'8',class:'concept-hub'}),make('text',{x:'-16',y:'4.8','text-anchor':'end',class:'tree-label concept-label'},name));
+  (g.querySelector('.concept-hub') as SVGElement).style.cssText=`fill:${hue.get(c)};stroke:${hue.get(c)}`;
   g.append(make('title',{},name));nodes.append(g);link('c:'+c,g);}
  for(const r of recs){
   const {end}=problemNode(r.key,r.item,r.at,size(r),false,recText(r));
@@ -192,20 +201,20 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  const platforms=line('graph-legend-platforms');
  for(const [platform,cls] of Object.entries(PLATFORM_CLASS)){
   const d=row(platforms,cls,`${t(PLATFORM_LABELS[platform])} ${t('{value1}문제').replace('{value1}',String(count(platform)))}`);
-  if(platform==='baekjoon'){const img=document.createElement('img');img.src='/solvedac-tier/11.svg';img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
+  if(platform==='baekjoon'&&!levelsHidden()){
+   const img=document.createElement('img');img.src='/solvedac-tier/11.svg';img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
   if(!count(platform))d.classList.add('is-absent');}
  row(platforms,'concept-hub',t('개념'));
  // Difficulty colours present on this map, per platform on its own scale, in that platform's order.
  const present=(platform:string)=>PLATFORM_LEVELS[platform as keyof typeof PLATFORM_LEVELS].filter(l=>marks.some(p=>p.platform===platform&&levelFor(p)?.id===l.id));
  const unrated=marks.some(p=>p.platform!=='baekjoon'&&!levelFor(p));
  const levelRows:[string,string][]=[['codeforces','platform-cf'],['atcoder','platform-ac'],['baekjoon','platform-boj']];
- for(const [platform,cls] of levelRows){const levels=present(platform);if(!levels.length)continue;const colours=line('graph-legend-tiers');
+ if(!levelsHidden())for(const [platform,cls] of levelRows){const levels=present(platform);if(!levels.length)continue;const colours=line('graph-legend-tiers');
   colours.append(Object.assign(document.createElement('strong'),{textContent:t(PLATFORM_LABELS[platform])}));
   for(const l of levels){const d=row(colours,cls,platform==='baekjoon'?l.label:`${l.label} ${l.range}`);
    if(platform==='baekjoon'){const img=document.createElement('img');img.src=`/solvedac-tier/${PLATFORM_LEVELS.baekjoon.indexOf(l as never)*5+3}.svg`;img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
    else d.querySelector('i')!.style.background=l.color;}}
- if(unrated){const d=line('graph-legend-tiers');row(d,'platform-cf is-unrated',t('난이도 미기록'));}
- if(marks.some(p=>p.platform==='baekjoon'))line('graph-legend-tiers').append(Object.assign(document.createElement('small'),{className:'tier-credit',textContent:t('티어 아이콘은 solved.ac의 자산입니다.')}));
+ if(unrated&&!levelsHidden()){const d=line('graph-legend-tiers');row(d,'platform-cf is-unrated',t('난이도 미기록'));}
  const reasons=new Map<string,string>();for(const r of recs)for(const x of r.reasons)if(x.value>0&&!reasons.has(x.id))reasons.set(x.id,x.label);
  const lines=line('graph-legend-edges');
  for(const id of CONCEPT_REASONS)if(reasons.has(id))row(lines,'legend-edge reason-'+id,t(reasons.get(id)!));

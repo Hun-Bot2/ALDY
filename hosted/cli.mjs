@@ -50,7 +50,7 @@ const USAGE=`usage: node hosted/cli.mjs <command> [options]
   explanation-records                        private local research records as JSON
   explanation-costs --path FILE               append user-supplied actual USD cost receipts
   explanation-otel [--out FILE]               redacted offline OTLP export (no network)
-  journal [--progression engine-3|engine-1|v1|v2] current curriculum journal as JSON (default engine-3)
+  journal [--progression engine-4|engine-3|engine-1|v1|v2] current curriculum journal as JSON (default engine-4)
   plan [--date YYYY-MM-DD]                    build (or show the frozen) plan for a day
   mock-contest create|show [--date YYYY-MM-DD] [--count 5-7] [--minutes N]   weekly LeetCode mock contest: date + solving time (default 120m), immutable, no attempts
   related --problem KEY [--channel concept|title_v2|title_v2_cross]
@@ -73,7 +73,7 @@ export async function run(argv,{print=console.log,fetcher=fetch,env=process.env,
   const [command,sub]=positionals;
   if (!command) { print(USAGE); return 1; }
   if(o.progression)o.progression=engineId(o.progression);
-  if(o.progression&&!['baseline-a','baseline-b','engine-1','engine-3'].includes(o.progression))throw new Error('progression must be engine-3, engine-1, baseline-a or baseline-b');
+  if(o.progression&&!['baseline-a','baseline-b','engine-1','engine-3','engine-4'].includes(o.progression))throw new Error('progression must be engine-4, engine-3, engine-1, baseline-a or baseline-b');
   const dbPath=resolve(o.db ?? join(ROOT,'private-learning/hosted.sqlite3'));
   mkdirSync(dirname(dbPath),{recursive:true,mode:0o700});
   const db=createDatabase(dbPath);
@@ -181,7 +181,7 @@ export async function run(argv,{print=console.log,fetcher=fetch,env=process.env,
     }
     if(command==='journal'||command==='explain'){
       const explanations=createExplanationService({cacheRoot:join(dirname(dbPath),'explanations'),env,fetcher});
-      const journal=withExplanations(createJournalService({db,catalogRoot,progressionVersion:o.progression??'engine-3',predictionPath:o['prediction-log']??null}),explanations,db);
+      const journal=withExplanations(createJournalService({db,catalogRoot,progressionVersion:o.progression??'engine-4',predictionPath:o['prediction-log']??null}),explanations,db);
       const view=await journal.view(learnerId,now);
       out(command==='explain'?await explanations.decorate(learnerId,view,{generate:true,retryFailed:Boolean(o['retry-failed']),snapshotPlan:snapshotPlanReader(db,learnerId)}):view);return 0;
     }

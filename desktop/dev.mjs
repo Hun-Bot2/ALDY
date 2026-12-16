@@ -11,11 +11,16 @@ import {deleteStudyFile,restoreStudyFile} from './backend/study-files.mjs';
 import * as repositories from './backend/repositories.mjs';
 import {saveDraft,loadDraft} from './backend/drafts.mjs';
 import {prepareDailyLog,openDailyLog,addProblemToDaily,readDailyOrTemplate,withResultRows,completeDailyRow} from './backend/dailylog.mjs';
-import {updateSolveIndex,SOLVE_INDEX} from './backend/solve-index.mjs';
+import {updateSolveIndex,ownsSolveIndex,SOLVE_INDEX} from './backend/solve-index.mjs';
 import {dailyPath} from '../hosted/mastery/daily-log.mjs';
 // A commit that touches a daily log also refreshes SOLVES.md, the repository's newest-first solve list.
 function commitWithIndex(root,paths,message){
- const index=Array.isArray(paths)&&paths.some(p=>dailyPath(p))&&!paths.includes(SOLVE_INDEX)?updateSolveIndex(root):null;
+ let index=null;
+ if(Array.isArray(paths)&&paths.some(p=>dailyPath(p))&&!paths.includes(SOLVE_INDEX)){
+  // Also when its content is current but an earlier commit failed and left it uncommitted.
+  const uncommitted=()=>ownsSolveIndex(root)&&repositories.git(root,['status','--porcelain','--',SOLVE_INDEX]);
+  index=updateSolveIndex(root)??(uncommitted()?SOLVE_INDEX:null);
+ }
  return repositories.commitFiles(root,index?[...paths,index]:paths,message);
 }
 import {createUpdater} from './backend/updates.mjs';
@@ -24,9 +29,30 @@ import {detectToolchains,runFile} from './backend/runner.mjs';
 import {syncRepository,pushRepository} from './backend/sync.mjs';
 const ROOT=fileURLToPath(new URL('..',import.meta.url));
 const json=(r,value,status=200)=>{r.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(value));};
-async function body(request){let size=0,chunks=[];for await(const chunk of request){size+=chunk.length;if(size>2*1024*1024)throw Error('request too large');chunks.push(chunk);}return JSON.parse(Buffer.concat(chunks).toString());}
+// A request without a body (DELETE) reads as {}; malformed JSON still fails.
+async function body(request){let size=0,chunks=[];for await(const chunk of request){size+=chunk.length;if(size>2*1024*1024)throw Error('request too large');chunks.push(chunk);}
+ return JSON.parse(Buffer.concat(chunks).toString()||'{}');
+}
+// The installed app has no catalog picker, so a research catalog chosen before the bundled one existed would stay
+// selected forever. The bundled (aldy-*) catalog replaces it at start; a development run keeps the chosen one.
+const staysOnResearchCatalog=(newest,active)=>process.env.DESKTOP_PACKAGED==='1'&&newest.startsWith('aldy-')&&!active?.startsWith('aldy-');
+// The window's saved choices (language, skipped survey, running timer) live in browser storage, which belongs to one
+// host:port. The installed app therefore asks for the same port on every start; a busy port falls through to the next.
+export const APP_PORTS=Object.freeze([47813,47814,47815]);
+const portsFor=port=>port===0&&process.env.DESKTOP_PACKAGED==='1'?[...APP_PORTS,0]:[port];
+export async function listenStable(server,ports){
+ for(const [i,candidate] of ports.entries()){
+  try{
+   await new Promise((yes,no)=>{
+    server.once('error',no);
+    server.listen(candidate,'127.0.0.1',()=>{server.off('error',no);yes();});
+   });
+   return;
+  }catch(error){if(i===ports.length-1||!['EADDRINUSE','EACCES'].includes(error.code))throw error;}
+ }
+}
 /** App version shown in the footer and used by the updater; a test keeps it equal to tauri.conf.json and Cargo.toml. */
-export const APP_VERSION='0.1.3';
+export const APP_VERSION='0.1.4';
 export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=process.env.DESKTOP_CATALOG_ROOT??join(ROOT,'private-learning/mastery'),companyRoot=catalogRoot,engineConnection=null,engineArgs=[],initialState=null}={}){
  await mkdir(appData,{recursive:true,mode:0o700});const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
  const updateOrigin=process.env.DESKTOP_UPDATE_ORIGIN,updateUrl=process.env.DESKTOP_UPDATE_MANIFEST_URL,updateKey=process.env.DESKTOP_UPDATE_PUBLIC_KEY;let updateEnvelope=null;
@@ -156,9 +182,9 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Set-Cookie':`${sessionName}=${token}; HttpOnly; SameSite=Strict; Path=/`,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'none'"});res.end(html);return;
    }
    const assets={'/desktop/ui/style.css':['./ui/style.css','text/css'],'/desktop/ui/editor-bundle.js':['./ui/editor-bundle.js','text/javascript']};
-   if(req.method==='GET'&&assets[url.pathname]){const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type});res.end(await read(new URL(file,import.meta.url)));return;}
+   if(req.method==='GET'&&assets[url.pathname]){const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await read(new URL(file,import.meta.url)));return;}
    if(!connection){json(res,{error:'engine reconnecting'},503);return;}
-   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
+   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/boj-month.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
    if(!allowed){json(res,{error:'not found'},404);return;}
    if(!(req.headers.cookie??'').split(';').map(x=>x.trim()).includes(sessionName+'='+token)){json(res,{error:'desktop session required'},403);return;}
    if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin){json(res,{error:'same-origin required'},403);return;}
@@ -169,12 +195,13 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
    res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
   }catch(error){json(res,{error:error.message},400);}
  });
- await new Promise((yes,no)=>server.once('error',no).listen(port,'127.0.0.1',yes));origin=`http://127.0.0.1:${server.address().port}`;
+ await listenStable(server,portsFor(port));origin=`http://127.0.0.1:${server.address().port}`;
  try{
-  if(!connection){supervisor=createSupervisor({origin,args:[join(ROOT,'hosted/local.mjs'),'--port','0','--database',join(appData,'learner.sqlite3'),'--catalog-root',catalogRoot,'--company-root',companyRoot,...engineArgs],onState:state=>{if(state!=='running')connection=null;else connection=supervisor.connection;}});connection=await supervisor.start();}
+  if(!connection){supervisor=createSupervisor({origin,credentials:globalThis[Symbol.for('aldy.nativeCredentials')]??null,args:[join(ROOT,'hosted/local.mjs'),'--port','0','--database',join(appData,'learner.sqlite3'),'--catalog-root',catalogRoot,'--company-root',companyRoot,...engineArgs],onState:state=>{if(state!=='running')connection=null;else connection=supervisor.connection;}});connection=await supervisor.start();}
   if(supervisor){
    const version=availableCatalogs(catalogRoot)[0];
-   if(version&&(freshDatabase||!(await engine('/api/local/catalog-info')).available))await engine('/api/catalog/use',{method:'POST',body:{version}});
+   const info=version&&!freshDatabase?await engine('/api/local/catalog-info'):null;
+   if(version&&(!info?.available||staysOnResearchCatalog(version,info.version)))await engine('/api/catalog/use',{method:'POST',body:{version}});
   }
  }catch(e){await supervisor?.stop();await new Promise(resolve=>server.close(resolve));throw e;}
  const periodic=setInterval(()=>{for(const repo of state.repositories)if(repo.sync)commands({command:'sync',repoId:repo.id}).then(result=>{repo.last_sync={at:new Date().toISOString(),...result};persist();}).catch(error=>{repo.last_sync={at:new Date().toISOString(),state:'error',error:error.message};persist();});},15*60*1000);periodic.unref();
