@@ -14,7 +14,7 @@
   <h2>Method</h2>
   <p class="section-lead">ALDY reads only solved records to estimate your mastery of each concept and your ability on
     each platform, filters the candidates, and ranks them by a hand-set weighted sum. The default engine is
-    aldy-engine-3; Baekjoon is picked separately.</p>
+    aldy-engine-4; Baekjoon is picked separately.</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
     <img src="%ROOT%assets/mechanism-en-light.svg" width="1080" height="360" loading="lazy"
@@ -68,8 +68,8 @@
       solved.ac tier converted with a community table.</li>
     <li>Each observation applies one logistic Newton update (Laplace approximation), and 25 points of drift are added
       per week.</li>
-    <li>aldy-engine-3 treats helped solves as y = 0 and solves on your own as y = 1, in the ability estimate only. Scoring
-      and ranking are unchanged.</li>
+    <li>In the ability estimate, aldy-engine-4 treats helped solves as y = 0 and solves on your own as y = 1. Solves with no
+      mark for help are left out of the ability estimate and still count as concept records.</li>
   </ul>
 
   <h3>4. Candidate filter</h3>

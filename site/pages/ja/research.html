@@ -13,7 +13,7 @@
 <section class="section wrap" id="method">
   <h2>推薦の仕組み</h2>
   <p class="section-lead">解いた記録だけを読んで概念ごとの習熟度とプラットフォームごとの実力を推定し、候補を絞り込んでから、
-    手動で決めた加重和でスコアを付けて順位を決めます。既定のエンジンは aldy-engine-3 で、Baekjoon は別に推薦します。</p>
+    手動で決めた加重和でスコアを付けて順位を決めます。既定のエンジンは aldy-engine-4 で、Baekjoon は別に推薦します。</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
     <img src="%ROOT%assets/mechanism-ja-light.svg" width="1080" height="360" loading="lazy"
@@ -61,8 +61,8 @@
     <li>初期値は公式レーティング、なければアンケートに書いたレーティング、それもなければ solved.ac のティアをコミュニティの
       換算表で変換した値です。</li>
     <li>観測1件ごとにロジスティックのニュートン更新を1回行い（ラプラス近似）、週ごとに25点の変動幅を加えます。</li>
-    <li>aldy-engine-3 は実力の推定でだけ、助けを借りた解答を y = 0、自力の解答を y = 1 と区別します。
-      スコアと順位の計算は同じです。</li>
+    <li>aldy-engine-4 は実力の推定で、助けを借りた解答を y = 0、自力の解答を y = 1 と区別します。
+      助けの有無を記していない解答は実力の推定に入れず、概念の記録には使います。</li>
   </ul>
 
   <h3>4. 候補の絞り込み</h3>
