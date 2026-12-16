@@ -35,6 +35,9 @@ export function conciseReason(item:Item){
  const strongest=item.leading.length?item.leading:item.factors.filter(f=>f.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,2);
  return strongest.length?strongest.map(f=>labels[f.id]??f.label).join(' · '):item.scoreState==='available'?'기여값 모두 0':'계산값 미확인';
 }
+// The last Baekjoon lane per dashboard. A redraw paints it at once, so the section does not vanish until the reply comes.
+const lastBojLane=new WeakMap<Document,ReturnType<typeof bojLane>>();
+
 export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,onSelect,detailMeta,detailActions,aiSection,feedbackSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
  conceptLabel?:(id:string)=>string;loadBoj?:()=>Promise<unknown>;refreshBoj?:()=>Promise<unknown>;openProblem?:(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
  root:HTMLElement;legendRoot?:HTMLElement;explanationRoot?:HTMLElement;comparisons?:Partial<Record<Region,CountComparison>>;plan:unknown;records:unknown[];overdue:Data[];reviews:Data[];excluded?:string[];
@@ -175,14 +178,17 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   onPick:row=>{select('today');onSelect('today',[row.raw]);showExplanation(row.raw,true);},
   onHover:key=>{for(const n of svg.querySelectorAll<SVGGElement>('[data-node-id^="candidate:"]'))n.classList.toggle('is-linked',key!==null&&n.dataset.nodeId==='candidate:'+key);concepts.highlight(new Set(key?fit.conceptsOf(key):[]));}});
  const concepts=createConceptView({translate:t,label:conceptLabel,onFilter:id=>fit.filter(id),countOf:()=>fit.visibleCount(),onHover:id=>fit.highlightConcept(id)});
- const boj=createBojGroup({translate:t,onOpen:openProblem,onRefresh:refreshBoj?async()=>{const result=await refreshBoj() as {error?:unknown}|null;if(result&&typeof result.error==='string')throw new Error(result.error);boj.update(bojLane(result));}:undefined});
+ const boj=createBojGroup({translate:t,onOpen:openProblem,onRefresh:refreshBoj?async()=>{const result=await refreshBoj() as {error?:unknown}|null;if(result&&typeof result.error==='string')throw new Error(result.error);
+  showBoj(result);}:undefined});
+ const showBoj=(value:unknown)=>{const lane=bojLane(value);lastBojLane.set(root.ownerDocument,lane);boj.update(lane);};
  // Candidates (A+B) beside the all-platform concept mastery (C); the Baekjoon lane follows as its own block.
  const insight=el('div','insight-grid'),main=el('div','insight-main');// Baekjoon picks have a solved.ac level and no solve probability: their chart is the level chart, not the probability chart.
  const bojOnly=record(record(plan).progression).platform_scope==='baekjoon';
  if(bojOnly)insight.classList.add('is-boj');main.append(bojOnly?boj.element:fit.element);insight.append(main,concepts.element);
  section.append(insight);if(!bojOnly)section.append(boj.element);
  concepts.update(conceptRows(plan,rows.map(r=>rowConcepts(r.raw))));
- loadBoj?.().then(value=>boj.update(bojLane(value))).catch(()=>boj.update(null));
+ const drawn=lastBojLane.get(root.ownerDocument);if(loadBoj&&drawn)boj.update(drawn);
+ loadBoj?.().then(showBoj).catch(()=>showBoj(null));
  function draw(){
   const focused=(document.activeElement as SVGElement|null)?.getAttribute('data-node-id');
   const viewportWidth=Math.max(360,Math.round(svg.getBoundingClientRect().width||root.clientWidth||880));

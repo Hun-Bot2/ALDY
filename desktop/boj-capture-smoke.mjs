@@ -83,7 +83,15 @@ try{
  const surveyShown="(()=>{const t=d.querySelector('.boj-group:not([hidden])')?.textContent??'';"
   +"return t.includes('Silver III')&&t.includes('시작 단계')&&t.includes('연습 1');})()";
  for(let i=0;i<120&&!await bx(surveyShown);i++)await pause(80);
- assert.ok(await bx(surveyShown),'dashboard BOJ section shows the survey tier estimate from cache');checks.push('dashboard BOJ section reads the cache with the survey tier estimate');
+ assert.ok(await bx(surveyShown),'dashboard BOJ section shows the survey tier estimate from cache');
+ // Redraw with the Baekjoon reply held back: the section must stay on screen, not vanish until the reply comes.
+ assert.equal(await bx(`(async()=>{const w=d.defaultView,real=w.fetch,old=d.querySelector('.boj-group');
+  w.fetch=async(...a)=>{if(String(a[0]?.url??a[0]).endsWith('/local/boj'))await new Promise(r=>w.setTimeout(r,1500));return real(...a);};
+  const go=r=>window.document.querySelector('[data-dashboard-route='+r+']').click();
+  go('calendar');await new Promise(r=>w.setTimeout(r,300));go('dashboard');
+  try{for(let i=0;i<40;i++){await new Promise(r=>w.setTimeout(r,20));const now=d.querySelector('.boj-group');
+   if(now&&now!==old)return now.hidden?'hidden':now.textContent.includes('Silver III')?'shown':'empty';}return 'not redrawn';}finally{w.fetch=real;}})()`),'shown','a redraw keeps the BOJ section on screen');
+ checks.push('dashboard BOJ section reads the cache with the survey tier estimate');
  assert.equal(solvedacCalls.filter(c=>c.startsWith('/problems ')).length,0,'no solved.ac search before the explicit refresh');
  for(let i=0;i<120&&!await bx("!!d.querySelector('.boj-refresh')");i++)await pause(80);await bx("d.querySelector('.boj-refresh').click()");for(let i=0;i<120&&!await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1874'))");i++)await pause(80);await shot('boj.png');
  assert.ok(solvedacCalls.some(c=>c.startsWith('/problems/1000')),'metadata for the recorded solve');for(const band of ['*4..5','*6..8','*9..10'])assert.ok(solvedacCalls.some(c=>c.startsWith('/problems ')&&c.includes(band)),'Silver III window Bronze II – Silver I, band '+band);
