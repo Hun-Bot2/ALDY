@@ -56,7 +56,7 @@ The same flow with a Codeforces problem, including picking the tags the app sugg
 <p align="center">
   <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan and scheduled problems" width="32%">
   <img src="docs/assets/screens/analytics.jpg" alt="Progress: solved problems, yearly activity map, recent solves" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="Settings: repository and account links" width="32%">
+  <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and solved.ac key" width="32%">
 </p>
 <p align="center">Start survey · Dashboard · Code workspace · Study calendar · Progress · Settings</p>
 
