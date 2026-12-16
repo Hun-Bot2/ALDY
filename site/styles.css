@@ -201,7 +201,6 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .page-head { padding-top: 72px; padding-bottom: 56px; }
 .page-head h1, .doc h1 { font-size: clamp(32px, 4.6vw, 46px); font-weight: 750; line-height: 1.2; letter-spacing: -.03em; }
 .page-head .lead { margin: 16px 0 0; }
-.toc { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 28px; font-weight: 600; }
 .steps-detail { margin-top: 24px; }
 .steps-detail h3 { margin-top: 52px; font-size: 21px; font-weight: 700; }
 .steps-detail > p { max-width: 50em; margin-top: 14px; }
@@ -262,6 +261,14 @@ code { font-family: var(--font-code); font-size: .92em; }
   .screens { grid-template-columns: repeat(2, 1fr); }
   .install { gap: 40px; }
 }
+@media (max-width: 960px) {
+  /* The menu and languages fit one line down to 760px in every language; the footer still links the repository. */
+  .brand-sub, .header-row > .btn { display: none; }
+  .header-row { gap: 12px; }
+  .site-nav { gap: 0; }
+  .site-nav a { padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+  .lang-nav a { padding-inline: 5px; }
+}
 @media (max-width: 760px) {
   .site-nav, .brand-sub { display: none; }
   .header-row { justify-content: space-between; gap: 12px; }
@@ -269,8 +276,6 @@ code { font-family: var(--font-code); font-size: .92em; }
   .lang-nav a { padding: 4px 6px; }
 }
 @media (max-width: 480px) {
-  /* Room for the language links on a phone; the footer still links the repository. */
-  .header-row > .btn { display: none; }
   .hero { padding-top: 56px; }
   .demo { padding-top: 48px; padding-bottom: 64px; }
   .section { padding-block: 64px; }
@@ -311,3 +316,43 @@ code { font-family: var(--font-code); font-size: .92em; }
 .guide-step h2 .step-no { flex: none; width: 34px; height: 34px; font-size: 17px; letter-spacing: 0; }
 .guide-step .facts code { overflow-wrap: anywhere; }
 .guide-shot { width: 100%; max-width: 880px; height: auto; margin-top: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius); }
+
+/* Contents that stay on screen while reading (main.js marks the part being read). Wide windows: a rail to the right of
+   the text, which keeps its left edge in line with the header. Narrower ones: one line under the header. */
+.toc a { text-decoration: none; color: var(--muted); }
+.toc a:hover, .toc a[aria-current] { color: var(--ink); }
+.toc a[aria-current] { font-weight: 700; }
+@media (min-width: 1100px) {
+  .with-toc {
+    display: grid; grid-template-columns: minmax(0, 1fr) 208px; column-gap: 48px;
+    max-width: 1376px; margin-left: max(0px, calc((100% - var(--wrap)) / 2)); padding-inline: 24px;
+  }
+  .with-toc > * { grid-column: 1; }
+  .with-toc > .wrap { max-width: none; padding-inline: 0; }
+  .with-toc > .toc {
+    grid-column: 2; grid-row: 1 / span 20; align-self: start; position: sticky; top: 84px;
+    max-height: calc(100vh - 108px); margin-top: 84px; overflow-y: auto;
+    font-size: 14px; line-height: 1.45;
+  }
+  .toc a { display: block; padding: 7px 8px 7px 14px; border-left: 2px solid var(--border); }
+  .toc a:hover { border-left-color: var(--border-strong); }
+  .toc a[aria-current] { border-left-color: var(--ink); }
+}
+@media (max-width: 1099.98px) {
+  html:has(.with-toc) { scroll-padding-top: 104px; }
+  .with-toc > .page-head { padding-bottom: 28px; }
+  .toc {
+    position: sticky; top: 61px; z-index: 10;
+    display: flex; gap: 24px; padding-inline: max(24px, calc((100% - var(--wrap)) / 2 + 24px));
+    overflow-x: auto; scrollbar-width: none;
+    background: var(--background); border-bottom: 1px solid var(--border); font-size: 14px;
+  }
+  .toc::-webkit-scrollbar { display: none; }
+  .toc a { flex: none; padding: 11px 0 9px; border-bottom: 2px solid transparent; white-space: nowrap; }
+  .toc a[aria-current] { border-bottom-color: var(--ink); }
+  .toc a:focus-visible { outline-offset: -2px; }
+  .toc + .section { border-top: 0; }
+}
+@media (max-width: 560px) {
+  .toc { padding-inline: 20px; }
+}
