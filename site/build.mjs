@@ -21,6 +21,7 @@ const META = {
     '': ['ALDY · 매일 풀 문제를, 내 기록으로',
       'ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기록만으로 다음에 풀 '
         + 'Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.'],
+    guide: ['사용 안내서 · ALDY', '설치한 뒤 설문, 저장소 연결, solved.ac 키 등록, 첫 풀이 기록까지의 순서.'],
     research: ['추천 방식과 검증 · ALDY',
       'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.'],
     privacy: ['개인정보 처리방침 · ALDY', 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.'],
@@ -30,6 +31,8 @@ const META = {
     '': ['ALDY · Your next problem, from your own log',
       'ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log '
         + 'alone to recommend the next Codeforces, AtCoder and Baekjoon problems.'],
+    guide: ['User guide · ALDY',
+      'From installation to your first recorded solve: survey, repository, solved.ac key and commit.'],
     research: ['Method and results · ALDY',
       'How ALDY picks problems: score formulas, catalog size, evaluation data and metrics, and how to reproduce them.'],
     privacy: ['Privacy policy · ALDY',
@@ -40,6 +43,7 @@ const META = {
     '': ['ALDY · 次に解く問題を、自分の記録から',
       'ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけから次に解く '
         + 'Codeforces・AtCoder・Baekjoon の問題を推薦するデスクトップアプリです。'],
+    guide: ['使い方ガイド · ALDY', 'アンケート、リポジトリの接続、solved.ac キーの登録、最初の解答の記録までの手順。'],
     research: ['推薦の仕組みと検証 · ALDY',
       'ALDY が問題を推薦する仕組み、スコアの計算式、問題カタログの規模、評価データと指標、再現方法。'],
     privacy: ['プライバシーポリシー · ALDY',
@@ -70,7 +74,7 @@ const FILES = [
   ...['flow', 'flow-en', 'flow-ja'].map(name => [`docs/assets/${name}.png`, `assets/${name}.png`]),
   ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem'].flatMap(name => LANGS
     .map(lang => [`docs/assets/evidence/${name}-${lang}-light.svg`, `assets/${name}-${lang}-light.svg`])),
-  ...['dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings']
+  ...['survey', 'dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings']
     .map(name => [`docs/assets/screens/${name}.jpg`, `assets/screens/${name}.jpg`]),
 ];
 

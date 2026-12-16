@@ -1,0 +1,102 @@
+<section class="page-head wrap">
+  <h1>Guide for new users</h1>
+  <p class="lead">From installation to your first recorded solve. Steps 1, 2 and 4 are enough to start; add step 3 to use Baekjoon. Button names follow the English interface; the screenshots show the Korean one.</p>
+  <nav class="toc" aria-label="Guide contents">
+    <a href="#step-1">1. Answer the survey</a>
+    <a href="#step-2">2. Connect a solution repository</a>
+    <a href="#step-3">3. For Baekjoon: register a solved.ac key</a>
+    <a href="#step-4">4. Solve today's problem</a>
+    <a href="#step-5">5. Record and commit</a>
+    <a href="#step-6">6. Find the next problem</a>
+    <a href="#faq">Common questions</a>
+  </nav>
+</section>
+
+<section class="section wrap guide-step" id="step-1">
+  <h2><span class="step-no">1</span>Answer the survey</h2>
+  <p class="section-lead">The start survey opens on first launch. Only your goal is required.</p>
+  <ol class="facts">
+    <li>Choose what you study for: coding tests, contest rating or fundamentals.</li>
+    <li>Choose where to solve. With <b>Baekjoon only</b>, every pick and review is a Baekjoon problem.</li>
+    <li>Enter your current ratings or solved.ac tier if you know them. They set the difficulty of the first picks.</li>
+    <li>Change your answers any time in <b>Settings › Goal · survey · placement test</b>.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/survey.jpg" width="1440" height="900" loading="lazy"
+      alt="Start survey: goal, where to solve, level and current ratings">
+</section>
+
+<section class="section wrap guide-step" id="step-2">
+  <h2><span class="step-no">2</span>Connect a solution repository</h2>
+  <p class="section-lead">Your solutions are kept as Markdown files in your own Git repository.</p>
+  <ol class="facts">
+    <li>Open <b>Code Workspace</b>.</li>
+    <li>Use a folder on your computer, clone from GitHub, or start new. If you have no repository yet, start new.</li>
+    <li>Signing in to GitHub is optional. It lets you choose from a list of your repositories.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
+      alt="Code workspace: three ways to connect a solution repository">
+</section>
+
+<section class="section wrap guide-step" id="step-3">
+  <h2><span class="step-no">3</span>For Baekjoon: register a solved.ac key</h2>
+  <p class="section-lead">Titles, tiers and tags of Baekjoon problems come from solved.ac. You register the key once.</p>
+  <ol class="facts">
+    <li>Sign in to solved.ac and create an app in the <a href="https://backstage.solved.ac/ko/developer/docs">developer console</a>.</li>
+    <li>Register these three redirect URIs for the app: <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>http://localhost:47824/oauth/solvedac/callback</code>,
+      <code>http://localhost:47825/oauth/solvedac/callback</code></li>
+    <li>Enter the app's Client ID and Client Secret in <b>Settings › Accounts · solved.ac key</b> and save them to the keychain. A saved key shows as ****.</li>
+    <li>In the problem explorer, open <b>Full problem list</b> and press <b>Fetch a month of Baekjoon problems</b> to get problems for your tier.</li>
+    <li>Back after a long break? Check your level with 5 to 8 problems in <b>Settings › Goal · survey · placement test</b>.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
+      alt="Settings: accounts and the solved.ac key">
+</section>
+
+<section class="section wrap guide-step" id="step-4">
+  <h2><span class="step-no">4</span>Solve today's problem</h2>
+  <p class="section-lead">The dashboard shows today's problems and why each was picked.</p>
+  <ol class="facts">
+    <li>Open a problem in the editor. Its link and a code block are added to today's Markdown log.</li>
+    <li>Open the official problem page from the bar above the editor, and the timer starts. Baekjoon pages open inside the app.</li>
+    <li>Submit on the problem site, then paste your code into the code block.</li>
+    <li>To solve something else, add a problem with its URL or Baekjoon number.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/dashboard.jpg" width="1440" height="900" loading="lazy"
+      alt="Dashboard: today's learning and score composition">
+</section>
+
+<section class="section wrap guide-step" id="step-5">
+  <h2><span class="step-no">5</span>Record and commit</h2>
+  <p class="section-lead">Each result you record changes the next picks.</p>
+  <ol class="facts">
+    <li>Mark the problem as solved or not, and write one or two lines on your approach.</li>
+    <li>Choose the matching concepts from the suggestions, and say whether you had help.</li>
+    <li>Saving commits the solution to your repository. It goes to GitHub only when you press push.</li>
+  </ol>
+</section>
+
+<section class="section wrap guide-step" id="step-6">
+  <h2><span class="step-no">6</span>Find the next problem</h2>
+  <p class="section-lead">The same records can be seen in several ways.</p>
+  <ol class="facts">
+    <li>In the <b>Concept network</b> of the problem explorer, select a concept to see related concepts and problems.</li>
+    <li><b>Study Calendar</b> shows solve days and reviews, and the learning page shows your totals.</li>
+    <li>Difficulty is hidden at first. Turn it on or off with <b>Show difficulty</b>.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/explorer.jpg" width="1440" height="900" loading="lazy"
+      alt="Problem explorer: the concept network">
+</section>
+
+<section class="section wrap" id="faq">
+  <h2>Common questions</h2>
+  <dl class="checks">
+    <div><dt>No Baekjoon problems appear</dt><dd>Check that a solved.ac key is saved, then press <b>Refresh picks</b> on the dashboard. If you reissued the secret, save the new value.</dd></div>
+    <div><dt>Where are my records kept</dt><dd>Solutions are in your Git repository. Study records and survey answers are in the app folder on this computer. See the <a href="%HOME%privacy/">privacy policy</a>.</dd></div>
+    <div><dt>A keychain window appears</dt><dd>macOS asks when the app reads your saved key. Enter your Mac login password and choose "Always Allow".</dd></div>
+    <div><dt>Old picks have piled up</dt><dd>Unsolved picks carry over for 7 days. Reset them in <b>Settings › Goal · survey · placement test</b> to start fresh from today.</dd></div>
+  </dl>
+  <p class="links">
+    <a href="%HOME%research/">How picks are made</a>
+    <a href="mailto:contact@hun-bot.dev">Ask by email</a>
+  </p>
+</section>

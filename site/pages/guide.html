@@ -1,0 +1,102 @@
+<section class="page-head wrap">
+  <h1>처음 쓰는 분을 위한 안내서</h1>
+  <p class="lead">설치한 뒤 첫 문제를 풀고 기록할 때까지의 순서입니다. 1, 2, 4단계만 해도 시작할 수 있고, 백준을 풀려면 3단계도 하세요.</p>
+  <nav class="toc" aria-label="안내서 목차">
+    <a href="#step-1">1. 설문에 답하기</a>
+    <a href="#step-2">2. 풀이 저장소 연결하기</a>
+    <a href="#step-3">3. 백준을 푼다면: solved.ac 키 등록하기</a>
+    <a href="#step-4">4. 오늘의 문제 풀기</a>
+    <a href="#step-5">5. 기록하고 커밋하기</a>
+    <a href="#step-6">6. 다음 문제 찾기</a>
+    <a href="#faq">자주 묻는 질문</a>
+  </nav>
+</section>
+
+<section class="section wrap guide-step" id="step-1">
+  <h2><span class="step-no">1</span>설문에 답하기</h2>
+  <p class="section-lead">처음 실행하면 시작 설문이 나옵니다. 목적만 필수입니다.</p>
+  <ol class="facts">
+    <li>무엇을 위해 공부하는지 고릅니다. 코딩 테스트, 대회 레이팅, 기초 중 하나입니다.</li>
+    <li>어디서 풀지 고릅니다. <b>백준만</b>을 고르면 추천과 복습이 모두 백준 문제로 나옵니다.</li>
+    <li>지금 레이팅이나 solved.ac 티어를 알면 적습니다. 첫 추천의 난이도에 쓰입니다.</li>
+    <li>답은 <b>설정 › 목표 · 설문 · 배치 테스트</b>에서 언제든 바꿀 수 있습니다.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/survey.jpg" width="1440" height="900" loading="lazy"
+      alt="시작 설문: 목적과 풀 곳, 수준, 지금 레이팅">
+</section>
+
+<section class="section wrap guide-step" id="step-2">
+  <h2><span class="step-no">2</span>풀이 저장소 연결하기</h2>
+  <p class="section-lead">풀이는 내 Git 저장소의 Markdown 파일로 남습니다.</p>
+  <ol class="facts">
+    <li><b>코드 워크스페이스</b>를 엽니다.</li>
+    <li>내 컴퓨터의 폴더, GitHub에서 가져오기, 새로 시작 중 하나를 고릅니다. 저장소가 없다면 <b>새로 시작</b>을 고르세요.</li>
+    <li>GitHub 로그인은 선택입니다. 로그인하면 내 저장소 목록에서 바로 고를 수 있습니다.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
+      alt="코드 워크스페이스: 풀이 저장소를 연결하는 세 가지 방법">
+</section>
+
+<section class="section wrap guide-step" id="step-3">
+  <h2><span class="step-no">3</span>백준을 푼다면: solved.ac 키 등록하기</h2>
+  <p class="section-lead">백준 문제의 제목, 티어, 태그는 solved.ac에서 받습니다. 키는 한 번만 등록하면 됩니다.</p>
+  <ol class="facts">
+    <li>solved.ac에 로그인하고 <a href="https://backstage.solved.ac/ko/developer/docs">개발자 콘솔</a>에서 앱을 만듭니다.</li>
+    <li>앱의 리디렉션 URI에 다음 세 주소를 등록합니다: <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>http://localhost:47824/oauth/solvedac/callback</code>,
+      <code>http://localhost:47825/oauth/solvedac/callback</code></li>
+    <li>앱의 Client ID와 Client Secret을 <b>설정 › 아이디 · solved.ac 키</b>에 넣고 <b>키체인에 저장</b>을 누릅니다. 저장한 뒤에는 ****로 보입니다.</li>
+    <li><b>문제 탐색 › 전체 문제 리스트 보기</b>에서 <b>한 달치 백준 문제 받기</b>를 누르면 내 티어에 맞는 문제를 받습니다.</li>
+    <li>오래 쉬었다면 <b>설정 › 목표 · 설문 · 배치 테스트</b>에서 5–8문제로 지금 레벨을 확인해 보세요.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
+      alt="설정: 아이디 연결과 solved.ac 키 등록">
+</section>
+
+<section class="section wrap guide-step" id="step-4">
+  <h2><span class="step-no">4</span>오늘의 문제 풀기</h2>
+  <p class="section-lead">대시보드에 오늘 풀 문제와 추천 이유가 나옵니다.</p>
+  <ol class="facts">
+    <li>문제를 골라 편집기에서 엽니다. 오늘의 Markdown 기록에 문제 링크와 코드 칸이 생깁니다.</li>
+    <li><b>문제 열기</b>를 누르면 공식 문제 페이지가 열리고 시간이 재어집니다. 백준은 앱 안에 열립니다.</li>
+    <li>풀이는 문제 사이트에서 제출하고, 코드는 기록의 코드 칸에 붙여 넣습니다.</li>
+    <li>다른 문제를 풀고 싶으면 <b>문제 추가</b>에 문제 주소나 백준 번호를 붙여 넣으세요.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/dashboard.jpg" width="1440" height="900" loading="lazy"
+      alt="대시보드: 오늘의 학습과 점수 구성">
+</section>
+
+<section class="section wrap guide-step" id="step-5">
+  <h2><span class="step-no">5</span>기록하고 커밋하기</h2>
+  <p class="section-lead">풀이 결과를 남기면 다음 추천이 다시 계산됩니다.</p>
+  <ol class="facts">
+    <li><b>맞았어요</b>나 <b>틀렸어요</b>를 누르고, 어떻게 풀었는지 한두 줄 적습니다.</li>
+    <li>앱이 제안한 개념에서 맞는 것을 고르고, 도움을 받았는지 답합니다.</li>
+    <li>저장하면 풀이가 내 저장소에 커밋됩니다. GitHub에는 <b>수동 Push</b>를 누를 때 올라갑니다.</li>
+  </ol>
+</section>
+
+<section class="section wrap guide-step" id="step-6">
+  <h2><span class="step-no">6</span>다음 문제 찾기</h2>
+  <p class="section-lead">기록이 쌓이면 화면마다 다르게 볼 수 있습니다.</p>
+  <ol class="facts">
+    <li><b>문제 탐색</b>의 개념 연결망에서 개념을 누르면 함께 나오는 개념과 문제를 볼 수 있습니다.</li>
+    <li><b>학습 캘린더</b>에는 푼 날과 복습할 날이, <b>학습 관리</b>에는 누적 기록이 나옵니다.</li>
+    <li>난이도는 처음에 가려져 있습니다. <b>난이도 표시하기</b>로 켜고 끕니다.</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/explorer.jpg" width="1440" height="900" loading="lazy"
+      alt="문제 탐색: 개념 연결망">
+</section>
+
+<section class="section wrap" id="faq">
+  <h2>자주 묻는 질문</h2>
+  <dl class="checks">
+    <div><dt>백준 문제가 안 나와요</dt><dd>solved.ac 키를 저장했는지 확인하고, 대시보드의 <b>추천 새로 받기</b>를 누르세요. Secret을 다시 발급했다면 새 값을 저장해야 합니다.</dd></div>
+    <div><dt>기록은 어디에 저장되나요</dt><dd>풀이는 내 Git 저장소에, 학습 기록과 설문 답은 이 컴퓨터의 앱 폴더에 저장됩니다. 자세한 내용은 <a href="%HOME%privacy/">개인정보 처리방침</a>에 있습니다.</dd></div>
+    <div><dt>키체인 창이 떠요</dt><dd>저장한 키를 앱이 읽을 때 macOS가 확인하는 창입니다. Mac 로그인 암호를 넣고 "항상 허용"을 누르세요.</dd></div>
+    <div><dt>밀린 추천이 쌓였어요</dt><dd>풀지 않은 추천은 7일까지 이월됩니다. <b>설정 › 목표 · 설문 · 배치 테스트</b>에서 <b>밀린 항목 초기화</b>를 누르면 오늘부터 새로 시작합니다.</dd></div>
+  </dl>
+  <p class="links">
+    <a href="%HOME%research/">추천 방식 자세히 보기</a>
+    <a href="mailto:contact@hun-bot.dev">이메일로 문의하기</a>
+  </p>
+</section>

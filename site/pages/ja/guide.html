@@ -1,0 +1,102 @@
+<section class="page-head wrap">
+  <h1>初めての方のためのガイド</h1>
+  <p class="lead">インストールしてから最初の問題を解いて記録するまでの手順です。1、2、4 だけでも始められます。Baekjoon を解くときは 3 も行ってください。画面の画像は韓国語の表示です。</p>
+  <nav class="toc" aria-label="ガイドの目次">
+    <a href="#step-1">1. アンケートに答える</a>
+    <a href="#step-2">2. 解答リポジトリを接続する</a>
+    <a href="#step-3">3. Baekjoon を解く場合: solved.ac のキーを登録する</a>
+    <a href="#step-4">4. 今日の問題を解く</a>
+    <a href="#step-5">5. 記録してコミットする</a>
+    <a href="#step-6">6. 次の問題を探す</a>
+    <a href="#faq">よくある質問</a>
+  </nav>
+</section>
+
+<section class="section wrap guide-step" id="step-1">
+  <h2><span class="step-no">1</span>アンケートに答える</h2>
+  <p class="section-lead">初めて起動するとアンケートが表示されます。必須は目的だけです。</p>
+  <ol class="facts">
+    <li>学習の目的を選びます。コーディングテスト、コンテストのレーティング、基礎のいずれかです。</li>
+    <li>どこで解くかを選びます。<b>Baekjoonだけ</b>を選ぶと、おすすめも復習もすべて Baekjoon の問題になります。</li>
+    <li>今のレーティングや solved.ac のティアが分かれば入力します。最初のおすすめの難易度に使います。</li>
+    <li>回答は<b>設定 › 目標 · アンケート · レベル診断</b>でいつでも変えられます。</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/survey.jpg" width="1440" height="900" loading="lazy"
+      alt="アンケート: 目的、解く場所、レベル、今のレーティング">
+</section>
+
+<section class="section wrap guide-step" id="step-2">
+  <h2><span class="step-no">2</span>解答リポジトリを接続する</h2>
+  <p class="section-lead">解答は自分の Git リポジトリに Markdown ファイルとして残ります。</p>
+  <ol class="facts">
+    <li><b>コードワークスペース</b>を開きます。</li>
+    <li>コンピューターのフォルダー、GitHub からの取得、新規作成のいずれかを選びます。リポジトリがなければ新規作成を選んでください。</li>
+    <li>GitHub へのログインは任意です。ログインすると自分のリポジトリの一覧から選べます。</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
+      alt="コードワークスペース: 解答リポジトリを接続する3つの方法">
+</section>
+
+<section class="section wrap guide-step" id="step-3">
+  <h2><span class="step-no">3</span>Baekjoon を解く場合: solved.ac のキーを登録する</h2>
+  <p class="section-lead">Baekjoon の問題のタイトル、ティア、タグは solved.ac から取得します。キーの登録は一度だけです。</p>
+  <ol class="facts">
+    <li>solved.ac にログインし、<a href="https://backstage.solved.ac/ko/developer/docs">開発者コンソール</a>でアプリを作ります。</li>
+    <li>アプリのリダイレクト URI に次の3つを登録します: <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>http://localhost:47824/oauth/solvedac/callback</code>,
+      <code>http://localhost:47825/oauth/solvedac/callback</code></li>
+    <li>アプリの Client ID と Client Secret を<b>設定 › アカウント · solved.acキー</b>に入力し、キーチェーンに保存します。保存後は **** と表示されます。</li>
+    <li>問題を探す画面の<b>全問題リスト</b>で<b>1か月分の Baekjoon 問題を取得</b>を押すと、ティアに合う問題を取得します。</li>
+    <li>しばらく休んでいた方は、<b>設定 › 目標 · アンケート · レベル診断</b>で 5–8 問を解いて今のレベルを確かめてください。</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
+      alt="設定: アカウントの連携と solved.ac キーの登録">
+</section>
+
+<section class="section wrap guide-step" id="step-4">
+  <h2><span class="step-no">4</span>今日の問題を解く</h2>
+  <p class="section-lead">ダッシュボードに今日解く問題とおすすめの理由が表示されます。</p>
+  <ol class="facts">
+    <li>問題を選んでエディターで開きます。今日の Markdown 記録に問題のリンクとコード欄が追加されます。</li>
+    <li>エディターの上のバーから公式の問題ページを開くと、時間の計測が始まります。Baekjoon はアプリの中で開きます。</li>
+    <li>解答は問題サイトで提出し、コードを記録のコード欄に貼り付けます。</li>
+    <li>ほかの問題を解くときは、問題の URL か Baekjoon の番号で問題を追加します。</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/dashboard.jpg" width="1440" height="900" loading="lazy"
+      alt="ダッシュボード: 今日の学習とスコアの構成">
+</section>
+
+<section class="section wrap guide-step" id="step-5">
+  <h2><span class="step-no">5</span>記録してコミットする</h2>
+  <p class="section-lead">結果を残すと、次のおすすめが計算し直されます。</p>
+  <ol class="facts">
+    <li>解けたかどうかを選び、解き方を1、2行書きます。</li>
+    <li>アプリが提案した概念から合うものを選び、助けを借りたかどうかを答えます。</li>
+    <li>保存すると解答が自分のリポジトリにコミットされます。GitHub にはプッシュを押したときだけ送られます。</li>
+  </ol>
+</section>
+
+<section class="section wrap guide-step" id="step-6">
+  <h2><span class="step-no">6</span>次の問題を探す</h2>
+  <p class="section-lead">同じ記録をいろいろな画面で見られます。</p>
+  <ol class="facts">
+    <li>問題を探す画面の<b>概念ネットワーク</b>で概念を選ぶと、関連する概念と問題を見られます。</li>
+    <li><b>学習カレンダー</b>には解いた日と復習の日、<b>学習管理</b>には累計の記録が表示されます。</li>
+    <li>難易度は最初は隠れています。<b>難易度を表示</b>で切り替えます。</li>
+  </ol>
+    <img class="guide-shot" src="%ROOT%assets/screens/explorer.jpg" width="1440" height="900" loading="lazy"
+      alt="問題を探す: 概念ネットワーク">
+</section>
+
+<section class="section wrap" id="faq">
+  <h2>よくある質問</h2>
+  <dl class="checks">
+    <div><dt>Baekjoon の問題が出ない</dt><dd>solved.ac のキーを保存したか確認し、ダッシュボードでおすすめを取得し直してください。Secret を再発行したときは新しい値を保存します。</dd></div>
+    <div><dt>記録はどこに保存されるか</dt><dd>解答は自分の Git リポジトリに、学習記録とアンケートの回答はこのコンピューターのアプリフォルダーに保存されます。詳しくは<a href="%HOME%privacy/">プライバシーポリシー</a>をご覧ください。</dd></div>
+    <div><dt>キーチェーンの画面が出る</dt><dd>保存したキーをアプリが読むときに macOS が確認する画面です。Mac のログインパスワードを入力し、「常に許可」を押してください。</dd></div>
+    <div><dt>たまったおすすめを消したい</dt><dd>解いていないおすすめは7日まで繰り越されます。<b>設定 › 目標 · アンケート · レベル診断</b>でリセットすると、今日から新しく始まります。</dd></div>
+  </dl>
+  <p class="links">
+    <a href="%HOME%research/">推薦の仕組みを詳しく見る</a>
+    <a href="mailto:contact@hun-bot.dev">メールで問い合わせる</a>
+  </p>
+</section>

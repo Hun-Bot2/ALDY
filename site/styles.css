@@ -305,3 +305,9 @@ code { font-family: var(--font-code); font-size: .92em; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* User guide: numbered steps with one screen each. */
+.guide-step h2 { display: flex; align-items: center; gap: 14px; }
+.guide-step h2 .step-no { flex: none; width: 34px; height: 34px; font-size: 17px; letter-spacing: 0; }
+.guide-step .facts code { overflow-wrap: anywhere; }
+.guide-shot { width: 100%; max-width: 880px; height: auto; margin-top: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius); }

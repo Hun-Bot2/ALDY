@@ -47,21 +47,21 @@ const NOT_AFFILIATED = 'ALDY는 백준 온라인 저지의 공식 앱이나 제�
 const TEXT = {
   ko: {
     locale: 'ko_KR', skip: '본문으로 건너뛰기', home: 'ALDY 처음으로', menu: '주요 메뉴', languages: '언어',
-    flow: '사용 흐름', screens: '화면', research: '추천 방식과 검증', install: '설치',
+    flow: '사용 흐름', screens: '화면', research: '추천 방식과 검증', install: '설치', guide: '사용 안내서',
     privacy: '개인정보 처리방침', terms: '이용약관', repo: 'GitHub 저장소',
     credit: `백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다.
       ${NOT_AFFILIATED}`,
   },
   en: {
     locale: 'en_US', skip: 'Skip to content', home: 'ALDY home', menu: 'Main menu', languages: 'Language',
-    flow: 'How it works', screens: 'Screens', research: 'Method and results', install: 'Install',
+    flow: 'How it works', screens: 'Screens', research: 'Method and results', install: 'Install', guide: 'User guide',
     privacy: 'Privacy policy', terms: 'Terms of use', repo: 'GitHub repository',
     credit: `Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>.
       ${NOT_AFFILIATED} (ALDY is not an official or affiliated app of Baekjoon Online Judge.)`,
   },
   ja: {
     locale: 'ja_JP', skip: '本文へ移動', home: 'ALDY トップ', menu: 'メインメニュー', languages: '言語',
-    flow: '使い方', screens: '画面', research: '推薦の仕組みと検証', install: 'インストール',
+    flow: '使い方', screens: '画面', research: '推薦の仕組みと検証', install: 'インストール', guide: '使い方ガイド',
     privacy: 'プライバシーポリシー', terms: '利用規約', repo: 'GitHub リポジトリ',
     credit: `Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。
       ${NOT_AFFILIATED}（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません。）`,
@@ -69,7 +69,7 @@ const TEXT = {
 };
 const LANG_NAME = { ko: '한국어', en: 'English', ja: '日本語' };
 
-// lang: 'ko', 'en' or 'ja'. section: '' for the home page, otherwise 'research', 'privacy' or 'terms'.
+// lang: 'ko', 'en' or 'ja'. section: '' for the home page, otherwise 'guide', 'research', 'privacy' or 'terms'.
 export function pagePath(lang, section) {
   return `${PREFIX[lang]}${section ? `${section}/` : ''}`;
 }
@@ -129,6 +129,7 @@ ${SPRITE}
     <nav class="site-nav" aria-label="${t.menu}">
       <a href="${home}#flow">${t.flow}</a>
       <a href="${home}#screens">${t.screens}</a>
+      <a href="${base}guide/"${current('guide')}>${t.guide}</a>
       <a href="${base}research/"${current('research')}>${t.research}</a>
       <a href="${home}#install">${t.install}</a>
     </nav>
@@ -151,6 +152,7 @@ ${body.replaceAll('%HOME%', base).replaceAll('%ROOT%', root).trim()}
   <div class="wrap footer-row">
     <p class="credit">${t.credit}</p>
     <p class="footer-links">
+      <a href="${base}guide/"${current('guide')}>${t.guide}</a>
       <a href="${base}research/"${current('research')}>${t.research}</a>
       <a href="${base}privacy/"${current('privacy')}>${t.privacy}</a>
       <a href="${base}terms/"${current('terms')}>${t.terms}</a>

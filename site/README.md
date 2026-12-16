@@ -5,9 +5,10 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | File | What |
 |---|---|
 | `pages/index.html` | Home: what the app is, demo, flow, screens, summary of the method, install steps |
+| `pages/guide.html` | Guide for new users: survey, repository, solved.ac key, first solve, common questions. The app opens it (docs/product.md R40) |
 | `pages/research.html` | How picks are made, score formulas, catalog sizes, the three README results with their checks, reproduction |
 | `pages/privacy.html`, `pages/terms.html` | Privacy policy and terms of use (docs/product.md R28) |
-| `pages/en/`, `pages/ja/` | The same four pages in English and Japanese |
+| `pages/en/`, `pages/ja/` | The same five pages in English and Japanese |
 | `layout.mjs` | Head, header (with the language links) and footer shared by every page, in each language |
 | `styles.css`, `main.js` | Styles and behaviour. Chrome is neutral ink, as in the app |
 | `build.mjs` | Wraps each page in the layout, copies the README assets the pages show, and checks the result |
@@ -16,7 +17,7 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | `subset-font.mjs` | Rebuilds the font subset |
 | `og.html`, `og.png` | Link preview image (1200×630) and its source |
 
-Korean pages are served at `/`, `/research/`, `/privacy/` and `/terms/`, English ones under `/en/` and Japanese ones under `/ja/` (`/en/privacy/`, `/ja/terms/`). These addresses are linked from the app, the README and platform registrations, so keep them. Inside a page, write `%ROOT%` in front of an address from the site root (`%ROOT%assets/flow-en.png`) and `%HOME%` in front of another page of the same language (`%HOME%privacy/`). Line breaks inside a Japanese sentence are joined when the page is built, so the sources can keep short lines.
+Korean pages are served at `/`, `/guide/`, `/research/`, `/privacy/` and `/terms/`, English ones under `/en/` and Japanese ones under `/ja/` (`/en/privacy/`, `/ja/terms/`). These addresses are linked from the app, the README and platform registrations, so keep them. Inside a page, write `%ROOT%` in front of an address from the site root (`%ROOT%assets/flow-en.png`) and `%HOME%` in front of another page of the same language (`%HOME%privacy/`). Line breaks inside a Japanese sentence are joined when the page is built, so the sources can keep short lines.
 
 The privacy policy and terms in English and Japanese are translations; each says that the Korean text applies where they differ. Change all three together and keep the effective date and version the same.
 
