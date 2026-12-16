@@ -108,7 +108,35 @@ function setUpLightbox() {
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 }
 
+// Marks the part being read in the contents that stay on screen, and keeps that entry in view when they scroll sideways.
+function followContents() {
+  const toc = document.querySelector('.toc');
+  if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')];
+  const parts = links.map(link => document.getElementById(link.hash.slice(1)));
+  let current = null;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + innerHeight * 0.15;
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const reached = parts.findLastIndex(part => part && part.getBoundingClientRect().top <= line);
+    const link = links[atEnd ? links.length - 1 : reached] ?? null;
+    if (link === current) return;
+    current?.removeAttribute('aria-current');
+    link?.setAttribute('aria-current', 'true');
+    current = link;
+    const entry = link ? link.offsetLeft - (toc.clientWidth - link.offsetWidth) / 2 : 0;
+    if (toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: entry });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  update();
+}
+
 markPrimaryDownload();
+followContents();
 setUpDemo();
 setUpLightbox();
 loadRelease();

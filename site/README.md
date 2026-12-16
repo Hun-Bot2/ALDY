@@ -10,7 +10,7 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | `pages/privacy.html`, `pages/terms.html` | Privacy policy and terms of use (docs/product.md R28) |
 | `pages/en/`, `pages/ja/` | The same five pages in English and Japanese |
 | `layout.mjs` | Head, header (with the language links) and footer shared by every page, in each language |
-| `styles.css`, `main.js` | Styles and behaviour. Chrome is neutral ink, as in the app |
+| `styles.css`, `main.js` | Styles and behaviour. The contents (`.toc`) of the guide and research pages follow the reader: a rail on the right, or one line under the header below 1100px. Chrome is neutral ink, as in the app |
 | `build.mjs` | Wraps each page in the layout, copies the README assets the pages show, and checks the result |
 | `media/` | The two README demo GIFs as MP4 (about 0.5 MB each instead of 3 MB) with their first frames |
 | `fonts/` | Pretendard cut down to the characters on the pages; `glyphs.txt` lists them. Pretendard has no kana or kanji, so Japanese text uses the visitor's Japanese system font |

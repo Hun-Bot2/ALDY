@@ -36,6 +36,14 @@ test('the homepage builds with every referenced file and every character in its 
       assert.ok(html.includes(`href="${base}privacy/"`) && html.includes(`href="${base}terms/"`), `${path || 'home'}: legal links`);
       assert.ok(html.includes(`<html lang="${lang}">`), `${path || 'home'}: page language`);
     }
+    // The contents sit beside the sections, not inside the page head, so they can stay on screen for the whole page.
+    for (const { path } of PAGES.filter(page => ['guide', 'research'].includes(page.section))) {
+      const html = await readFile(join(out, path, 'index.html'), 'utf8');
+      assert.match(html, /<div class="with-toc">\s*<section class="page-head[^]*?<\/section>\s*<nav class="toc"/, `${path}: contents`);
+      const targets = [...html.match(/<nav class="toc"[^]*?<\/nav>/)[0].matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+      const sections = [...html.matchAll(/<section class="section[^"]*" id="([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(targets, sections, `${path}: one entry per section, in order`);
+    }
     // Every page exists in all three languages and names the other two.
     for (const { path, section } of PAGES) {
       const html = await readFile(join(out, path, 'index.html'), 'utf8');
