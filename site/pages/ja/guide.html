@@ -43,14 +43,14 @@
   <h2><span class="step-no">3</span>Baekjoon を解く場合: solved.ac でログインする</h2>
   <p class="section-lead">Baekjoon の問題のタイトル、ティア、タグは solved.ac から取得します。solved.ac のアカウントでログインしてください。</p>
   <ol class="facts">
-    <li><b>設定 › アカウント · solved.acキー</b>で<b>solved.ac でログイン</b>を押します。ブラウザーに solved.ac の同意画面が開きます。</li>
+    <li><b>設定 › アカウント · solved.acキー</b>の<b>solved.ac 接続</b>で<b>ALDYでログイン（キー不要）</b>を選び、<b>solved.ac でログイン</b>を押します。ブラウザーに solved.ac の同意画面が開きます。</li>
     <li>同意画面には ALDY が読む内容が表示されます: アカウント情報、解いた問題と試した問題、ログインの継続。同意するとアプリに「<b>(ハンドル) でログイン中</b>」と表示されます。5分以内に終わらなかったときは、もう一度押してください。</li>
-    <li>ログインは ALDY のサーバーを経由するため、1人が使える回数に上限があります。同じ画面の<b>今できる回数</b>にボタンごとの残り回数が表示され、毎日 0時(韓国時間)に増えます。</li>
+    <li>ログインは ALDY のサーバーを経由するため、1人が使える量があります。同じ画面のバーが使った割合を % で示し、毎日 0時(韓国時間)に回復します。<b>機能ごとの使用量</b>を開くと、ボタンごとにあと何回できるかが分かります。</li>
     <li>問題を探す画面の<b>全問題リスト</b>で<b>1か月分の Baekjoon 問題を取得</b>を押すと、ティアに合う問題を取得します。</li>
     <li>しばらく休んでいた方は、<b>設定 › 目標 · アンケート · レベル診断</b>で 5–8 問を解いて今のレベルを確かめてください。</li>
   </ol>
     <img class="guide-shot" src="%ROOT%assets/screens/settings-solvedac.jpg" width="1440" height="900" loading="lazy"
-      alt="設定: solved.ac ログインと今できる回数">
+      alt="設定: solved.ac の接続方法と使用量バー">
 </section>
 
 <section class="section wrap guide-step" id="step-4">
@@ -92,7 +92,7 @@
   <h2>よくある質問</h2>
   <dl class="checks">
     <div><dt>Baekjoon の問題が出ない</dt><dd><b>設定 › アカウント · solved.acキー</b>でログイン済みか確認し、ダッシュボードでおすすめを取得し直してください。残り回数が 0 のときは翌日 0時に増えます。</dd></div>
-    <div><dt>自分の solved.ac アプリキーを使いたい</dt><dd>自分で作った solved.ac アプリのキーがあれば、同じ画面の<b>自分の solved.ac アプリキーを使う</b>に入力できます。この場合は ALDY のサーバーを経由せず回数の上限もありません。アプリのリダイレクト URI に <code>http://localhost:47823/oauth/solvedac/callback</code>(47824、47825 も)を登録してください。</dd></div>
+    <div><dt>自分の solved.ac アプリキーを使いたい</dt><dd>自分で作った solved.ac アプリのキーがあれば、同じ画面で<b>自分のアプリキー</b>を選び、Client ID と Client Secret を入力します。この場合は ALDY のサーバーを経由せず、solved.ac の上限に従います。アプリのリダイレクト URI に <code>http://localhost:47823/oauth/solvedac/callback</code>(47824、47825 も)を登録してください。</dd></div>
     <div><dt>おすすめフィードバックは何を送るか</dt><dd>参加した場合だけ、月が終わったら送る内容を先にお見せします。おすすめされた問題と日付、「役に立ったか」への回答、その後に解いたかを送り、ID・コード・メモは送りません。<b>設定 › アプリ情報 › おすすめフィードバック</b>でやめると、送った記録も削除されます。</dd></div>
     <div><dt>記録はどこに保存されるか</dt><dd>解答は自分の Git リポジトリに、学習記録とアンケートの回答はこのコンピューターのアプリフォルダーに保存されます。詳しくは<a href="%HOME%privacy/">プライバシーポリシー</a>をご覧ください。</dd></div>
     <div><dt>キーチェーンの画面が出る</dt><dd>保存したキーをアプリが読むときに macOS が確認する画面です。Mac のログインパスワードを入力し、「常に許可」を押してください。</dd></div>

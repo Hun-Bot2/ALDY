@@ -75,7 +75,7 @@ const FILES = [
   ...['flow', 'flow-en', 'flow-ja'].map(name => [`docs/assets/${name}.png`, `assets/${name}.png`]),
   ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem'].flatMap(name => LANGS
     .map(lang => [`docs/assets/evidence/${name}-${lang}-light.svg`, `assets/${name}-${lang}-light.svg`])),
-  ...['survey', 'dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings']
+  ...['survey', 'dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings', 'settings-solvedac']
     .map(name => [`docs/assets/screens/${name}.jpg`, `assets/screens/${name}.jpg`]),
 ];
 

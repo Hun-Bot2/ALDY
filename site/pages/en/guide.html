@@ -43,14 +43,14 @@
   <h2><span class="step-no">3</span>For Baekjoon: sign in with solved.ac</h2>
   <p class="section-lead">Titles, tiers and tags of Baekjoon problems come from solved.ac. Sign in with your solved.ac account.</p>
   <ol class="facts">
-    <li>In <b>Settings › Accounts · solved.ac key</b>, press <b>Sign in with solved.ac</b>. The solved.ac consent page opens in your browser.</li>
+    <li>In <b>Settings › Accounts · solved.ac key</b>, under <b>solved.ac connection</b>, choose <b>Sign in with ALDY (no key)</b> and press <b>Sign in with solved.ac</b>. The solved.ac consent page opens in your browser.</li>
     <li>The consent page lists what ALDY may read: your account, solved and tried problems, and staying signed in. After you agree, the app shows <b>Signed in as</b> and your handle. If you take longer than 5 minutes, press the button again.</li>
-    <li>Sign-in goes through ALDY's server, so each person can do each action a limited number of times. <b>How many times you can do each</b> on the same screen shows what is left for each button; it grows again every day at 00:00 KST.</li>
+    <li>Sign-in goes through ALDY's server, so each person has an allowance. A bar on the same screen shows the share used, and it refills every day at 00:00 KST. Open <b>What each feature uses</b> to see how many more times each button works.</li>
     <li>In the problem explorer, open <b>Full problem list</b> and press <b>Fetch a month of Baekjoon problems</b> to get problems for your tier.</li>
     <li>Back after a long break? Check your level with 5 to 8 problems in <b>Settings › Goal · survey · placement test</b>.</li>
   </ol>
     <img class="guide-shot" src="%ROOT%assets/screens/settings-solvedac.jpg" width="1440" height="900" loading="lazy"
-      alt="Settings: solved.ac sign-in and what you can do now">
+      alt="Settings: how to connect solved.ac and the usage bar">
 </section>
 
 <section class="section wrap guide-step" id="step-4">
@@ -92,7 +92,7 @@
   <h2>Common questions</h2>
   <dl class="checks">
     <div><dt>No Baekjoon problems appear</dt><dd>Check in <b>Settings › Accounts · solved.ac key</b> that you are signed in, then press <b>Refresh picks</b> on the dashboard. If nothing is left for today, it grows again at 00:00 KST.</dd></div>
-    <div><dt>I want to use my own solved.ac app key</dt><dd>If you made a solved.ac app of your own, enter its key under <b>Use my own solved.ac app key</b> on the same screen. It then connects without ALDY's server and without these limits; register <code>http://localhost:47823/oauth/solvedac/callback</code> (and 47824, 47825) as the app's redirect URIs.</dd></div>
+    <div><dt>I want to use my own solved.ac app key</dt><dd>If you made a solved.ac app of your own, enter its key by choosing <b>My app key</b> on the same screen and entering its Client ID and Client Secret. It then connects without ALDY's server and follows solved.ac's own limit; register <code>http://localhost:47823/oauth/solvedac/callback</code> (and 47824, 47825) as the app's redirect URIs.</dd></div>
     <div><dt>What does recommendation feedback send</dt><dd>Only if you take part, and only after you see it when a month ends: the recommended problems and dates, your answers to "did this help?", and whether you solved them later. Never your IDs, code or notes. Stopping in <b>Settings › About the app › Recommendation feedback</b> deletes what you sent.</dd></div>
     <div><dt>Where are my records kept</dt><dd>Solutions are in your Git repository. Study records and survey answers are in the app folder on this computer. See the <a href="%HOME%privacy/">privacy policy</a>.</dd></div>
     <div><dt>A keychain window appears</dt><dd>macOS asks when the app reads your saved key. Enter your Mac login password and choose "Always Allow".</dd></div>

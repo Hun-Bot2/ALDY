@@ -17,6 +17,9 @@ const SPRITE = `<svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-close" viewBox="0 0 24 24">
     <path d="M6 6l12 12M18 6 6 18"/>
   </symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24">
+    <path d="M3 6h18v12H3zM3 7l9 6 9-6"/>
+  </symbol>
   <symbol id="i-github" viewBox="0 0 24 24">
     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5
       0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5
@@ -47,21 +50,21 @@ const NOT_AFFILIATED = 'ALDY는 백준 온라인 저지의 공식 앱이나 제�
 const TEXT = {
   ko: {
     locale: 'ko_KR', skip: '본문으로 건너뛰기', home: 'ALDY 처음으로', menu: '주요 메뉴', languages: '언어',
-    flow: '사용 흐름', screens: '화면', research: '추천 방식과 검증', install: '설치', guide: '사용 안내서',
+    intro: '소개', news: '새로운 내용', onPage: '이 페이지', flow: '사용 흐름', screens: '화면', research: '추천 방식과 검증', install: '설치', guide: '사용 안내서',
     privacy: '개인정보 처리방침', terms: '이용약관', repo: 'GitHub 저장소',
     credit: `백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다.
       ${NOT_AFFILIATED}`,
   },
   en: {
     locale: 'en_US', skip: 'Skip to content', home: 'ALDY home', menu: 'Main menu', languages: 'Language',
-    flow: 'How it works', screens: 'Screens', research: 'Method and results', install: 'Install', guide: 'User guide',
+    intro: 'Home', news: "What's new", onPage: 'On this page', flow: 'How it works', screens: 'Screens', research: 'Method and results', install: 'Install', guide: 'User guide',
     privacy: 'Privacy policy', terms: 'Terms of use', repo: 'GitHub repository',
     credit: `Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>.
       ${NOT_AFFILIATED} (ALDY is not an official or affiliated app of Baekjoon Online Judge.)`,
   },
   ja: {
     locale: 'ja_JP', skip: '本文へ移動', home: 'ALDY トップ', menu: 'メインメニュー', languages: '言語',
-    flow: '使い方', screens: '画面', research: '推薦の仕組みと検証', install: 'インストール', guide: '使い方ガイド',
+    intro: 'ホーム', news: '新しい内容', onPage: 'このページ', flow: '使い方', screens: '画面', research: '推薦の仕組みと検証', install: 'インストール', guide: '使い方ガイド',
     privacy: 'プライバシーポリシー', terms: '利用規約', repo: 'GitHub リポジトリ',
     credit: `Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。
       ${NOT_AFFILIATED}（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません。）`,
@@ -127,11 +130,9 @@ ${SPRITE}
       <span class="brand-sub">Algorithm Daily</span>
     </a>
     <nav class="site-nav" aria-label="${t.menu}">
-      <a href="${home}#flow">${t.flow}</a>
-      <a href="${home}#screens">${t.screens}</a>
+      <a href="${home}"${section === '' ? ' aria-current="page"' : ''}>${t.intro}</a>
       <a href="${base}guide/"${current('guide')}>${t.guide}</a>
       <a href="${base}research/"${current('research')}>${t.research}</a>
-      <a href="${home}#install">${t.install}</a>
     </nav>
     <nav class="lang-nav" aria-label="${t.languages}">
       ${switcher}
@@ -142,6 +143,11 @@ ${SPRITE}
   </div>
 </header>
 
+${section === '' ? `<nav class="page-jump" aria-label="${t.onPage}"><div class="wrap page-jump-row">
+  <span class="page-jump-label">${t.onPage}</span>
+  <a href="#news">${t.news}</a><a href="#flow">${t.flow}</a><a href="#screens">${t.screens}</a><a href="#install">${t.install}</a>
+</div></nav>` : ''}
+
 <main id="main">
 
 ${body.replaceAll('%HOME%', base).replaceAll('%ROOT%', root).trim()}
@@ -151,14 +157,18 @@ ${body.replaceAll('%HOME%', base).replaceAll('%ROOT%', root).trim()}
 <footer class="site-footer">
   <div class="wrap footer-row">
     <p class="credit">${t.credit}</p>
-    <p class="footer-links">
-      <a href="${base}guide/"${current('guide')}>${t.guide}</a>
-      <a href="${base}research/"${current('research')}>${t.research}</a>
-      <a href="${base}privacy/"${current('privacy')}>${t.privacy}</a>
-      <a href="${base}terms/"${current('terms')}>${t.terms}</a>
-      <a href="${REPO}">${t.repo}</a>
-      <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a>
-    </p>
+    <div class="footer-side">
+      <p class="footer-links">
+        <a href="${base}guide/"${current('guide')}>${t.guide}</a>
+        <a href="${base}research/"${current('research')}>${t.research}</a>
+        <a href="${base}privacy/"${current('privacy')}>${t.privacy}</a>
+        <a href="${base}terms/"${current('terms')}>${t.terms}</a>
+      </p>
+      <p class="footer-contact">
+        <a href="${REPO}"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>${t.repo}</a>
+        <a href="mailto:contact@hun-bot.dev"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg>contact@hun-bot.dev</a>
+      </p>
+    </div>
   </div>
 </footer>
 

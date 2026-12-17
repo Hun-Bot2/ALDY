@@ -43,14 +43,14 @@
   <h2><span class="step-no">3</span>백준을 푼다면: solved.ac로 로그인하기</h2>
   <p class="section-lead">백준 문제의 제목, 티어, 태그는 solved.ac에서 받습니다. solved.ac 계정으로 로그인하면 됩니다.</p>
   <ol class="facts">
-    <li><b>설정 › 아이디 · solved.ac 키</b>에서 <b>solved.ac로 로그인</b>을 누릅니다. 브라우저에 solved.ac 동의 화면이 열립니다.</li>
+    <li><b>설정 › 아이디 · solved.ac 키</b>의 <b>solved.ac 연결</b>에서 <b>ALDY로 로그인 (키 없이)</b>을 고르고 <b>solved.ac로 로그인</b>을 누릅니다. 브라우저에 solved.ac 동의 화면이 열립니다.</li>
     <li>동의 화면에는 ALDY가 받는 권한이 나옵니다: 계정 정보, 푼 문제와 시도한 문제, 다시 로그인하지 않고 이어 쓰기. 동의하면 앱에 <b>계정으로 로그인됨</b>이 보입니다. 5분 안에 마치지 않으면 다시 누르세요.</li>
-    <li>로그인은 ALDY 서버를 거치므로 한 사람이 쓸 수 있는 횟수가 있습니다. 같은 화면의 <b>지금 할 수 있는 횟수</b>에 버튼마다 남은 횟수가 나오고, 매일 0시(한국 시간)에 다시 늘어납니다.</li>
+    <li>로그인은 ALDY 서버를 거치므로 한 사람이 쓸 수 있는 양이 있습니다. 같은 화면의 막대가 쓴 양을 %로 보여 주고, 매일 0시(한국 시간)에 다시 채워집니다. <b>기능별로 쓰는 양</b>을 펼치면 버튼마다 몇 번 더 할 수 있는지 나옵니다.</li>
     <li><b>문제 탐색 › 전체 문제 리스트 보기</b>에서 <b>한 달치 백준 문제 받기</b>를 누르면 내 티어에 맞는 문제를 받습니다.</li>
     <li>오래 쉬었다면 <b>설정 › 목표 · 설문 · 배치 테스트</b>에서 5–8문제로 지금 레벨을 확인해 보세요.</li>
   </ol>
     <img class="guide-shot" src="%ROOT%assets/screens/settings-solvedac.jpg" width="1440" height="900" loading="lazy"
-      alt="설정: solved.ac 로그인과 지금 할 수 있는 횟수">
+      alt="설정: solved.ac 연결 방법과 사용량 막대">
 </section>
 
 <section class="section wrap guide-step" id="step-4">
@@ -92,7 +92,7 @@
   <h2>자주 묻는 질문</h2>
   <dl class="checks">
     <div><dt>백준 문제가 안 나와요</dt><dd><b>설정 › 아이디 · solved.ac 키</b>에서 로그인됐는지 확인하고, 대시보드의 <b>추천 새로 받기</b>를 누르세요. 남은 횟수가 0이면 다음 날 0시에 다시 늘어납니다.</dd></div>
-    <div><dt>내 solved.ac 앱 키를 쓰고 싶어요</dt><dd>직접 만든 solved.ac 앱 키가 있다면 같은 화면의 <b>내 solved.ac 앱 키로 쓰기</b>에 넣을 수 있습니다. 이때는 ALDY 서버를 거치지 않고 횟수 제한도 없으며, 앱의 리디렉션 URI에 <code>http://localhost:47823/oauth/solvedac/callback</code>(47824, 47825도)을 등록해야 합니다.</dd></div>
+    <div><dt>내 solved.ac 앱 키를 쓰고 싶어요</dt><dd>직접 만든 solved.ac 앱 키가 있다면 같은 화면에서 <b>내 앱 키</b>를 고르고 Client ID와 Client Secret을 넣습니다. 이때는 ALDY 서버를 거치지 않고 solved.ac의 한도를 따르며, 앱의 리디렉션 URI에 <code>http://localhost:47823/oauth/solvedac/callback</code>(47824, 47825도)을 등록해야 합니다.</dd></div>
     <div><dt>추천 피드백은 무엇을 보내나요</dt><dd>참여한 경우에만, 한 달이 끝나면 보낼 내용을 먼저 보여 드립니다. 추천된 문제와 날짜, "도움이 됐나요?"에 한 답, 그 뒤에 풀었는지를 보내고, 아이디·코드·메모는 보내지 않습니다. <b>설정 › 앱 정보 › 추천 피드백</b>에서 그만두면 보낸 기록도 지워집니다.</dd></div>
     <div><dt>기록은 어디에 저장되나요</dt><dd>풀이는 내 Git 저장소에, 학습 기록과 설문 답은 이 컴퓨터의 앱 폴더에 저장됩니다. 자세한 내용은 <a href="%HOME%privacy/">개인정보 처리방침</a>에 있습니다.</dd></div>
     <div><dt>키체인 창이 떠요</dt><dd>저장한 키를 앱이 읽을 때 macOS가 확인하는 창입니다. Mac 로그인 암호를 넣고 "항상 허용"을 누르세요.</dd></div>
