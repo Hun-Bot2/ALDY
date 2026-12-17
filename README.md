@@ -56,7 +56,7 @@ ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기�
 <p align="center">
   <img src="docs/assets/screens/calendar.jpg" alt="학습 캘린더: 요일별 학습 계획과 예정 문제" width="32%">
   <img src="docs/assets/screens/analytics.jpg" alt="학습 관리: 해결 문제, 연간 활동 지도, 최근 풀이" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="설정: 아이디와 solved.ac 키 연결" width="32%">
+  <img src="docs/assets/screens/settings.jpg" alt="설정: 아이디와 solved.ac 연결(ALDY로 로그인 또는 내 앱 키)과 사용량 막대" width="32%">
 </p>
 <p align="center">시작 설문 · 대시보드 · 코드 워크스페이스 · 학습 캘린더 · 학습 관리 · 설정</p>
 

@@ -56,7 +56,7 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 <p align="center">
   <img src="docs/assets/screens/calendar.jpg" alt="学習カレンダー: 曜日ごとの学習計画と予定の問題" width="32%">
   <img src="docs/assets/screens/analytics.jpg" alt="学習管理: 解いた問題、年間アクティビティ、最近の解答" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac キーの連携" width="32%">
+  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）、使用量バー" width="32%">
 </p>
 <p align="center">初期アンケート · ダッシュボード · コードワークスペース · 学習カレンダー · 学習管理 · 設定</p>
 
