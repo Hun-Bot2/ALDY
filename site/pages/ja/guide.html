@@ -7,7 +7,7 @@
 <nav class="toc" aria-label="ガイドの目次">
   <a href="#step-1">1. アンケートに答える</a>
   <a href="#step-2">2. 解答リポジトリを接続する</a>
-  <a href="#step-3">3. Baekjoon を解く場合: solved.ac のキーを登録する</a>
+  <a href="#step-3">3. Baekjoon を解く場合: solved.ac でログインする</a>
   <a href="#step-4">4. 今日の問題を解く</a>
   <a href="#step-5">5. 記録してコミットする</a>
   <a href="#step-6">6. 次の問題を探す</a>
@@ -33,25 +33,24 @@
   <ol class="facts">
     <li><b>コードワークスペース</b>を開きます。</li>
     <li>コンピューターのフォルダー、GitHub からの取得、新規作成のいずれかを選びます。リポジトリがなければ新規作成を選んでください。</li>
-    <li>GitHub へのログインは任意です。ログインすると自分のリポジトリの一覧から選べます。</li>
+    <li>GitHub へのログインは任意です。ログインしたあと<b>リポジトリを選ぶ</b>を押し、ALDY が書き込めるリポジトリを GitHub で選びます。選んでいないリポジトリには書き込めません。</li>
   </ol>
     <img class="guide-shot" src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
       alt="コードワークスペース: 解答リポジトリを接続する3つの方法">
 </section>
 
 <section class="section wrap guide-step" id="step-3">
-  <h2><span class="step-no">3</span>Baekjoon を解く場合: solved.ac のキーを登録する</h2>
-  <p class="section-lead">Baekjoon の問題のタイトル、ティア、タグは solved.ac から取得します。キーの登録は一度だけです。</p>
+  <h2><span class="step-no">3</span>Baekjoon を解く場合: solved.ac でログインする</h2>
+  <p class="section-lead">Baekjoon の問題のタイトル、ティア、タグは solved.ac から取得します。solved.ac のアカウントでログインしてください。</p>
   <ol class="facts">
-    <li>solved.ac にログインし、<a href="https://backstage.solved.ac/ko/developer/docs">開発者コンソール</a>でアプリを作ります。</li>
-    <li>アプリのリダイレクト URI に次の3つを登録します: <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>http://localhost:47824/oauth/solvedac/callback</code>,
-      <code>http://localhost:47825/oauth/solvedac/callback</code></li>
-    <li>アプリの Client ID と Client Secret を<b>設定 › アカウント · solved.acキー</b>に入力し、キーチェーンに保存します。保存後は **** と表示されます。</li>
+    <li><b>設定 › アカウント · solved.acキー</b>で<b>solved.ac でログイン</b>を押します。ブラウザーに solved.ac の同意画面が開きます。</li>
+    <li>同意画面には ALDY が読む内容が表示されます: アカウント情報、解いた問題と試した問題、ログインの継続。同意するとアプリに「<b>(ハンドル) でログイン中</b>」と表示されます。5分以内に終わらなかったときは、もう一度押してください。</li>
+    <li>ログインは ALDY のサーバーを経由するため、1人が使える回数に上限があります。同じ画面の<b>今できる回数</b>にボタンごとの残り回数が表示され、毎日 0時(韓国時間)に増えます。</li>
     <li>問題を探す画面の<b>全問題リスト</b>で<b>1か月分の Baekjoon 問題を取得</b>を押すと、ティアに合う問題を取得します。</li>
     <li>しばらく休んでいた方は、<b>設定 › 目標 · アンケート · レベル診断</b>で 5–8 問を解いて今のレベルを確かめてください。</li>
   </ol>
-    <img class="guide-shot" src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
-      alt="設定: アカウントの連携と solved.ac キーの登録">
+    <img class="guide-shot" src="%ROOT%assets/screens/settings-solvedac.jpg" width="1440" height="900" loading="lazy"
+      alt="設定: solved.ac ログインと今できる回数">
 </section>
 
 <section class="section wrap guide-step" id="step-4">
@@ -92,7 +91,9 @@
 <section class="section wrap" id="faq">
   <h2>よくある質問</h2>
   <dl class="checks">
-    <div><dt>Baekjoon の問題が出ない</dt><dd>solved.ac のキーを保存したか確認し、ダッシュボードでおすすめを取得し直してください。Secret を再発行したときは新しい値を保存します。</dd></div>
+    <div><dt>Baekjoon の問題が出ない</dt><dd><b>設定 › アカウント · solved.acキー</b>でログイン済みか確認し、ダッシュボードでおすすめを取得し直してください。残り回数が 0 のときは翌日 0時に増えます。</dd></div>
+    <div><dt>自分の solved.ac アプリキーを使いたい</dt><dd>自分で作った solved.ac アプリのキーがあれば、同じ画面の<b>自分の solved.ac アプリキーを使う</b>に入力できます。この場合は ALDY のサーバーを経由せず回数の上限もありません。アプリのリダイレクト URI に <code>http://localhost:47823/oauth/solvedac/callback</code>(47824、47825 も)を登録してください。</dd></div>
+    <div><dt>おすすめフィードバックは何を送るか</dt><dd>参加した場合だけ、月が終わったら送る内容を先にお見せします。おすすめされた問題と日付、「役に立ったか」への回答、その後に解いたかを送り、ID・コード・メモは送りません。<b>設定 › アプリ情報 › おすすめフィードバック</b>でやめると、送った記録も削除されます。</dd></div>
     <div><dt>記録はどこに保存されるか</dt><dd>解答は自分の Git リポジトリに、学習記録とアンケートの回答はこのコンピューターのアプリフォルダーに保存されます。詳しくは<a href="%HOME%privacy/">プライバシーポリシー</a>をご覧ください。</dd></div>
     <div><dt>キーチェーンの画面が出る</dt><dd>保存したキーをアプリが読むときに macOS が確認する画面です。Mac のログインパスワードを入力し、「常に許可」を押してください。</dd></div>
     <div><dt>たまったおすすめを消したい</dt><dd>解いていないおすすめは7日まで繰り越されます。<b>設定 › 目標 · アンケート · レベル診断</b>でリセットすると、今日から新しく始まります。</dd></div>

@@ -107,9 +107,12 @@ A learning catalog contains problem metadata such as titles, links, difficulty a
 Without a catalog, recommendations and ingestion may be unavailable; you can still write Markdown.
 Company lists do not guarantee interview questions. Catalog and company-data redistribution rights require separate review.
 
+**Aldy**, bottom right of the dashboard, is an android repaired a little on every day you record. Its look changes at 3, 7, 14, 30, 60, 100 and 365 recorded days, and a small Aldy also sits at the end of the daily streak at the top. A day off takes nothing away.
+
 ## 7. Sign in and recover account access
 
 Open the rightmost account control, select Login, and enter the displayed code on GitHub’s authorization page.
+After signing in, press **Choose repositories ↗** in Settings → **Repository · GitHub** and pick on GitHub the repositories ALDY may write. ALDY does not write any other repository.
 After account verification, ALDY displays your profile image or initials and username. Logout removes the app’s saved credential; it does not delete local solution files.
 
 | Message or state | Next action |
@@ -126,9 +129,12 @@ Developer Client ID input is a fallback for builds without a configured login ap
 
 ## 8. Import submissions and back up
 
-Baekjoon problems (recommendations and the explorer) need a solved.ac app key. In Settings → **solved.ac key**, follow **How to get a key** to create a solved.ac app, then save its Client ID and Client Secret. The key is stored only in this computer's keychain. Without it, ALDY uses Codeforces and AtCoder only, and the Baekjoon views ask for the key.
+Baekjoon problems (picks and the explorer) come from solved.ac. Choose how in Settings → **Accounts · solved.ac key** under **solved.ac connection**.
 
-Steps to get a key (Settings → solved.ac key → **Steps to get a key**):
+- **Sign in with ALDY (no key)**: press **Sign in with solved.ac** and approve on the consent page in your browser. Requests go through ALDY's relay, and each person has an allowance. A bar on the same screen shows the share used, and it refills every day at 00:00 Korea time. Open **What each feature uses** to see what each button uses at once and how many more times it works.
+- **My app key**: save the Client ID and Client Secret of a solved.ac app you made. Requests skip the relay, and the bar shows what solved.ac says is left. The key stays in this computer's keychain and shows as ****.
+
+Steps to get a key (when you choose **My app key**):
 
 1. Sign in to solved.ac and create an app in the developer console.
 2. Register three redirect URIs: `http://localhost:47823/oauth/solvedac/callback`, `…47824…`, `…47825…`.
@@ -141,7 +147,9 @@ To check your level now, press **Start placement test**. Baekjoon problems open 
 
 Survey question 5 (Coming back after a break) is optional. It asks you to agree to answer truthfully, how long you paused, and the last day you solved a problem without AI help. These answers are stored only; they do not change the start level.
 
-The sign-in token, the imported summary and the placement result stay on this computer. solved.ac requests go straight from this computer with your own key.
+The sign-in token, the imported summary and the placement result stay on this computer. With **My app key**, solved.ac requests go straight from this computer; with **Sign in with ALDY (no key)**, the relay passes them to solved.ac.
+
+**Recommendation feedback (optional).** In Settings → **About the app** → **Recommendation feedback**, press **Participate**; after you solve a picked problem, ALDY asks once whether it helped. When a month ends you see what would be sent, and nothing goes until you press **Send recommendation feedback**. The first send checks your account once, with your solved.ac sign-in or a GitHub code. Handles, code and notes are never sent, and **Stop participating** also deletes what you sent.
 
 In Settings, submission import (`플랫폼 제출 가져오기`) uses a Codeforces handle or AtCoder ID to fetch **results**.
 It does not fetch solution code or LeetCode submissions. Large additions may require confirmation; files with unsaved drafts may be skipped.

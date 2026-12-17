@@ -7,7 +7,7 @@
 <nav class="toc" aria-label="Guide contents">
   <a href="#step-1">1. Answer the survey</a>
   <a href="#step-2">2. Connect a solution repository</a>
-  <a href="#step-3">3. For Baekjoon: register a solved.ac key</a>
+  <a href="#step-3">3. For Baekjoon: sign in with solved.ac</a>
   <a href="#step-4">4. Solve today's problem</a>
   <a href="#step-5">5. Record and commit</a>
   <a href="#step-6">6. Find the next problem</a>
@@ -33,25 +33,24 @@
   <ol class="facts">
     <li>Open <b>Code Workspace</b>.</li>
     <li>Use a folder on your computer, clone from GitHub, or start new. If you have no repository yet, start new.</li>
-    <li>Signing in to GitHub is optional. It lets you choose from a list of your repositories.</li>
+    <li>Signing in to GitHub is optional. After signing in, press <b>Choose repositories</b> and pick on GitHub which ones ALDY may write. It cannot write to any other.</li>
   </ol>
     <img class="guide-shot" src="%ROOT%assets/screens/workspace.jpg" width="1440" height="900" loading="lazy"
       alt="Code workspace: three ways to connect a solution repository">
 </section>
 
 <section class="section wrap guide-step" id="step-3">
-  <h2><span class="step-no">3</span>For Baekjoon: register a solved.ac key</h2>
-  <p class="section-lead">Titles, tiers and tags of Baekjoon problems come from solved.ac. You register the key once.</p>
+  <h2><span class="step-no">3</span>For Baekjoon: sign in with solved.ac</h2>
+  <p class="section-lead">Titles, tiers and tags of Baekjoon problems come from solved.ac. Sign in with your solved.ac account.</p>
   <ol class="facts">
-    <li>Sign in to solved.ac and create an app in the <a href="https://backstage.solved.ac/ko/developer/docs">developer console</a>.</li>
-    <li>Register these three redirect URIs for the app: <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>http://localhost:47824/oauth/solvedac/callback</code>,
-      <code>http://localhost:47825/oauth/solvedac/callback</code></li>
-    <li>Enter the app's Client ID and Client Secret in <b>Settings › Accounts · solved.ac key</b> and save them to the keychain. A saved key shows as ****.</li>
+    <li>In <b>Settings › Accounts · solved.ac key</b>, press <b>Sign in with solved.ac</b>. The solved.ac consent page opens in your browser.</li>
+    <li>The consent page lists what ALDY may read: your account, solved and tried problems, and staying signed in. After you agree, the app shows <b>Signed in as</b> and your handle. If you take longer than 5 minutes, press the button again.</li>
+    <li>Sign-in goes through ALDY's server, so each person can do each action a limited number of times. <b>How many times you can do each</b> on the same screen shows what is left for each button; it grows again every day at 00:00 KST.</li>
     <li>In the problem explorer, open <b>Full problem list</b> and press <b>Fetch a month of Baekjoon problems</b> to get problems for your tier.</li>
     <li>Back after a long break? Check your level with 5 to 8 problems in <b>Settings › Goal · survey · placement test</b>.</li>
   </ol>
-    <img class="guide-shot" src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
-      alt="Settings: accounts and the solved.ac key">
+    <img class="guide-shot" src="%ROOT%assets/screens/settings-solvedac.jpg" width="1440" height="900" loading="lazy"
+      alt="Settings: solved.ac sign-in and what you can do now">
 </section>
 
 <section class="section wrap guide-step" id="step-4">
@@ -92,7 +91,9 @@
 <section class="section wrap" id="faq">
   <h2>Common questions</h2>
   <dl class="checks">
-    <div><dt>No Baekjoon problems appear</dt><dd>Check that a solved.ac key is saved, then press <b>Refresh picks</b> on the dashboard. If you reissued the secret, save the new value.</dd></div>
+    <div><dt>No Baekjoon problems appear</dt><dd>Check in <b>Settings › Accounts · solved.ac key</b> that you are signed in, then press <b>Refresh picks</b> on the dashboard. If nothing is left for today, it grows again at 00:00 KST.</dd></div>
+    <div><dt>I want to use my own solved.ac app key</dt><dd>If you made a solved.ac app of your own, enter its key under <b>Use my own solved.ac app key</b> on the same screen. It then connects without ALDY's server and without these limits; register <code>http://localhost:47823/oauth/solvedac/callback</code> (and 47824, 47825) as the app's redirect URIs.</dd></div>
+    <div><dt>What does recommendation feedback send</dt><dd>Only if you take part, and only after you see it when a month ends: the recommended problems and dates, your answers to "did this help?", and whether you solved them later. Never your IDs, code or notes. Stopping in <b>Settings › About the app › Recommendation feedback</b> deletes what you sent.</dd></div>
     <div><dt>Where are my records kept</dt><dd>Solutions are in your Git repository. Study records and survey answers are in the app folder on this computer. See the <a href="%HOME%privacy/">privacy policy</a>.</dd></div>
     <div><dt>A keychain window appears</dt><dd>macOS asks when the app reads your saved key. Enter your Mac login password and choose "Always Allow".</dd></div>
     <div><dt>Old picks have piled up</dt><dd>Unsolved picks carry over for 7 days. Reset them in <b>Settings › Goal · survey · placement test</b> to start fresh from today.</dd></div>
