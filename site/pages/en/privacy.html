@@ -1,11 +1,15 @@
 <article class="doc wrap">
   <h1>Privacy policy</h1>
-  <p class="doc-meta">Effective 2026-12-14 · Version 1.0</p>
+  <p class="doc-meta">Effective 2026-12-24 · Version 1.1</p>
+  <p class="doc-meta">What changed: the solved.ac sign-in relay (sections 1, 2, 3, 5, 6, 7 and 8), sending recommendation
+    feedback (sections 1, 2, 3, 5, 6, 7 and 8) and the check for a new version (section 3). Until that date version 1.0 in the <a href="https://github.com/Hun-Bot2/ALDY/commits/main/site/pages/privacy.html">change history</a> applies; the relay and
+    sending feedback are used from that date.</p>
   <p class="doc-meta">This is a translation. If it differs from the <a href="%ROOT%privacy/">Korean original</a>, the
     Korean original applies.</p>
 
-  <p>ALDY is a desktop app that runs on your computer. The ALDY operator does not receive app users' study records, code
-    or account details, and runs no server that collects them. This policy explains where information is stored and
+  <p>ALDY is a desktop app that runs on your computer. The ALDY operator does not receive app users' code or written
+    solutions. If you use "Sign in with solved.ac", a relay server handles your account and request counts; if you take part in recommendation
+    feedback and press Send yourself, the operator receives that month's recommendations and whether they were solved. This policy explains where information is stored and
     where it is sent by the ALDY desktop app and website (aldy.hun-bot.dev).</p>
 
   <h2>1. Personal information the operator handles</h2>
@@ -15,9 +19,30 @@
       <tr><th scope="row">Email inquiries</th><td>Email address, the message sent</td><td>Answering inquiries, handling
         security vulnerabilities</td>
         <td>7 days from the reply, then deleted</td></tr>
+      <tr><th scope="row">Signing in with solved.ac</th><td>solved.ac account number and handle</td><td>Applying the limit per
+        user, blocking abuse</td><td>30 days after the last use</td></tr>
+      <tr><th scope="row">Getting Baekjoon problems while signed in</th><td>Requests, units used and refusals per day</td>
+        <td>Applying the limit, running the server</td><td>30 days</td></tr>
+      <tr><th scope="row">Repeated requests over the limit</th><td>Length and reason of the block</td><td>Blocking abuse</td>
+        <td>Until the block ends, then 30 days after the last use</td></tr>
+      <tr><th scope="row">Taking part in recommendation feedback and pressing Send</th><td>A random participant ID made by the app; the account number of the GitHub or solved.ac account checked at the first send; the
+        month's recommended problems (number, platform, date, order, difficulty, the engine's predicted chance of solving); your answer to
+        "did this help?" and its reason; the first later solve's date, whether help was used and the time taken</td>
+        <td>Evaluating and improving the recommendation engine</td><td>Until you stop taking part, at most 2 years from receipt</td></tr>
     </tbody>
   </table>
   <ul>
+    <li>The relay passes the solved.ac sign-in token and the search conditions on to solved.ac and does not store them. To
+      recognise the account, it uses only an irreversible hash of the token for one hour, removed by a
+      cleaning that runs once a day.</li>
+    <li>If you save and use your own solved.ac key, nothing goes through the relay and the solved.ac items above are not
+      handled.</li>
+    <li>Recommendation feedback is received only from people who take part, after they check a finished month in the preview
+      and press Send. Rows can be unchecked there. The first send checks an account once: solved.ac with its
+      sign-in token, GitHub through a separate check that has no permissions. Only the account number is read and no token is
+      stored. The GitHub token saved in the app is never sent to the relay. To count account checks and sends in a day, an
+      irreversible hash of the account number is used and removed within two days. Handles, code, notes and problem titles are
+      never sent.</li>
     <li>The items above are all the personal information the operator collects. The app sends no usage statistics, error
       reports or advertising identifiers.</li>
     <li>Issues and discussions written in the GitHub repository are public on GitHub and fall under GitHub's privacy
@@ -25,7 +50,8 @@
   </ul>
 
   <h2>2. Information the app stores on your computer</h2>
-  <p>The information below is stored only on your computer and is not sent to the operator.</p>
+  <p>The information below is stored on your computer. Apart from the solved.ac sign-in token passing through the relay and
+    the recommendation feedback you send, it is not sent to the operator.</p>
   <table class="table">
     <thead><tr><th scope="col">Information</th><th scope="col">Stored in</th></tr></thead>
     <tbody>
@@ -35,8 +61,10 @@
       <tr><th scope="row">Connection settings such as your Codeforces handle and AtCoder ID</th><td>The app data
         folder</td></tr>
       <tr><th scope="row">GitHub sign-in token, solved.ac key</th><td>The operating system keychain</td></tr>
+      <tr><th scope="row">solved.ac sign-in token and handle</th><td>A file in the app data folder</td></tr>
       <tr><th scope="row">Titles, levels and tags of Baekjoon problems received from solved.ac</th><td>A local cache in
         the app data folder</td></tr>
+      <tr><th scope="row">Recommendation feedback participant ID, its secret, and the months sent</th><td>A file in the app data folder</td></tr>
     </tbody>
   </table>
   <ul>
@@ -44,10 +72,12 @@
       stored. On macOS the app data folder is <code>~/Library/Application Support/dev.hun-bot.aldy</code>.</li>
     <li>The solution repository is yours and stays when the app is removed.</li>
     <li>Signing out of GitHub in the app deletes the stored sign-in.</li>
+    <li>Signing out of solved.ac in the app deletes the stored token and asks solved.ac to end the sign-in.</li>
   </ul>
 
   <h2>3. External services the app connects to</h2>
-  <p>These connections go directly from your computer to each service and do not pass through the ALDY operator. Each
+  <p>Except for the ALDY relay, these connections go directly from your computer to each service and do not pass through
+    the ALDY operator. Each
     service may receive access logs (including your IP address), handled under that service's privacy policy.</p>
   <table class="table">
     <thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What is sent</th></tr></thead>
@@ -55,12 +85,20 @@
       <tr><th scope="row">GitHub</th><td>When you sign in to GitHub, clone a repository, push, or sync the contest
         schedule</td>
         <td>Sign-in requests, the commits you push</td></tr>
+      <tr><th scope="row">GitHub (new version check)</th><td>When you press the update check, or once a day if you turned on
+        the check at start</td><td>A request for the latest version number</td></tr>
       <tr><th scope="row">Codeforces</th><td>When you import submissions or sync the contest schedule</td><td>The handle you
         entered</td></tr>
       <tr><th scope="row">AtCoder, AtCoder Problems</th><td>When you import submissions or sync the contest
         schedule</td><td>The ID you entered</td></tr>
-      <tr><th scope="row">solved.ac</th><td>When you search Baekjoon problems or ask for new picks</td>
+      <tr><th scope="row">solved.ac (with your own key)</th><td>When you get Baekjoon problems, picks or past solves</td>
         <td>The solved.ac key you issued and saved yourself, the search conditions</td></tr>
+      <tr><th scope="row">ALDY relay (when you sign in with solved.ac)</th><td>When you sign in, when you get Baekjoon
+        problems, picks or past solves while signed in, and when you view the units left in settings</td>
+        <td>The sign-in token, the search conditions (with your solved.ac handle when you get past solves) and problem
+          numbers. The relay passes these on to solved.ac</td></tr>
+      <tr><th scope="row">ALDY relay (recommendation feedback)</th><td>When you press Send in the feedback preview, and when you stop
+        taking part</td><td>The rows you kept in the preview (the feedback items in section 1), the participant ID and its secret; the first time, the solved.ac sign-in token or a GitHub check code (not stored)</td></tr>
       <tr><th scope="row">Baekjoon Online Judge</th><td>When you open a Baekjoon problem link</td>
         <td>A window in the app opens the official problem page as it is. You sign in and submit on that page yourself,
           and it may connect to Google reCAPTCHA to check the sign-in. The app does not read or store that page's
@@ -83,25 +121,62 @@
 
   <h2>5. Sharing, processors and transfers abroad</h2>
   <ul>
-    <li>The operator does not share personal information with third parties or entrust its processing to others.</li>
+    <li>To handle the requests of users signed in to solved.ac, the relay passes the sign-in token and the search conditions
+      on to solved.ac. Nothing else is shared with third parties.</li>
+    <li>Running the relay is entrusted to Cloudflare, Inc., and personal information is transferred outside Korea for
+      this.</li>
+  </ul>
+  <table class="table">
+    <thead><tr><th scope="col">Transfer abroad</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Recipient</th><td>Cloudflare, Inc. (<a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>)</td></tr>
+      <tr><th scope="row">Countries</th><td>The United States and other countries with Cloudflare data centres</td></tr>
+      <tr><th scope="row">Items</th><td>The solved.ac and recommendation feedback items in section 1, the sign-in token and
+        search conditions passed on, the IP address</td></tr>
+      <tr><th scope="row">Purpose</th><td>Running the relay, limiting excessive requests, keeping recommendation feedback</td></tr>
+      <tr><th scope="row">When and how</th><td>Over an encrypted connection, when you sign in with solved.ac, make a request
+        while signed in or send recommendation feedback</td></tr>
+      <tr><th scope="row">Kept for</th><td>The periods in section 1. The operator does not store IP addresses; Cloudflare's
+        access logs follow its own policy</td></tr>
+      <tr><th scope="row">How to refuse</th><td>Nothing is transferred unless you sign in with solved.ac or send recommendation feedback. You can use your own
+        solved.ac key instead, or everything except getting Baekjoon problems</td></tr>
+    </tbody>
+  </table>
+  <ul>
     <li>Email inquiries are kept in the email service the operator uses, whose servers may be outside Korea.</li>
-    <li>The connections in sections 3 and 4 are made directly between you and each service. The servers of GitHub,
+    <li>Except for the relay, the connections in sections 3 and 4 are made directly between you and each service. The servers of GitHub,
       Codeforces, AtCoder and the others are outside Korea.</li>
   </ul>
 
   <h2>6. Deletion</h2>
   <p>Email inquiries are deleted from the inbox and archive 7 days after the reply. To have them deleted sooner, ask at
     the contact below.</p>
+  <p>Recommendation feedback is deleted as soon as you stop taking part in Settings › About the app › Recommendation feedback,
+    and otherwise 2 years after it was received. An account number with no feedback kept is deleted a month after it was
+    checked.</p>
+  <p>The relay's records are deleted automatically once the periods in section 1 have passed, by a cleaning the
+    server runs once a day.</p>
+
+  <p>After deletion, Cloudflare's recovery feature can still hold recommendation feedback for up to 7 days and the relay's
+    usage records for up to 30 days. The operator uses it only to recover from a failure. The relay's error records (time,
+    feature name, error number) are kept for 7 days and hold no account, address or search.</p>
 
   <h2>7. Your rights</h2>
   <p>You can ask to see, correct, delete or stop the processing of your personal information that the operator keeps.
     Ask at the contact below and you will hear the outcome within 10 days. Information stored on your computer can be
     deleted yourself as described in section 2.</p>
+  <p>Recommendation feedback you sent can be deleted yourself by stopping in the app. If the app data folder is already deleted,
+    tell the contact address which account (GitHub or solved.ac) sent it, and the records are found by that account number and deleted.</p>
+  <p>Requests to see or delete your relay records, and objections to a block, go to the same contact. To prevent abuse, the
+    records of a blocked account are deleted after the block ends.</p>
 
   <h2>8. Security measures</h2>
   <ul>
     <li>The GitHub token and the solved.ac key are stored only in the operating system keychain and are never written to
       logs or settings files.</li>
+    <li>The relay accepts only encrypted connections, and only the operator can see the usage records and recommendation feedback.</li>
+    <li>The server keeps only an irreversible hash of each participant's secret; without the secret no one can change or delete that
+      participant's records.</li>
     <li>The engine inside the app accepts connections only from this computer (127.0.0.1).</li>
     <li>Security vulnerabilities are received under the <a
       href="https://github.com/Hun-Bot2/ALDY/blob/main/SECURITY.md">security policy</a>.</li>
@@ -117,7 +192,6 @@
   <ul>
     <li>Changes are announced on this page 7 days before they take effect. The changes can be seen in the <a
       href="https://github.com/Hun-Bot2/ALDY/commits/main/site/pages/privacy.html">change history</a>.</li>
-    <li>Before starting a feature through which the operator receives information (for example a solved.ac sign-in
-      relay server), this policy is updated and announced first.</li>
+    <li>Before starting a feature through which the operator receives information, this policy is updated and announced first.</li>
   </ul>
 </article>

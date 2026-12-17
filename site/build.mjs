@@ -67,6 +67,7 @@ const FILES = [
   ['site/media/demo-baekjoon.jpg', 'media/demo-baekjoon.jpg'],
   ['site/media/demo-codeforces.mp4', 'media/demo-codeforces.mp4'],
   ['site/media/demo-codeforces.jpg', 'media/demo-codeforces.jpg'],
+  ['site/media/aldy.svg', 'media/aldy.svg'],
   ['site/fonts/Pretendard-subset.woff2', 'fonts/Pretendard-subset.woff2'],
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],

@@ -169,6 +169,12 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .facts { max-width: 46em; margin-top: 36px; padding-left: 20px; }
 .facts li { margin-top: 8px; }
 .facts li::marker { color: var(--muted); }
+#news h3 { margin-top: 36px; }
+#news h3 + .facts { margin-top: 12px; }
+.news-figure { margin: 28px 0 0; max-width: 46em; }
+.news-figure img { display: block; width: 100%; max-width: 560px; height: auto; }
+.news-figure figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
+.news-policy { max-width: 46em; margin-top: 20px; color: var(--muted); }
 
 /* Research and verification: each result is a figure followed by its checks; rows are split by hairlines, no boxes. */
 .result { margin-top: 72px; }
