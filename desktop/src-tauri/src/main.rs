@@ -75,12 +75,30 @@ fn environment_path(name: &str, fallback: PathBuf) -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or(fallback)
 }
+/// Which program and code to run. The installed app ignores the environment: whoever started it could otherwise name
+/// a program of their own, and that program could ask this process for the GitHub token without a keychain dialog.
+fn development_path(name: &str, fallback: PathBuf) -> PathBuf {
+    if cfg!(debug_assertions) { environment_path(name, fallback) } else { fallback }
+}
+/// Node reads these before any of our code and would load what they name.
+fn bundled_node(node: &Path) -> Command {
+    let mut command = Command::new(node);
+    for name in ["NODE_OPTIONS", "NODE_PATH", "NODE_REPL_EXTERNAL_MODULE", "NODE_V8_COVERAGE"] {
+        command.env_remove(name);
+    }
+    command
+}
 /// Answers one engine request {"type":"credential-request","id","key"} from the in-memory store,
 /// so the keychain is read once per session by this process instead of once per engine fetch.
 fn answer_credential(input: &EngineInput, request: &serde_json::Value) {
     let Some(id) = request["id"].as_u64() else { return };
     let key = request["key"].as_str().filter(|key| credentials::KEYS.contains(key));
-    let reply = match key.map(|key| credentials::get(key, false)) {
+    // Git asks for "github": the token may need a refresh first (this thread only answers requests).
+    let answer = key.map(|key| match key {
+        "github" => tauri::async_runtime::block_on(auth::access_token()),
+        key => credentials::get(key, false).map_err(|_| "unavailable".into()),
+    });
+    let reply = match answer {
         Some(Ok(value)) => serde_json::json!({"type":"credential","id":id,"value":value}),
         _ => serde_json::json!({"type":"credential","id":id,"error":true}),
     };
@@ -96,7 +114,7 @@ fn bootstrap(
     root: &Path,
     data: &Path,
 ) -> Result<(Child, EngineInput, String), Box<dyn std::error::Error>> {
-    let mut child = console_hidden(&mut Command::new(node))
+    let mut child = console_hidden(&mut bundled_node(node))
         .arg(script)
         .env("DESKTOP_SPIKE_ROOT", root)
         .env("DESKTOP_APP_DATA", data)
@@ -209,7 +227,7 @@ fn copy_existing(
     if !confirmed || app.state::<Lifecycle>().is_stopping() {
         return Ok(false);
     }
-    let mut child = console_hidden(&mut Command::new(node))
+    let mut child = console_hidden(&mut bundled_node(&node))
         .arg(root.join("desktop/import.mjs"))
         .arg("--source")
         .arg(path)
@@ -395,7 +413,7 @@ fn candidate_paths(
     app: &tauri::AppHandle,
 ) -> Result<(PathBuf, PathBuf, PathBuf, PathBuf), Box<dyn std::error::Error>> {
     let resources = app.path().resource_dir()?;
-    let root = environment_path(
+    let root = development_path(
         "DESKTOP_SPIKE_ROOT",
         if cfg!(debug_assertions) {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -403,7 +421,7 @@ fn candidate_paths(
             resources.join("prototype")
         },
     );
-    let node = environment_path(
+    let node = development_path(
         "DESKTOP_SPIKE_NODE",
         resources
             .join("runtime-node")
@@ -477,7 +495,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         return Err("application is closing".into());
     }
     let resources = app.path().resource_dir()?;
-    let root = environment_path(
+    let root = development_path(
         "DESKTOP_SPIKE_ROOT",
         if cfg!(debug_assertions) {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -485,7 +503,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             resources.join("prototype")
         },
     );
-    let node = environment_path(
+    let node = development_path(
         "DESKTOP_SPIKE_NODE",
         resources
             .join("runtime-node")
@@ -518,7 +536,8 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
         return Err("invalid prototype URL".into());
     }
     let origin = url.origin();
-    let ready_address = address.clone();
+    // Without the key that opens the first page.
+    let ready_address = origin.ascii_serialization();
     let handle = app.clone();
     let (links, new_window_links) = (app.clone(), app.clone());
     app.manage(supervisor);
@@ -536,7 +555,6 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .permission("allow-set-appearance")
             .permission("allow-pick-folder")
             .permission("allow-github-repositories")
-            .permission("allow-github-create-repository")
             .permission("allow-solvedac-key-status")
             .permission("allow-solvedac-key-save")
             .permission("allow-solvedac-key-delete")
@@ -553,7 +571,7 @@ fn launch(app: &tauri::AppHandle) -> Result<(), Box<dyn std::error::Error>> {
             .inner_size(width,height).center().on_new_window(move |url,_| {
                 open_link(&new_window_links,&url);
                 tauri::webview::NewWindowResponse::Deny
-            }).initialization_script(String::from("if(window===window.top){const invoke=window.__TAURI_INTERNALS__.invoke;document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>invoke('smoke_probe',{input:{title:document.title,bridge:typeof window.algorithmNativeAuth==='object',signin_disabled:document.querySelector('#github-sign-in')?.disabled??true,auth_status:document.querySelector('#github-status')?.textContent??''}}).catch(()=>{}),300));Object.defineProperty(window,'algorithmNativeAuth',{value:Object.freeze({begin:input=>invoke('auth_begin',{input}),complete:input=>invoke('auth_complete',{input}),status:(input={})=>invoke('auth_status',input),signOut:()=>invoke('auth_sign_out'),appearance:appearance=>invoke('set_appearance',{appearance}),pickFolder:()=>invoke('pick_folder'),githubRepositories:()=>invoke('github_repositories'),githubCreateRepository:input=>invoke('github_create_repository',{input}),solvedacKeyStatus:()=>invoke('solvedac_key_status'),solvedacKeySave:(clientId,clientSecret)=>invoke('solvedac_key_save',{clientId,clientSecret}),solvedacKeyDelete:()=>invoke('solvedac_key_delete'),appMemory:()=>invoke('app_memory'),problemViewShow:(url,bounds)=>invoke('problem_view_show',{url,bounds}),problemViewBounds:bounds=>invoke('problem_view_bounds',{bounds}),problemViewClose:()=>invoke('problem_view_close'),problemViewBrowser:url=>invoke('problem_view_browser',{url}),githubClientId:")+&serde_json::to_string(&option_env!("ALDY_GITHUB_CLIENT_ID")).unwrap()+"})});}").on_page_load(move |_,payload| {
+            }).initialization_script(String::from("if(window===window.top){const invoke=window.__TAURI_INTERNALS__.invoke;document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>invoke('smoke_probe',{input:{title:document.title,bridge:typeof window.algorithmNativeAuth==='object',signin_disabled:document.querySelector('#github-sign-in')?.disabled??true,auth_status:document.querySelector('#github-status')?.textContent??''}}).catch(()=>{}),300));Object.defineProperty(window,'algorithmNativeAuth',{value:Object.freeze({begin:input=>invoke('auth_begin',{input}),complete:input=>invoke('auth_complete',{input}),status:(input={})=>invoke('auth_status',input),signOut:()=>invoke('auth_sign_out'),appearance:appearance=>invoke('set_appearance',{appearance}),pickFolder:()=>invoke('pick_folder'),githubRepositories:()=>invoke('github_repositories'),solvedacKeyStatus:()=>invoke('solvedac_key_status'),solvedacKeySave:(clientId,clientSecret)=>invoke('solvedac_key_save',{clientId,clientSecret}),solvedacKeyDelete:()=>invoke('solvedac_key_delete'),appMemory:()=>invoke('app_memory'),problemViewShow:(url,bounds)=>invoke('problem_view_show',{url,bounds}),problemViewBounds:bounds=>invoke('problem_view_bounds',{bounds}),problemViewClose:()=>invoke('problem_view_close'),problemViewBrowser:url=>invoke('problem_view_browser',{url}),githubClientId:")+&serde_json::to_string(&option_env!("ALDY_GITHUB_CLIENT_ID")).unwrap()+"})});}").on_page_load(move |_,payload| {
                 if matches!(payload.event(),tauri::webview::PageLoadEvent::Finished) {
                     close_splash(&handle);
                     // Smoke only: once startup dialogs are up, close them and open a problem link the way a click does.
@@ -590,12 +608,14 @@ async fn blocking<T: Send + 'static>(work: impl FnOnce() -> keyring::Result<T> +
         .map_err(|_| "OS credential store unavailable".to_string())
 }
 #[tauri::command]
-async fn solvedac_key_status() -> Result<bool, String> {
+async fn solvedac_key_status(window: tauri::Webview) -> Result<bool, String> {
+    problem_view::main_only(&window)?;
     blocking(|| credentials::get(SOLVEDAC_ENTRY, false).map(|value| value.is_some())).await
 }
 /// Stores the solved.ac client id + secret as one keychain entry; the engine reads it through --credential-read solvedac.
 #[tauri::command]
-async fn solvedac_key_save(client_id: String, client_secret: String) -> Result<(), String> {
+async fn solvedac_key_save(window: tauri::Webview, client_id: String, client_secret: String) -> Result<(), String> {
+    problem_view::main_only(&window)?;
     let (id, secret) = (client_id.trim(), client_secret.trim());
     let valid = |v: &str| !v.is_empty() && v.len() <= 512 && !v.chars().any(char::is_control);
     if !valid(id) || !valid(secret) { return Err("invalid solved.ac client key".into()); }
@@ -603,12 +623,14 @@ async fn solvedac_key_save(client_id: String, client_secret: String) -> Result<(
     blocking(move || credentials::set(SOLVEDAC_ENTRY, Some(&value))).await
 }
 #[tauri::command]
-async fn solvedac_key_delete() -> Result<(), String> {
+async fn solvedac_key_delete(window: tauri::Webview) -> Result<(), String> {
+    problem_view::main_only(&window)?;
     blocking(|| credentials::set(SOLVEDAC_ENTRY, None)).await
 }
 /// Memory of this app (window process, Node engine, web content) for the status bar.
 #[tauri::command]
-fn app_memory(app: tauri::AppHandle) -> Result<memory::AppMemory, String> {
+fn app_memory(app: tauri::AppHandle, window: tauri::Webview) -> Result<memory::AppMemory, String> {
+    problem_view::main_only(&window)?;
     let engine = app.try_state::<Supervisor>().and_then(|supervisor| {
         supervisor.0.lock().ok().and_then(|child| child.as_ref().map(Child::id))
     });
@@ -670,7 +692,6 @@ fn main() {
             auth::auth_status,
             auth::auth_sign_out,
             auth::github_repositories,
-            auth::github_create_repository,
             auth::smoke_probe,
             set_appearance,
             pick_folder,

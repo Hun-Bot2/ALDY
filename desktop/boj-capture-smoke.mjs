@@ -16,7 +16,7 @@ try{
  desktop=await startDesktop({appData:join(temp,'app-data'),catalogRoot:join(temp,'empty-catalogs'),engineConnection:connection});
  const catalog=catalogFromData({problems:[{key:'codeforces:1A',platform:'codeforces',title:'Core',url:'https://codeforces.com/problemset/problem/1/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]},{key:'codeforces:2A',platform:'codeforces',title:'FFT',url:'https://codeforces.com/problemset/problem/2/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'polynomials-fft',status:'ai_reviewed',via:'tag:fft'}]}],concepts:[{id:'greedy'},{id:'polynomials-fft'}]});
  engine=await startLocal({port:0,database:':memory:',curriculum:{schema_version:1,curriculum_version:'fixture',problems:[],relationships:[]},appToken:token,allowedOrigin:desktop.url,catalogProvider:()=>catalog,companyProvider:()=>({available:false}),autoGitSync:false,progressionVersion:'engine-3',solvedacGet:async(path,query)=>{solvedacCalls.push(path+' '+(query?.q??''));if(path==='/problems')return {total:2,problems:[{problemId:1874,titles:[{language:'ko',title:'스택 수열'}],level:9,tags:[{key:'ds'},{key:'stack'}],solvedUserCount:40000},{problemId:1000,titles:[{language:'ko',title:'A+B'}],level:1,tags:[{key:'impl'}],solvedUserCount:300000}]};return {problemId:Number(path.split('/').pop()),titles:[{language:'ko',title:'A+B'}],level:1,tags:[{key:'impl'},{key:'arithmetic'}],solvedUserCount:300000};}});connection.url=engine.url;
- const target=await(await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(desktop.url+'#dashboard')}`,{method:'PUT'})).json();socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((y,n)=>{socket.addEventListener('open',y,{once:true});socket.addEventListener('error',n,{once:true});});
+ const target=await(await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(desktop.launchUrl+'#dashboard')}`,{method:'PUT'})).json();socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((y,n)=>{socket.addEventListener('open',y,{once:true});socket.addEventListener('error',n,{once:true});});
  let seq=0;const pending=new Map();socket.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const job=pending.get(m.id);pending.delete(m.id);m.error?job.reject(Error(m.error.message)):job.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description??m.params.exceptionDetails.text);});
  const call=(method,params={})=>new Promise((y,n)=>{const id=++seq;pending.set(id,{resolve:y,reject:n});socket.send(JSON.stringify({id,method,params}));});
  const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
@@ -94,6 +94,11 @@ try{
  checks.push('dashboard BOJ section reads the cache with the survey tier estimate');
  assert.equal(solvedacCalls.filter(c=>c.startsWith('/problems ')).length,0,'no solved.ac search before the explicit refresh');
  for(let i=0;i<120&&!await bx("!!d.querySelector('.boj-refresh')");i++)await pause(80);await bx("d.querySelector('.boj-refresh').click()");for(let i=0;i<120&&!await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1874'))");i++)await pause(80);await shot('boj.png');
+ // Pressing it again the same day asks solved.ac nothing and says so.
+ const sent=solvedacCalls.length;await bx("d.querySelector('.boj-refresh').click()");
+ const reusedShown="d.querySelector('.boj-refresh-status')?.textContent.startsWith('오늘 받은 추천이에요')";
+ for(let i=0;i<100&&!await bx(reusedShown);i++)await pause(50);
+ assert.ok(await bx(reusedShown),'a second press says the picks are from today');assert.equal(solvedacCalls.length,sent,'and sends no request');await shot('boj-again.png');
  assert.ok(solvedacCalls.some(c=>c.startsWith('/problems/1000')),'metadata for the recorded solve');for(const band of ['*4..5','*6..8','*9..10'])assert.ok(solvedacCalls.some(c=>c.startsWith('/problems ')&&c.includes(band)),'Silver III window Bronze II – Silver I, band '+band);
  assert.equal(await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1000'))"),false,'solved and out-of-window problems are not offered');
  assert.ok(await bx("(()=>{const r=d.querySelector('.boj-group .boj-row.fit-item'),a=r.querySelector('.fit-a').getBoundingClientRect(),n=r.querySelector('.boj-dot'),dot=n.getBoundingClientRect();return Math.abs((dot.x+dot.width/2-a.x)/a.width-(Number(n.dataset.level)-.5)/30)<.01;})()"),'pick sits at its solved.ac level');checks.push('refresh calls solved.ac only and places an unsolved in-window problem on the level axis');
@@ -122,7 +127,11 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  assert.ok(await fx("[...d.querySelectorAll('a[href]')].some(a=>a.href==='https://www.acmicpc.net/problem/1874')"),'panel links the official BOJ page');checks.push('a Baekjoon row opens the panel with the official page link');
  // Map mode with 백준 selected: problems already in the local solved.ac cache join the concept map (no new request).
  const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-tab=visual]').click()");await pause(300);
- await fx("d.querySelector('[data-explorer-mode=map]').click()");
+ await fx("d.querySelector('[data-explorer-mode=map]').click()");await pause(300);
+ // 백준 in the map's filter (select + 적용): today's plan may keep an untried Codeforces pick, and the map would centre on it.
+ const pick="[...d.querySelectorAll('select')].find(x=>x.getAttribute('aria-label')==='문제 플랫폼'&&x.isConnected&&[...x.options].some(o=>o.value==='baekjoon'))";
+ for(let i=0;i<150&&!await fx('!!'+pick);i++)await pause(80);
+ await fx(`(()=>{const s=${pick};s.value='baekjoon';s.dispatchEvent(new Event('change',{bubbles:true}));s.parentElement.querySelector('button').click();return true})()`);
  // The map can draw before the cached tier labels arrive: wait for the exact node, not just any BOJ circle.
  const tierOnMap="[...d.querySelectorAll('.concept-problem')].some(n=>n.dataset.key==='baekjoon:1874'&&/Silver/.test(n.getAttribute('aria-label')))";
  const onMap="[...d.querySelectorAll('.concept-problem')].some(n=>n.dataset.key==='baekjoon:1874')";

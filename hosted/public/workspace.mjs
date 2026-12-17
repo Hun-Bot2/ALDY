@@ -4,6 +4,7 @@ import {topicLabel as storedTopicLabel} from './analytics-data.mjs';
 import {COMPANY_WINDOW_LABELS} from './company.mjs';
 import {renderResearchComparison} from './research-view.mjs';
 import {managementTabs,openGoals,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
+import {companionStage,companionMood,companionSvg,LINES as COMPANION_LINES} from './companion.mjs';
 import {calendarLearningSummary,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak} from './learning-data.mjs';
 import {renderAnalytics} from './analytics.mjs';
 import {renderDashboardPipeline,renderRecommendationExplanation,createExplanationState,problemUrl as recommendationUrl,AI_EXPLANATION} from './recommendation.mjs';
@@ -18,7 +19,7 @@ const labelDate=d=>new Intl.DateTimeFormat(getLocale(),{dateStyle:'full',timeZon
 const link=(title,url)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return null;const a=el('a','external-link',title+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return null;}};
 const recordedDuration=e=>e.self_seconds!=null?`${e.self_seconds}s`:e.self_minutes!=null?`${e.self_minutes}m`:'미기록';
 import {openDialog,openInspector,closeInspector,requestDialogClose} from './overlays.mjs';
-import {fetchMonth} from './boj-month.mjs';
+import {fetchMonth,notConnected,signInButton} from './boj-month.mjs';
 import {PLATFORM_ORDER,PLATFORM_LEVELS,levelOf,levelText} from './platform-levels.mjs';
 export {openDialog} from './overlays.mjs';
 export function createWorkspace({root,getState,getJournal,adapters}) {
@@ -132,12 +133,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const candidateIndex=plan&&e.snapshot_id===plan.snapshot_id&&Number.isInteger(e.snapshot_candidate_index)&&plan.progression?.recommendation_candidates?.[e.snapshot_candidate_index]?.problem_key===e.problem_key?e.snapshot_candidate_index:-1;
     const stateKey=[e.snapshot_id??'queue',e.problem_key,e.concept??'',e.action??''].join('|');
     if(!explanationStates.has(stateKey))explanationStates.set(stateKey,createExplanationState());
-    const explanation=renderRecommendationExplanation({root:c,item:e,plan:slotIndex>=0||candidateIndex>=0?plan:{snapshot_id:e.snapshot_id,date:e.date},index:candidateIndex>=0?candidateIndex:slotIndex,collection:candidateIndex>=0?'/progression/recommendation_candidates':'/slots',state:explanationStates.get(stateKey),translate:uiText,records:data(),onSource:entry=>{details(entry);const body=document.querySelector('.problem-inspector .inspector-body');body?.prepend(btn('추천 문제로 돌아가기',()=>recommendation(e),'rec-text-button'));},onOriginal:()=>{const original=c.querySelector('.original-evidence');if(original){original.open=true;original.scrollIntoView({block:'start',behavior:'instant'});}}});
+    const explanation=renderRecommendationExplanation({root:c,item:e,plan:slotIndex>=0||candidateIndex>=0?plan:{snapshot_id:e.snapshot_id,date:e.date},index:candidateIndex>=0?candidateIndex:slotIndex,collection:candidateIndex>=0?'/progression/recommendation_candidates':'/slots',state:explanationStates.get(stateKey),translate:uiText,records:data(),onSource:entry=>{details(entry);const body=document.querySelector('.problem-inspector .inspector-body');body?.prepend(btn('추천 문제로 돌아가기',()=>recommendation(e),'rec-text-button'));}});
     if(e.semantic_only)c.append(el('p','notice','의미 유사 후보 · 알고리즘 동등성 미검증'));
     const savedAI=AI_EXPLANATION&&(e.explanation?.results??[]).some(r=>['success','failed','in_progress','unknown'].includes(r.status));
     if(savedAI){const ai=explanationContent(e),anchor=c.querySelector('.rec-relations');if(anchor)anchor.before(ai);else c.append(ai);}
     const evidence=disclosure('선정 기준 · 원래 추천 근거 보기',el('p','meta recommendation-basis',recommendationBasis(e)),el('p','inspector-note',e.reason||'근거 미제공'));evidence.classList.add('original-evidence');
-    if(e.explanation?.evidence)evidence.append(disclosure('원본 데이터 (JSON)',el('pre','explanation-evidence',JSON.stringify(e.explanation.evidence,null,2))));
     if(AI_EXPLANATION&&e.explanation&&!savedAI)evidence.append(disclosure('AI 공급자 상태 · 기본 설명',explanationContent(e,{showUnavailable:true})));
     if(e.scope)evidence.append(companyBadge(e),el('p','meta',uiFormat("목록 #{value1} · {value2} · {value3}", {value1: e.company_rank??'해당 0건', value2: e.scope.layer_version, value3: e.scope.upstream_commit_date})),el('p','meta',uiFormat("기업 개념 비율 {value1} · 가중치 0.3 (잠정값)", {value1: e.components?.company_share??'자료 0건'})));
     if(e.versions?.length){const versions=disclosure(uiFormat("이 날짜의 추천 근거 변경 기록 · {value1}개", {value1: e.versions.length}));versions.classList.add('recommendation-versions');for(const version of e.versions){const item=el('section','attempt-audit');item.append(el('strong','',version.current?'현재 추천':version.archived?'보관된 추천':'이전 추천'),el('p','meta',[version.occurred_at?fmt(version.occurred_at):'시각 미기록',version.snapshot_id||version.id].join(' · ')),el('p','inspector-note',version.reason||'근거 미기록'));versions.append(item);}evidence.append(versions);}{const basis=el('section','rec-basis');basis.append(el('p','inspector-note readable-reason',koreanReason(e)),evidence);const summary=c.querySelector('.rec-why-body .recommendation-summary');if(summary)summary.after(basis);else c.append(basis);}
@@ -159,40 +159,6 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     c.append(tabs,basic,visual);
     const pane=openInspector(title(e),c,{...inspectorOptions,sourceUrl:e.url,metadata:[PLATFORM_NAMES[e.platform]??e.platform,e.platform==='leetcode'?LEVELS[e.difficulty]||e.difficulty:e.difficulty].filter(Boolean).join(' · '),actions:problemActions(e),onClose:()=>{explanation?.dispose();if(!inspectorOptions.container&&selectedDashboardProblem===e.problem_key)selectedDashboardProblem=null;markDashboardSelection();}});
     if(pane){pane.dataset.problemKey=e.problem_key;selectedDashboardProblem=e.problem_key;markDashboardSelection();explanation?.mount();}else explanation?.dispose();
-  }
-  // Recommendation feedback after explicit consent (specs/recommendation-feedback). Local labels only; never read by the planner.
-  const feedbackStates=new Map();
-  function recommendationFeedback(item){
-    const plan=getJournal()?.plan,ref=item.snapshot_id??plan?.snapshot_id;if(!ref||!adapters.request)return null;
-    const slotKind=item.kind==='review'||item.due_date?'review':Number.isInteger(item.snapshot_candidate_index)?'candidate':'slot';
-    const box=el('div','rec-feedback');box.setAttribute('aria-live','polite');
-    const api=(path,body)=>adapters.request('/local/recommendation-feedback'+path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-    let state=feedbackStates.get(ref)??null,reopen=false;
-    const save=async(body,path='')=>{try{const next=await api(path,body);state={...state,...next};feedbackStates.set(ref,state);draw();}catch{box.append(el('p','meta rec-feedback-error','저장이 실패했어요. 잠시 후 다시 시도해 주세요.'));}};
-    function draw(){
-      box.replaceChildren();if(!state)return;
-      const consent=state.consent?.state;box.dataset.state=consent??'undecided';
-      if(!consent||reopen){
-        box.append(el('strong','rec-feedback-title','추천 엔진이 동작하는 데 도움을 주세요!'),el('p','rec-feedback-copy','추천을 받은 뒤 "도움이 됐나요?"에 답해 주시면 추천 품질을 평가하는 데 씁니다.'),
-          el('p','meta rec-feedback-copy','답변은 이 컴퓨터의 학습 기록에만 저장돼요. 지금 받는 추천은 그대로이고, 언제든 그만둘 수 있어요.'));
-        const actions=el('div','rec-feedback-actions');actions.append(btn('참여하기',()=>{reopen=false;save({consent:'granted'},'/consent');},'button rec-feedback-primary'),btn('괜찮아요',()=>{reopen=false;save({consent:'declined'},'/consent');},'button secondary rec-feedback-secondary'));box.append(actions);return;
-      }
-      if(consent!=='granted'){box.append(btn('추천 피드백 참여하기',()=>{reopen=true;draw();},'rec-text-button rec-feedback-optin'));return;}
-      const current=state.feedback?.[item.problem_key],answer=(verdict,reason=null)=>save({snapshot_ref:ref,problem_key:item.problem_key,slot_kind:slotKind,verdict,reason,policy_version:plan?.policy_bundle??null});
-      box.append(el('strong','rec-feedback-title','이 추천이 도움이 됐나요?'));
-      const choices=el('div','rec-feedback-actions');
-      for(const [verdict,label]of [['helpful','도움이 됐어요'],['not_helpful','아니에요']]){const b=btn(label,()=>answer(verdict),'button rec-feedback-choice');b.setAttribute('aria-pressed',String(current?.verdict===verdict));choices.append(b);}
-      box.append(choices);
-      if(current?.verdict==='not_helpful'){
-        const reasons=el('div','rec-feedback-reasons');reasons.setAttribute('role','group');reasons.setAttribute('aria-label',uiText('이유 (선택)'));
-        for(const [reason,label]of [['too_easy','너무 쉬워요'],['too_hard','너무 어려워요'],['unrelated','관련이 적어요'],['already_known','이미 아는 내용']]){const b=btn(label,()=>answer('not_helpful',current.reason===reason?null:reason),'rec-feedback-reason');b.setAttribute('aria-pressed',String(current.reason===reason));reasons.append(b);}
-        box.append(el('p','meta','이유 (선택)'),reasons);
-      }
-      const foot=el('div','rec-feedback-foot');if(current)foot.append(el('span','meta','저장됨'));foot.append(btn('참여 그만두기',()=>save({consent:'withdrawn'},'/consent'),'rec-text-button'));box.append(foot);
-    }
-    draw();
-    api('?snapshot_ref='+encodeURIComponent(ref)).then(next=>{state=next;feedbackStates.set(ref,state);draw();}).catch(()=>box.remove());
-    return box;
   }
   function explanationContent(e,{showUnavailable=false}={}){
     const c=section('AI 설명');c.classList.add('comparison-content');
@@ -314,15 +280,23 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(level){const dot=el('i','level-dot');dot.style.setProperty('--level',level.color);dot.setAttribute('aria-hidden','true');wrap.querySelector('.difficulty-value')?.prepend(dot);}
     return wrap;
   }
-  /** Original growing-tree mark for the daily streak: 0 sprout, 1 sapling, 2 young tree, 3 full tree. */
-  function streakTree(stage){
-    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 20 20');svg.setAttribute('aria-hidden','true');svg.classList.add('streak-tree');
-    const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);svg.append(n);};
-    add('path',{d:'M3 18.5h14',class:'tree-ground'});
-    const trunk=[ 'M10 18.5v-4','M10 18.5v-6','M10 18.5v-8','M10 18.5v-9'][stage];add('path',{d:trunk,class:'tree-trunk'});
-    if(stage===0){add('path',{d:'M10 14.5c-2.6 0-3.6-1.6-3.6-3.2 2.4 0 3.6 1.4 3.6 3.2zM10 14.5c2.6 0 3.6-1.6 3.6-3.2-2.4 0-3.6 1.4-3.6 3.2z',class:'tree-leaf'});}
-    else{const r=[0,3.6,4.8,6][stage],cy=[0,9,8,7.2][stage];add('circle',{cx:'10',cy:String(cy),r:String(r),class:'tree-leaf'});if(stage===3){add('circle',{cx:'6',cy:'9.4',r:'3',class:'tree-leaf'});add('circle',{cx:'14',cy:'9.4',r:'3',class:'tree-leaf'});}}
-    return svg;
+  // 알디 is repaired by recorded days: the total decides how it looks, the last day how it feels.
+  let sideHeight=null; // the dashboard's one size observer, replaced on each redraw
+  function companion(streak){
+    const stage=companionStage(streak.total),mood=companionMood(streak),panel=el('section','companion'),head=el('div','section-heading');
+    head.append(el('h2','','알디'),el('span','meta',uiFormat('기록한 날 {value1}일',{value1:streak.total})));
+    let back=null;
+    const poke=()=>{clearTimeout(back);draw('poke');back=setTimeout(()=>draw(mood),1400);};
+    const figure=btn('',poke,'companion-button'),words=el('div','companion-words'),say=el('p','companion-line',COMPANION_LINES[mood]);
+    const draw=now=>{figure.innerHTML=companionSvg(now,stage.index);say.textContent=uiText(COMPANION_LINES[now]);};
+    draw(mood);figure.setAttribute('aria-label',uiText('알디 눌러 보기'));
+    words.append(say,el('p','meta',uiFormat('수리 {value1}단계 · {value2}',{value1:stage.index+1,value2:uiText(stage.name)})));
+    if(stage.next){
+      const {from,to,left,name}=stage.next,bar=el('span','companion-bar'),fill=el('i','');
+      fill.style.width=Math.round((streak.total-from)/(to-from)*100)+'%';bar.append(fill);bar.setAttribute('aria-hidden','true');
+      words.append(bar,el('p','meta',uiFormat('다음 수리 {value1}까지 {value2}일',{value1:uiText(name),value2:left})));
+    }
+    const row=el('div','companion-row');row.append(figure,words);panel.append(head,row);return panel;
   }
   function dashboard(){
     const events=data(),model=dashboardQueues(events,getJournal()),bojRequest=()=>adapters.request?adapters.request('/local/boj'):fetch('/api/local/boj',{cache:'no-store'}).then(r=>r.ok?r.json():null);let bojPromise=null;const bojOnce=()=>bojPromise??=bojRequest();const overview=el('article','dashboard-overview'),head=heading('대시보드',labelDate(model.today)),actions=el('div','page-actions');
@@ -340,22 +314,21 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const taskRow=pairItem('goal-task',icon('check'),'오늘의 과제');
     const pips=el('span','goal-pips');pips.setAttribute('aria-hidden','true');for(const i of task.items){const pip=el('i','goal-pip'+(i.done?' is-done':''));pip.title=i.title;pips.append(pip);}
     taskRow.append(el('strong','goal-value',task.total?task.done+' / '+task.total:'—'),pips,el('span','meta goal-note',task.total?(task.done===task.total?'완료':'추천 문제를 기록하면 채워져요'):'오늘 추천 0건'));
-    // Streak: a tree that grows with the streak (gamification: visible progress, no loss framing).
-    const stage=streak.days>=14?3:streak.days>=7?2:streak.days>=3?1:0,stageNames=['새싹','묘목','어린 나무','큰 나무'];
-    const streakRow=pairItem('goal-streak',icon('calendar'),'데일리 스트릭');streakRow.dataset.stage=String(stage);
-    // Steps 1–14 rise left to right and fill from day 1; the step today would add is dashed. Milestones 3/7/14 = tree stages.
+    // Streak: days in a row as steps, and a small 알디 at the end. 알디 alone shows growth (total recorded days).
+    const streakRow=pairItem('goal-streak',icon('calendar'),'데일리 스트릭'),buddy=companionStage(streak.total);
+    // Steps 1–14 rise left to right and fill from day 1; the step today would add is dashed.
     const STEPS=14,filled=Math.min(streak.days,STEPS),stairs=el('span','streak-stairs');stairs.setAttribute('aria-hidden','true');
-    for(let i=1;i<=STEPS;i++){const step=el('i','streak-step'+(i<=filled?' is-filled':'')+(!streak.today_done&&i===filled+1?' is-next':'')+([3,7,14].includes(i)?' is-milestone':''));step.style.setProperty('--step',String(i));stairs.append(step);}
-    const nextAt=[3,7,14].find(n=>n>streak.days),nextName=stageNames[[3,7,14].indexOf(nextAt??0)+1];
-    const note=uiText(stageNames[stage])+' · '+(streak.today_done?uiText('오늘 기록 완료'):uiFormat('오늘 기록하면 {value1}일',{value1:streak.days+1}))+(nextAt?' · '+uiFormat('{value1}까지 {value2}일',{value1:uiText(nextName),value2:nextAt-streak.days}):'');
-    const tree=streakTree(stage);tree.classList.add('streak-tree-end');
-    streakRow.append(el('strong','goal-value',uiFormat('{value1}일',{value1:streak.days})),el('span','meta goal-note',note),stairs,tree);
+    for(let i=1;i<=STEPS;i++){const step=el('i','streak-step'+(i<=filled?' is-filled':'')+(!streak.today_done&&i===filled+1?' is-next':''));step.style.setProperty('--step',String(i));stairs.append(step);}
+    const today=streak.today_done?uiText('오늘 기록 완료'):uiFormat('오늘 기록하면 {value1}일',{value1:streak.days+1});
+    const note=today+' · '+uiFormat('알디 수리 {value1}단계',{value1:buddy.index+1});
+    const mini=el('span','streak-buddy');mini.innerHTML=companionSvg(companionMood(streak),buddy.index,{mini:true});
+    streakRow.append(el('strong','goal-value',uiFormat('{value1}일',{value1:streak.days})),el('span','meta goal-note',note),stairs,mini);
     overview.append(summary);
     const layout=el('div','dashboard-layout'),primary=el('div','dashboard-primary'),aside=el('aside','dashboard-secondary');
     const issue=el('section','dashboard-issues'),issueHead=el('div','section-heading'),issueTitle=el('h2','','오늘 할 문제'),issueCount=el('span','meta'),issueList=el('div','daily-issue-list');
     issueHead.append(issueTitle,issueCount);issue.append(issueHead,issueList);
     function showIssues(region,items){
-      const names={overdue:'밀린 복습',reviews:'오늘 복습',sources:'기반 문제 · 추천 근거',today:'추천 후보'};
+      const names={overdue:'밀린 문제',reviews:'오늘 복습',sources:'기반 문제 · 추천 근거',today:'추천 후보'};
       issueTitle.textContent=uiText('오늘 할 문제')+' · '+uiText(names[region]);issue.dataset.lane=region;issueCount.textContent=String(items.length);issueList.replaceChildren();
       if(!items.length){issueList.append(el('p','dashboard-empty',region==='sources'?'개별 기반 문제 연결이 저장된 추천 0건':'이 구역의 문제 0건'));return;}
       for(const item of items){
@@ -363,9 +336,9 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         const main=row(item,()=>disposeCanvas.show?disposeCanvas.show(item):details(item));main.dataset.focus='dashboard-problem:'+item.problem_key;
         // One title line and one metadata line; long text ends with an ellipsis (full text in the native title).
         const meta=main.querySelector('.row-text>.meta'),titleNode=main.querySelector('.row-text>strong');
-        meta.replaceChildren(platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),' · '+[item.due_date?uiText('복습 기한')+' '+item.due_date:item.date,uiText(learningStageLabel(item))].filter(Boolean).join(' · '));
+        meta.replaceChildren(platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),' · '+[item.carried_from?uiText('추천한 날')+' '+item.carried_from:item.due_date?uiText('복습 기한')+' '+item.due_date:item.date,uiText(learningStageLabel(item))].filter(Boolean).join(' · '));
         meta.classList.add('dashboard-due');titleNode.title=titleNode.textContent;
-        const statusNode=main.querySelector('.row-status');statusNode.textContent=uiText(region==='overdue'?'기한 지남':region==='reviews'?'오늘 복습':'추천 후보');
+        const statusNode=main.querySelector('.row-status');statusNode.textContent=uiText(region==='overdue'?(item.carried_from?'이월':'기한 지남'):region==='reviews'?'오늘 복습':'추천 후보');
         const action=el('div','daily-issue-actions'),url=recommendationUrl(item.url);
         if(url){const open=el('a','dashboard-open','문제 열기 ↗');open.href=url;open.target='_blank';open.rel='noopener noreferrer';action.append(open);}
         wrap.append(main,action);issueList.append(wrap);
@@ -378,7 +351,6 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       detailMeta:item=>platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),
       detailActions:item=>{const actions=el('div','pipeline-detail-buttons'),url=recommendationUrl(item.url),editor=editorProblem(item);if(url){const a=el('a','button secondary','문제 원문 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);}if(editor&&adapters.canOpenEditor?.())actions.append(btn('편집기에서 열기',()=>adapters.openEditor(editor),'button primary'));return actions.childElementCount?actions:null;},
       aiSection:item=>(item.explanation?.results??[]).some(r=>r.status==='success'&&typeof r.text==='string'&&r.text.trim())?explanationContent(item):null,
-      feedbackSection:item=>recommendationFeedback(item),
       openFull:item=>details(item,{modal:true}),
       onBeforeDetailChange:()=>{if(pipelineExplanation.querySelector('.inspector-inline'))closeInspector({returnFocus:false});},
       onDetailSelect:item=>{selectedDashboardProblem=item.problem_key;dashboardDetailKey=item.problem_key;markDashboardSelection();},
@@ -386,21 +358,38 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     // Local evidence polling re-renders the dashboard (a feedback write bumps the revision): keep the open selection.
     if(dashboardDetailKey&&!disposeCanvas.showKey?.(dashboardDetailKey))dashboardDetailKey=null;
     primary.append(issue);
-    const recent=el('section','recent-activity');recent.append(el('div','section-heading'));recent.firstChild.append(el('h2','','최근 활동'),btn('전체 기록',()=>{adapters.navigate?adapters.navigate('analytics'):render('analytics');},'text-button'));
-    if(!model.recent.length)recent.append(empty('첫 시도를 기록하면 여기에 표시됩니다.'));for(const event of model.recent.slice(0,8)){const wrap=el('div','recent-row');wrap.append(el('time','meta',event.date),row(event));recent.append(wrap);}
+    // Each block of the side panel: a heading with its link at the end of the line, then compact rows.
+    const asideBlock=(cls,name,link=null)=>{const panel=el('section',cls),head=el('div','section-heading');head.append(el('h2','',name));if(link)head.append(link);panel.append(head);return panel;};
+    const asideEmpty=text=>el('p','meta aside-empty',text),goTo=route=>()=>adapters.navigate?adapters.navigate(route):render(route);
+    const monthDay=date=>String(date??'').slice(5).replace('-','.');
+    const recent=asideBlock('recent-activity','최근 활동',btn('전체 기록',goTo('analytics'),'text-button'));
+    if(!model.recent.length)recent.append(asideEmpty('첫 시도를 기록하면 여기에 표시됩니다.'));
+    for(const event of model.recent.slice(0,5)){
+      const line=btn('',()=>details(event),'aside-row');line.title=title(event);
+      line.append(el('strong','',raw(title(event))),el('span','aside-row-end',status(event)),
+        el('span','meta',[monthDay(event.date),PLATFORM_NAMES[event.platform]??event.platform].filter(Boolean).join(' · ')));
+      recent.append(line);
+    }
     // 최근 14일 시도/해결 막대는 데일리 스트릭(기록한 날 여부)으로 대체했습니다.
 
-    const contest=el('section','next-contest');contest.append(el('div','section-heading'));contest.firstChild.append(el('h2','','다가오는 대회'));
+    const contest=asideBlock('next-contest','다가오는 대회',btn('대회 일정',goTo('contests'),'text-button'));
     // Up to three upcoming contests (stored schedule), each with its D-day.
     const upcoming=events.filter(e=>e.layer==='contest'&&Date.parse(e.start_at)>=Date.now()).sort((x,y)=>Date.parse(x.start_at)-Date.parse(y.start_at)).slice(0,3);
-    if(upcoming.length){for(const c of upcoming){const days=Math.round((Date.parse(localDate(new Date(c.start_at))+'T00:00:00Z')-Date.parse(model.today+'T00:00:00Z'))/864e5);contest.append(el('p','meta',`${PLATFORM_NAMES[c.platform]??c.platform} · ${fmt(c.start_at)} · ${days>0?'D-'+days:'D-day'}`),btn(title(c),()=>contestDetails(c),'contest-compact'));}}else contest.append(empty('예정 대회를 불러오면 여기에 표시됩니다.'));
+    if(!upcoming.length)contest.append(asideEmpty('예정 대회를 불러오면 여기에 표시됩니다.'));
+    for(const c of upcoming){
+      const days=Math.round((Date.parse(localDate(new Date(c.start_at))+'T00:00:00Z')-Date.parse(model.today+'T00:00:00Z'))/864e5);
+      const line=btn('',()=>contestDetails(c),'aside-row');line.title=title(c);
+      line.append(el('strong','',raw(title(c))),el('span','aside-row-end',days>0?'D-'+days:'D-day'),el('span','meta',`${PLATFORM_NAMES[c.platform]??c.platform} · ${fmt(c.start_at)}`));
+      contest.append(line);
+    }
     // A live major contest (CF Div/Educational/Global, AtCoder ABC/ARC/AGC, LeetCode Weekly/Biweekly): one line with time left and its page.
     const MAJOR=/Div\.?\s?[1-4]|Educational|Global Round|Beginner Contest|Regular Contest|Grand Contest|Weekly Contest|Biweekly Contest|\bA[BRG]C\s?\d/i,nowMs=Date.now();
     const live=events.filter(e=>e.layer==='contest'&&MAJOR.test(e.title??'')&&Date.parse(e.start_at)<=nowMs&&nowMs<Date.parse(e.start_at)+(Number(e.duration_minutes)||0)*60000)[0];
     if(live){const left=Math.max(0,Math.round((Date.parse(live.start_at)+live.duration_minutes*60000-nowMs)/60000)),row=el('div','contest-live');row.append(el('span','contest-live-dot'),el('span','contest-live-label','진행 중'),btn(title(live),()=>contestDetails(live),'contest-live-name'),el('span','meta',uiFormat('{value1}분 남음',{value1:left})));const a=link('참가',live.url);if(a)row.append(a);contest.append(row);}
-    contest.append(btn('대회 일정',()=>adapters.navigate?adapters.navigate('contests'):render('contests'),'text-button'));aside.append(contest);
+    aside.append(contest);
     aside.append(recent);
-    const journal=getJournal(),focus=journal?.focus;if(focus?.pattern){const panel=el('section','current-focus');panel.append(el('div','section-heading'));panel.firstChild.append(el('h2','','현재 학습 초점'));panel.append(el('strong','topic-label',topicLabel(focus.pattern)),el('p','meta',({step_up:'난이도 확장',step_down:'기초 점검',consolidate:'같은 난이도 연습',transfer:'다른 플랫폼 응용',stretch:'도전 문제',practice:'연습'})[focus.stage]??focus.stage??'단계 미기록'));
+    const journal=getJournal(),focus=journal?.focus;if(focus?.pattern){const panel=asideBlock('current-focus','현재 학습 초점'),name=el('p','focus-name');
+      name.append(el('strong','',topicLabel(focus.pattern)),el('span','meta',({step_up:'난이도 확장',step_down:'기초 점검',consolidate:'같은 난이도 연습',transfer:'다른 플랫폼 응용',stretch:'도전 문제',practice:'연습'})[focus.stage]??focus.stage??'단계 미기록'));panel.append(name);
       // Stored engine values for the focus concept: mastery (0–1), recorded successes, review flags, candidates in this concept.
       const p=(journal.patterns??[]).find(x=>x.pattern===focus.pattern);
       if(p&&Number.isFinite(p.score)){const meter=el('div','focus-meter');const bar=el('span','focus-bar');const fill=el('i','focus-fill');fill.style.width=Math.round(Math.max(0,Math.min(1,p.score))*100)+'%';bar.append(fill);meter.append(el('span','meta',uiText('숙련도')),bar,el('strong','',p.score.toFixed(2)+' / 1'));panel.append(meter);}
@@ -412,6 +401,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       panel.append(el('p','week-total',uiFormat('기록 {value1}건',{value1:week.activity.total??0})));
       const list=el('div','week-platforms');for(const [platform,n] of Object.entries(week.activity.by_platform??{}).sort((a,b)=>b[1]-a[1])){const r=el('div','week-platform');const bar=el('span','focus-bar');const fill=el('i','focus-fill');fill.style.width=Math.round(n/Math.max(1,week.activity.total)*100)+'%';bar.append(fill);r.append(el('span','',PLATFORM_NAMES[platform]??platform),bar,el('strong','',String(n)));list.append(r);}
       if(list.childElementCount)panel.append(list);aside.append(panel);}
+    aside.append(companion(streak));
+    // A side column taller than the window sticks by its end, so its last block stays in view while the page scrolls.
+    const stick=()=>{aside.style.top=Math.min(12,window.innerHeight-aside.offsetHeight-12)+'px';};
+    sideHeight?.disconnect();sideHeight=new ResizeObserver(()=>{if(aside.isConnected)stick();else sideHeight.disconnect();});
+    sideHeight.observe(aside);sideHeight.observe(document.documentElement);
     layout.append(primary,aside);overview.append(layout);root.append(overview);markDashboardSelection();
   }
   function calendarEvents(){
@@ -725,11 +719,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     async function fetchBoj({restart=false}={}){
       const tier=BOJ_TIER[listChoice.levels.baekjoon]??'',key=query.value.trim()+'\0'+tier;
       if(restart||key!==boj.key)Object.assign(boj,{key,page:1,done:false});
-      boj.busy=true;boj.note='';
+      boj.busy=true;boj.note='';boj.needs=null;
       const post=body=>adapters.request?adapters.request('/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
       const response=await post({query:query.value,tier,page:boj.page}).catch(e=>({error:e?.message??true}));
       boj.busy=false;
-      if(response.configured===false){boj.note=uiText('백준 문제를 더 받으려면 설정 → solved.ac 키에 내 solved.ac 앱의 Client ID와 Client Secret을 저장해 주세요.');return;}
+      if(response.configured===false){boj.needs=response.needs;boj.note=notConnected(response.needs);return;}
       if(response.error){boj.note=bojError(response.error);return;}
       const added=response.added??[];boj.added=new Set(added);boj.page++;boj.done=response.has_more===false;
       boj.note=added.length?uiFormat('새로 받은 백준 {value1}문제 · 목록에 반영했어요',{value1:added.length}):uiText('이번 페이지는 모두 받아 둔 문제예요 · 다시 누르면 다음 페이지를 받아요');
@@ -739,9 +733,9 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     // a few searches at a time and moves the progress bar between them, then reloads the list (new rows highlighted).
     async function prefetchMonth(bar,label){
       const post=body=>adapters.request?adapters.request('/local/boj/prefetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}):fetch('/api/local/boj/prefetch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>r.json());
-      boj.month={done:0,total:0,kept:0};boj.note='';let added=[];
+      boj.month={done:0,total:0,kept:0};boj.note='';boj.needs=null;let added=[];
       const onProgress=p=>{boj.month=p;if(bar.isConnected){bar.max=p.total;bar.value=p.done;label.textContent=p.text;}};
-      try{const result=await fetchMonth(post,{onProgress,errorText:bojError});added=result.added;boj.note=result.note;}
+      try{const result=await fetchMonth(post,{onProgress,errorText:bojError});added=result.added;boj.note=result.note;boj.needs=result.needs;}
       finally{boj.month=null;boj.added=new Set(added);}
     }
     // Tab row: one button that fetches a month of Baekjoon problems; a progress bar while it runs, the last run in its tooltip.
@@ -762,7 +756,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       const box=el('div','explorer-boj-source'),note=el('span','meta explorer-boj-note',boj.note||undefined);note.setAttribute('role','status');
       const more=btn(boj.busy?'받는 중…':'solved.ac에서 더 받기',async()=>{if(boj.busy||boj.month)return;more.setAttribute('aria-busy','true');more.disabled=true;more.textContent=uiText('받는 중…');await fetchBoj();void load();},'sync-action explorer-boj-fetch');
       more.dataset.focus='boj-fetch';more.disabled=boj.busy||Boolean(boj.month)||(boj.done&&boj.key===query.value.trim()+'\0'+(BOJ_TIER[listChoice.levels.baekjoon]??''));if(boj.busy)more.setAttribute('aria-busy','true');
-      box.append(note,more);return box;
+      box.append(note);if(boj.needs==='signin')box.append(signInButton());
+      box.append(more);return box;
     }
     async function load(){
       // Keep the concept board mounted through list paging; only the list changes.

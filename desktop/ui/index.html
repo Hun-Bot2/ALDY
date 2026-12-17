@@ -132,11 +132,12 @@
             <div class="start-account-body">
               <h3 id="start-account-title"><span data-ui-phrase="GitHub 계정">GitHub 계정 </span><span
                   class="optional-badge"><span data-ui-phrase="선택 사항">선택 사항</span></span></h3>
-              <p id="start-github-status">로그인하면 내 저장소 목록에서 고르거나 GitHub에 새 비공개 저장소를 만들 수 있어요. 컴퓨터에 이미 Git 인증(GitHub
+              <p id="start-github-status">로그인하면 내가 고른 저장소에만 풀이를 저장해요. 컴퓨터에 이미 Git 인증(GitHub
                 Desktop, gh, 키체인)이 있으면 로그인 없이도 가져오기와 Push가 됩니다.</p>
               <div id="start-github-device" class="device-code" aria-live="polite"></div>
             </div>
-            <div class="start-account-actions"><button id="start-github-sign-in" type="button" class="primary"
+            <div class="start-account-actions"><button id="start-github-repositories" type="button"
+                hidden data-ui-phrase="저장소 선택 ↗">저장소 선택 ↗</button><button id="start-github-sign-in" type="button" class="primary"
                 hidden data-ui-phrase="GitHub로 로그인">GitHub로 로그인</button><button id="start-github-sign-out" type="button" class="logout-action"
                 hidden>Logout</button></div>
           </section>
@@ -163,7 +164,8 @@
               <p><span data-ui-phrase="빈 폴더에 새 Git 저장소를 만듭니다. 나중에 GitHub에 올릴 수 있어요.">빈 폴더에 새 Git 저장소를 만듭니다. 나중에 GitHub에 올릴 수 있어요.</span></p>
               <div class="path-picker"><input name="path" required placeholder="/Users/me/algorithm-solution"
                   aria-label="새 저장소 폴더 경로" data-ui-aria-label="새 저장소 폴더 경로"><button type="button" data-pick="path" hidden><span data-ui-phrase="폴더 선택…">폴더 선택…</span></button></div><label
-                class="start-check" hidden><input type="checkbox" name="github" checked> <span data-ui-phrase="GitHub에 같은 이름의 비공개 저장소도 만들기">GitHub에 같은 이름의 비공개 저장소도 만들기</span></label><button type="submit" class="primary"><span data-ui-phrase="새 저장소 만들기">새 저장소
+                class="start-check" hidden><input type="checkbox" name="github" checked> <span
+                  data-ui-phrase="GitHub에도 같은 이름의 비공개 저장소 만들기 (GitHub 화면이 열려요)">GitHub에도 같은 이름의 비공개 저장소 만들기 (GitHub 화면이 열려요)</span></label><button type="submit" class="primary"><span data-ui-phrase="새 저장소 만들기">새 저장소
                   만들기</span></button>
             </form>
           </div>
@@ -185,6 +187,8 @@
           <div class="editor-context">
             <h2 id="filename">왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요</h2><span id="draft-state" role="status"></span>
           </div>
+          <aside id="solve-ask" class="solve-ask" aria-label="추천 피드백" data-ui-aria-label="추천 피드백" hidden><p id="solve-ask-text" role="status"></p><div
+              id="solve-ask-actions" class="button-row"></div><button id="solve-ask-close" class="overlay-dismiss" type="button" aria-label="닫기" data-ui-aria-label="닫기">×</button></aside>
           <section id="capture-bar" class="capture-bar" aria-label="풀이 기록" data-ui-aria-label="풀이 기록" hidden>
             <div class="capture-head"><strong id="capture-title"></strong><span id="capture-timer" class="capture-timer"
                 role="timer" aria-live="off"></span></div>
@@ -320,39 +324,64 @@
         <p id="submission-result" role="status" class="panel-note"></p>
       </section>
       <section id="settings-solvedac" tabindex="-1">
-        <div class="settings-block-head"><h3><span data-ui-phrase="solved.ac 키">solved.ac 키</span></h3><p id="solvedac-key-status" class="panel-note solvedac-status" role="status"></p></div>
-        <p class="panel-note solvedac-intro"><span data-ui-phrase="백준 추천에 쓰는 내 solved.ac 앱 키 · 이 컴퓨터 키체인에만 저장">백준 추천에 쓰는 내 solved.ac 앱 키 · 이 컴퓨터 키체인에만 저장</span><button id="open-solvedac-console" type="button" class="text-control"><span data-ui-phrase="키 발급 안내 ↗">키 발급 안내 ↗</span></button></p>
-        <p class="panel-note boj-credit"><img src="/boj/logo.png" alt="Baekjoon Online Judge" width="131" height="30"><span><span data-ui-phrase="백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.">백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.</span> <span data-ui-phrase="ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.">ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</span> <span data-ui-phrase="티어 아이콘은 solved.ac의 자산입니다.">티어 아이콘은 solved.ac의 자산입니다.</span></span></p>
+        <div class="settings-block-head"><h3><span id="solvedac-heading" data-ui-phrase="solved.ac 연결">solved.ac 연결</span></h3>
+          <div id="solvedac-way" class="solvedac-way" role="radiogroup" aria-labelledby="solvedac-heading" hidden>
+            <label class="checkbox-label"><input type="radio" name="solvedac-way" value="aldy"><span data-ui-phrase="ALDY로 로그인 (키 없이)">ALDY로 로그인 (키 없이)</span></label>
+            <label class="checkbox-label"><input type="radio" name="solvedac-way" value="own"><span data-ui-phrase="내 앱 키">내 앱 키</span></label>
+          </div></div>
+        <div id="solvedac-own-key">
+        <p id="solvedac-key-status" class="panel-note solvedac-status" role="status"></p>
         <form id="solvedac-key-form" class="solvedac-key-form"><label><span>Client ID</span><input id="solvedac-client-id" autocomplete="off" spellcheck="false" required></label><label><span>Client Secret</span><input id="solvedac-client-secret" type="password" autocomplete="off" required></label><button type="submit" class="primary"><span data-ui-phrase="키체인에 저장">키체인에 저장</span></button><button id="solvedac-key-delete" type="button"><span data-ui-phrase="삭제">삭제</span></button></form>
+        <p class="panel-note solvedac-intro"><span data-ui-phrase="백준 추천에 쓰는 내 solved.ac 앱 키 · 이 컴퓨터 키체인에만 저장">백준 추천에 쓰는 내 solved.ac 앱 키 · 이 컴퓨터 키체인에만 저장</span><button id="open-solvedac-console" type="button" class="text-control"><span data-ui-phrase="키 발급 안내 ↗">키 발급 안내 ↗</span></button></p>
         <details class="solvedac-guide"><summary><span data-ui-phrase="키 발급 단계">키 발급 단계</span></summary><ol>
           <li><span data-ui-phrase="solved.ac에 로그인한 뒤 개발자 콘솔(키 발급 안내 ↗)에서 앱을 만듭니다.">solved.ac에 로그인한 뒤 개발자 콘솔(키 발급 안내 ↗)에서 앱을 만듭니다.</span></li>
           <li><span data-ui-phrase="리디렉션 URI 세 개를 등록합니다:">리디렉션 URI 세 개를 등록합니다:</span> <code>http://localhost:47823/oauth/solvedac/callback</code>, <code>…47824…</code>, <code>…47825…</code></li>
           <li><span data-ui-phrase="Client ID와 Client Secret을 위 칸에 넣고 키체인에 저장합니다.">Client ID와 Client Secret을 위 칸에 넣고 키체인에 저장합니다.</span></li>
           <li><span data-ui-phrase="Secret을 다시 발급했다면 이전 값은 더 이상 쓰이지 않습니다. 새 값을 다시 저장하세요.">Secret을 다시 발급했다면 이전 값은 더 이상 쓰이지 않습니다. 새 값을 다시 저장하세요.</span></li>
         </ol></details>
-        <div class="solvedac-account"><p id="solvedac-account-status" class="panel-note" role="status"></p><span class="button-row"><button id="solvedac-signin" type="button"><span data-ui-phrase="solved.ac로 로그인">solved.ac로 로그인</span></button><button id="solvedac-signout" type="button" hidden><span data-ui-phrase="로그아웃">로그아웃</span></button></span></div>
+        </div>
+        <div id="solvedac-relay">
+          <div class="solvedac-account"><p id="solvedac-account-status" class="panel-note" role="status"></p><span class="button-row"><button
+                id="solvedac-signin" type="button"><span data-ui-phrase="solved.ac로 로그인">solved.ac로 로그인</span></button><button
+                id="solvedac-signout" type="button" hidden><span data-ui-phrase="로그아웃">로그아웃</span></button></span></div>
+          <p id="solvedac-usage-text" class="panel-note" role="status" hidden></p>
+          <div id="solvedac-meter" class="solvedac-meter" hidden>
+            <div class="solvedac-meter-head"><span data-ui-phrase="solved.ac 사용량">solved.ac 사용량</span><strong id="solvedac-meter-used"></strong></div>
+            <div id="solvedac-meter-track" class="solvedac-meter-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="solved.ac 사용량"
+              data-ui-aria-label="solved.ac 사용량"><i id="solvedac-meter-fill"></i></div>
+            <div class="solvedac-meter-foot"><span id="solvedac-meter-left"></span><span id="solvedac-meter-note"></span></div>
+          </div>
+          <details id="solvedac-usage-details" class="solvedac-guide"><summary><span data-ui-phrase="기능별로 쓰는 양">기능별로 쓰는 양</span></summary>
+            <table class="solvedac-usage-table"><thead><tr><th data-ui-phrase="기능">기능</th><th data-ui-phrase="한 번에">한 번에</th><th
+                  data-ui-phrase="남은 양으로">남은 양으로</th></tr></thead><tbody id="solvedac-usage-rows"></tbody></table><div id="solvedac-usage-rules"></div></details>
+        </div>
+        <p class="panel-note boj-credit"><img src="/boj/logo.png" alt="Baekjoon Online Judge" width="131" height="30"><span><span data-ui-phrase="백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.">백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.</span> <span data-ui-phrase="ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.">ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</span> <span data-ui-phrase="티어 아이콘은 solved.ac의 자산입니다.">티어 아이콘은 solved.ac의 자산입니다.</span></span></p>
       </section>
       <section id="settings-updates" tabindex="-1">
-        <h3><span data-ui-phrase="업데이트">업데이트</span></h3>
-        <div class="settings-columns"><div class="settings-column">
-        <h4><span data-ui-phrase="앱 업데이트">앱 업데이트</span></h4>
-        <p class="panel-note"><span data-ui-phrase="현재 버전">현재 버전</span> <strong id="update-current-version"></strong></p>
-        <div class="button-row"><button id="update-check" type="button"><span data-ui-phrase="업데이트 확인">업데이트
-              확인</span></button><button id="update-stage" type="button" disabled><span
-              data-ui-phrase="다운로드">다운로드</span></button></div>
-        <p id="update-status" role="status" class="panel-note"></p>
-        </div>
-        <div class="settings-column">
-          <h4><span data-ui-phrase="설명과 안내">설명과 안내</span></h4>
-          <p class="panel-note" data-ui-phrase="추천 점수의 기준과 가중치, 처음 쓰는 분을 위한 안내서를 홈페이지에서 볼 수 있습니다.">추천 점수의 기준과 가중치, 처음 쓰는 분을 위한 안내서를 홈페이지에서 볼 수 있습니다.</p>
-          <div class="button-row"><button id="open-algorithm-guide" type="button"><span data-ui-phrase="추천 알고리즘 ↗">추천 알고리즘 ↗</span></button>
-            <button id="open-user-guide" type="button"><span data-ui-phrase="사용 안내서 ↗">사용 안내서 ↗</span></button></div>
-        </div></div>
+        <div class="settings-line"><h3><span data-ui-phrase="업데이트">업데이트</span></h3>
+          <p class="panel-note"><strong id="update-current-version"></strong> <span id="update-status" role="status"></span></p>
+          <span class="button-row"><label class="checkbox-label"><input type="checkbox" id="update-automatic"><span data-ui-phrase="켤 때 자동 확인">켤 때 자동 확인</span></label><span
+              class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="자동 확인 설명" data-ui-aria-label="자동 확인 설명" aria-describedby="update-automatic-tip">i</button><span
+              class="info-tip-panel" id="update-automatic-tip" role="tooltip"><span data-ui-phrase="앱을 켤 때 하루 한 번 GitHub에 연결해 새 버전이 있는지 봅니다.">앱을 켤 때 하루 한 번 GitHub에 연결해 새 버전이 있는지 봅니다.</span></span></span><button id="update-check" type="button"><span data-ui-phrase="업데이트 확인">업데이트 확인</span></button><button
+              id="update-open" type="button" hidden><span data-ui-phrase="새 버전 받기 ↗">새 버전 받기 ↗</span></button></span></div>
+      </section>
+      <section id="settings-guides" tabindex="-1">
+        <div class="settings-line"><h3><span data-ui-phrase="설명과 안내">설명과 안내</span></h3>
+          <p class="panel-note"><span data-ui-phrase="추천 기준과 처음 쓰는 분을 위한 안내">추천 기준과 처음 쓰는 분을 위한 안내</span></p>
+          <span class="button-row"><button id="open-algorithm-guide" type="button"><span data-ui-phrase="추천 알고리즘 ↗">추천 알고리즘 ↗</span></button><button
+              id="open-user-guide" type="button"><span data-ui-phrase="사용 안내서 ↗">사용 안내서 ↗</span></button></span></div>
+      </section>
+      <section id="settings-feedback" tabindex="-1" data-unavailable="true" hidden>
+        <h3><span data-ui-phrase="추천 피드백">추천 피드백</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="보내는 내용" data-ui-aria-label="보내는 내용" aria-describedby="feedback-scope-tip">i</button><span class="info-tip-panel" id="feedback-scope-tip" role="tooltip"><span data-ui-phrase="보내는 것: 추천된 문제와 날짜, 내 답, 그 뒤에 풀었는지(날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.">보내는 것: 추천된 문제와 날짜, 내 답, 그 뒤에 풀었는지(날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.</span></span></span></h3>
+        <div class="feedback-settings-row"><p id="feedback-status" class="panel-note" role="status"></p><span class="button-row"><button id="feedback-preview" type="button" hidden></button><button
+              id="feedback-join" type="button" hidden><span data-ui-phrase="참여하기">참여하기</span></button><button id="feedback-leave" type="button" hidden><span
+              data-ui-phrase="참여 그만두기">참여 그만두기</span></button></span></div>
       </section>
       <section id="settings-legal" tabindex="-1">
-        <h3><span data-ui-phrase="개인정보와 약관">개인정보와 약관</span></h3>
-        <p class="panel-note" data-ui-phrase="앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.">앱이 저장하고 보내는 정보, 이용 조건, 문의처를 홈페이지에 적어 두었습니다.</p>
-        <div class="button-row"><button id="open-privacy" type="button"><span data-ui-phrase="개인정보 처리방침 ↗">개인정보 처리방침 ↗</span></button><button id="open-terms" type="button"><span data-ui-phrase="이용약관 ↗">이용약관 ↗</span></button></div>
+        <div class="settings-line"><h3><span data-ui-phrase="개인정보와 약관">개인정보와 약관</span></h3>
+          <p class="panel-note"><span data-ui-phrase="저장하고 보내는 정보, 이용 조건, 문의처">저장하고 보내는 정보, 이용 조건, 문의처</span></p>
+          <span class="button-row"><button id="open-privacy" type="button"><span data-ui-phrase="개인정보 처리방침 ↗">개인정보 처리방침 ↗</span></button><button
+              id="open-terms" type="button"><span data-ui-phrase="이용약관 ↗">이용약관 ↗</span></button></span></div>
       </section>
     </div>
   </dialog>
@@ -450,6 +479,21 @@
         id="month-offer-start" type="button" class="primary"><span data-ui-phrase="문제 받기">문제 받기</span></button></div>
     </form>
   </dialog>
+  <dialog id="contribution-dialog" class="problem-dialog contribution-dialog" aria-labelledby="contribution-title">
+    <header class="drawer-head"><h2 id="contribution-title"><span data-ui-phrase="추천 피드백 보내기">추천 피드백 보내기</span></h2><button id="contribution-close"
+        class="overlay-dismiss" type="button" aria-label="닫기" data-ui-aria-label="닫기">×</button></header>
+    <form method="dialog">
+      <p class="contribution-lead"><strong id="contribution-summary"></strong> <span class="panel-note" data-ui-phrase="체크를 끈 줄은 보내지 않아요.">체크를 끈 줄은 보내지 않아요.</span></p>
+      <div class="contribution-scroll"><table class="contribution-table"><thead><tr><th scope="col"><span data-ui-phrase="보내기">보내기</span></th><th scope="col"><span
+        data-ui-phrase="추천일">추천일</span></th><th scope="col"><span data-ui-phrase="문제">문제</span></th><th scope="col"><span data-ui-phrase="내 답">내 답</span></th><th
+        scope="col"><span data-ui-phrase="그 뒤 풀이">그 뒤 풀이</span></th></tr></thead><tbody id="contribution-rows"></tbody></table></div>
+      <p id="contribution-status" class="panel-note" role="status"></p>
+      <div id="contribution-github" class="contribution-github" hidden><button id="contribution-github-start" type="button"><span
+        data-ui-phrase="GitHub 계정으로 확인">GitHub 계정으로 확인</span></button><span id="contribution-github-code"></span></div>
+      <div class="button-row"><button id="contribution-later" type="button"><span data-ui-phrase="나중에">나중에</span></button><button
+        id="contribution-send" type="button" class="primary"></button></div>
+    </form>
+  </dialog>
   <dialog id="problem-dialog" class="problem-dialog" aria-labelledby="problem-dialog-title">
     <header class="drawer-head">
       <h2 id="problem-dialog-title"><span data-ui-phrase="문제 추가">문제 추가</span></h2><button id="close-problem"
@@ -472,7 +516,8 @@
     <p id="account-state" role="status" class="sr-only"></p>
     <div id="account-device" class="device-code" aria-live="polite"></div>
     <p id="account-error" role="alert" hidden></p>
-    <div class="button-row"><button id="account-login" type="button" class="primary">Login</button><button
+    <div class="button-row"><button id="account-repositories" type="button" hidden
+        data-ui-phrase="저장소 선택 ↗">저장소 선택 ↗</button><button id="account-login" type="button" class="primary">Login</button><button
         id="account-retry" type="button" hidden><span data-ui-phrase="다시 확인">다시 확인</span></button><button
         id="account-logout" class="logout-action" type="button" hidden>Logout</button></div>
   </section>

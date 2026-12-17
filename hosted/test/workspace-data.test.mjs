@@ -216,3 +216,12 @@ test('backlog reset: plans before the reset day stop carrying over, nothing is d
  assert.deepEqual(carried(reset),['codeforces:2A']);
  assert.ok(reset.some(x=>x.problem_key==='codeforces:1A'&&x.date==='2026-12-05'),'the original recommendation stays in history');
 });
+
+test('a plan made again on the same day: only its last version is still to do or carried over',()=>{
+ const rec=(key,date,snapshot,hour)=>({type:'recommendation',kind:'practice',problem_key:key,local_date:date,title:key,snapshot_id:snapshot,occurred_at:`${date}T0${hour}:00:00Z`});
+ const day=(date,...entries)=>({date,entries}),journal={available:true,date:'2026-12-10',days:[day('2026-12-09',
+  rec('codeforces:1A','2026-12-09','journal-a',1),rec('codeforces:2A','2026-12-09','journal-b',5))]};
+ const events=workspaceEvents(journal,{preferences:{}},{today:'2026-12-10'});
+ assert.deepEqual(events.filter(e=>e.carried_from).map(e=>e.problem_key),['codeforces:2A']);
+ assert.ok(events.some(e=>e.problem_key==='codeforces:1A'&&e.date==='2026-12-09'),'the earlier version stays in history');
+});

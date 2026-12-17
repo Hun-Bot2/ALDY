@@ -42,7 +42,15 @@ function navigate(view,{notify=true}={}){
  if(notify&&embedded)window.parent.postMessage({type:'algorithm-route-changed',view:currentView},window.location.origin);
  window.scrollTo?.({top:0,behavior:'instant'});
 }
-window.addEventListener('message',event=>{if(!embedded||event.source!==window.parent||event.origin!==window.location.origin)return;if(event.data?.type==='algorithm-navigate')navigate(event.data.view,{notify:false});});
+window.addEventListener('message',event=>{if(!embedded||event.source!==window.parent||event.origin!==window.location.origin)return;if(event.data?.type==='algorithm-navigate')navigate(event.data.view,{notify:false});
+ if(event.data?.type==='algorithm-data-changed')void refreshInPlace(event.data.reason);});
+// The shell saved something: read it again without leaving the page, the month or the scroll position.
+// After a sign-in only a "sign in first" prompt on the screen is out of date.
+async function refreshInPlace(reason){
+ if(reason==='signed-in'&&!document.querySelector('.solvedac-signin'))return;
+ const top=window.scrollY;app.style.minHeight=app.offsetHeight+'px';
+ try{if(await refresh())window.scrollTo({top,behavior:'instant'});}finally{setTimeout(()=>{app.style.minHeight='';},600);}
+}
 window.addEventListener('hashchange',()=>navigate(window.location.hash));
 let pendingWrites = [];
 let pendingJournalWrites = [];
@@ -1339,7 +1347,9 @@ async function pollLocalEvidence(){
   finally{localPollBusy=false;}
 }
 if(globalThis.location?.hostname==='127.0.0.1'){
-  setInterval(pollLocalEvidence,5000);
+  // Commits made outside the app show up when the window is used again, or within 15 seconds.
+  setInterval(pollLocalEvidence,15000);
+  window.addEventListener('focus',()=>pollLocalEvidence());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollLocalEvidence();});
 }
 

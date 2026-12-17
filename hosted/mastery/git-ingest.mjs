@@ -2,6 +2,7 @@ import {canonicalJson} from '../contest-history.mjs';
 // Node-only Git ingester (design.md section 3, R2.2-R2.5). Runs local `git` only; no network.
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {guardRepository} from './git-safety.mjs';
 import {identifier,timestamp} from '../core/events.mjs';
 import {CONVENTION_VERSION,classify,frontMatterKey,keyFromPath,parseTrailers} from './git-convention.mjs';
 import {markdownAttemptSignature,markdownBlobHash,parseMarkdownAttempt} from './markdown-attempt.mjs';
@@ -14,8 +15,11 @@ import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 
 const git = (cwd,args,{allowFail=false}={}) => {
-  try { return execFileSync('git',['-C',cwd,...args],{encoding:'utf8',maxBuffer:256*1024*1024,stdio:['ignore','pipe','pipe']}); }
-  catch (error) { if (allowFail) return null; throw new Error(`git ${args[0]} failed: ${String(error.stderr ?? error.message).trim().split('\n')[0]}`); }
+  try { return execFileSync('git',[...guardRepository(cwd),'-C',cwd,...args],
+    {encoding:'utf8',maxBuffer:256*1024*1024,stdio:['ignore','pipe','pipe']}); }
+  catch (error) {
+    if (error.code==='GIT_CONFIG_REFUSED') throw error;
+    if (allowFail) return null; throw new Error(`git ${args[0]} failed: ${String(error.stderr ?? error.message).trim().split('\n')[0]}`); }
 };
 // merge-base exit 1 means non-ancestor; other failures are unavailable checks,
 // never evidence of rewritten history and never grounds for advancing a watermark.
@@ -103,7 +107,7 @@ export async function ingestRepository(db,learnerId,repoId,{now=new Date(),ancho
         const parts=path.toLowerCase().split('/');
         const pathKey=keyFromPath(path);
         if (parts.some(x=>['template','templates','example','examples'].includes(x)) || /(?:^|[-_.])template(?:[-_.]|$)/i.test(parts.at(-1)) || (!pathKey && /^(?:readme|index|notes?)(?:\.|$)/i.test(parts.at(-1)))) continue;
-        const blob=git(repo.path_hint,['show',`${c.sha}:${path}`],{allowFail:true});
+        const blob=git(repo.path_hint,['show','--no-textconv',`${c.sha}:${path}`],{allowFail:true});
         if (blob===null) continue;
         if(dailyPath(path)) {
           const parsed=parseDailyLog(path,blob,getDailyCatalog(),{solvedOnly});

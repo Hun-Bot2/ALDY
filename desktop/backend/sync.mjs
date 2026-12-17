@@ -1,6 +1,16 @@
-import {git,assertWritableGit} from './repositories.mjs';
-export function syncRepository(repo,{enabled=false}={}){if(!enabled)return {state:'disabled'};assertWritableGit(repo);if(git(repo,['status','--porcelain']))throw new Error('commit or stash working changes before sync');const branch=git(repo,['branch','--show-current']),upstream=git(repo,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']);const remote=git(repo,['config',`branch.${branch}.remote`]);const previous=git(repo,['rev-parse',upstream]);git(repo,['fetch','--',remote]);const current=git(repo,['rev-parse',upstream]);if(git(repo,['merge-base',previous,current])!==previous)return {state:'remote_history_rewritten'};const local=git(repo,['rev-parse','HEAD']),remoteHead=git(repo,['rev-parse',upstream]);if(local===remoteHead)return {state:'up_to_date'};const base=git(repo,['merge-base','HEAD',upstream]);if(base===local){git(repo,['merge','--ff-only',upstream]);return {state:'fast_forwarded',commit:git(repo,['rev-parse','HEAD'])};}if(base===remoteHead)return {state:'ahead',manual_push_required:true};return {state:'diverged',local,remote:remoteHead};}
-export function pushRepository(repo){assertWritableGit(repo);if(git(repo,['status','--porcelain']))throw new Error('commit working changes before push');git(repo,['push']);return {state:'pushed'};}
+import {git,remoteGit,assertWritableGit} from './repositories.mjs';
+export async function syncRepository(repo,{enabled=false}={}){if(!enabled)return {state:'disabled'};assertWritableGit(repo);if(git(repo,['status','--ignore-submodules=all','--porcelain']))throw new Error('커밋하지 않은 변경이 있어 가져오지 않았어요. 먼저 커밋해 주세요.');const branch=git(repo,['branch','--show-current']),upstream=git(repo,['rev-parse','--abbrev-ref','--symbolic-full-name','@{upstream}']);const remote=git(repo,['config',`branch.${branch}.remote`]);const previous=git(repo,['rev-parse',upstream]);await remoteGit(['fetch','--',remote],{repo});const current=git(repo,['rev-parse',upstream]);if(git(repo,['merge-base',previous,current])!==previous)return {state:'remote_history_rewritten'};const local=git(repo,['rev-parse','HEAD']),remoteHead=git(repo,['rev-parse',upstream]);if(local===remoteHead)return {state:'up_to_date'};const base=git(repo,['merge-base','HEAD',upstream]);if(base===local){git(repo,['merge','--ff-only',upstream]);return {state:'fast_forwarded',commit:git(repo,['rev-parse','HEAD'])};}if(base===remoteHead)return {state:'ahead',manual_push_required:true};return {state:'diverged',local,remote:remoteHead};}
+const changedFiles=repo=>git(repo,['status','--ignore-submodules=all','--porcelain','-uall']).split('\n').filter(Boolean).length;
+/** Push sends commits only, so changed files do not stop it; `uncommitted` lets the app say they stayed behind. */
+export async function pushRepository(repo){
+ assertWritableGit(repo);const uncommitted=changedFiles(repo);
+ try{git(repo,['rev-parse','--verify','--quiet','HEAD']);}catch{return {state:'no_commits',uncommitted};}
+ // A repository started in the app has a remote but no upstream yet: the first push sets it.
+ const branch=git(repo,['branch','--show-current']),tracked=git(repo,['for-each-ref','--format=%(upstream)',`refs/heads/${branch}`]);
+ let ahead=null;if(tracked)try{ahead=Number(git(repo,['rev-list','--count',`${tracked}..HEAD`]));}catch{}
+ await remoteGit(tracked?['push']:['push','-u','origin',branch],{repo});
+ return {state:ahead===0?'up_to_date':'pushed',uncommitted};
+}
 
 // Caller persists opt-in settings; this service owns no credentials or learner data.
 export function createRemoteSync({loadRepositories,sync=syncRepository,intervalMs=15*60*1000,now=()=>new Date(),setIntervalFn=setInterval,clearIntervalFn=clearInterval}={}) {

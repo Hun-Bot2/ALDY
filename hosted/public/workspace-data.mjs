@@ -108,10 +108,19 @@ export function workspaceEvents(journal, state, {today=localDate(new Date())}={}
 }
 /** Unsolved system plans roll forward to today for at most CARRY_DAYS days. */
 export const CARRY_DAYS=7;
-const carriable=e=>e.layer==='plan'&&e.problem_key&&!e.explicit_review&&e.kind!=='review'&&!e.archived;
+const carriable=e=>e.layer==='plan'&&e.problem_key&&!e.explicit_review&&e.kind!=='review'&&!e.archived&&!e.replaced;
+// A plan made again on the same day takes the place of the earlier one: only its last version is still to do.
+function markReplaced(events){
+  const own=e=>e.layer==='plan'&&!e.explicit_review&&e.kind!=='review'&&e.snapshot_id&&(e.current||e.occurred_at),last=new Map();
+  const newer=(a,b)=>Number(Boolean(a.current))-Number(Boolean(b.current))||String(a.occurred_at??'').localeCompare(String(b.occurred_at??''));
+  const versions=e=>e.versions??[e];
+  for(const e of events.filter(own))for(const v of versions(e))if(!last.has(e.date)||newer(v,last.get(e.date))>0)last.set(e.date,v);
+  for(const e of events.filter(own))if(!versions(e).some(v=>v.snapshot_id===last.get(e.date).snapshot_id))e.replaced=true;
+}
 // Presentation only: snapshots stay immutable and the planner never sees carried items.
 // Any attempt on or after the plan date settles the plan; failures go to the review policy instead.
 function carryOver(events,today,resetOn=null){
+  markReplaced(events);
   const attempts=activeAttempts(events);
   for(const e of events)if(e.layer==='plan'&&e.problem_key){
     const after=attempts.filter(a=>a.problem_key===e.problem_key&&a.date>=e.date);
@@ -131,7 +140,7 @@ function carryOver(events,today,resetOn=null){
   }
 }
 /** Plans still to work on for a day: not settled and not moved to a later day. */
-export function pendingPlans(events) {return events.filter(e=>e.layer==='plan'&&e.progress==='pending'&&!e.carried_to);}
+export function pendingPlans(events) {return events.filter(e=>e.layer==='plan'&&e.progress==='pending'&&!e.carried_to&&!e.replaced);}
 export function activeAttempts(events) {return events.filter(e=>e.layer==='actual' && e.status!=='superseded');}
 export function filterAttempts(events, filters={}) {
   const q=(filters.query || '').toLowerCase();

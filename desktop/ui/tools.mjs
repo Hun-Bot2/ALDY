@@ -21,6 +21,7 @@ import { createAccountRestorer, accountErrorMessage } from './account-session.mj
 import { normalizeLayout, startupLayout, normalizeRoute, validatedProblem, problemFromUrl } from './layout-state.mjs';
 import { installProblemPane } from './problem-view.mjs';
 import { installStartPoint } from './start-point.mjs';
+import { installContribution } from './contribution.mjs';
 
 const $ = id => document.getElementById(id);
 installClock($('topbar-clock'));
@@ -63,7 +64,7 @@ let noticeTimer;
 function notify(message, error = false, source = 'general') {
     clearTimeout(noticeTimer); const notice = $('notice'); notice.dataset.source = source; (document.querySelector('dialog[open]') ?? document.body).append(notice); notice.hidden = false; notice.replaceChildren(document.createTextNode(uiText(message))); notice.classList.toggle('error', error);
     if (error) { const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.className = 'notice-dismiss'; dismiss.setAttribute('aria-label', uiText('오류 안내 닫기')); const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); const cross = document.createElementNS(svg.namespaceURI, 'path'); cross.setAttribute('d', 'M6 6l12 12M18 6 6 18'); svg.append(cross); dismiss.append(svg); dismiss.addEventListener('click', () => { notice.hidden = true; }); notice.append(dismiss); }
-    else noticeTimer = setTimeout(() => { notice.hidden = true; notice.textContent = ''; }, 3500);
+    else noticeTimer = setTimeout(() => { notice.hidden = true; notice.textContent = ''; }, Math.max(3500, notice.textContent.length * 100));
 }
 function report(error) {
     const message = error.message || String(error);
@@ -122,7 +123,7 @@ $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepen
 // Code Workspace: one button style (primary only for the main action), every action with an icon + its label.
 {
   const glyphs={'toggle-explorer':'panel','open-today':'file','open-problem':'plus','save':'save','refresh-files':'refresh','connect-repository':'link',
-    'start-github-sign-in':'github','start-github-sign-out':'logout','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review','capture-review-no':'check',
+    'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review','capture-review-no':'check',
     'open-all-records':'search','preview':'eye','commit':'commit','sync':'download','push':'upload'};
   const decorate=(b,name)=>{if(!b||b.querySelector(':scope>.ui-icon'))return;
     if(b.dataset.uiPhrase){const label=document.createElement('span');label.dataset.uiPhrase=b.dataset.uiPhrase;label.textContent=b.textContent;delete b.dataset.uiPhrase;b.replaceChildren(label);}
@@ -145,6 +146,7 @@ const shellFooter=document.createElement('footer');shellFooter.className='deskto
 $('desktop-content').append(shellFooter);
 shellFooter.append($('connection'));
 const versionLabel = document.createElement('span'); versionLabel.id = 'app-version'; versionLabel.className = 'app-version'; shellFooter.append(versionLabel);
+const updateButton = document.createElement('button'); updateButton.id = 'footer-update'; updateButton.type = 'button'; updateButton.hidden = true; versionLabel.after(updateButton);
 const catalogLabel = document.createElement('span'); catalogLabel.id = 'app-catalog'; catalogLabel.className = 'app-version app-catalog'; catalogLabel.hidden = true; versionLabel.before(catalogLabel);
 // Footer: the catalog the engine recommends from, next to the app version.
 async function loadFooterCatalog() { try { const info = await request('/api/local/catalog-info'); catalogLabel.hidden = false; catalogLabel.textContent = info.available ? uiFormat('카탈로그 {value1}', { value1: info.version }) : uiText('카탈로그 없음 · 풀이 기록으로 추천'); catalogLabel.title = info.available ? uiFormat('학습 카탈로그 {value1} · 문제 {value2}개 · 개념 {value3}개', { value1: info.version, value2: Number(info.problems).toLocaleString(), value3: Number(info.concepts).toLocaleString() }) : ''; } catch { catalogLabel.hidden = true; } }
@@ -159,7 +161,7 @@ if (overlayTitlebar) {
     $('desktop-content').prepend(shellHeader); shellHeader.append(accountStrip);
 } else { $('connection').after(accountStrip); }
 const ACCOUNT_PLATFORMS = [['codeforces', 'CF'], ['atcoder', 'AtCoder'], ['solvedac', 'solved.ac']];
-let lastAccounts = {}, solvedacKeyStored = null; // keychain state of the solved.ac app key (null = unknown / browser preview)
+let lastAccounts = {}, solvedacRelay = false, solvedacMode = null, solvedacKeyStored = null; // keychain state of the solved.ac app key (null = unknown / browser preview)
 function renderAccountStrip(accounts = lastAccounts) {
     lastAccounts = accounts ?? {};
     accountStrip.replaceChildren(...ACCOUNT_PLATFORMS.map(([key, name]) => {
@@ -168,7 +170,7 @@ function renderAccountStrip(accounts = lastAccounts) {
         const label = document.createElement('span'); label.className = 'platform-account-name'; label.textContent = name + ':';
         const value = document.createElement('span'); value.className = 'platform-account-handle'; value.textContent = handle || '—';
         b.append(label, value); b.title = handle ? name + ' · ' + handle : uiText('설정 › 플랫폼 제출 가져오기에서 입력');
-        if (key === 'solvedac' && solvedacKeyStored !== null) { const k = document.createElement('span'); k.className = 'platform-account-key'; k.dataset.stored = String(solvedacKeyStored); k.textContent = uiText(solvedacKeyStored ? 'solved.ac 키 저장됨' : 'solved.ac 키 없음'); b.append(k); b.title += ' · ' + uiText(solvedacKeyStored ? 'solved.ac 키가 키체인에 저장되어 있어요' : '설정 › 앱 정보에서 solved.ac 키를 저장하면 백준 추천을 받아요'); }
+        if (key === 'solvedac' && solvedacKeyStored !== null && (solvedacRelay ? solvedacMode === 'own_key' : true)) { const k = document.createElement('span'); k.className = 'platform-account-key'; k.dataset.stored = String(solvedacKeyStored); k.textContent = uiText(solvedacKeyStored ? 'solved.ac 키 저장됨' : 'solved.ac 키 없음'); b.append(k); b.title += ' · ' + uiText(solvedacKeyStored ? 'solved.ac 키가 키체인에 저장되어 있어요' : '설정 › 앱 정보에서 solved.ac 키를 저장하면 백준 추천을 받아요'); }
         return b;
     }));
     accountStrip.hidden = false;
@@ -235,7 +237,7 @@ const settingsTabs=[...document.querySelectorAll('[data-settings-target]')];
 const settingsGlyphs={'settings-repository':'code','settings-profile':'flag','submission-sync':'external','settings-updates':'building'};
 // Four tabs; light sections share a tab so the dialog keeps one size and only its content changes.
 const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','start-point'],
- 'submission-sync':['submission-sync','settings-solvedac'],'settings-updates':['settings-updates','settings-legal']};
+ 'submission-sync':['submission-sync','settings-solvedac'],'settings-updates':['settings-updates','settings-feedback','settings-guides','settings-legal']};
 const settingsGroupOf=id=>Object.keys(SETTINGS_GROUPS).find(key=>SETTINGS_GROUPS[key].includes(id))??'settings-repository';
 $('settings-drawer').querySelector('.settings-jump').setAttribute('role','tablist');
 function selectSettingsSection(id,{focus=false}={}){
@@ -249,7 +251,7 @@ function selectSettingsSection(id,{focus=false}={}){
 settingsTabs.forEach((tab,index)=>{
     const id=tab.dataset.settingsTarget;tab.id='tab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',SETTINGS_GROUPS[id].join(' '));tab.prepend(icon(settingsGlyphs[id]));
     for(const section of SETTINGS_GROUPS[id]){$(section).setAttribute('role','tabpanel');$(section).setAttribute('aria-labelledby',tab.id);}
-    tab.addEventListener('click',()=>selectSettingsSection(id));
+    tab.addEventListener('click',()=>{selectSettingsSection(id);if(id==='submission-sync')void startPoint.loadUsage();if(id==='settings-updates')void contribution.load();});
     tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?settingsTabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+settingsTabs.length)%settingsTabs.length;selectSettingsSection(settingsTabs[next].dataset.settingsTarget,{focus:true});});
 });
 selectSettingsSection('settings-repository');
@@ -338,7 +340,7 @@ function connectionText(state) { const status=$('connection'),ok=state.engine===
 async function refreshState({ selectRepoId } = {}) {
     const state = await request('/desktop/api/state'); if (!appearanceHydrated) { appearanceHydrated = true; appearance.set(normalizeAppearance(state.appearance)); } repos = state.repositories; if (state.layout && typeof state.layout === 'object') { layoutSupported = true; if (!layoutHydrated) { layout = startupLayout(state.layout); layoutHydrated = true; applyLayout(); } }
     if (state.version) { $('app-version').textContent = 'ALDY v' + state.version; $('app-version').title = uiText('앱 버전'); $('update-current-version').textContent = 'v' + state.version; }
-    $('update-check').disabled = !state.updates?.configured; $('update-status').textContent = uiText(state.updates?.configured ? '업데이트 채널 설정됨' : '서명된 업데이트 채널은 설정 후 쓸 수 있습니다.');
+    $('update-automatic').checked = state.updates?.automatic === true;
     const previous = selectRepoId ?? repo?.id; $('repositories').replaceChildren(...repos.map(r => { const option = document.createElement('option'); option.value = r.id; option.textContent = r.path.split(/[\\/]/).filter(Boolean).at(-1); option.title = r.path; return option; }));
     repo = repos.find(r => r.id === previous) ?? repos[0] ?? null; if (repo) { $('repositories').value = repo.id; $('repo-path').value = repo.path; $('sync-enabled').checked = Boolean(repo.sync); $('repo-branch').textContent = repo.path.split(/[\\/]/).at(-1); }
     connectionText(state); await refreshFiles();
@@ -374,14 +376,28 @@ async function loadProblemHistory() {
 action('open-all-records', () => navigate('explorer'));
 function commitInput() { return { repoId: selected(), paths: $('commit-paths').value.split('\n').map(value => value.trim()).filter(Boolean), message: $('commit-message').value }; }
 action('preview', async () => { const result = await command('preview', commitInput()); $('diff').textContent = [result.tracked, ...result.untracked.map(file => '--- /dev/null\n+++ ' + file.path + '\n' + file.content.split('\n').map(line => '+' + line).join('\n'))].filter(Boolean).join('\n'); setPanel('git'); });
-action('commit', async () => { const result = await command('commit', commitInput()); $('diff').textContent = uiText('커밋: ' + result.commit + (result.ingestion?.status === 'error' ? '\n학습 기록 수집 실패: ' + result.ingestion.error : '\n학습 기록 수집 요청 완료')); notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '선택한 파일을 커밋했습니다.', result.ingestion?.status === 'error'); if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); frame.contentWindow.location.reload(); await refreshFiles(); });
+action('commit', async () => { const result = await busy($('commit'), () => command('commit', commitInput())); $('diff').textContent = uiText('커밋: ' + result.commit + (result.ingestion?.status === 'error' ? '\n학습 기록 수집 실패: ' + result.ingestion.error : '\n학습 기록 수집 요청 완료')); notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '선택한 파일을 커밋했습니다.', result.ingestion?.status === 'error'); if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged(); await refreshFiles(); });
 $('sync-enabled').addEventListener('change', () => { if (repo) command('sync-setting', { repoId: selected(), enabled: $('sync-enabled').checked }).catch(report); else { $('sync-enabled').checked = false; notify('저장소를 먼저 연결하세요.', true); } });
-action('sync', async () => { const b = $('sync'); b.setAttribute('aria-busy', 'true'); b.disabled = true; try { notify('동기화: ' + (await command('sync', { repoId: selected() })).state); } finally { b.removeAttribute('aria-busy'); b.disabled = false; } });
-action('push', async () => { notify('Push: ' + (await command('push', { repoId: selected() })).state); });
+/** The button turns its icon and cannot be pressed again until the work ends. */
+async function busy(button, work) {
+    button.setAttribute('aria-busy', 'true'); button.disabled = true;
+    try { return await work(); } finally { button.removeAttribute('aria-busy'); button.disabled = false; }
+}
+const SYNC_RESULT = {
+    disabled: '원격 동기화가 꺼져 있어요. 설정 › 저장소 · GitHub에서 켤 수 있어요.', up_to_date: '이미 최신입니다.', fast_forwarded: 'GitHub의 새 커밋을 받았습니다.',
+    ahead: '받을 커밋이 없어요. 올리지 않은 커밋은 Push로 올려 주세요.', diverged: 'GitHub과 이 컴퓨터의 커밋이 갈라졌어요. 터미널에서 합쳐 주세요.',
+    remote_history_rewritten: 'GitHub의 커밋 이력이 바뀌어 가져오지 않았어요. 터미널에서 확인해 주세요.',
+};
+action('sync', () => busy($('sync'), async () => notify(SYNC_RESULT[(await command('sync', { repoId: selected() })).state])));
+action('push', () => busy($('push'), async () => {
+    const { state, uncommitted } = await command('push', { repoId: selected() });
+    if (state === 'pushed') notify(uncommitted ? uiFormat('GitHub에 올렸습니다. 커밋하지 않은 파일 {count}개는 빠졌어요.', { count: uncommitted }) : 'GitHub에 올렸습니다.');
+    else notify(uncommitted ? uiFormat('올릴 커밋이 없어요. 바뀐 파일 {count}개를 먼저 커밋해 주세요.', { count: uncommitted }) : '이미 모두 올라가 있어요.');
+}));
 
 const nativeAuth = globalThis.algorithmNativeAuth;
 const problemPane = installProblemPane({ $, native: nativeAuth, navigate, uiText, report });
-// Footer: memory of the whole app (window, learning engine, web content), refreshed every 5 s while visible.
+// Footer: memory of the whole app (window, learning engine, web content), refreshed every 15 s while visible.
 const memoryLabel = document.createElement('span'); memoryLabel.id = 'app-memory'; memoryLabel.className = 'app-version app-memory'; memoryLabel.hidden = true; catalogLabel.before(memoryLabel);
 const memoryPart = { shell: () => uiText('앱 창'), engine: () => uiText('학습 엔진'), view: () => uiText('화면 표시') };
 const megabytes = bytes => `${Math.max(1, Math.round(bytes / 1048576)).toLocaleString()} MB`;
@@ -395,7 +411,7 @@ async function loadMemory() {
     }
     catch { memoryLabel.hidden = true; }
 }
-void loadMemory(); setInterval(() => void loadMemory(), 5000); document.addEventListener('visibilitychange', () => void loadMemory());
+void loadMemory(); setInterval(() => void loadMemory(), 15000); document.addEventListener('visibilitychange', () => void loadMemory());
 // solved.ac key: saved to / removed from the OS keychain by the native shell; the engine reads it on each BOJ request.
 const KEY_MASK = '************';
 async function refreshSolvedacKey() {
@@ -410,12 +426,22 @@ async function refreshSolvedacKey() {
 $('solvedac-key-form').addEventListener('submit', async event => { event.preventDefault(); if (!nativeAuth?.solvedacKeySave) return;
     try { await nativeAuth.solvedacKeySave($('solvedac-client-id').value, $('solvedac-client-secret').value); $('solvedac-client-id').value = ''; $('solvedac-client-secret').value = ''; markDialogSaved($('settings-drawer'), $('solvedac-client-id'), $('solvedac-client-secret')); }
     catch { $('solvedac-key-status').textContent = uiText('키를 저장하지 못했어요. 두 값을 다시 확인해 주세요.'); return; }
-    await refreshSolvedacKey(); await startPoint.load(); });
+    // Saving a key is choosing it; deleting it goes back to ALDY's sign-in.
+    await refreshSolvedacKey(); try { await startPoint.setWay('own'); } catch (error) { report(error); } });
 $('solvedac-key-delete').addEventListener('click', async () => { if (!nativeAuth?.solvedacKeyDelete) return; try { await nativeAuth.solvedacKeyDelete(); } catch {}
-    await refreshSolvedacKey(); await startPoint.load(); });
+    await refreshSolvedacKey(); try { if (solvedacRelay) await startPoint.setWay('aldy'); else await startPoint.load(); } catch (error) { report(error); } });
 void refreshSolvedacKey(); void loadFooterCatalog();
+// Saved data changed: the learning view reads it again in place, keeping its page, month and scroll position.
+function learningChanged(reason = 'data') { frame.contentWindow?.postMessage({ type: 'algorithm-data-changed', reason }, location.origin); }
 const startPoint = installStartPoint({ $, request, action, notify, problemPane, openExternal: url => openExternal(url),
-    refresh: () => { recommendationRemote.stale(); frame.contentWindow.location.reload(); } });
+    onAccount: account => {
+      if (solvedacRelay === Boolean(account.relay) && solvedacMode === account.mode) return;
+      solvedacRelay = Boolean(account.relay); solvedacMode = account.mode; renderAccountStrip();
+    },
+    signedIn: () => learningChanged('signed-in'),
+    refresh: () => { recommendationRemote.stale(); learningChanged(); } });
+// R44: the month's recommendation feedback, shown before anything is sent.
+const contribution = installContribution({ $, request, action, notify, version: () => $('update-current-version').textContent.replace(/^v/, '') });
 // GitHub sign-in (NW-2..NW-6): device flow in the native shell; the renderer only sees codes, the login and repository metadata.
 const builtInClient = nativeAuth?.githubClientId ?? null; let githubAccount = null; let accountState = "loading", accountBusy = false, accountError = '';
 $('github-sign-in').disabled = !nativeAuth; $('github-sign-out').disabled = !nativeAuth; $('github-status').textContent = uiText(nativeAuth ? '로그인 상태 확인 중…' : '브라우저 미리보기에서는 시스템 Git 인증을 사용합니다.');
@@ -451,13 +477,39 @@ function renderAccountControl(error = accountError) {
     $('github-sign-out').hidden = !['authenticated', 'unavailable'].includes(accountState); $('github-sign-out').disabled = accountBusy || !nativeAuth;
     renderedAvatar = null; renderAccountImages();
 }
+// The app may write only the repositories chosen on GitHub's page for it, so that page is one press away.
+const REPOSITORY_ACCESS = 'https://github.com/apps/aldy-desktop/installations/new';
+function signedInText() {
+    const { login, repositories } = githubAccount;
+    return repositories.length ? uiFormat('@{value1} 계정으로 로그인됨 · 쓸 수 있는 저장소 {value2}개', { value1: login, value2: repositories.length })
+        : uiFormat('@{value1} 계정으로 로그인됨 · 풀이를 저장할 저장소를 골라 주세요.', { value1: login });
+}
+// After the GitHub page was opened, coming back to the app reads the list again until it changed (10 minutes at most).
+let choosing = null;
+const repositoryNames = () => githubAccount?.repositories.map(r => r.fullName).sort().join() ?? '';
+function chooseRepositories() { choosing = { before: repositoryNames(), until: Date.now() + 600000 }; openExternal(REPOSITORY_ACCESS); }
+window.addEventListener('focus', async () => {
+    if (!choosing || accountBusy) return;
+    if (Date.now() > choosing.until) { choosing = null; return; }
+    await refreshAuth(); if (githubAccount && choosing && repositoryNames() !== choosing.before) { choosing = null; notify(signedInText()); }
+});
+for (const id of ['start-github-repositories', 'account-repositories']) action(id, chooseRepositories);
 function renderAccount() {
     renderAccountControl();
+    const names = githubAccount?.repositories.map(r => r.fullName) ?? [], first = names[0]?.split('/')[1];
+    for (const id of ['start-github-repositories', 'account-repositories']) {
+        const button = $(id); button.hidden = !githubAccount; delete button.dataset.uiPhrase;
+        button.textContent = !first ? uiText('저장소 선택 ↗') : names.length === 1 ? `${first} ↗` : uiFormat('{name} 외 {count}개 ↗', { name: first, count: names.length - 1 });
+        button.title = uiText('ALDY가 쓸 저장소 바꾸기') + (first ? '\n' + names.join('\n') : ''); button.classList.toggle('repository-choice', Boolean(first));
+    }
+    $('start-github-repositories').classList.toggle('primary', !first);
     const signedIn = Boolean(githubAccount), canSignIn = Boolean(nativeAuth && builtInClient);
     $('start-github-sign-in').hidden = signedIn || !canSignIn; $('start-github-sign-out').hidden = !signedIn;
-    $('start-github-status').textContent = uiText(signedIn ? uiFormat("@{value1} 계정으로 로그인됨 · 저장소 {value2}개", {value1: githubAccount.login, value2: githubAccount.repositories.length}) : canSignIn ? '로그인하면 내 저장소 목록에서 고르거나 GitHub에 새 비공개 저장소를 만들 수 있어요. 컴퓨터에 이미 Git 인증(GitHub Desktop, gh, 키체인)이 있으면 그것으로도 가져오기와 Push가 됩니다.' : '컴퓨터의 Git 인증(GitHub Desktop, gh, 키체인)으로 가져오기와 Push가 됩니다.');
+    $('start-github-status').textContent = uiText(signedIn ? signedInText() : canSignIn ? '로그인하면 내가 고른 저장소에만 풀이를 저장해요. 컴퓨터에 이미 Git 인증(GitHub Desktop, gh, 키체인)이 있으면 로그인 없이도 가져오기와 Push가 됩니다.' : '컴퓨터의 Git 인증(GitHub Desktop, gh, 키체인)으로 가져오기와 Push가 됩니다.');
     const clone = document.querySelector('[data-start=clone]'), select = clone.elements.repository; select.closest('label').hidden = !signedIn;
-    if (signedIn) { select.replaceChildren(new Option('저장소 선택…', ''), ...githubAccount.repositories.map(r => new Option(`${r.fullName}${r.private ? ' · 비공개' : ''}`, r.cloneUrl))); }
+    if (signedIn) { select.replaceChildren(new Option(uiText('저장소 선택…'), ''), ...githubAccount.repositories.map(r => new Option(`${r.fullName}${r.private ? uiText(' · 비공개') : ''}`, r.cloneUrl)));
+        // One choice: no need to pick it again.
+        if (first && names.length === 1 && !clone.elements.url.value) { select.selectedIndex = 1; select.dispatchEvent(new Event('change')); } }
     document.querySelector('[data-start=create] .start-check').hidden = !signedIn;
 }
 const accountRestorer = createAccountRestorer({
@@ -473,7 +525,7 @@ async function signIn(device, status) {
     try {
         const clientId = $('github-client-id').value.trim() || builtInClient; if (!clientId) throw Error('시스템 Git 인증을 쓰거나 고급에서 Client ID를 입력하세요.');
         const flow = await nativeAuth.begin({ clientId }), url = new URL(flow.verification_uri); if (url.protocol !== 'https:' || url.hostname !== 'github.com') throw Error('잘못된 인증 주소');
-        const code = document.createElement('strong'), link = document.createElement('a'), hint = document.createElement('span'); code.textContent = flow.user_code; link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = uiText('GitHub에서 코드 입력 ↗'); hint.className = 'panel-note'; hint.textContent = uiText('브라우저에서 이 코드를 입력하고 승인하세요.');
+        const code = document.createElement('strong'), link = document.createElement('a'), hint = document.createElement('span'); code.textContent = flow.user_code; link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = uiText('GitHub에서 코드 입력 ↗'); hint.className = 'panel-note'; hint.textContent = uiText('브라우저에서 이 코드를 입력하고 승인하세요. GitHub의 "Act on your behalf"는 고른 저장소에 풀이를 저장한다는 뜻이에요.');
         device.replaceChildren(code, link, hint); status.textContent = uiText('GitHub에서 승인을 기다리는 중…');
         for (const id of ['start-github-sign-in', 'github-sign-in']) $(id).disabled = true;
         try { await nativeAuth.complete({ flowId: flow.flowId }); } finally { device.replaceChildren(); for (const id of ['start-github-sign-in', 'github-sign-in']) $(id).disabled = false; }
@@ -492,22 +544,50 @@ action('start-github-sign-out', () => $('github-sign-out').click());
 // Start panel: the same register/create/clone commands as settings, with native folder pickers when the shell has them.
 const picker = nativeAuth?.pickFolder;
 const cloneTarget = form => { const parent = form.elements.parent.value.trim().replace(/[\\/]+$/, ''), name = form.elements.url.value.trim().match(/github\.com\/[^/]+\/([^/?#]+?)(?:\.git)?\/?$/)?.[1]; return parent && name ? parent + (parent.includes('\\') ? '\\' : '/') + name : ''; };
+// GitHub's own page makes the repository: making it from the app would need the permission that can also delete one.
+const newRepositoryPage = name => 'https://github.com/new?' + new URLSearchParams({ name, visibility: 'private', description: 'ALDY algorithm solutions' });
+function newRemote(login, name) {
+    if (!/^[\w.-]{1,100}$/.test(name) || /^\.+$/.test(name)) throw Error('저장소 이름은 영문, 숫자, -, _, . 만 쓸 수 있습니다.');
+    return `https://github.com/${login}/${name}.git`;
+}
 const folderName = value => value.trim().replace(/[\\/]+$/, '').split(/[\\/]/).at(-1) ?? '';
 for (const form of document.querySelectorAll('[data-start]')) {
     for (const button of form.querySelectorAll('[data-pick]')) { button.hidden = !picker; button.addEventListener('click', async () => { try { const folder = await picker(); if (folder) { form.elements[button.dataset.pick].value = folder; form.dispatchEvent(new Event('input')); } } catch (error) { report(error); } }); }
     if (form.dataset.start === 'clone') { form.elements.repository.addEventListener('change', () => { if (form.elements.repository.value) { form.elements.url.value = form.elements.repository.value; form.dispatchEvent(new Event('input')); } }); form.addEventListener('input', () => { const target = cloneTarget(form); form.querySelector('[data-target]').textContent = uiText(target ? '저장 위치: ' + target : ''); }); }
     form.addEventListener('submit', async event => {
-        event.preventDefault(); const button = form.querySelector('[type=submit]'); button.disabled = true; try {
+        event.preventDefault(); const button = form.querySelector('[type=submit]'); button.disabled = true; button.setAttribute('aria-busy', 'true'); try {
             const operation = form.dataset.start, target = operation === 'clone' ? cloneTarget(form) : form.elements.path.value.trim(); if (!target) throw Error('GitHub 주소와 저장할 위치를 확인하세요.');
-            let remote = null; if (operation === 'create' && githubAccount && form.elements.github.checked) { const created = await nativeAuth.githubCreateRepository({ name: folderName(target), private: true }); remote = created.cloneUrl; notify(uiFormat("GitHub에 {value1} 저장소를 만들었습니다.", {value1: created.fullName})); }
+            let remote = null; if (operation === 'create' && githubAccount && form.elements.github.checked) { remote = newRemote(githubAccount.login, folderName(target)); }
             const result = await command(operation, { path: target, url: form.elements.url?.value.trim(), ...(remote ? { remote } : {}) }); await refreshState({ selectRepoId: result.id });
-            notify(operation === 'clone' ? '저장소를 복제해 연결했습니다.' : remote ? '새 저장소를 만들고 GitHub 원격을 연결했습니다. 첫 커밋 후 Git 패널에서 Push하세요.' : '저장소를 연결했습니다.');
-        } catch (error) { report(error); } finally { button.disabled = false; }
+            if (remote) openExternal(newRepositoryPage(folderName(target)));
+            notify(operation === 'clone' ? '저장소를 복제해 연결했습니다.' : remote ? '폴더를 만들었습니다. 열린 GitHub 화면에서 저장소를 만든 뒤, 위쪽 GitHub 메뉴에서 그 저장소를 고르면 Push할 수 있어요.' : '저장소를 연결했습니다.');
+        } catch (error) { report(error); } finally { button.disabled = false; button.removeAttribute('aria-busy'); }
     });
 }
 action('github-sign-out', async () => { if (accountBusy) return; accountRestorer.invalidate(); accountBusy = true; accountError = ''; renderAccountControl(); try { await nativeAuth.signOut(); $('github-device').replaceChildren(); const result = await refreshAuth(); if (result.status === 'signed_out') notify('GitHub에서 로그아웃했습니다.'); } catch (error) { accountState = 'unavailable'; accountError = 'Logout을 눌러 로그아웃을 다시 시도하세요.'; } finally { accountBusy = false; renderAccountControl(); } });
-action('update-check', async () => { const result = await command('update-check'); $('update-status').textContent = result.status + ' · ' + result.version; $('update-stage').disabled = result.status !== 'update_available'; });
-action('update-stage', async () => { const result = await command('update-stage', { confirmed: true }); $('update-status').textContent = uiText('다운로드 검증 완료 · ' + result.version + ' · 설치 전'); $('update-stage').disabled = true; notify('서명과 해시를 검증한 업데이트 파일을 저장했습니다. 설치는 직접 실행해 주세요.'); });
+// New version (docs/product.md R41): said once, then kept as a button in the footer. The download page opens; nothing installs itself.
+function showUpdate(result) {
+    const available = result.status === 'update_available';
+    for (const id of ['update-open', 'footer-update']) $(id).hidden = !available;
+    $('update-check').hidden = available; // one button at a time: check, then get
+    if (available) $('footer-update').textContent = uiFormat('새 버전 v{version} 받기 ↗', { version: result.version });
+    $('update-status').textContent = available ? uiFormat('새 버전이 나왔습니다: v{version}', { version: result.version }) : uiText('최신 버전입니다.');
+}
+action('update-check', async () => {
+    const button = $('update-check'); button.disabled = true; $('update-status').textContent = uiText('확인하는 중…');
+    try { showUpdate(await command('update-check')); } catch (error) { $('update-status').textContent = ''; throw error; } finally { button.disabled = false; }
+});
+for (const id of ['update-open', 'footer-update']) action(id, () => openExternal(homepageUrl('').slice(0, -1) + '#install'));
+// At start, only when the learner turned it on, and at most one request a day. Offline: stay quiet, the button reports the reason.
+const checkAtStart = () => command('update-check', { automatic: true }).then(result => {
+    if (result.status === 'skipped') return;
+    showUpdate(result); if (result.announce) notify(uiFormat('새 버전이 나왔습니다: v{version}. 아래 버튼으로 받을 수 있습니다.', { version: result.version }));
+}).catch(() => {});
+void checkAtStart();
+$('update-automatic').addEventListener('change', async event => {
+    const box = event.target;
+    try { await command('update-automatic', { enabled: box.checked }); if (box.checked) await checkAtStart(); } catch (error) { box.checked = !box.checked; report(error); }
+});
 
 
 window.addEventListener('message', event => {
@@ -515,6 +595,7 @@ window.addEventListener('message', event => {
     if (event.data?.type === 'algorithm-route-changed') { const value = normalizeRoute(event.data.view); if (value === 'settings' && route !== 'workspace') navigate('today', { notifyFrame: false, legacy: true }); else if (value !== 'workspace' && route !== 'workspace') navigate(value, { notifyFrame: false }); return; }
     if (event.data?.type === 'algorithm-open-goals') { openGoals(); return; }
     if (event.data?.type === 'algorithm-open-settings') { $('settings-drawer').showModal(); void loadSubmissionStatus(); return; }
+    if (event.data?.type === 'algorithm-solvedac-signin') { openSettingsAt('settings-solvedac'); $('solvedac-signin').click(); return; }
     if (event.data?.type !== 'algorithm-open-problem') return; const problem = validatedProblem(event.data.problem); if (!problem) return;
     navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? ''; if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
 });
@@ -528,7 +609,9 @@ window.addEventListener('keydown', event => {
 });
 window.addEventListener('resize', applyLayout);
 window.addEventListener('pagehide', () => { if (repo && path) fetch('/desktop/api/command', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Desktop-Token': token }, body: JSON.stringify({ command: 'draft', repoId: repo.id, path, content: editor.state.doc.toString() }), keepalive: true }).catch(() => { }); });
-setInterval(() => request('/desktop/api/state').then(connectionText).catch(() => { connectionText({engine:'disconnected'}); }), 3000);
+// Local only (this computer's own engine). Not while the window is hidden; coming back to the window asks at once.
+const checkConnection = () => { if (!document.hidden) request('/desktop/api/health').then(connectionText).catch(() => connectionText({ engine: 'disconnected' })); };
+setInterval(checkConnection, 15000); window.addEventListener('focus', checkConnection);
 if (!/Mac/.test(navigator.platform)) for (const key of document.querySelectorAll('kbd')) key.textContent = key.textContent.replaceAll('⌘', 'Ctrl');
 applyLayout(); navigate(location.hash.slice(1) || 'dashboard'); refreshState().catch(report); refreshAuth().catch(report);
 
@@ -558,7 +641,7 @@ document.querySelectorAll('[data-sync-platform]').forEach(button => button.addEv
     const platform = button.dataset.syncPlatform, handle = $('handle-' + platform).value.trim();
     if (!handle) { $('submission-result').textContent = uiText('핸들을 먼저 입력하세요.'); return; }
     button.disabled = true; button.setAttribute('aria-busy', 'true'); $('submission-result').textContent = uiText(uiFormat("{value1} 제출을 가져오는 중…", {value1: platform === 'codeforces' ? 'Codeforces' : 'AtCoder'}));
-    try { const result = await command('submissions-sync', { platform, handle }); $('submission-result').textContent = uiText(uiFormat("{value1} · 새 제출 {value2}개{value3}", {value1: SYNC_STATE[result.status] ?? result.status, value2: result.fetched, value3: result.status === 'ok' ? '' : ' · ' + (result.detail ?? '')})); await loadSubmissionStatus(); if (result.status !== 'error') { markDialogSaved($('settings-drawer'), $('handle-' + platform)); await writeSubmissionLog(false); frame.contentWindow.location.reload(); } }
+    try { const result = await command('submissions-sync', { platform, handle }); $('submission-result').textContent = uiText(uiFormat("{value1} · 새 제출 {value2}개{value3}", {value1: SYNC_STATE[result.status] ?? result.status, value2: result.fetched, value3: result.status === 'ok' ? '' : ' · ' + (result.detail ?? '')})); await loadSubmissionStatus(); if (result.status !== 'error') { markDialogSaved($('settings-drawer'), $('handle-' + platform)); await writeSubmissionLog(false); learningChanged(); } }
     catch (error) { $('submission-result').textContent = uiText('동기화 실패: ' + error.message); }
     finally { button.disabled = false; button.removeAttribute('aria-busy'); }
 }));
@@ -652,7 +735,8 @@ async function finishCapture(review) {
     if (path === result.relative) { buffers.set(bufferKey(repo.id, path), { repoId: repo.id, path, content: result.content }); setText(result.content, path); }
     await refreshFiles();
     notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '기록하고 커밋했습니다: ' + result.problem_key, result.ingestion?.status === 'error');
-    if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); frame.contentWindow.location.reload();
+    void contribution.solved(result.problem_key);
+    if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged();
 }
 action('capture-review-yes', () => finishCapture(true));
 action('capture-review-no', () => finishCapture(false));
@@ -684,7 +768,7 @@ function fillProfileForm() {
     $('profile-target-cf').value = p.target_ratings?.codeforces ?? ''; $('profile-target-ac').value = p.target_ratings?.atcoder ?? '';
     $('profile-tier').value = p.solvedac_tier ?? ''; $('profile-goal').value = p.goal_text ?? ''; $('profile-date').value = p.target_date ?? ''; $('profile-minutes').value = preferencesCache?.weekday_minutes ?? 60; survey.sync();
 }
-function openSettingsAt(id) { if (!$('settings-drawer').open) $('settings-drawer').showModal(); void loadSubmissionStatus(); selectSettingsSection(id); }
+function openSettingsAt(id) { if (id === 'settings-solvedac') void startPoint.loadUsage(); if (!$('settings-drawer').open) $('settings-drawer').showModal(); void loadSubmissionStatus(); selectSettingsSection(id); }
 function openProfile() { fillProfileForm(); if ($('settings-drawer').open && !requestDialogClose($('settings-drawer'))) return; $('profile-dialog').showModal(); }
 async function loadProfile({ prompt = false } = {}) {
     try { preferencesCache = (await request('/api/state')).preferences ?? null; } catch { return; }
@@ -709,7 +793,7 @@ $('profile-form').addEventListener('submit', async event => {
             break_length: document.querySelector('input[name="break_length"]:checked')?.value || null,
             last_unaided_solve: $('profile-last-unaided').value || null };
         preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ learner_profile, weekday_minutes: minutes, ...(preferencesCache?.backlog_reset_on ? {} : { backlog_reset_on: todayKst() }) }) });
-        $('profile-dialog').close(); renderProfileSummary(); recommendationRemote.stale(); frame.contentWindow.location.reload(); notify('학습 목표를 저장했습니다. 추천에 바로 반영됩니다.');
+        $('profile-dialog').close(); renderProfileSummary(); recommendationRemote.stale(); learningChanged(); notify('학습 목표를 저장했습니다. 추천에 바로 반영됩니다.');
     } catch (error) { report(error); }
 });
 action('profile-later', () => { try { localStorage.setItem(PROFILE_SKIP, '1'); } catch { } $('profile-dialog').close(); notify('설정 › 목표 · 설문 · 배치 테스트에서 언제든 답할 수 있어요.'); });
@@ -726,8 +810,8 @@ for (const id of ['open-privacy', 'start-open-privacy']) action(id, () => openEx
 for (const id of ['open-terms', 'start-open-terms']) action(id, () => openExternal(homepageUrl('terms')));
 // Backlog reset: earlier recommendations stop carrying over from this day; recommendations and solve records stay.
 function renderBacklog() { const d = preferencesCache?.backlog_reset_on; $('backlog-summary').textContent = d ? uiFormat('{value1}부터 쌓인 항목만 이월합니다.', { value1: d }) : uiText('풀지 않은 추천은 7일까지 오늘로 이월'); }
-action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); frame.contentWindow.location.reload(); notify(uiText('밀린 항목을 초기화했습니다. 오늘부터 새로 쌓입니다.')); });
-void loadProfile({ prompt: true }).then(() => startPoint.offer());
+action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); learningChanged(); notify(uiText('밀린 항목을 초기화했습니다. 오늘부터 새로 쌓입니다.')); });
+void loadProfile({ prompt: true }).then(() => startPoint.offer()).then(() => contribution.offer());
 
 // B8 Baekjoon lane: the cache is read on open; solved.ac is called only when "추천 새로 받기" is pressed.
 

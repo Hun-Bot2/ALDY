@@ -1,5 +1,6 @@
 // Native GitHub device flow. Renderer receives only public codes and opaque handles.
 use serde_json::{json, Value};
+use std::time::{SystemTime, UNIX_EPOCH};
 use std::{
     collections::HashMap,
     sync::{
@@ -21,7 +22,6 @@ pub struct AuthState {
     pub origin: String,
     flows: Mutex<HashMap<String, Device>>,
     generation: AtomicU64,
-    write_lock: tokio::sync::Mutex<()>,
 }
 impl AuthState {
     pub fn new(origin: String) -> Self {
@@ -29,17 +29,79 @@ impl AuthState {
             origin,
             flows: Mutex::new(HashMap::new()),
             generation: AtomicU64::new(0),
-            write_lock: tokio::sync::Mutex::new(()),
         }
     }
 }
+/// A sign-in through the GitHub App (docs/product.md): the access token works for 8 hours on the repositories
+/// the learner chose, and the refresh token buys the next one once. No client secret is needed for tokens
+/// that came from the device flow.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+struct Grant {
+    client_id: String,
+    access_token: String,
+    refresh_token: Option<String>,
+    expires_at: Option<u64>,
+}
+impl Grant {
+    fn from_response(client_id: &str, response: &Value, now: u64) -> Option<Self> {
+        let text = |key: &str| response[key].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+        Some(Self {
+            client_id: client_id.into(),
+            access_token: text("access_token")?,
+            refresh_token: text("refresh_token"),
+            expires_at: response["expires_in"].as_u64().map(|seconds| now + seconds),
+        })
+    }
+    /// Versions up to 0.1.4 stored a bare OAuth token that could write every repository. It is not used any more.
+    fn parse(stored: &str) -> Option<Self> {
+        serde_json::from_str(stored).ok()
+    }
+    fn due(&self, now: u64) -> bool {
+        self.expires_at.is_some_and(|at| now + 300 >= at)
+    }
+}
+/// What a refresh answer means: a new grant, or None when GitHub ended the sign-in.
+fn refreshed(grant: &Grant, response: &Value, now: u64) -> Result<Option<Grant>, String> {
+    if let Some(next) = Grant::from_response(&grant.client_id, response, now) {
+        return Ok(Some(next));
+    }
+    match response["error"].as_str() {
+        Some("bad_refresh_token") => Ok(None),
+        _ => Err("GitHub authentication unavailable".into()),
+    }
+}
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+// A refresh token works once, so reading, refreshing and replacing the sign-in happen one at a time.
+static GRANT_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 // Cached in the native process (crate::credentials); never exposed to the renderer. A keychain read can
 // wait on the macOS approval dialog, so it runs on a blocking thread, never on the async runtime.
-async fn credential(explicit: bool) -> Result<Option<String>, String> {
+async fn stored(explicit: bool) -> Result<Option<Grant>, String> {
     tauri::async_runtime::spawn_blocking(move || crate::credentials::get("github", explicit))
         .await
         .map_err(|_| "OS credential read unavailable".to_string())?
+        .map(|value| value.as_deref().and_then(Grant::parse))
         .map_err(|_| "Keychain 확인이 필요합니다. 계정에서 다시 확인을 누르세요.".into())
+}
+/// The access token for GitHub's API and for Git, refreshed when it is about to end.
+pub async fn access_token() -> Result<Option<String>, String> {
+    let _guard = GRANT_LOCK.lock().await;
+    let Some(grant) = stored(false).await? else { return Ok(None) };
+    if !grant.due(now()) {
+        return Ok(Some(grant.access_token));
+    }
+    let next = match &grant.refresh_token {
+        Some(token) => {
+            let body = json!({"client_id":grant.client_id,"grant_type":"refresh_token","refresh_token":token});
+            refreshed(&grant, &post("/login/oauth/access_token", body).await?, now())?
+        }
+        None => None,
+    };
+    let value = next.as_ref().and_then(|grant| serde_json::to_string(grant).ok());
+    // The old tokens are already dead: when the keychain refuses, the new ones still serve this session.
+    let _ = tauri::async_runtime::spawn_blocking(move || crate::credentials::keep("github", value.as_deref())).await;
+    Ok(next.map(|grant| grant.access_token))
 }
 fn check(window: &tauri::Webview, state: &AuthState) -> Result<(), String> {
     if window.label() != "main"
@@ -114,8 +176,8 @@ pub async fn auth_begin(
         .lock()
         .map_err(|_| "authentication state unavailable")?
         .clear();
-    // OAuth Apps need `repo` for private solution repositories; GitHub Apps ignore the scope.
-    let response = post("/login/device/code", json!({"client_id":input.client_id,"scope":"repo"})).await?;
+    // No scope: what the app may do is fixed in its registration (Contents), on the repositories the learner chose.
+    let response = post("/login/device/code", json!({"client_id":input.client_id})).await?;
     let code = response["device_code"]
         .as_str()
         .filter(|s| !s.is_empty())
@@ -186,12 +248,12 @@ pub async fn auth_complete(
             return Err("expired_token".into());
         }
         let response=post("/login/oauth/access_token",json!({"client_id":flow.client_id,"device_code":flow.code,"grant_type":"urn:ietf:params:oauth:grant-type:device_code"})).await?;
-        if let Some(token) = response["access_token"].as_str().filter(|s| !s.is_empty()) {
-            let _guard = state.write_lock.lock().await;
+        if let Some(grant) = Grant::from_response(&flow.client_id, &response, now()) {
+            let _guard = GRANT_LOCK.lock().await;
             if state.generation.load(Ordering::SeqCst) != flow.generation {
                 return Err("authentication cancelled".into());
             }
-            let token = token.to_owned();
+            let token = serde_json::to_string(&grant).map_err(|_| "OS credential write failed")?;
             tauri::async_runtime::spawn_blocking(move || crate::credentials::set("github", Some(&token)))
                 .await
                 .map_err(|_| "OS credential write failed")?
@@ -215,10 +277,10 @@ pub async fn auth_status(
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
-    let _guard = state.write_lock.lock().await;
+    let _guard = GRANT_LOCK.lock().await;
     // The first read of a session may open the one macOS approval dialog; after a denied read only an
     // explicit retry (interactive) asks again (see crate::credentials).
-    Ok(json!({"signedIn":credential(interactive.unwrap_or(false)).await?.is_some()}))
+    Ok(json!({"signedIn":stored(interactive.unwrap_or(false)).await?.is_some()}))
 }
 #[tauri::command]
 pub async fn auth_sign_out(
@@ -232,7 +294,7 @@ pub async fn auth_sign_out(
         .lock()
         .map_err(|_| "authentication state unavailable")?
         .clear();
-    let _guard = state.write_lock.lock().await;
+    let _guard = GRANT_LOCK.lock().await;
     tauri::async_runtime::spawn_blocking(|| crate::credentials::set("github", None))
         .await
         .map_err(|_| "OS credential delete unavailable".to_string())?
@@ -240,17 +302,14 @@ pub async fn auth_sign_out(
         .map_err(|_| "OS credential delete unavailable".into())
 }
 // Repository metadata only: the token stays in the credential store and never reaches the renderer (NW-4).
-async fn api(method: reqwest::Method, path: &str, body: Option<Value>) -> Result<Value, String> {
-    let token = credential(false).await?.ok_or("GitHub에 먼저 로그인하세요.")?;
-    let mut request = client()?
-        .request(method, format!("https://api.github.com{path}"))
+async fn api(path: &str) -> Result<Value, String> {
+    let token = access_token().await?.ok_or("GitHub에 먼저 로그인하세요.")?;
+    let request = client()?
+        .get(format!("https://api.github.com{path}"))
         .header("Accept", "application/vnd.github+json")
         .header("X-GitHub-Api-Version", "2022-11-28")
         .header("User-Agent", "ALDY-desktop")
         .bearer_auth(token);
-    if let Some(body) = body {
-        request = request.json(&body);
-    }
     let response = request.send().await.map_err(|_| "GitHub unavailable")?;
     let status = response.status();
     let text = response.text().await.map_err(|_| "GitHub unavailable")?;
@@ -259,9 +318,6 @@ async fn api(method: reqwest::Method, path: &str, body: Option<Value>) -> Result
     }
     if status == reqwest::StatusCode::UNAUTHORIZED {
         return Err("GitHub 로그인이 만료되었습니다. 다시 로그인하세요.".into());
-    }
-    if status == reqwest::StatusCode::UNPROCESSABLE_ENTITY {
-        return Err("같은 이름의 저장소가 이미 있거나 이름을 쓸 수 없습니다.".into());
     }
     if !status.is_success() {
         return Err(format!("GitHub request failed ({})", status.as_u16()));
@@ -297,60 +353,42 @@ fn repository_summary(value: &Value) -> Option<Value> {
     }
     Some(json!({"fullName":value["full_name"].as_str()?,"name":value["name"].as_str()?,"cloneUrl":clone_url,"private":value["private"].as_bool().unwrap_or(false),"updatedAt":value["updated_at"].as_str().unwrap_or("")}))
 }
-fn valid_repository_name(value: &str) -> bool {
-    !value.is_empty()
-        && value.len() <= 100
-        && value != "."
-        && value != ".."
-        && value
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))
-}
 #[tauri::command]
 pub async fn github_repositories(
     window: tauri::Webview,
     state: State<'_, AuthState>,
 ) -> Result<Value, String> {
     check(&window, &state)?;
-    let user = api(reqwest::Method::GET, "/user", None).await?;
-    let list = api(
-        reqwest::Method::GET,
-        "/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator",
-        None,
-    )
-    .await?;
-    let repositories: Vec<Value> = list
+    let user = api("/user").await?;
+    let installations = api("/user/installations?per_page=100").await?;
+    let installed: Vec<u64> = installations["installations"]
         .as_array()
         .ok_or("invalid GitHub response")?
         .iter()
-        .filter_map(repository_summary)
+        .filter(|i| i["suspended_at"].is_null())
+        .filter_map(|i| i["id"].as_u64())
+        .take(10)
         .collect();
-    let avatar_data_url = match user["id"].as_u64() { Some(id) => avatar(id).await, None => None };
-    Ok(json!({"login":user["login"].as_str().unwrap_or(""),"avatar_data_url":avatar_data_url,"repositories":repositories}))
-}
-#[derive(serde::Deserialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-pub struct CreateRepository {
-    name: String,
-    private: bool,
-}
-#[tauri::command]
-pub async fn github_create_repository(
-    window: tauri::Webview,
-    state: State<'_, AuthState>,
-    input: CreateRepository,
-) -> Result<Value, String> {
-    check(&window, &state)?;
-    if !valid_repository_name(&input.name) {
-        return Err("저장소 이름은 영문, 숫자, -, _, . 만 쓸 수 있습니다.".into());
+    // Only the repositories the learner let the app write; /user/repos would also list every public one.
+    let mut repositories = Vec::new();
+    for id in &installed {
+        for page in 1..=3 {
+            let list = match api(&format!("/user/installations/{id}/repositories?per_page=100&page={page}")).await {
+                Ok(list) => list,
+                // An organisation can block one installation; the others still count.
+                Err(error) if error.ends_with("(403)") || error.ends_with("(404)") => break,
+                Err(error) => return Err(error),
+            };
+            let rows = list["repositories"].as_array().ok_or("invalid GitHub response")?;
+            repositories.extend(rows.iter().filter(|r| r["permissions"]["push"] == true).filter_map(repository_summary));
+            if rows.len() < 100 {
+                break;
+            }
+        }
     }
-    let created = api(
-        reqwest::Method::POST,
-        "/user/repos",
-        Some(json!({"name":input.name,"private":input.private,"description":"ALDY algorithm solutions","auto_init":false})),
-    )
-    .await?;
-    repository_summary(&created).ok_or_else(|| "invalid GitHub response".into())
+    repositories.sort_by(|a, b| b["updatedAt"].as_str().cmp(&a["updatedAt"].as_str()));
+    let avatar_data_url = match user["id"].as_u64() { Some(id) => avatar(id).await, None => None };
+    Ok(json!({"login":user["login"].as_str().unwrap_or(""),"avatar_data_url":avatar_data_url,"installed":!installed.is_empty(),"repositories":repositories}))
 }
 #[cfg(test)]
 mod tests {
@@ -362,11 +400,21 @@ mod tests {
         assert!(!valid_client(&"a".repeat(121)));
     }
     #[test]
-    fn repository_names_are_bounded() {
-        assert!(valid_repository_name("algorithm-solution"));
-        assert!(!valid_repository_name(".."));
-        assert!(!valid_repository_name("bad/name"));
-        assert!(!valid_repository_name(&"a".repeat(101)));
+    fn a_grant_is_kept_refreshed_and_ended() {
+        let answer = json!({"access_token":"ghu_a","refresh_token":"ghr_a","expires_in":28800});
+        let grant = Grant::from_response("Iv1.fixture", &answer, 1000).unwrap();
+        assert_eq!(Grant::parse(&serde_json::to_string(&grant).unwrap()), Some(grant.clone()));
+        assert!(!grant.due(1000) && !grant.due(29499) && grant.due(29500));
+        let next = refreshed(&grant, &json!({"access_token":"ghu_b","refresh_token":"ghr_b","expires_in":28800}), 30000);
+        let next = next.unwrap().unwrap();
+        assert_eq!((next.access_token.as_str(), next.expires_at), ("ghu_b", Some(58800)));
+        assert_eq!(refreshed(&grant, &json!({"error":"bad_refresh_token"}), 30000), Ok(None));
+        // Any other failure keeps the sign-in for another try.
+        assert!(refreshed(&grant, &json!({"error":"temporarily_unavailable"}), 30000).is_err());
+    }
+    #[test]
+    fn the_old_all_repository_token_is_signed_out() {
+        assert_eq!(Grant::parse("gho_fixture"), None);
     }
     #[test]
     fn repository_summaries_require_github_https() {

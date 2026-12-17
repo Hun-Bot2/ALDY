@@ -1,9 +1,10 @@
-// B5/B8 network side. Runs only on an explicit user request (solved.ac developer terms 7.2) with the user's own app
-// credentials (direct mode, .env). Stores a small local cache of problem metadata — title, level, tag keys, solver count —
+// B5/B8 network side. Runs only on an explicit user request (solved.ac developer terms 7.2), with the user's own app
+// credentials or, without them, through the sign-in relay (createRelayFetch). Stores a small local cache of problem metadata — title, level, tag keys, solver count —
 // never statements, never redistributed (terms 7.3). acmicpc.net itself is never contacted.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {planBojLane} from './mastery/boj-lane.mjs';
+import {COST} from './core/relay-limits.mjs';
 
 const API='https://solved.ac/api/v4';
 export const MAX_METADATA_LOOKUPS=20;
@@ -47,14 +48,40 @@ export const SOLVEDAC_ERRORS=Object.freeze({
   key:'solved.ac 키가 맞지 않아요. 설정에서 Client ID와 Client Secret을 다시 저장해 주세요.',
   limit:'solved.ac 요청 한도에 닿았어요. 잠시 후 다시 눌러 주세요.',
   offline:'solved.ac에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.',
+  signin:'solved.ac 로그인 후 사용할 수 있는 기능입니다.',
+  used_up:'solved.ac에서 지금 받을 수 있는 만큼 모두 받았어요. 0시(한국 시간)가 지나면 다시 받을 수 있어요.',
+  app_limit:'오늘 ALDY 전체 사용량이 모두 찼어요. 0시(한국 시간)가 지나면 다시 받을 수 있어요.',
+  blocked:'한도를 넘은 요청이 반복돼 계정이 잠겼어요. 설정 › 아이디 · solved.ac 키에서 풀리는 시각을 확인해 주세요.',
+  paused:'solved.ac 로그인 연결을 잠시 멈췄어요. 나중에 다시 눌러 주세요.',
 });
-export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}){
+const RELAY_ERRORS={SIGN_IN_REQUIRED:'signin',USER_TOKEN_REQUIRED:'signin',ALDY_USER_LIMIT:'used_up',ALDY_APP_LIMIT:'app_limit',ALDY_ACCOUNT_BLOCKED:'blocked',ALDY_PAUSED:'paused',
+  RATE_LIMITED:'limit',RELAY_RATE_LIMITED:'limit'};
+/** The same `get` as createSolvedAcFetch, through ALDY's relay with the learner's sign-in (docs/product.md R43). */
+export function createRelayFetch({client,usage=()=>null,now=Date.now}){
+  return async(path,query={})=>{
+    // Asking with nothing left counts towards a block, so the app does not ask: it knows from the last answer.
+    const u=usage(),cost=path==='/problems'?COST.search:COST.other;
+    if(u?.blocked&&(u.blocked_until===null||u.blocked_until>now()))throw new Error(SOLVEDAC_ERRORS.blocked);
+    if(u&&u.refills_at>now()&&u.remaining<cost)throw new Error(SOLVEDAC_ERRORS.used_up);
+    try{return await client.get('/api/v4'+path,query);}
+    catch(error){
+      if(RELAY_ERRORS[error.code])throw new Error(SOLVEDAC_ERRORS[RELAY_ERRORS[error.code]]);
+      if(!error.status)throw new Error(SOLVEDAC_ERRORS.offline);
+      throw new Error(`solved.ac ${path} ${error.status}`);
+    }
+  };
+}
+export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new Promise(r=>setTimeout(r,ms)),onRate=()=>{}}={}){
   const id=env.SOLVED_AC_CLIENT_ID?.trim(),secret=env.SOLVED_AC_CLIENT_SECRET?.trim();
   if(!id||!secret)return null;
   return async(path,query={})=>{
     for(let attempt=0;attempt<2;attempt++){
       const headers={'x-client-id':id,'x-client-secret':secret,accept:'application/json'};
       const r=await Promise.resolve(fetcher(`${API}${path}?${new URLSearchParams(query)}`,{headers})).catch(()=>{throw new Error(SOLVEDAC_ERRORS.offline);});
+      // solved.ac says what is left of this key's budget on every answer; the settings screen shows it.
+      const header=name=>{const v=r.headers?.get?.(name);return v==null||v===''?NaN:Number(v);};
+      const limit=header('x-ratelimit-limit'),remaining=header('x-ratelimit-remaining');
+      if(Number.isFinite(limit)&&limit>0&&Number.isFinite(remaining))onRate({limit,remaining:Math.max(0,remaining),at:Date.now()});
       if(r.status===401||r.status===403)throw new Error(SOLVEDAC_ERRORS.key);
       if(r.status===429&&attempt>0)throw new Error(SOLVEDAC_ERRORS.limit);
       if(r.status===429&&attempt===0){await sleep(Math.min(30,Number(r.headers.get('retry-after'))||5)*1000);continue;}
@@ -64,11 +91,15 @@ export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new
     throw new Error(SOLVEDAC_ERRORS.limit);
   };
 }
+// The same search gives the same most-solved problems, so an answer younger than a day is used again: pressing a button
+// repeatedly costs solved.ac nothing (docs/product.md R42). A new step or level is a new search and goes out at once.
+export const REUSE_MS=864e5;
+const recent=(at,now)=>{const age=now-new Date(at??NaN);return age>=0&&age<REUSE_MS;};
 // One refresh: metadata for recorded BOJ solves still missing a level (capped), then one search per next step.
 export function refreshBojLane(options){return serialCache(()=>refreshBojLaneNow(options));}
 async function refreshBojLaneNow({get,cachePath,solves,profile,startPoint=null,conceptCounts,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
-  const cache=loadBojCache(cachePath),calls={metadata:0,search:0};
+  const cache=loadBojCache(cachePath),calls={metadata:0,search:0,reused:0};
   for(const s of solves){
     if(calls.metadata>=MAX_METADATA_LOOKUPS)break;
     if(cache.problems[s.id]?.level!=null)continue;
@@ -77,6 +108,7 @@ async function refreshBojLaneNow({get,cachePath,solves,profile,startPoint=null,c
   }
   const plan=planBojLane({solves,cache:cache.problems,profile,startPoint,conceptCounts});
   for(const q of plan.queries){
+    if(recent(cache.searches[q.query]?.fetched_at,now)){calls.reused++;continue;}
     const data=await get('/problems',{q:q.query,sort:'solved',direction:'desc'});calls.search++;
     const ids=[];for(const p of data.problems??data.items??[]){const id=String(p.problemId);cache.problems[id]={...slim(p),fetched_at:now.toISOString()};ids.push(id);}
     cache.searches[q.query]={ids,total:data.total??null,fetched_at:now.toISOString()};
@@ -122,8 +154,10 @@ async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=3,
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),solved=new Set(solvedIds.map(String)),added=[],total=plan.groups.length;
   const plan_key=plan.groups.map(g=>g.query).join(' '),last=cache.prefetch;
-  // A run that stopped half way goes on from there when the plan is the same and less than a day old.
-  const unfinished=last?.plan_key===plan_key&&!last.finished_at&&now-new Date(last.started_at)<864e5,from=offset||(unfinished?last.done:0);
+  // A run that stopped half way goes on from there when the plan is the same and less than a week old: an account that ran
+  // out of units gets them back within days, and starting over would spend them again.
+  const unfinished=last?.plan_key===plan_key&&!last.finished_at&&now-new Date(last.started_at)<7*864e5,from=offset||(unfinished?last.done:0);
+  if(!offset&&last?.plan_key===plan_key&&recent(last.finished_at,now))return {done:total,total,kept:last.kept,added,reused:true,prefetch:last};
   const previous=from>0&&last?.plan_key===plan_key?last:null;let searches=previous?.searches??0;
   const search=async q=>{
     const data=await get('/problems',{q,page:'1',sort:'solved',direction:'desc'}),items=data.problems??data.items??[];searches++;

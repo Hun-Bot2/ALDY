@@ -9,7 +9,7 @@ import {startDesktop} from '../dev.mjs';
 test('a DELETE without a body reaches the engine; malformed JSON is still rejected',async()=>{
   const appData=mkdtempSync(join(tmpdir(),'aldy-proxy-')),app=await startDesktop({appData,catalogRoot:join(appData,'none')});
   try{
-    const first=await fetch(app.url+'/'),cookie=first.headers.getSetCookie()[0].split(';')[0];await first.text();
+    const first=await fetch(app.launchUrl,{redirect:'manual'}),cookie=first.headers.getSetCookie()[0].split(';')[0];await first.text();
     const headers={cookie,origin:app.url,'content-type':'application/json'};
     const removed=await fetch(app.url+'/api/start-point/placement',{method:'DELETE',headers});
     assert.equal(removed.status,200);assert.equal((await removed.json()).placement,null);

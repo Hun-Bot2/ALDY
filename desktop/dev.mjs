@@ -1,7 +1,7 @@
 /** Executable loopback prototype. Native shell selection remains ADR007 DA-0 gated. */
 import {createServer} from 'node:http';
 import {randomBytes,createHash} from 'node:crypto';
-import {readFile as read, mkdir} from 'node:fs/promises';
+import {readFile as read, mkdir, chmod} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -23,7 +23,7 @@ function commitWithIndex(root,paths,message){
  }
  return repositories.commitFiles(root,index?[...paths,index]:paths,message);
 }
-import {createUpdater} from './backend/updates.mjs';
+import {checkLatestRelease} from './backend/latest-release.mjs';
 import {availableCatalogs,installDatasets} from './backend/datasets.mjs';
 import {detectToolchains,runFile} from './backend/runner.mjs';
 import {syncRepository,pushRepository} from './backend/sync.mjs';
@@ -38,6 +38,9 @@ async function body(request){let size=0,chunks=[];for await(const chunk of reque
 const staysOnResearchCatalog=(newest,active)=>process.env.DESKTOP_PACKAGED==='1'&&newest.startsWith('aldy-')&&!active?.startsWith('aldy-');
 // The window's saved choices (language, skipped survey, running timer) live in browser storage, which belongs to one
 // host:port. The installed app therefore asks for the same port on every start; a busy port falls through to the next.
+// Pages load scripts from this server only, so a title or file name that slipped through as HTML could not run.
+const pagePolicy=ancestors=>"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; "+
+ `object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors '${ancestors}'`;
 export const APP_PORTS=Object.freeze([47813,47814,47815]);
 const portsFor=port=>port===0&&process.env.DESKTOP_PACKAGED==='1'?[...APP_PORTS,0]:[port];
 export async function listenStable(server,ports){
@@ -51,13 +54,11 @@ export async function listenStable(server,ports){
   }catch(error){if(i===ports.length-1||!['EADDRINUSE','EACCES'].includes(error.code))throw error;}
  }
 }
-/** App version shown in the footer and used by the updater; a test keeps it equal to tauri.conf.json and Cargo.toml. */
+/** App version shown in the footer and compared with the latest release; a test keeps it equal to tauri.conf.json and Cargo.toml. */
 export const APP_VERSION='0.1.4';
 export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=process.env.DESKTOP_CATALOG_ROOT??join(ROOT,'private-learning/mastery'),companyRoot=catalogRoot,engineConnection=null,engineArgs=[],initialState=null}={}){
- await mkdir(appData,{recursive:true,mode:0o700});const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
- const updateOrigin=process.env.DESKTOP_UPDATE_ORIGIN,updateUrl=process.env.DESKTOP_UPDATE_MANIFEST_URL,updateKey=process.env.DESKTOP_UPDATE_PUBLIC_KEY;let updateEnvelope=null;
- const updater=updateOrigin&&updateUrl&&updateKey?createUpdater({publicKey:updateKey,allowedOrigins:[updateOrigin],currentVersion:APP_VERSION,appData}):null;
- const token=randomBytes(32).toString('hex'),sessionName='mastery_'+randomBytes(8).toString('hex'),runs=new Map(),activeRuns=new Map();let closing=false;let supervisor=null,connection=engineConnection,origin=null,busy=new Set();
+ await mkdir(appData,{recursive:true,mode:0o700});if(process.platform!=='win32')await chmod(appData,0o700);const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
+ const token=randomBytes(32).toString('hex'),sessionName='mastery_'+randomBytes(8).toString('hex'),launchKey=randomBytes(32).toString('hex'),runs=new Map(),activeRuns=new Map();let closing=false;let supervisor=null,connection=engineConnection,origin=null,busy=new Set();
  const persist=()=>atomicWrite(statePath,JSON.stringify(state,null,2)+'\n');
  const tracked=async operation=>{const controller=new AbortController(),pending=Promise.resolve().then(()=>operation(controller.signal));runs.set(controller,pending);try{return await pending;}finally{runs.delete(controller);}};
  const engine=async(path,{method='GET',body:payload}={})=>{if(!connection)throw Error('engine reconnecting');const r=await fetch(connection.url+path,{method,headers:{Origin:origin,'X-App-Token':connection.token,'Content-Type':'application/json'},...(payload?{body:JSON.stringify(payload)}:{})});const result=await r.json();if(!r.ok)throw Error(result.error??'engine request failed');return result;};
@@ -98,13 +99,18 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
   const {command}=input;
   if(['register','create','clone'].includes(command)){
    if(typeof input.path!=='string'||!input.path.trim())throw Error('repository path required');
-   const info=command==='create'?repositories.createRepository(resolve(input.path),{remote:typeof input.remote==='string'&&input.remote?input.remote:null}):command==='clone'?repositories.cloneRepository(input.url,resolve(input.path)):repositories.registerRepository(resolve(input.path));
+   const info=command==='create'?repositories.createRepository(resolve(input.path),{remote:typeof input.remote==='string'&&input.remote?input.remote:null}):command==='clone'?await repositories.cloneRepository(input.url,resolve(input.path)):repositories.registerRepository(resolve(input.path));
    const id='repo-'+createHash('sha256').update(info.path).digest('hex').slice(0,16);let repo=state.repositories.find(r=>r.id===id);
    if(!repo){repo={id,path:info.path,sync:false};state.repositories.push(repo);persist();}
    return {...repo,ingestion:await registerEngine(repo)};
   }
-  if(command==='update-check')return tracked(async signal=>{if(!updater)throw Error('서명된 업데이트 채널이 설정되지 않았습니다.');const url=new URL(updateUrl);if(url.protocol!=='https:'||url.origin!==new URL(updateOrigin).origin||url.username||url.password)throw Error('invalid update manifest origin');const response=await fetch(url,{redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(15000)])});if(!response.ok||!response.body)throw Error('update manifest unavailable');let size=0,chunks=[];for await(const chunk of response.body){size+=chunk.byteLength;if(size>65536)throw Error('update manifest too large');chunks.push(chunk);}updateEnvelope=JSON.parse(Buffer.concat(chunks).toString());return updater.verify(updateEnvelope);});
-  if(command==='update-stage'){if(!updater||!updateEnvelope)throw Error('업데이트를 먼저 확인하세요.');return tracked(signal=>updater.stage(updateEnvelope,{confirmed:input.confirmed===true,signal}));}
+  // Off unless the learner turns it on: without it the app contacts GitHub for a version only when the button is pressed.
+  if(command==='update-automatic'){state.updateAutomatic=input.enabled===true;persist();return {automatic:state.updateAutomatic};}
+  if(command==='update-check')return tracked(async signal=>{
+   const automatic=input.automatic===true;if(automatic&&state.updateAutomatic!==true)return {status:'skipped'};
+   const checked=await checkLatestRelease({saved:state.update??{},currentVersion:APP_VERSION,automatic,signal:AbortSignal.any([signal,AbortSignal.timeout(10000)])});
+   state.update=checked.saved;persist();return checked.result;
+  });
   if(command==='appearance-setting'){if(!['system','light','dark'].includes(input.appearance))throw Error('invalid appearance');state.appearance=input.appearance;persist();return {appearance:state.appearance};}
   if(command==='layout-setting'){
    const inputLayout=input.layout,allowed=['explorerWidth','panelHeight','explorerCollapsed','panelCollapsed','panel'];
@@ -165,6 +171,8 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
    }
   }finally{busy.delete(repo.id);}
  };
+ let launched=false;
+ const hasSession=req=>(req.headers.cookie??'').split(';').map(x=>x.trim()).includes(sessionName+'='+token);
  const server=createServer(async(req,res)=>{
   try{
    if(req.headers.host!==new URL(origin).host){res.writeHead(403);res.end();return;}
@@ -173,26 +181,41 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
    if(url.pathname.startsWith('/desktop/api/')){
     if(req.headers['x-desktop-token']!==token){json(res,{error:'desktop token required'},403);return;}
     if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin){json(res,{error:'same-origin required'},403);return;}
-    if(url.pathname==='/desktop/api/state'&&req.method==='GET'){json(res,{version:APP_VERSION,repositories:state.repositories,appearance:state.appearance??'light',layout:state.layout??{},catalogs:availableCatalogs(catalogRoot),engine:supervisor?.state??'running',updates:{configured:Boolean(updater)},toolchains:detectToolchains()});return;}
+    if(url.pathname==='/desktop/api/state'&&req.method==='GET'){json(res,{version:APP_VERSION,repositories:state.repositories,appearance:state.appearance??'light',layout:state.layout??{},catalogs:availableCatalogs(catalogRoot),engine:supervisor?.state??'running',updates:{automatic:state.updateAutomatic===true},toolchains:detectToolchains()});return;}
+    // Asked again and again while the window is open, so it only says whether the engine answers.
+    if(url.pathname==='/desktop/api/health'&&req.method==='GET'){json(res,{engine:supervisor?.state??'running'});return;}
     if(url.pathname==='/desktop/api/command'&&req.method==='POST'){json(res,await commands(await body(req)));return;}
     json(res,{error:'not found'},404);return;
    }
    if(req.method==='GET'&&url.pathname==='/'){
+    // Any program on this computer can ask for this page, and the page holds the command token. So the window brings a
+    // key that works once and gets the session cookie for it; later loads need the cookie.
+    if(!launched&&url.searchParams.get('key')===launchKey){
+     launched=true;
+     res.writeHead(302,{Location:'/','Set-Cookie':`${sessionName}=${token}; HttpOnly; SameSite=Strict; Path=/`,'Cache-Control':'no-store','Referrer-Policy':'no-referrer'});
+     res.end();return;
+    }
+    if(!hasSession(req)){res.writeHead(403,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});res.end('ALDY 앱 창에서만 열 수 있어요.');return;}
     const html=(await read(new URL('./ui/index.html',import.meta.url),'utf8')).replace('{{TOKEN}}',token);
-    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Set-Cookie':`${sessionName}=${token}; HttpOnly; SameSite=Strict; Path=/`,'Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'none'"});res.end(html);return;
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':pagePolicy('none')});res.end(html);return;
    }
    const assets={'/desktop/ui/style.css':['./ui/style.css','text/css'],'/desktop/ui/editor-bundle.js':['./ui/editor-bundle.js','text/javascript']};
    if(req.method==='GET'&&assets[url.pathname]){const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await read(new URL(file,import.meta.url)));return;}
+   // Research tools for a development run. The installed app does not ship them, and /comparison/ shows what answers on a
+   // fixed local port: another program there would run its page with this app's rights.
+   if(process.env.DESKTOP_PACKAGED==='1'&&/^\/(api\/local\/)?(comparison|library)(\/|$)/.test(url.pathname)){json(res,{available:false,reason:'development_only'},503);return;}
    if(!connection){json(res,{error:'engine reconnecting'},503);return;}
-   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/boj-month.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
+   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/boj-month.mjs','/companion.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
    if(!allowed){json(res,{error:'not found'},404);return;}
-   if(!(req.headers.cookie??'').split(';').map(x=>x.trim()).includes(sessionName+'='+token)){json(res,{error:'desktop session required'},403);return;}
+   if(!hasSession(req)){json(res,{error:'desktop session required'},403);return;}
    if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin){json(res,{error:'same-origin required'},403);return;}
    const path=url.pathname==='/workspace/'?'/'+url.search:url.pathname+url.search;
    const headers={Origin:origin,'X-App-Token':connection.token};if(req.headers['content-type'])headers['Content-Type']=req.headers['content-type'];
    const payload=!['GET','HEAD'].includes(req.method)?JSON.stringify(await body(req)):undefined;
    const response=await fetch(connection.url+path,{method:req.method,headers,...(payload?{body:payload}:{})});
-   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+   const sent=Object.fromEntries(response.headers);
+   if(sent['content-type']?.startsWith('text/html'))sent['content-security-policy']??=pagePolicy('self');
+   res.writeHead(response.status,sent);res.end(Buffer.from(await response.arrayBuffer()));
   }catch(error){json(res,{error:error.message},400);}
  });
  await listenStable(server,portsFor(port));origin=`http://127.0.0.1:${server.address().port}`;
@@ -205,6 +228,6 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
   }
  }catch(e){await supervisor?.stop();await new Promise(resolve=>server.close(resolve));throw e;}
  const periodic=setInterval(()=>{for(const repo of state.repositories)if(repo.sync)commands({command:'sync',repoId:repo.id}).then(result=>{repo.last_sync={at:new Date().toISOString(),...result};persist();}).catch(error=>{repo.last_sync={at:new Date().toISOString(),state:'error',error:error.message};persist();});},15*60*1000);periodic.unref();
- return {url:origin,token,commands,async close(){closing=true;clearInterval(periodic);for(const controller of runs.keys())controller.abort();await Promise.allSettled([...runs.values()]);await supervisor?.stop();await new Promise(resolve=>server.close(resolve));}};
+ return {url:origin,launchUrl:origin+'/?key='+launchKey,token,commands,async close(){closing=true;clearInterval(periodic);for(const controller of runs.keys())controller.abort();await Promise.allSettled([...runs.values()]);await supervisor?.stop();await new Promise(resolve=>server.close(resolve));}};
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){if(existsSync(join(ROOT,'.env')))process.loadEnvFile(join(ROOT,'.env'));const app=await startDesktop({appData:process.env.DESKTOP_APP_DATA||undefined,port:Number(process.env.DESKTOP_PORT??0)});console.log('Desktop development preview: '+app.url);for(const event of ['SIGINT','SIGTERM'])process.once(event,async()=>{await app.close();process.exit(0);});}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){if(existsSync(join(ROOT,'.env')))process.loadEnvFile(join(ROOT,'.env'));const app=await startDesktop({appData:process.env.DESKTOP_APP_DATA||undefined,port:Number(process.env.DESKTOP_PORT??0)});console.log('Desktop development preview (opens once): '+app.launchUrl);for(const event of ['SIGINT','SIGTERM'])process.once(event,async()=>{await app.close();process.exit(0);});}

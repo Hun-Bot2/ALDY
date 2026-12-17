@@ -39,7 +39,6 @@ fn main() {
             "auth_status",
             "auth_sign_out",
             "github_repositories",
-            "github_create_repository",
             "smoke_probe",
             "set_appearance",
             "pick_folder",

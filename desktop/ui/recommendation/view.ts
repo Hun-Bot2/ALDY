@@ -3,7 +3,7 @@ import {decodeItem, record, sourceRecords, type Item} from './model.ts';
 export type ExplanationState = {calculationOpen: boolean; graphOpen: boolean};
 export const createExplanationState = (): ExplanationState => ({calculationOpen: false, graphOpen: false});
 type Options = {root: HTMLElement; item: unknown; plan?: unknown; index?: number;
-  state: ExplanationState; translate: (s: string) => string; onOriginal: () => void;
+  state: ExplanationState; translate: (s: string) => string;
   records?: unknown[]; onSource?: (entry: unknown) => void;collection?:string};
 
 /** Add evidence to an existing selected-problem inspector, without owning its dashboard. */
@@ -79,13 +79,13 @@ export function renderRecommendationExplanation(options: Options): {mount: () =>
     table.append(head, body, foot); calculationBody.append(table, el('p', 'rec-secondary', '표시값은 반올림했으며, 합계는 반올림 전 값으로 확인했어요. 단위는 정책 점수예요.'));
   } else if (item.scoreState === 'invalid') calculationBody.append(el('p', 'rec-secondary', '점수 시각화는 저장된 점수 항목을 검증할 수 있을 때 보여요.'));
   else if (item.review) calculationBody.append(el('p', 'rec-secondary', '복습은 기한과 우선순위로 정해요.'));
+  const localTime = (v?: string | null) => v && Number.isFinite(Date.parse(v)) ? new Intl.DateTimeFormat('sv-SE', {dateStyle: 'short', timeStyle: 'short'}).format(new Date(v)) : v;
   const trace = el('dl', 'rec-source-facts');
-  for (const [name, value] of [['정책', item.policy], ['계획 날짜', item.date], ['근거 기준 시각', item.cutoff], ['추천 기록', item.snapshotId], ['설정 식별자', item.config]]) {
+  for (const [name, value] of [['정책', item.policy], ['계획 날짜', item.date], ['근거 기준 시각', localTime(item.cutoff)]]) {
     if (value) trace.append(el('dt', '', name!), el('dd', '', value, true));
   }
   if (trace.children.length) calculationBody.append(trace);
   if (item.hasUnidentifiedAlternatives) calculationBody.append(el('p', 'rec-secondary', '문제별 점수 비교는 다른 후보의 문제 식별자가 저장된 추천에서 볼 수 있어요.'));
-  calculationBody.append(button('저장된 설명 · 원본 보기', () => options.onOriginal()));
   calculation.append(calculationBody); whyBody.append(calculation);
   calculation.addEventListener('toggle', () => {if (!calculation.isConnected) return; state.calculationOpen = calculation.open; if (calculation.open && chartHost.getClientRects().length) {
     import('./graph.ts').then(module => {if (active && chartHost.isConnected) {disposeChart();disposeChart = module.renderContributionChart(chartHost, item!, t);}}).catch(() => {});

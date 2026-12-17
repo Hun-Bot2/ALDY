@@ -65,7 +65,7 @@ export async function startDashboardPreview({port=0,scenario='review',crossPlatf
         await explanations.decorate('authored-dashboard-learner',journal,{generate:true});
       }
     }
-    return {root,url:desktop.url,desktop,engine,catalog,synthetic:true,scenario,
+    return {root,url:desktop.launchUrl,desktop,engine,catalog,synthetic:true,scenario,
       async close(){await desktop.close();await engine.close();await rm(root,{recursive:true,force:true});}};
   } catch(error) {await desktop?.close();await engine?.close();await rm(root,{recursive:true,force:true});throw error;}
 }

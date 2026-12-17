@@ -131,9 +131,9 @@ test('server: sign in with the user key, import past solves, run a placement tes
   const [, out]=await call('/api/start-point/signout','POST');assert.equal(out.account.signedIn,false);
 });
 
-test('server without a stored key: not configured, sign-in refused',async t=>{
+test('without a stored key and without the relay: not configured, sign-in refused',async t=>{
   const db=createDatabase();t.after(()=>db.close());
-  const service=createStartPointService({keyLoader:async()=>null});
+  const service=createStartPointService({keyLoader:async()=>null,relayUrl:null});
   const r=await startPointResponse(new Request('http://local/api/start-point'),{db,learnerId:'owner',service});
   assert.equal((await r.json()).account.configured,false);
   const s=await startPointResponse(new Request('http://local/api/start-point/signin',{method:'POST'}),{db,learnerId:'owner',service});

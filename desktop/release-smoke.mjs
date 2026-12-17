@@ -24,7 +24,7 @@ const checks=[];
 const check=(ok,label,detail='')=>{checks.push({ok,label,detail});if(!ok)process.exitCode=1;};
 const desktop=await startDesktop({appData,catalogRoot:datasets});
 try{
-  const first=await fetch(desktop.url+'/?token='+desktop.token);
+  const first=await fetch(desktop.launchUrl,{redirect:'manual'});
   const cookie=(first.headers.getSetCookie?.()??[]).map(c=>c.split(';')[0]).join('; ');
   const get=async path=>{
     const start=performance.now();

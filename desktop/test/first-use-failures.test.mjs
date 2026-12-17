@@ -28,10 +28,9 @@ test('a failed commit stages nothing, so the retry works',t=>{
   const repo=createRepository(join(temporary(t,'aldy-retry-'),'sol')).path,git=(...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'});
   git('config','user.name','T');git('config','user.email','t@example.test');
   writeFileSync(join(repo,'a.md'),'a');writeFileSync(join(repo,'b.md'),'b');
-  const hook=join(repo,'.git/hooks/pre-commit');mkdirSync(join(repo,'.git/hooks'),{recursive:true});
-  writeFileSync(hook,'#!/bin/sh\nexit 1\n',{mode:0o755});
+  git('config','user.name','');
   assert.throws(()=>commitFiles(repo,['a.md','b.md'],'x'));assert.equal(git('diff','--cached','--name-only'),'');
-  rmSync(hook);assert.ok(commitFiles(repo,['a.md'],'x').commit);
+  git('config','user.name','T');assert.ok(commitFiles(repo,['a.md'],'x').commit);
 });
 
 test('Git failures a user can fix say how',()=>{

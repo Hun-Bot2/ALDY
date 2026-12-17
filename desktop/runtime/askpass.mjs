@@ -17,7 +17,7 @@ export async function createAskpassBroker({store,node,helper,directory}){
  const pipe=process.platform==='win32'?`\\\\.\\pipe\\aldy-${id}`:join(tmpdir(),'aldy-askpass-'+id+'.sock');
  const sockets=new Set();
  const server=createServer(socket=>{
-  sockets.add(socket);socket.setTimeout(5000,()=>socket.destroy());socket.once('close',()=>sockets.delete(socket));let data='',handled=false;
+  sockets.add(socket);socket.setTimeout(20000,()=>socket.destroy());socket.once('close',()=>sockets.delete(socket));let data='',handled=false;
   socket.on('data',async chunk=>{
    if(handled)return;data+=chunk;if(data.length>8192){socket.destroy();return;}if(!data.includes('\n'))return;handled=true;
    try{const request=JSON.parse(data.slice(0,data.indexOf('\n'))),received=Buffer.from(String(request.secret??'')),expected=Buffer.from(secret);

@@ -1,12 +1,35 @@
 {
-  // Deploy from a Cloudflare account separate from learning-lab (ADR 0011; separate free request quota).
-  // Secrets: `wrangler secret put SOLVED_AC_CLIENT_ID` and `wrangler secret put SOLVED_AC_CLIENT_SECRET`. Never commit them.
-  "name": "aldy-solvedac-relay",
+  // Deployed from a Cloudflare account of its own (owner, 2026-12-17): refused requests also use up the free daily quota, so a
+  // flood here must not stop learning-lab and kiku in the hun-bot.dev account. The address is https://aldy-relay.hun-bot.workers.dev.
+  // Secrets: `wrangler secret put` SOLVED_AC_CLIENT_ID, SOLVED_AC_CLIENT_SECRET, ADMIN_TOKEN and FEEDBACK_KEY. Never commit them.
+  "name": "aldy-relay",
+  // Pinned, so a deploy never lands in another account. The id alone grants no access.
+  "account_id": "db6a2bee549f031535c8ff034b3f4124",
   "main": "./worker.mjs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // Otherwise every older version stays reachable at an address of its own.
+  "preview_urls": false,
+  // 03:20 in Korea: deletes what is past its period (worker.mjs, clean).
+  "triggers": {"crons": ["20 18 * * *"]},
   "vars": {
-    "REDIRECT_URIS": "http://localhost:47823/oauth/solvedac/callback,http://localhost:47824/oauth/solvedac/callback,http://localhost:47825/oauth/solvedac/callback"
+    "REDIRECT_URIS": "http://localhost:47823/oauth/solvedac/callback,http://localhost:47824/oauth/solvedac/callback,http://localhost:47825/oauth/solvedac/callback",
+    // The GitHub App without permissions that checks who sends feedback (README step 7). Public, like any client ID.
+    "GITHUB_FEEDBACK_CLIENT_ID": "Iv23liXOTVdhxh9UMt6m"
   },
-  "observability": {"enabled": false}
+  // All three are required: the relay answers 503 without them. These two stop bursts per address and per sign-in;
+  // what an account may use in total is in hosted/core/relay-limits.mjs, counted by the ledger.
+  "ratelimits": [
+    {"name": "RATE_LIMITER", "namespace_id": "1001", "simple": {"limit": 120, "period": 60}},
+    {"name": "OAUTH_LIMITER", "namespace_id": "1002", "simple": {"limit": 10, "period": 60}},
+    // Feedback's own, so a flood of sends never uses up sign-in's limits or the other way round.
+    {"name": "FEEDBACK_LIMITER", "namespace_id": "1003", "simple": {"limit": 10, "period": 60}}
+  ],
+  // Recommendation feedback (R44). Also needs the secret FEEDBACK_KEY. Without these, feedback answers 503 and sign-in is unaffected.
+  "d1_databases": [{"binding": "FEEDBACK", "database_name": "aldy-feedback", "database_id": "1eaa5b63-5b08-4d62-aebc-432f07dca112"}],
+  "durable_objects": {"bindings": [{"name": "LEDGER", "class_name": "UsageLedger"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["UsageLedger"]}],
+  // Workers Logs: free up to 0.5 GB a day, kept 7 days; over that Workers Free stops collecting and bills nothing.
+  // Request logs stay off: they keep addresses and the query string, which can hold a handle. worker.mjs logs failures only.
+  "observability": {"enabled": true, "logs": {"enabled": true, "invocation_logs": false}}
 }

@@ -11,7 +11,7 @@
 .desktop-app .overlay-dismiss{display:grid;place-items:center;width:28px;min-width:28px;height:28px;min-height:28px;padding:0;border:0;background:transparent;font-size:20px;line-height:1}
 .problem-dialog .drawer-head,.shortcut-dialog .drawer-head{padding:20px 24px 12px;border-bottom:0;align-items:start}.problem-dialog form{padding:12px 24px 24px;gap:12px}.problem-dialog form>button{grid-column:1/-1;justify-self:end}
 .shortcut-dialog{position:fixed;inset:52px 16px auto auto;margin:0;max-width:calc(100vw - 32px);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:0;box-shadow:0 8px 24px var(--overlay);width:480px;}.shortcut-dialog dl{padding:12px 24px 24px;gap:12px 16px}.shortcut-dialog::backdrop{background:transparent}
-.discard-confirmation{position:sticky;bottom:0;background:var(--surface-secondary);border-top:1px solid var(--border-strong);padding:16px 24px}.discard-confirmation p{font-size:var(--text-meta);margin:8px 0}.discard-confirmation .actions{display:flex;gap:8px;justify-content:flex-end}
+
 .shortcut-dialog dl{grid-template-columns:auto minmax(0,1fr)}/* CodeMirror's default caret is black; use the effective appearance tokens. */
 .cm-editor .cm-content{color:var(--text-primary);caret-color:var(--text-primary)!important}.cm-editor .cm-cursor{border-left-color:var(--text-primary)!important}.cm-editor.cm-focused .cm-selectionBackground{background:var(--interaction-selected)!important}
 
@@ -27,7 +27,8 @@
 .start-step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:var(--text-meta);font-weight:var(--weight-semibold)}
 .workspace-start .start-step-title{display:flex;align-items:center;gap:10px;margin:32px 0 0;font-size:var(--text-heading,15px)}.start-step-title+.start-options{margin-top:16px}
 .start-account-actions{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.device-code:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:var(--radius-sm);background:var(--surface-secondary)}.device-code strong{font:600 20px/1 var(--font-code,monospace);letter-spacing:.12em}
+.device-code:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:12px}.device-code strong{font:600 20px/1 var(--font-code,monospace);letter-spacing:.12em}
+.repository-choice{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .start-check{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--text-primary)!important}
 @media(max-width:720px){.start-account{grid-template-columns:auto minmax(0,1fr)}.start-account-actions{grid-column:2;align-items:flex-start}}
 #tools.no-repository .toolbar-actions{display:none}
@@ -154,7 +155,7 @@
 /* Reflow rather than clip navigation when text is enlarged. */
 @media(max-width:540px){[data-dashboard=true] .desktop-topbar{flex-wrap:wrap}[data-dashboard=true] .dashboard-wordmark{display:none}}
 /* Compact rail remote supersedes the earlier top-strip layout. */
-.explorer-tabs{display:flex;flex:none;border-bottom:1px solid var(--border)}.explorer-tabs button{flex:1;min-width:0;min-height:34px;font-size:12px;border:0;border-radius:0;background:transparent;padding:5px}.explorer-tabs [aria-selected=true]{box-shadow:inset 0 -2px var(--interaction-primary);font-weight:600}.study-files-panel{display:flex;flex-direction:column;flex:1;min-height:0}.study-files-panel[hidden],.recommendation-remote[hidden]{display:none!important}.recommendation-remote{order:0;padding:0;border:0;display:flex;flex-direction:column;flex:1;min-height:0;background:transparent}.remote-list-toolbar{display:flex;justify-content:space-between;align-items:center;flex:none;}.remote-candidates{overflow:auto;min-height:0;flex:1}.remote-candidate{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;min-height:36px;color:var(--text-primary);text-decoration:none;border-bottom:1px solid var(--border);font-size:12px}.remote-candidate:hover{background:var(--surface-secondary)}.remote-candidate-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.remote-platform{width:16px;height:16px}.remote-candidate small{font-size:11px;color:var(--text-secondary)}.explorer-foot{flex:none;}.code-heading{display:none!important}.toolbar-actions{gap:5px}.toolbar-actions button{font-size:12px;min-height:30px;padding:4px 8px}.editor-context{height:24px}.desktop-status-footer{display:flex;align-items:center;justify-content:flex-end;flex:none;border-top:1px solid var(--border);background:var(--surface-secondary);box-sizing:border-box;}.desktop-status-footer button{display:inline-flex!important;align-items:center;justify-content:center;min-height:24px;width:28px;padding:3px;border:0;background:transparent}.desktop-status-footer svg{height:16px;width:16px}#connection{display:inline-block!important;font-size:12px;color:var(--status-error)}#connection[data-connected=true]{color:var(--status-success)}.desktop-topbar{flex:none}.desktop-status-footer #account-trigger img{width:18px;height:18px}.code-workspace{min-height:0;overflow:hidden}#route-label{display:none!important}
+.explorer-tabs{display:flex;flex:none;border-bottom:1px solid var(--border)}.explorer-tabs button{flex:1;min-width:0;min-height:34px;font-size:12px;border:0;border-radius:0;background:transparent;padding:5px}.explorer-tabs [aria-selected=true]{box-shadow:inset 0 -2px var(--interaction-primary);font-weight:600}.study-files-panel{display:flex;flex-direction:column;flex:1;min-height:0}.study-files-panel[hidden],.recommendation-remote[hidden]{display:none!important}.recommendation-remote{order:0;padding:0;border:0;display:flex;flex-direction:column;flex:1;min-height:0;background:transparent}.remote-list-toolbar{display:flex;justify-content:space-between;align-items:center;flex:none;}.remote-candidates{overflow:auto;min-height:0;flex:1}.remote-candidate{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;min-height:36px;color:var(--text-primary);text-decoration:none;border-bottom:1px solid var(--border);font-size:12px}.remote-candidate:hover{background:var(--surface-secondary)}.remote-candidate-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.remote-platform{width:16px;height:16px}.remote-candidate small{font-size:11px;color:var(--text-secondary)}.explorer-foot{flex:none;}.code-heading{display:none!important}.toolbar-actions{gap:5px}.toolbar-actions button{font-size:12px;min-height:30px;padding:4px 8px}.editor-context{height:24px}.desktop-status-footer{display:flex;align-items:center;justify-content:flex-end;flex:none;border-top:1px solid var(--border);background:var(--surface-secondary);box-sizing:border-box;}.desktop-status-footer button:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;min-height:24px;width:28px;padding:3px;border:0;background:transparent}.desktop-status-footer svg{height:16px;width:16px}#connection{display:inline-block!important;font-size:12px;color:var(--status-error)}#connection[data-connected=true]{color:var(--status-success)}.desktop-topbar{flex:none}.desktop-status-footer #account-trigger img{width:18px;height:18px}.code-workspace{min-height:0;overflow:hidden}#route-label{display:none!important}
 .desktop-main{max-height:100dvh;overflow:hidden}
 
 /* Language, settings and account stay together; engine status reads like a small sign. */
@@ -187,7 +188,7 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 @keyframes aldy-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--primary) 35%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
 @keyframes aldy-slide-left{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 @keyframes aldy-slide-right{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.desktop-app *,.desktop-app *::before,.desktop-app *::after,dialog[open],dialog[open]::backdrop{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
+@media (prefers-reduced-motion:reduce){.desktop-app *,.desktop-app *::before,.desktop-app :not([aria-busy=true])::after,dialog[open],dialog[open]::backdrop{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}}
 
 /* R29 survey: numbered steps, choice cards, 1–5 scale, 3-column ratings, tier grid, calendar. */
 .profile-dialog .drawer-head{position:sticky;top:0;z-index:3;background:var(--background)}
@@ -319,16 +320,19 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section>h3{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0;font-size:13px;font-weight:600}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section{margin:0;padding:0;gap:8px}
 #settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>section>*{margin-top:0}
-#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>:is(#settings-solvedac,#settings-legal,#start-point){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+#settings-drawer .drawer-body:is([data-group=settings-updates],[data-group=submission-sync],[data-group=settings-profile])>:is(#settings-solvedac,#settings-feedback,#settings-guides,#settings-legal,#start-point){margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
 .solvedac-intro{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .boj-credit{display:flex;align-items:center;gap:12px}.boj-credit img{flex:none;width:auto;height:20px}
 #settings-drawer .solvedac-key-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:8px;align-items:end}
 #settings-drawer .drawer-body .solvedac-key-form label:not(.checkbox-label){grid-template-columns:1fr;gap:4px}
 #settings-drawer .solvedac-key-form[data-stored=true] input::placeholder{color:var(--text-primary);opacity:1;letter-spacing:.08em}
 .settings-block-head{display:flex;align-items:baseline;gap:12px;min-width:0}.settings-block-head>h3{margin:0;font-size:13px;font-weight:600;flex:none}.settings-block-head>.solvedac-status{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.settings-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.settings-column{display:grid;align-content:start;gap:8px;min-width:0}.settings-column>*{margin:0}.settings-column+.settings-column{padding-left:24px;border-left:1px solid var(--border)}
-.settings-column h4{margin:0 0 4px;font-size:13px;font-weight:600}
+/* 앱 정보: one line per item, its name, a short note and the buttons at the end. */
+.settings-line{display:flex;align-items:center;gap:12px;min-height:32px}
+.settings-line>h3{flex:none;min-width:104px;margin:0;font-size:13px;font-weight:600;white-space:nowrap}
+.settings-line>p{flex:1;min-width:0;margin:0}
+.settings-line>.button-row{display:flex;flex:none;align-items:center;gap:8px;margin:0}
+.settings-line .checkbox-label{white-space:nowrap}
 /* Code Workspace actions: one button style, icon + label. */
 .workspace-action{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .workspace-action>.ui-icon{width:14px;height:14px;flex:none}
@@ -400,9 +404,35 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .solvedac-guide summary{cursor:pointer;color:var(--text-primary)}
 .solvedac-guide ol{margin:8px 0 0;padding-left:20px;line-height:1.65}
 .solvedac-guide code{font:var(--text-micro) var(--font-code);overflow-wrap:anywhere}
-.solvedac-account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.solvedac-account{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .solvedac-account .panel-note{margin:0}
 .solvedac-account .button-row{margin:0}
+#solvedac-relay,#solvedac-own-key{display:grid;gap:8px}
+#solvedac-relay>*,#solvedac-own-key>*{margin:0}
+.solvedac-way{display:flex;flex-wrap:wrap;gap:4px 18px}
+#solvedac-usage-rules{margin:8px 0 0;line-height:1.65}
+#solvedac-usage-rules p{margin:0}
+.solvedac-usage-table{margin:6px 0 0;border-collapse:collapse}
+.solvedac-usage-table thead th{padding-bottom:4px;color:var(--text-secondary);font-size:var(--text-micro);font-weight:400}
+.solvedac-usage-table thead th:not(:first-child){padding-right:0;padding-left:24px;text-align:right}
+.solvedac-usage-table td+td{padding-left:24px}
+.solvedac-usage-table td:nth-child(2){color:var(--text-secondary);font-weight:400}
+/* Usage bar: used share of the budget, like a usage meter; turns orange from 80%. */
+.solvedac-meter{display:grid;gap:6px;max-width:520px}
+.solvedac-meter[hidden]{display:none}
+.solvedac-meter-head,.solvedac-meter-foot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:var(--text-meta)}
+.solvedac-meter-head>strong{font-variant-numeric:tabular-nums}
+.solvedac-meter-foot{color:var(--text-secondary);font-size:var(--text-micro)}
+.solvedac-meter-foot>span{white-space:nowrap}
+.solvedac-meter-track{height:8px;border-radius:4px;background:color-mix(in srgb,var(--text-primary) 10%,var(--background));overflow:hidden}
+.solvedac-meter-track>i{display:block;height:100%;min-width:2px;border-radius:4px;background:var(--text-primary);transition:width .2s ease-out}
+.solvedac-meter[data-level=high] .solvedac-meter-track>i{background:#e8590c}
+.solvedac-usage-table th{padding:3px 32px 3px 0;font-weight:400;text-align:left}
+.solvedac-usage-table th::first-letter{text-transform:uppercase}
+.solvedac-usage-table td{padding:3px 0;color:var(--text-primary);font-weight:600;text-align:right;white-space:nowrap}
+#solvedac-own-key .solvedac-intro,#solvedac-usage-text,.settings-line>p{max-width:none}
+/* With a key saved, how to get one is no longer needed. */
+#solvedac-key-form[data-stored=true]~:is(.solvedac-intro,.solvedac-guide){display:none}
 
 
 #start-point-summary{display:flex;flex-direction:column}
@@ -422,3 +452,45 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .month-progress progress{flex:1;accent-color:var(--primary)}
 .month-progress span{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.choice-pair{grid-template-columns:1fr}}
+/* R44 recommendation feedback: one line in Settings › 앱 정보, and the month's rows before anything is sent. */
+#settings-feedback h3 .info-tip{margin-left:6px}
+.feedback-settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.feedback-settings-row p{margin:0}
+.feedback-settings-row .button-row{flex:none;margin:0}
+.contribution-dialog{width:min(760px,calc(100vw - 48px))}
+.contribution-dialog form{gap:10px}
+.contribution-lead{margin:0}
+.contribution-lead .panel-note{margin-left:6px}
+.contribution-scroll{max-height:min(52vh,420px);overflow-y:auto;overflow-x:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.contribution-table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.contribution-table th{position:sticky;top:0;background:var(--background);padding:6px 8px;text-align:left;font-weight:600;color:var(--text-secondary);white-space:nowrap}
+.contribution-table{table-layout:fixed}
+.contribution-table td{padding:5px 8px;border-top:1px solid var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contribution-table :is(th,td):nth-child(1){width:52px}
+.contribution-table :is(th,td):nth-child(2){width:64px}
+.contribution-table :is(th,td):nth-child(4){width:24%}
+.contribution-table :is(th,td):nth-child(5){width:24%}
+.contribution-table td:first-child,.contribution-table th:first-child{text-align:center}
+.contribution-table tr:has(input:not(:checked)) td:not(:first-child){color:var(--text-secondary);text-decoration:line-through}
+#contribution-status:empty{display:none}
+.contribution-dialog .button-row{justify-content:flex-end}
+.contribution-github:not([hidden]){display:flex;align-items:center;gap:12px;min-height:36px}
+#contribution-github-code{display:inline-flex;align-items:center;gap:12px}
+#contribution-github-code:empty{display:none}
+#contribution-github-code strong{font-family:var(--font-code);font-size:16px;letter-spacing:.06em}
+.editor-workbench{position:relative}
+.solve-ask:not([hidden]){position:absolute;right:16px;bottom:76px;z-index:5;width:min(340px,calc(100% - 32px));box-sizing:border-box;padding:12px 14px}
+.solve-ask{border:1px solid var(--border-strong);border-radius:8px;background:var(--background);box-shadow:0 4px 16px rgb(0 0 0/.12)}
+.solve-ask p{margin:0 28px 10px 0;font-size:13px;line-height:1.5}
+.solve-ask .button-row{flex-wrap:wrap;gap:6px;margin:0}
+.solve-ask .button-row:empty{display:none}
+.solve-ask .overlay-dismiss{position:absolute;top:6px;right:6px}
+@media(max-width:620px){.feedback-settings-row{flex-wrap:wrap}}
+/* Work in progress on a workspace button: a ring turns where its icon is, and the label stays readable. */
+.desktop-app .workspace-action[aria-busy=true]{cursor:progress;opacity:1}
+.workspace-action[aria-busy=true]>.ui-icon{visibility:hidden}
+.workspace-action[aria-busy=true]{position:relative}
+.workspace-action[aria-busy=true]::after{content:'';position:absolute;inset-block:0;inset-inline-start:var(--busy-start,9px);margin-block:auto;width:12px;height:12px;
+ box-sizing:border-box;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:aldy-spin .8s linear infinite}
+@keyframes aldy-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.desktop-app .workspace-action[aria-busy=true]::after{animation-duration:2.4s}}

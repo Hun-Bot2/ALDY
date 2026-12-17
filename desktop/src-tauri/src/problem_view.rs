@@ -54,7 +54,7 @@ impl Bounds {
     }
 }
 
-fn main_only(window: &tauri::Webview) -> Result<(), String> {
+pub fn main_only(window: &tauri::Webview) -> Result<(), String> {
     if window.label() == "main" { Ok(()) } else { Err("unsupported window".into()) }
 }
 fn place(view: &tauri::Webview, bounds: Option<Bounds>) -> Result<(), String> {

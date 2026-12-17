@@ -3,7 +3,7 @@
 import {ingestRepository} from './git-ingest.mjs';
 import {readLedger} from './ledger.mjs';
 
-export function createGitSync({db,learnerId,intervalMs=5000,catalogRoot,catalogProvider=null,solvedOnly=true}) {
+export function createGitSync({db,learnerId,intervalMs=15000,catalogRoot,catalogProvider=null,solvedOnly=true}) {
   if (!db || typeof learnerId!=='string' || !learnerId) throw new TypeError('db and learnerId are required');
   if (!Number.isFinite(intervalMs) || intervalMs<1) throw new RangeError('intervalMs must be a positive number');
   let timer=null, inFlight=null, closed=false;

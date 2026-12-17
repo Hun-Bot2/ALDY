@@ -27,7 +27,7 @@ async function main([command,...rest]) {
   const client=createSolvedAcClient({config,store});
   if (command==='login') {
     let session;
-    const callback=waitForCallback({onListening:port=>{
+    const callback=waitForCallback({expectedState:()=>session.state,onListening:port=>{
       session=client.beginSignIn({port});
       console.log(`Opening solved.ac sign-in (${config.mode} mode). If the browser does not open, visit:\n${session.authorizeUrl}`);
       openBrowser(session.authorizeUrl);

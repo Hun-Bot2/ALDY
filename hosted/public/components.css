@@ -18,10 +18,10 @@
 :root:is([data-dashboard=true],[data-learning-white=true]){--surface-secondary:#f6f8fb;--surface-subtle:#edf2f8}
 
 /* Push buttons (shell default, learning-frame .button.secondary and the shared icon/dismiss buttons). */
-.desktop-app button,.button.secondary,.dialog-close,.rec-feedback .rec-feedback-actions>.button{
+.desktop-app button,.button.secondary,.dialog-close{
  background:var(--btn-bg);border:1px solid var(--btn-border);border-radius:var(--btn-radius);box-shadow:var(--btn-shadow);color:var(--btn-ink);
  font-weight:600;transition:border-color var(--dur-fast,120ms) ease,background-color var(--dur-fast,120ms) ease,box-shadow var(--dur-fast,120ms) ease}
-.desktop-app button:hover,.button.secondary:hover,.dialog-close:hover,.rec-feedback .rec-feedback-actions>.button:hover{background:var(--btn-bg-hover);border-color:var(--btn-border-hover)}
+.desktop-app button:hover,.button.secondary:hover,.dialog-close:hover{background:var(--btn-bg-hover);border-color:var(--btn-border-hover)}
 .desktop-app button:active:not(:disabled),.button.secondary:active,.dialog-close:active{background:var(--btn-bg-pressed);box-shadow:none}
 /* Prominent: the single primary action. */
 .desktop-app button.primary,.button:not(.secondary):not(.text-button){background:var(--primary);border-color:transparent;color:var(--primary-contrast);box-shadow:inset 0 .5px 0 rgb(255 255 255/.22),0 .5px 1.5px rgb(0 0 0/.14)}
@@ -64,11 +64,15 @@
 .overlay-dismiss.labelled-close{font-size:12px!important;font-weight:500;line-height:1.2;color:var(--text-secondary)}
 .overlay-dismiss.labelled-close:hover{color:var(--text-primary)}
 /* Korean status lines wrap between words, never inside one (제/출). */
-.desktop-app :is(.panel-note,.settings-row p,.discard-confirmation p,[data-sync-status]){word-break:keep-all;overflow-wrap:anywhere}
+.desktop-app :is(.panel-note,.settings-row p,[data-sync-status]){word-break:keep-all;overflow-wrap:anywhere}
 
 /* macOS title bar (overlay): 28px strip beside the traffic lights, draggable; accounts on the right.
  * Without the overlay the accounts sit in the footer next to 엔진 연결됨. */
 .desktop-status-header{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none;height:28px;padding:0 12px 0 84px;border-bottom:1px solid var(--border);background:var(--surface-secondary);-webkit-user-select:none;user-select:none}
+body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-width:max-content;height:22px;min-height:0;
+ padding:1px 8px;border:1px solid var(--text-primary);border-radius:5px;background:transparent;color:var(--text-primary);
+ font-size:11px;font-weight:600;white-space:nowrap}
+.desktop-status-footer #footer-update:hover{box-shadow:inset 0 0 0 1px var(--text-primary)}
 .desktop-status-footer .app-version{font-size:11px;color:var(--text-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 /* Settings rows: text left, action right, one line each. */
@@ -80,7 +84,18 @@
 .catalog-info{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.6fr) minmax(0,1.2fr);gap:10px 0;margin:0;font-size:12px}
 .catalog-info dt{color:var(--text-secondary)}
 .catalog-info dd{margin:0;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
-.discard-fields{font-weight:500}
+.discard-dialog{width:min(400px,calc(100vw - 48px));padding:20px 22px 18px;border:1px solid var(--border-strong);border-radius:12px}
+.discard-dialog{background:var(--background);color:var(--text-primary);box-shadow:0 20px 56px rgb(17 24 39/.22)}
+.discard-dialog::backdrop{background:var(--overlay)}
+.discard-dialog h2{margin:0 0 12px;font-size:var(--text-card);font-weight:600;line-height:1.45;word-break:keep-all}
+.discard-fields{margin:0 0 18px;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:var(--text-meta)}
+.discard-fields li{display:flex;gap:10px;align-items:baseline;min-width:0}
+.discard-name{flex:none;color:var(--text-secondary)}
+.discard-value{min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discard-dialog .actions{display:flex;gap:8px;justify-content:flex-end}
+.discard-dialog .discard-drop{color:var(--status-error);border-color:color-mix(in srgb,var(--status-error) 55%,transparent)}
+.discard-dialog .discard-drop:hover{border-color:var(--status-error);background:color-mix(in srgb,var(--status-error) 8%,transparent)}
+:is(input,select,textarea).unsaved-field{outline:2px solid var(--text-primary);outline-offset:1px}
 
 /* Calendar: one tag per category — icon + name + count, category colour. Recorded = tinted fill, scheduled = dashed. */
 .calendar-tag,.calendar-list-label.calendar-event{--event-color:var(--text-secondary)}
@@ -164,22 +179,14 @@
 .goal-pips{display:inline-flex;gap:3px;flex:none}
 .goal-pip{width:10px;height:10px;border-radius:2px;border:1.5px solid var(--primary)}
 .goal-pip.is-done{background:var(--primary)}
-.streak-tree{width:17px;height:17px;flex:none}
-/* Streak stairs: 14 rising steps filled from the left; the tree at the end grows with the stage. */
+/* Streak stairs: 14 rising steps filled from the left; a small 알디 at the end. */
 .goal-item.goal-streak{flex:1 1 auto;min-width:0}
+.streak-buddy{flex:none;align-self:flex-end;width:30px;height:30px;margin:-8px 0 -4px 2px}
+.streak-buddy svg{display:block;width:100%;height:100%}
 .streak-stairs{display:flex;align-items:flex-end;gap:2px;flex:1 1 140px;max-width:260px;min-width:110px;height:18px;margin-left:6px}
 .streak-step{flex:1 1 0;height:calc(4px + var(--step) * 1px);border-radius:2px 2px 0 0;background:color-mix(in srgb,#2f9e44 13%,var(--background))}
-.streak-step.is-milestone{box-shadow:inset 0 2px 0 color-mix(in srgb,#2f9e44 55%,var(--background))}
 .streak-step.is-filled{background:#2f9e44;box-shadow:none}
 .streak-step.is-next{background:transparent;outline:1px dashed #2f9e44;outline-offset:-1px}
-.streak-tree-end{align-self:flex-end;width:16px;height:16px}
-.goal-streak[data-stage="1"] .streak-tree-end{width:20px;height:20px}
-.goal-streak[data-stage="2"] .streak-tree-end{width:24px;height:24px}
-.goal-streak[data-stage="3"] .streak-tree-end{width:28px;height:28px}
-.streak-tree .tree-ground{stroke:#8d6e4f;stroke-width:1.4;stroke-linecap:round}
-.streak-tree .tree-trunk{stroke:#8d6e4f;stroke-width:1.8;stroke-linecap:round}
-.streak-tree .tree-leaf{fill:#40c057}
-.goal-streak[data-stage="3"] .tree-leaf{fill:#2f9e44}
 .goal-item+.goal-item{border-top:0}
 
 /* 난이도 가리기: a hidden value reads "난이도 미표시" (text, not a blur); click reveals that one value. */
@@ -202,10 +209,9 @@
 @media(max-width:900px){.goal-pair{grid-template-columns:1fr}}
 /* Flow legend inline in the 오늘의 학습 heading. */
 .learning-pipeline>.section-heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.pipeline-legend-inline{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 0 auto!important;font-size:12px}
-/* The legend wraps inside its own space, so 배치 초기화 always ends the heading line. */
-.learning-pipeline>.section-heading .pipeline-legend{flex:1 1 0;min-width:0}
-.learning-pipeline>.section-heading .pipeline-reset{margin-left:0}
+/* One line of its own; it wraps only when the window is too narrow for it. */
+.learning-pipeline>.section-heading .pipeline-legend{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:4px 14px;min-width:0;margin:0;font-size:12px}
+.learning-pipeline>.section-heading .pipeline-reset{margin-left:auto}
 /* 추천 후보 더 보기: just the button, bottom-right inside the graph box. */
 .pipeline-frame{position:relative}
 .pipeline-frame:has(>.pipeline-more-inline){padding-bottom:46px}
@@ -229,10 +235,30 @@
 .focus-fill{display:block;height:100%;border-radius:3px;background:var(--primary)}
 .focus-facts{display:flex;flex-wrap:wrap;gap:2px 10px;margin:6px 0 0}.focus-fact{white-space:nowrap}
 /* Side column rows: one line each; long tag lists end with … instead of pushing a word (or ★) to a new line. */
-.dashboard-secondary .recent-row .row-text>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Side panel rows: name and its state on the first line, the facts under the name. */
+.dashboard-secondary .section-heading{min-height:24px;margin-bottom:6px}
+.dashboard-secondary .section-heading .text-button{min-height:24px;margin:0;padding:0;font-size:12px}
+.aside-empty{margin:0;padding:2px 0 4px;font-size:12px}
+.aside-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;width:100%;min-height:0;padding:5px 0;border:0;background:none;text-align:left;cursor:pointer}
+.aside-row>strong{overflow:hidden;font-size:13px;font-weight:600;line-height:1.5;text-overflow:ellipsis;white-space:nowrap}
+.aside-row>.aside-row-end{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aside-row>.meta{grid-column:1/-1;font-size:12px;line-height:1.5}
+.aside-row:hover>strong{text-decoration:underline}
+.focus-name{display:flex;align-items:baseline;gap:8px;margin:0;font-size:13px}
+.focus-name>.meta{font-size:12px}
 .week-total{margin:0;font-size:13px;font-weight:600}
 .week-platforms{display:grid;gap:2px}
 .week-platform>span:first-child{min-width:72px}
+/* 알디 at the end of the side column: the figure, what it says and the next repair. */
+.companion-row{display:grid;grid-template-columns:102px minmax(0,1fr);gap:10px;align-items:center}
+.companion-button{display:block;width:102px;min-height:0;padding:0;border:0;background:none;cursor:pointer}
+.companion-button svg{display:block;width:100%;height:auto;overflow:visible}
+.companion-button:active .companion-figure{transform:translateY(3px)}
+.companion-words{display:grid;gap:4px;min-width:0}
+.companion-words>p{margin:0;font-size:12px;line-height:1.5}
+.companion-words>.companion-line{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.companion-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,#2f9e44 13%,var(--background));overflow:hidden}
+.companion-bar>i{display:block;height:100%;border-radius:3px;background:#2f9e44}
 /* Calendar: paging at the right end, streak days, today's task and the goal date. */
 .calendar-paging{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding-left:12px;border-left:1px solid var(--border)}
 .calendar-cell.in-streak{box-shadow:inset 0 -3px 0 #2f9e44}
@@ -373,22 +399,22 @@
 }
 :root[data-theme=dark]:not([data-dashboard=true]):not([data-learning-white=true]){--role-fetch:#8cb0d9;--role-start:#7cbf72;--role-caution:#f0b35a;--role-danger:#f09a96}
 body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
- .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage){
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open){
  display:inline-flex;align-items:center;gap:6px;width:auto;border:1px solid color-mix(in srgb,var(--role) 55%,var(--border));border-radius:6px;
  background:var(--background);color:var(--role);font-weight:600}
 body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
- .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage)[hidden]{
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open)[hidden]{
  display:none}
 body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
- .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage):hover:not(:disabled){
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open):hover:not(:disabled){
  background:color-mix(in srgb,var(--role) 8%,var(--background));border-color:var(--role)}
 body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
- .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-stage)::before{
+ .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open)::before{
  content:'';flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--role-icon) center/contain no-repeat;mask:var(--role-icon) center/contain no-repeat}
 body.desktop-app :is(#placement-start,#placement-resume){--role:var(--role-start)}
 body.desktop-app :is(#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset){--role:var(--role-caution)}
 body.desktop-app :is(#solvedac-key-delete,#placement-clear,.file-delete-dialog .destructive,.logout-action,#solvedac-signout){--role:var(--role-danger)}
-body.desktop-app :is(#start-point-import,#update-check,#update-stage){--role:var(--role-fetch)}
+body.desktop-app :is(#start-point-import,#update-check,#update-open){--role:var(--role-fetch)}
 body.desktop-app :is(#placement-start,#placement-resume){
 --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
 %3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E")}
@@ -404,9 +430,19 @@ body.desktop-app :is(#solvedac-key-delete,#placement-clear,.destructive){
 body.desktop-app :is(.logout-action,#solvedac-signout){
 --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
 %3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'/%3E%3C/svg%3E")}
-body.desktop-app :is(#start-point-import,#update-check,#update-stage){
+body.desktop-app :is(#start-point-import,#update-check,#update-open){
 --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
 %3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3'/%3E%3C/svg%3E")}
+
+/* R44: stopping feedback deletes what was sent, so it is a delete. */
+body.desktop-app #feedback-leave{display:inline-flex;align-items:center;gap:6px;width:auto;--role:var(--role-danger);border:1px solid color-mix(in srgb,var(--role) 55%,var(--border));
+ border-radius:6px;background:var(--background);color:var(--role);font-weight:600}
+body.desktop-app #feedback-leave[hidden]{display:none}
+body.desktop-app #feedback-leave:hover:not(:disabled){background:color-mix(in srgb,var(--role) 8%,var(--background));border-color:var(--role)}
+body.desktop-app #feedback-leave::before{content:'';flex:none;width:14px;height:14px;background:currentColor;
+ -webkit-mask:var(--role-icon) center/contain no-repeat;mask:var(--role-icon) center/contain no-repeat;
+ --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
+%3Cpath d='M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6'/%3E%3C/svg%3E")}
 
 .settings-row:first-child{padding-top:0}.settings-row:last-child{padding-bottom:0}
 .goal-strip button.goal-value{min-height:0;padding:0;border:0;background:transparent;box-shadow:none;font:inherit;font-weight:600;font-size:inherit;color:var(--text-primary);cursor:pointer}

@@ -85,15 +85,31 @@ export function bojLane(value:unknown):BojLane|null{
   candidates:valid.map(c=>({problem_key:String(c.problem_key),title:String(c.title??c.problem_key),url:String(c.url),level:c.level as number,level_name:String(c.level_name??''),step_title:typeof c.step_title==='string'?c.step_title:undefined}))};
 }
 
+// SOLVEDAC_ERRORS.signin (hosted/solvedac-boj.mjs): the sign-in button follows this sentence.
+const NEEDS_SIGN_IN='solved.ac 로그인 후 사용할 수 있는 기능입니다.';
+// Why the last press failed, per page: the dashboard redraws as its parts load, and the reason must outlive that.
+const lastFailure=new WeakMap<Document,string>();
+function signInButton(t:T){
+ const button=document.createElement('button');button.type='button';button.className='button secondary solvedac-signin';button.textContent=t('solved.ac로 로그인');
+ button.onclick=()=>window.parent.postMessage({type:'algorithm-solvedac-signin'},window.location.origin);return button;
+}
 export type BojOpen=(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
 export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpen?:BojOpen;onRefresh?:()=>Promise<void>}){
  const el=mk(t),section=el('section','boj-group');section.setAttribute('aria-label',t('백준 추천'));section.hidden=true;
- return {element:section,update(lane:BojLane|null){
+ return {element:section,update(lane:BojLane|null,note=''){
   section.hidden=!lane;section.replaceChildren();if(!lane)return;
+  const showFailure=(message:string)=>{
+   lastFailure.set(document,message);const line=section.querySelector('.boj-refresh-status')??status;
+   line.textContent=t(message);if(message===NEEDS_SIGN_IN)line.append(' ',signInButton(t));
+  };
   const head=el('div','section-heading');head.append(el('h2','','백준 추천 · solved.ac 레벨'));
   // Explicit action only: one solved.ac search per press (the dashboard otherwise reads the local cache).
-  if(onRefresh){const refresh=el('button','sync-action boj-refresh','추천 새로 받기') as HTMLButtonElement;refresh.type='button';refresh.onclick=async()=>{refresh.disabled=true;refresh.setAttribute('aria-busy','true');refresh.textContent=t('받는 중…');status.textContent='';try{await onRefresh();}catch(error){const message=String((error as Error)?.message??error);status.textContent=t(/credentials|SOLVED_AC/.test(message)?'solved.ac 키가 앱에 등록되면 추천을 받을 수 있어요.':/already running/.test(message)?'이미 받는 중이에요. 잠시 후 확인해 주세요.':/[가-힣]/.test(message)?message:'solved.ac 응답을 받지 못했어요. 잠시 후 다시 눌러 주세요.');}finally{if(refresh.isConnected){refresh.disabled=false;refresh.removeAttribute('aria-busy');refresh.textContent=t('추천 새로 받기');}}};head.append(refresh);}
-  const status=el('p','meta boj-refresh-status');status.setAttribute('role','status');
+  if(onRefresh){const refresh=el('button','sync-action boj-refresh','추천 새로 받기') as HTMLButtonElement;refresh.type='button';refresh.onclick=async()=>{refresh.disabled=true;refresh.setAttribute('aria-busy','true');refresh.textContent=t('받는 중…');lastFailure.delete(document);status.textContent='';try{await onRefresh();}catch(error){const message=String((error as Error)?.message??error);
+   showFailure(/credentials|SOLVED_AC/.test(message)?'solved.ac 키가 앱에 등록되면 추천을 받을 수 있어요.'
+    :/already running/.test(message)?'이미 받는 중이에요. 잠시 후 확인해 주세요.':/[가-힣]/.test(message)?message:'solved.ac 응답을 받지 못했어요. 잠시 후 다시 눌러 주세요.');
+  }finally{if(refresh.isConnected){refresh.disabled=false;refresh.removeAttribute('aria-busy');refresh.textContent=t('추천 새로 받기');}}};head.append(refresh);}
+  const status=el('p','meta boj-refresh-status');status.setAttribute('role','status');status.textContent=note;
+  const failure=lastFailure.get(document);if(failure&&!note)showFailure(failure);
   const legend=el('div','target-fit-legend');
   if(lane.level){const item=el('span','fit-legend-item'),line=el('i','boj-legend-level'+(lane.level.source==='recorded_solves'?'':' is-prior'));line.setAttribute('aria-hidden','true');item.append(line,document.createTextNode(t('현재 추정')+' '+lane.level.name+' · '+t(BOJ_SOURCE_LABELS[lane.level.source]??lane.level.source)));legend.append(item);}
   if(lane.window){const item=el('span','fit-legend-item'),band=el('i','boj-legend-band');band.setAttribute('aria-hidden','true');item.append(band,document.createTextNode(t('추천 범위')+' '+lane.window.lo_name+' – '+lane.window.hi_name));legend.append(item);}

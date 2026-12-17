@@ -18,6 +18,11 @@ export function feedbackFor(entries,snapshotRef) {
   return out;
 }
 
+/** Whether a problem has an answer from any day other than `snapshotRef`: each problem is asked about once. */
+export function answeredElsewhere(entries,problemKey,snapshotRef) {
+  return activeEntries(byKind(entries,'feedback')).some(e=>e.payload.problem_key===problemKey && e.payload.snapshot_ref!==snapshotRef);
+}
+
 export function consentEntry({learnerId,consent,id,at}) {
   return {schema_version:1,entry_id:id,learner_id:learnerId,occurred_at:at,recorded_at:at,source:'manual',supersedes:null,
     payload:{kind:'consent',consent,notice_version:FEEDBACK_NOTICE_VERSION}};

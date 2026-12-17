@@ -20,6 +20,7 @@ import {createStartPointService,startPointResponse} from './local-start-point.mj
 import {attachCompanyLayer,loadCompanyLists} from './mastery/company.mjs';
 import {createDatabase} from './runtime/database.mjs';
 import {loadBojCache} from './solvedac-boj.mjs';
+import {createContributionService,contributionResponse} from './local-contribution.mjs';
 
 const ROOT=fileURLToPath(new URL('..',import.meta.url));
 const PUBLIC = new URL('./public/',import.meta.url);
@@ -29,7 +30,7 @@ const SOLVEDAC_TIER = /^solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/;
 // Official Baekjoon Online Judge logo for the problem-source credit; BOJ's asset, see hosted/public/boj/NOTICE.txt.
 const BOJ_LOGO = /^boj\/(?:logo\.png|NOTICE\.txt)$/;
 export async function startLocal({port=8787,database=resolve(ROOT,'private-learning/hosted.sqlite3'),learnerId='local-owner',
-  curriculum,annotations={},catalogRoot=resolve(ROOT,'private-learning/mastery'),catalogProvider=null,gitSyncIntervalMs=5000,autoGitSync=true,explanationEnv=process.env,contestFetcher,progressionVersion='engine-4',predictionPath=null,companyRoot=catalogRoot,companyProvider=null,comparisonFetcher,submissionFetcher,submissionSleep,solvedacGet,startPointService=null,apiOnly=false,appToken=null,allowedOrigin=null}={}) {
+  curriculum,annotations={},catalogRoot=resolve(ROOT,'private-learning/mastery'),catalogProvider=null,gitSyncIntervalMs=15000,autoGitSync=true,explanationEnv=process.env,contestFetcher,progressionVersion='engine-4',predictionPath=null,companyRoot=catalogRoot,companyProvider=null,comparisonFetcher,submissionFetcher,submissionSleep,solvedacGet,startPointService=null,contributionService=null,apiOnly=false,appToken=null,allowedOrigin=null}={}) {
   progressionVersion=engineId(progressionVersion);
   if(apiOnly && (typeof appToken!=='string'||appToken.length<32||!allowedOrigin))throw new Error('API-only mode requires APP_TOKEN (at least 32 characters) and APP_ORIGIN');
   const databasePath = database === ':memory:' ? database : resolve(database);
@@ -39,13 +40,19 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
   const assets = {async fetch(request) {
     const pathname = new URL(request.url).pathname;
     const filename = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','boj-month.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename) && !BOJ_LOGO.test(filename)) return new Response('Not found',{status:404});
+    if (!['index.html','app.mjs','workspace.mjs','workspace-data.mjs','company.mjs','styles.css','design-system.css','ui.mjs','overlays.mjs','appearance.mjs','loading-bot.mjs','locale.mjs','locale-catalog.mjs','analytics.mjs','analytics-data.mjs','analytics.css','analytics-insight.mjs','analysis-layout.css','motion.css','components.css','usability.css','explorer-view.mjs','company.css','learning-data.mjs','learning-views.mjs','research-view.mjs','platform-levels.mjs','workspace-layout.css','recommendation-copy.mjs','boj-month.mjs','companion.mjs','recommendation.mjs','recommendation-graph.mjs','recommendation.css','recommendation-LICENSES.txt','fonts/PretendardVariable.woff2','fonts/JetBrainsMonoVariable.woff2','fonts/Pretendard-LICENSE.txt','fonts/JetBrainsMono-LICENSE.txt','fonts/manifest.json','solvedac-tier/NOTICE.txt'].includes(filename) && !SOLVEDAC_TIER.test(filename) && !BOJ_LOGO.test(filename)) return new Response('Not found',{status:404});
     try { return new Response(await readFile(new URL(filename,PUBLIC)),{headers:{'content-type':TYPES[extname(filename)]}}); }
     catch { return new Response('Not found',{status:404}); }
   }};
   const gitSync=createGitSync({db,learnerId,intervalMs:gitSyncIntervalMs,catalogRoot,catalogProvider,solvedOnly:isStudyEngine(progressionVersion)});
   // X5: solved.ac sign-in tokens live next to the database (the app-data directory; the CLI uses the same file).
   const startPoint=startPointService??createStartPointService({tokenPath:databasePath===':memory:'?null:resolve(dirname(databasePath),'solvedac-token.json')});
+  // R44: feedback the learner chose to send goes to the same relay as the solved.ac sign-in.
+  // contributionService: a service, or a function given {db,learnerId} (tests and previews with their own relay and clock).
+  const contributionPath=databasePath===':memory:'?null:resolve(dirname(databasePath),'contribution.json');
+  const contribution=typeof contributionService==='function'?contributionService({db,learnerId})
+    :contributionService??createContributionService({db,learnerId,path:contributionPath,relayUrl:startPoint.relayUrl,
+      solvedacToken:async()=>startPoint.feedbackToken?.() ?? null});
   const explanations=createExplanationService({cacheRoot:resolve(dirname(databasePath),'explanations'),env:explanationEnv});
   const loadCompany=async catalog=>{if(companyProvider)return companyProvider(catalog);const info=attachCompanyLayer(db.sqlite,companyRoot,catalog);return info.available?{...loadCompanyLists(db.sqlite),...info}:info;};
   const loadCatalog=async()=>{const ledger=await readLedger(db,learnerId);return {ledger,catalog:catalogProvider?await catalogProvider(ledger):activeLocalCatalog(db,ledger,catalogRoot)};};
@@ -111,7 +118,7 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
         body=Buffer.concat(chunks);
       }
       const request=new Request(url,{method:incoming.method,headers,...(body?{body}:{})});
-      const response = await startPointResponse(request.clone(),{db,learnerId,service:startPoint}) ?? await desktopResponse(request.clone(),{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,...(submissionFetcher?{submissionFetcher}:{}),submissionSleep,bojCachePath,...(solvedacGet!==undefined?{solvedacGet}:{})}) ?? await app.fetch(request);
+      const response = await startPointResponse(request.clone(),{db,learnerId,service:startPoint}) ?? await contributionResponse(request.clone(),contribution) ?? await desktopResponse(request.clone(),{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,...(submissionFetcher?{submissionFetcher}:{}),submissionSleep,bojCachePath,solvedacSearch:startPoint.search,...(solvedacGet!==undefined?{solvedacGet}:{})}) ?? await app.fetch(request);
       outgoing.writeHead(response.status,Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));
     } catch(error) { outgoing.writeHead(400,{'content-type':'application/json'});outgoing.end(JSON.stringify({error:error.message??'Local service error'})); }

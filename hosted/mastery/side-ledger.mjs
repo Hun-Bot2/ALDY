@@ -105,7 +105,8 @@ function submissionSyncMark(p) {
 }
 
 // Recommendation feedback (specs/recommendation-feedback): consent records and helpfulness labels in one table.
-export const FEEDBACK_NOTICE_VERSION=1;
+// 2 (R44): answers are also offered for sending, one month at a time after a preview. 1 kept them on this computer only.
+export const FEEDBACK_NOTICE_VERSION=2;
 export const FEEDBACK_REASONS=['too_easy','too_hard','unrelated','already_known'];
 function recommendationFeedback(p) {
   if (p?.kind==='consent') {

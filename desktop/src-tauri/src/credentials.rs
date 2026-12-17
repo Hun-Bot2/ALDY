@@ -134,6 +134,17 @@ pub fn set(key: &str, value: Option<&str>) -> keyring::Result<()> {
     })
 }
 
+/// Like `set`, for a value that replaced the old one at its issuer: memory takes it even when the keychain refuses.
+pub fn keep(key: &str, value: Option<&str>) -> keyring::Result<()> {
+    with_values(false, |values| {
+        match value {
+            Some(value) => values.insert(key.into(), Value::String(value.into())),
+            None => values.remove(key),
+        };
+        store()?.set_password(&Value::Object(values.clone()).to_string())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

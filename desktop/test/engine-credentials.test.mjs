@@ -15,7 +15,7 @@ async function withApp(channel,run){
  if(channel)globalThis[CHANNEL]=channel;
  try{
   app=await startDesktop({appData:join(temp,'data'),catalogRoot:join(temp,'none'),companyRoot:join(temp,'none')});
-  const cookie=(await fetch(app.url)).headers.get('set-cookie').split(';')[0];
+  const cookie=(await fetch(app.launchUrl,{redirect:'manual'})).headers.get('set-cookie').split(';')[0];
   await run(async path=>(await fetch(app.url+path,{headers:{cookie}})).json());
  }finally{
   delete globalThis[CHANNEL];for(const [key,value] of Object.entries(saved))if(value!==undefined)process.env[key]=value;

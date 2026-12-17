@@ -38,11 +38,11 @@ export function conciseReason(item:Item){
 // The last Baekjoon lane per dashboard. A redraw paints it at once, so the section does not vanish until the reply comes.
 const lastBojLane=new WeakMap<Document,ReturnType<typeof bojLane>>();
 
-export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,onSelect,detailMeta,detailActions,aiSection,feedbackSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
+export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,onSelect,detailMeta,detailActions,aiSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
  conceptLabel?:(id:string)=>string;loadBoj?:()=>Promise<unknown>;refreshBoj?:()=>Promise<unknown>;openProblem?:(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
  root:HTMLElement;legendRoot?:HTMLElement;explanationRoot?:HTMLElement;comparisons?:Partial<Record<Region,CountComparison>>;plan:unknown;records:unknown[];overdue:Data[];reviews:Data[];excluded?:string[];
  translate:(s:string)=>string;onSelect:(region:Region,items:Data[])=>void;
- detailMeta?:(raw:Data)=>string|Node;feedbackSection?:(raw:Data)=>HTMLElement|null;detailActions?:(raw:Data)=>HTMLElement|null;aiSection?:(raw:Data)=>HTMLElement|null;openFull?:(raw:Data)=>void;onDetailSelect?:(raw:Data)=>void;onDetailClose?:()=>void;onBeforeDetailChange?:()=>void;
+ detailMeta?:(raw:Data)=>string|Node;detailActions?:(raw:Data)=>HTMLElement|null;aiSection?:(raw:Data)=>HTMLElement|null;openFull?:(raw:Data)=>void;onDetailSelect?:(raw:Data)=>void;onDetailClose?:()=>void;onBeforeDetailChange?:()=>void;
 }){
  const rows=pipelineEvidence(plan,records,excluded);let contextFrame:number|null=null;let region:Region=overdue.length?'overdue':reviews.length?'reviews':'today',expanded=false,explanationOpen=false;
  const el=(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
@@ -64,8 +64,8 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  const glyph=(id:string,cls='pipeline-inline-symbol')=>{if(!(id in REASON_SYMBOLS))return null;const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','-12 -12 24 24');icon.classList.add(cls);icon.setAttribute('aria-hidden','true');icon.append(reasonGlyph(root.ownerDocument,id as keyof typeof REASON_SYMBOLS));return icon;};
  const section=el('section','learning-pipeline'),head=el('div','section-heading');head.append(el('h2','','오늘의 학습'),el('span','meta','구역을 선택하면 아래 문제 목록이 바뀝니다.'));section.append(head);
  const reset=el('button','pipeline-reset rec-text-button','배치 초기화') as HTMLButtonElement;reset.type='button';reset.disabled=true;
- // Legend sits in the section heading (between the title and 배치 초기화) unless a host is given.
- if(!legendRoot){legend.classList.add('pipeline-legend-inline');head.append(legend);}head.append(reset);
+ // The legend is one line of its own under the title unless a host is given.
+ if(!legendRoot){legend.classList.add('pipeline-legend-inline');}head.append(reset);if(!legendRoot)head.append(legend);
  const moveHelp=el('p','pipeline-move-help','노드 드래그 · 포커스 후 방향키로 이동 · Shift로 크게 이동 · 배치 초기화로 이동 경로 되돌리기');moveHelp.id='pipeline-move-help';section.append(moveHelp);
  const frame=el('div','pipeline-frame'),groups=el('div','pipeline-regions');frame.append(groups);section.append(frame);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('pipeline-svg');svg.setAttribute('viewBox','0 0 880 300');svg.setAttribute('role','group');svg.setAttribute('aria-label',t('복습 문제와 추천 근거 탐색'));frame.append(svg);
@@ -79,7 +79,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  more.classList.add('pipeline-more-inline');frame.append(more);root.append(section);
  const byRegion=()=>({overdue,reviews,sources:rows.map(r=>r.raw),today:rows.map(r=>r.raw)});
  function select(next:Region){region=next;for(const b of groups.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(b.dataset.region===region));onSelect(region,byRegion()[region]);showExplanation(byRegion()[region][0]);}
- const labels: [Region,string][]=[['overdue','밀린 복습'],['reviews','오늘 복습'],['sources','Base · 추천 근거'],['today','추천 후보']];
+ const labels: [Region,string][]=[['overdue','밀린 문제'],['reviews','오늘 복습'],['sources','Base · 추천 근거'],['today','추천 후보']];
  for(const [key,label]of labels){const b=el('button','pipeline-region') as HTMLButtonElement;b.type='button';b.dataset.region=key;b.style.setProperty('--region-color',REGION_COLORS[key]);const name=el('span','pipeline-region-name'),dot=el('i','pipeline-region-dot');dot.setAttribute('aria-hidden','true');name.append(dot,document.createTextNode(t(label)));b.append(name);const count=key==='sources'?new Set(rows.flatMap(r=>baseProblemEvidence(r.sources).map(s=>s.id))).size:byRegion()[key].length;b.append(el('strong','',String(count)));
   const change=countChange(count,comparisons[key]),trend=el('span','pipeline-trend');
   const value=el('span','pipeline-trend-value',change.state==='missing'?'—':change.state==='new'?'+'+change.delta+'개':(change.percent>0?'+':'')+new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(change.percent)+'%');
@@ -124,7 +124,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   const closeSelection=()=>{explanationOpen=false;explanationRoot.hidden=true;explanationRoot.dataset.open='false';onDetailClose?.();const target=svg.querySelector<SVGGElement>('[data-node-id="candidate:'+CSS.escape(String(raw?.problem_key??''))+'"]');target?.focus({preventScroll:true});};
   if(!raw){explanationRoot.append(el('h2','','추천 설명'),el('p','meta','설명할 문제를 선택해 주세요.'));return;}
   const selected=rows.find(r=>r.raw.problem_key===raw.problem_key),item=selected?.item,review=!item&&(raw.kind==='review'||raw.due_date!==undefined);
-  const kind=item?'추천 후보':raw.priority==='overdue'||overdue.includes(raw)?'밀린 복습':review?'오늘 복습':'계획된 문제';
+  const kind=item?'추천 후보':raw.priority==='overdue'||overdue.includes(raw)?'밀린 문제':review?'오늘 복습':'계획된 문제';
   explanationRoot.append(el('p','pipeline-detail-kind',kind));fit.select(item?String(raw.problem_key??''):null);
   const panelHead=sidePanelHeading(String(raw.title??raw.problem_key),{level:'h3',onClose:closeSelection});panelHead.classList.add('pipeline-panel-header');const titleNode=(panelHead.querySelector('.side-panel-title') as HTMLElement);titleNode.classList.add('pipeline-explanation-title');titleNode.title=titleNode.textContent??'';const panelClose=panelHead.querySelector('button');if(panelClose)panelClose.className='pipeline-explanation-close';explanationRoot.append(panelHead);
   const meta=detailMeta?detailMeta(raw):[raw.platform,raw.difficulty].filter(v=>v!==undefined&&v!==null&&v!=='').join(' · ');if(meta){const m=el('p','meta pipeline-detail-meta');m.append(meta);explanationRoot.append(m);}
@@ -147,20 +147,19 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
     for(const f of segments){const seg=el('span','pipeline-score-segment');seg.style.width=(f.value/total*100)+'%';seg.style.backgroundColor=f.color;seg.title=f.label+' · '+f.value.toFixed(3);bar.append(seg);}
     const row=el('div','pipeline-score-row');const value=el('strong','pipeline-score-total');value.textContent=item.score.toFixed(3);row.append(bar,value);why.append(row);
     const contributions=topContributions(item.factors),chips=el('div','pipeline-score-components');
-    for(const f of contributions.shown){const chip=el('span','pipeline-score-chip',f.label+' '+f.value.toFixed(3));chip.style.setProperty('--factor-color',f.color);const g=glyph(f.id);if(g){chip.classList.add('has-symbol');chip.prepend(g);}chips.append(chip);}
-    if(contributions.other>0)chips.append(el('span','pipeline-score-chip','기타 '+contributions.other.toFixed(3)));why.append(chips);
+    for(const f of contributions.shown){const chip=el('span','pipeline-score-chip',t(f.label)+' '+f.value.toFixed(3));chip.style.setProperty('--factor-color',f.color);const g=glyph(f.id);if(g){chip.classList.add('has-symbol');chip.prepend(g);}chips.append(chip);}
+    if(contributions.other>0)chips.append(el('span','pipeline-score-chip',t('기타')+' '+contributions.other.toFixed(3)));why.append(chips);
    }
   }else{
    const due=typeof raw.due_date==='string'?raw.due_date:null,today=typeof (plan as Data|undefined)?.date==='string'?String((plan as Data).date):null;
    const late=due&&today?Math.round((Date.parse(today)-Date.parse(due))/864e5):null;
    const last=(records as Data[]).filter(r=>r?.layer==='actual'&&r.problem_key===raw.problem_key&&r.status!=='superseded').map(r=>String(r.date??'')).filter(Boolean).sort().at(-1);
    const sentence=el('p','pipeline-readable-reason');
-   sentence.textContent=review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
+   sentence.textContent=review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):raw.carried_from?t('추천한 날')+' '+raw.carried_from+' · '+t('아직 풀이 기록이 없어 오늘로 옮겼어요.'):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
    why.append(sentence);
    if(review)why.append(el('p','meta','복습은 저장된 기한과 우선순위로 정해집니다.'));
   }
   // Feedback sits in L1, right after the reason it rates (specs/recommendation-feedback).
-  const feedback=feedbackSection?.(raw);if(feedback)why.append(feedback);
   // L2: evidence on request, in a modal (the side panel scrolls; a dialog keeps the whole table in view).
   // Actions in one row of equal buttons: 근거 자세히 and 전체 상세 보기 both open a modal.
   const actionRow=el('div','pipeline-detail-more');explanationRoot.append(actionRow);
@@ -179,8 +178,9 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   onHover:key=>{for(const n of svg.querySelectorAll<SVGGElement>('[data-node-id^="candidate:"]'))n.classList.toggle('is-linked',key!==null&&n.dataset.nodeId==='candidate:'+key);concepts.highlight(new Set(key?fit.conceptsOf(key):[]));}});
  const concepts=createConceptView({translate:t,label:conceptLabel,onFilter:id=>fit.filter(id),countOf:()=>fit.visibleCount(),onHover:id=>fit.highlightConcept(id)});
  const boj=createBojGroup({translate:t,onOpen:openProblem,onRefresh:refreshBoj?async()=>{const result=await refreshBoj() as {error?:unknown}|null;if(result&&typeof result.error==='string')throw new Error(result.error);
-  showBoj(result);}:undefined});
- const showBoj=(value:unknown)=>{const lane=bojLane(value);lastBojLane.set(root.ownerDocument,lane);boj.update(lane);};
+  // Nothing new was asked: the same step and level were searched less than a day ago.
+  const calls=record(record(result).calls);showBoj(result,calls.search===0&&Number(calls.reused)>0?t('오늘 받은 추천이에요. 단계나 레벨이 바뀌거나 하루가 지나면 새로 받아요.'):'');}:undefined});
+ const showBoj=(value:unknown,note='')=>{const lane=bojLane(value);lastBojLane.set(root.ownerDocument,lane);boj.update(lane,note);};
  // Candidates (A+B) beside the all-platform concept mastery (C); the Baekjoon lane follows as its own block.
  const insight=el('div','insight-grid'),main=el('div','insight-main');// Baekjoon picks have a solved.ac level and no solve probability: their chart is the level chart, not the probability chart.
  const bojOnly=record(record(plan).progression).platform_scope==='baekjoon';
@@ -233,7 +233,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
    g.append(s('title',{},description));
    g.addEventListener('mouseenter',()=>{hint.textContent=description;if(id.startsWith('candidate:')){fit.highlight(id.slice(10));concepts.highlight(new Set(fit.conceptsOf(id.slice(10))));}});g.addEventListener('mouseleave',()=>{if(id.startsWith('candidate:')){fit.highlight(null);concepts.highlight(new Set());}});g.addEventListener('focus',()=>{hint.textContent=description;});const activate=()=>{action();if(root.ownerDocument.defaultView!.innerWidth<=760&&explanationOpen)g.scrollIntoView({block:'center',behavior:'instant'});};g.addEventListener('click',activate);g.addEventListener('keydown',event=>{const e=event as KeyboardEvent;if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});nodes.append(g);motion.bind(id,g as SVGGElement,point);
   };
-  for(const [index,items,key]of [[0,overdue,'overdue'],[1,reviews,'reviews']] as const){items.slice(0,6).forEach((item,i)=>node(positions[index][i],String(i+1),`${t(key==='overdue'?'밀린 복습':'오늘 복습')} · ${item.title??item.problem_key} · ${item.due_date??t('기한 미기록')}`,()=>select(key),key,key+':'+item.problem_key));if(!items.length)nodes.append(s('text',{x:String((index+.5)*cell),y:String(height/2),'text-anchor':'middle',class:'pipeline-empty'},t('해당 문제 0건')));}
+  for(const [index,items,key]of [[0,overdue,'overdue'],[1,reviews,'reviews']] as const){items.slice(0,6).forEach((item,i)=>node(positions[index][i],String(i+1),`${t(key==='overdue'?'밀린 문제':'오늘 복습')} · ${item.title??item.problem_key} · ${item.due_date??t('기한 미기록')}`,()=>select(key),key,key+':'+item.problem_key));if(!items.length)nodes.append(s('text',{x:String((index+.5)*cell),y:String(height/2),'text-anchor':'middle',class:'pipeline-empty'},t('해당 문제 0건')));}
   const sourcePosition=new Map(sources.map((source,i)=>[source.id,positions[2][i]]));
   sources.forEach(source=>node(sourcePosition.get(source.id)!,source.title,`${t('Base Problem')} · ${source.title} · ${source.references.map(ref=>ref.field).join(' · ')} · ${t('문제별 가중치 미제공')}`,()=>{select('sources');const linked=rows.filter(r=>baseProblemEvidence(r.sources).some(s=>s.id===source.id));onSelect('sources',linked.map(r=>r.raw));showExplanation(linked[0]?.raw,true);},'sources','source:'+source.id));
   const reasonPosition=new Map(visible.map((row,i)=>[row.item.problemKey,positions[2][sources.length+i]]));

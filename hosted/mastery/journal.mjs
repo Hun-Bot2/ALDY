@@ -107,12 +107,18 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     const mockContests=rows.filter(isMock).map(r=>isMockSnapshotKind(r.kind)?{...r.raw,archived:false}:{...r.raw.original_payload,local_date:r.local_date,archived:true});
     const historyPlans=rows.filter(r=>!isMock(r)).map(r=>{const raw=r.raw,archived=raw.archive_type==='recommendation_snapshot',p=archived?raw.original_payload:raw;return {...p,snapshot_id:p.snapshot_id ?? `${archived?raw.original_kind:r.kind}-${r.local_date}`,local_date:r.local_date,archived};});
     const plans=historyPlans.filter(p=>!p.archived);
+    // A plan made again on the same day keeps the pick not yet tried: only one tried today gives way to the next.
+    const triedToday=new Set(ledger.attempts.filter(a=>seoulDate(new Date(a.occurred_at))===date).map(a=>canonicalKey(catalog,a.problem_key)));
+    const shown=isStudyEngine(progressionVersion)?plans.map(p=>(p.date??p.local_date)!==date?p
+      :{...p,slots:(p.slots??[]).filter(s=>triedToday.has(canonicalKey(catalog,s.problem_key)))}):plans;
+    // What only the screen uses stays out of the key, or pressing 밀린 항목 초기화 would make another plan for today.
+    const {backlog_reset_on,platform_accounts,...planning}=preferences;
     // Baekjoon only (R38): the plan changes when the fetched problems change its picks, not on every fetch.
     const boj=bojCache&&isStudyEngine(progressionVersion)&&isBojOnly(preferences)?await bojCache():null;
     const bojPicks=boj?planBojDaily({date,ledger,catalog,preferences,priorPlans:plans,cache:boj}).rows.map(r=>[r.problem_key,r.benefit_proxy]):null;
-    const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(['baseline-b','engine-1','engine-3'].includes(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
+    const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences:planning,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(progressionVersion==='baseline-b'||isStudyEngine(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
     let plan=await getSnapshot(db,learnerId,key,date);
-    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,progressionVersion,progressionConfig,priorPlans:[...plans,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
+    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,progressionVersion,progressionConfig,priorPlans:[...shown,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
     const all=[...historyPlans.filter(p=>p.archived || p.snapshot_id!==key),plan];
     const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog).filter(r=>!boj||r.platform==='baekjoon'):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
     const entries=[];

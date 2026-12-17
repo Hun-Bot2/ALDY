@@ -1,4 +1,5 @@
 import {sidePanelHeading} from './ui.mjs';
+import {uiText} from './locale.mjs';
 /** Shared DOM overlay lifecycle. Native dialog supplies inertness and modal Tab containment. */
 let serial=0;
 const node=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n;};
@@ -8,23 +9,40 @@ const fieldValue=n=>n.type==='checkbox'||n.type==='radio'?n.checked:n.value;
 const changedNodes=d=>[...(d._touched??new Map())].filter(([n,before])=>n.isConnected&&fieldValue(n)!==before).map(([n])=>n);
 /** Marks fields as saved (e.g. after their own 저장 button) so closing the dialog does not ask about them. */
 export function markDialogSaved(d,...nodes){for(const n of nodes)if(d?._touched?.has(n))d._touched.set(n,fieldValue(n));}
-/** "Section: field, field" for edited inputs, so the prompt names what is discarded. */
-function changedFields(d){
- const changed=changedNodes(d);
- const name=n=>(n.closest('label')?.querySelector('span')?.textContent??n.closest('label')?.childNodes[0]?.textContent??n.getAttribute('aria-label')??n.placeholder??n.id).trim();
- const groups=new Map();for(const n of changed){const section=n.closest('section')?.querySelector('h3,h2')?.textContent.trim()??'';const list=groups.get(section)??[];const label=name(n);if(label&&!list.includes(label))list.push(label);groups.set(section,list);}
- return [...groups].map(([section,list])=>(section?section+': ':'')+list.join(', ')).join(' · ');
-}
+const fieldName=n=>(n.closest('label')?.querySelector('span')?.textContent??n.closest('label')?.childNodes[0]?.textContent
+ ??n.getAttribute('aria-label')??n.placeholder??n.id).trim();
 function restore(origin){const target=origin?.isConnected?origin:document.querySelector('.page-heading h1, #main, #open-problem');if(target){if(!target.matches('button,a,input,select,textarea,[tabindex]'))target.tabIndex=-1;target.focus({preventScroll:true});}}
+/** What an edited field now holds, as the person would read it. Secrets show as ****. */
+function shownValue(n){
+ if(n.type==='password')return n.value?'****':'';
+ if(n.type==='checkbox'||n.type==='radio')return uiText(n.checked?'켬':'끔');
+ if(n.tagName==='SELECT')return n.selectedOptions[0]?.textContent.trim()??'';
+ const v=String(n.value??'').replace(/\s+/g,' ').trim();return v.length>40?v.slice(0,39)+'…':v;
+}
+/** A small confirmation over the dialog: which fields would be lost, keep writing (default) or close without saving.
+ *  The edited fields are outlined behind it, so the person sees what the question is about. */
+function askDiscard(d){
+ const doc=d.ownerDocument;if(d._discard?.open){d._discard.querySelector('button')?.focus();return;}
+ const changed=changedNodes(d);for(const n of changed)n.classList.add('unsaved-field');
+ const ask=node('dialog','discard-dialog'),title=node('h2','',uiText('입력한 내용을 저장하지 않고 닫을까요?'));
+ title.id=`discard-title-${++serial}`;ask.setAttribute('aria-labelledby',title.id);ask.setAttribute('role','alertdialog');
+ const list=node('ul','discard-fields');
+ for(const n of changed){const li=node('li');li.append(node('span','discard-name',fieldName(n)));const v=shownValue(n);if(v)li.append(node('span','discard-value',v));list.append(li);}
+ const actions=node('div','actions'),keep=node('button','button primary',uiText('계속 작성')),drop=node('button','button secondary discard-drop',uiText('저장 안 하고 닫기'));
+ keep.type=drop.type='button';keep.dataset.uiPhrase='계속 작성';drop.dataset.uiPhrase='저장 안 하고 닫기';actions.append(keep,drop);
+ const done=discard=>{d._discard=null;ask.close();ask.remove();if(discard){d.close();return;}
+  const first=changed.find(n=>n.isConnected&&!n.disabled&&n.getClientRects().length);
+  (first??d.querySelector('[role=tab][aria-selected=true]')??d.querySelector('button:not(:disabled)'))?.focus();
+  setTimeout(()=>{for(const n of changed)n.classList.remove('unsaved-field');},1600);};
+ keep.onclick=()=>done(false);drop.onclick=()=>done(true);
+ ask.addEventListener('cancel',e=>{e.preventDefault();done(false);});
+ ask.addEventListener('click',e=>{if(e.target===ask){const r=ask.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)done(false);}});
+ ask.append(title,list,actions);doc.body.append(ask);d._discard=ask;ask.showModal();keep.focus();
+}
 export function requestDialogClose(d){
  if(!d?.open)return true;
  if(d.querySelector('[aria-busy="true"]')||d.querySelector('form:not([data-unavailable]) button[type="submit"]:disabled')){d.querySelector('[role=alert]')?.focus();return false;}
- if(changedNodes(d).length){
-  let guard=d.querySelector('.discard-confirmation');
-  if(!guard){guard=node('section','discard-confirmation');guard.setAttribute('role','alert');const where=d.querySelector('.drawer-head h2,h2')?.textContent.trim();guard.append(node('strong','',(where?where+' · ':'')+'저장하지 않은 입력이 있어요'),node('p','discard-fields',''));const actions=node('div','actions');for(const [label,discard]of [['계속 작성',false],['입력 버리고 닫기',true]]){const b=node('button','button secondary',label);b.type='button';b.onclick=()=>{if(discard)d.close();else{guard.remove();const input=[...d.querySelectorAll('input,textarea,select')].find(n=>!n.disabled&&n.getClientRects().length);(input??d.querySelector('[role=tab][aria-selected=true]')??d.querySelector('button:not(:disabled)'))?.focus();}};actions.append(b);}guard.append(actions);d.append(guard);}
-  guard.querySelector('.discard-fields').textContent=changedFields(d);
-  guard.querySelector('button').focus();return false;
- }
+ if(changedNodes(d).length){askDiscard(d);return false;}
  d.close();return true;
 }
 export function configureDialog(d){
@@ -36,9 +54,10 @@ export function configureDialog(d){
  for(const type of ['beforeinput','input','change'])d.addEventListener(type,remember,true);
  d.addEventListener('cancel',e=>{e.preventDefault();requestDialogClose(d);});
  d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)requestDialogClose(d);}});
- d.addEventListener('close',()=>{d.querySelector('.discard-confirmation')?.remove();if(!d._suppressReturn&&!document.querySelector('dialog[open]'))restore(d._origin);});
+ d.addEventListener('close',()=>{if(d._discard){d._discard.close();d._discard.remove();d._discard=null;}
+  for(const n of d.querySelectorAll('.unsaved-field'))n.classList.remove('unsaved-field');if(!d._suppressReturn&&!document.querySelector('dialog[open]'))restore(d._origin);});
  d.addEventListener('submit',()=>{ // Successful callers still explicitly close; input remains guarded on errors.
-  d.querySelector('.discard-confirmation')?.remove();
+  for(const n of d.querySelectorAll('.unsaved-field'))n.classList.remove('unsaved-field');
  });
  return d;
 }
@@ -55,7 +74,7 @@ export function openInspector(title,content,{sourceUrl=null,metadata='',actions=
  for(const d of document.querySelectorAll('dialog[open]'))if(!closeForReplacement(d))return null;
  const old=document.querySelector('.problem-inspector'),origin=old?.contains(document.activeElement)?old._origin:document.activeElement;closeInspector({returnFocus:false});
  const pane=node('aside','problem-inspector');pane._origin=origin;pane._onClose=onClose;pane.setAttribute('aria-label','문제 및 활동 상세');const head=sidePanelHeading(title,{caption:'상세 정보',onClose:()=>closeInspector()});head.classList.add('inspector-header');const h=head.querySelector('.side-panel-title');h.id=`inspector-title-${++serial}`;h.tabIndex=-1;pane.setAttribute('aria-labelledby',h.id);if(metadata)head.append(node('p','meta',metadata));
- if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol==='https:'&&!u.username&&!u.password){const a=node('a','external-link','문제 원문 ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';if(actions?.childElementCount){a.classList.add('button','secondary');actions.prepend(a);}else head.append(a);}}catch{}}
+ if(sourceUrl){try{const u=new URL(sourceUrl);if(u.protocol==='https:'&&!u.username&&!u.password){const a=node('a','external-link',uiText('문제 원문 ↗'));a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';if(actions?.childElementCount){a.classList.add('button','secondary');actions.prepend(a);}else head.append(a);}}catch{}}
  if(actions)head.append(actions);const body=node('div','inspector-body');body.append(content);pane.append(head,body);
  // modal: the same inspector inside a centred dialog (Esc / backdrop / 닫기 close it).
  if(modal){const shell=document.createElement('dialog');shell.className='inspector-dialog';shell.setAttribute('aria-labelledby',h.id);shell.append(pane);document.body.append(shell);shell.addEventListener('close',()=>{if(!shell._closing)closeInspector();});shell.addEventListener('click',e=>{if(e.target===shell)closeInspector();});shell.showModal();h.focus({preventScroll:true});return pane;}

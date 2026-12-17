@@ -32,7 +32,7 @@ function writeCatalog(work,out,version){
 async function activeCatalog(appData,catalogRoot){
   const app=await startDesktop({appData,catalogRoot});
   try{
-    const first=await fetch(app.url+'/'),cookie=first.headers.getSetCookie()[0].split(';')[0];await first.text();
+    const first=await fetch(app.launchUrl,{redirect:'manual'}),cookie=first.headers.getSetCookie()[0].split(';')[0];await first.text();
     return (await (await fetch(app.url+'/api/local/catalog-info',{headers:{cookie}})).json()).version;
   }finally{await app.close();}
 }

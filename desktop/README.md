@@ -95,11 +95,16 @@ shortcut for drag-to-install (`desktop/dmg-finalize.sh`, run by that script, rem
 
 The app signs in with GitHub's device flow, which needs a public client ID (there is no secret):
 
-1. github.com → Settings → Developer settings → OAuth Apps → New OAuth App.
-2. Name `ALDY`, homepage and callback URL can both be `https://github.com/<you>/Algorithm-RAG-Engine` (unused by the device flow).
-3. After creating it, tick **Enable Device Flow** and save.
-4. Put the Client ID (e.g. `Ov23li...`) in `desktop/src-tauri/github-client-id.txt`, or set `ALDY_GITHUB_CLIENT_ID` for one build.
-5. Rebuild the app. The start panel then shows **GitHub로 로그인**; sign-in asks for the `repo` scope.
+1. github.com → Settings → Developer settings → GitHub Apps → New GitHub App.
+2. Name `ALDY Desktop`, homepage `https://aldy.hun-bot.dev`, webhook off, **Enable Device Flow** on, token expiry on.
+3. Repository permissions: **Contents: Read and write** only (Metadata: Read-only comes with it). Never Administration: it can
+   delete repositories. Installable on any account.
+4. Put the Client ID (`Iv…`) in `desktop/src-tauri/github-client-id.txt`, or set `ALDY_GITHUB_CLIENT_ID` for one build. The
+   app's page address is `REPOSITORY_ACCESS` in `desktop/ui/tools.mjs`.
+5. Rebuild the app. The learner signs in, then picks the repositories ALDY may write on GitHub's page.
+
+Access tokens last 8 hours and are refreshed by the native shell without a client secret (`src-tauri/src/auth.rs`). This app is
+not the one the relay uses to check feedback accounts (`deploy/solvedac-relay/README.md`), which has no permissions.
 
 Without a client ID, cloning by HTTPS URL and push still work through the computer's own Git credentials.
 
@@ -107,7 +112,7 @@ Without a client ID, cloning by HTTPS URL and push still work through the comput
 
 Final Rust/system ownership; broader native lifecycle and first-run acceptance;
 Windows-host execution; installed-app end-to-end checks; signed installers and update installation. Native GitHub login
-requires the registered OAuth App client id (see above). Certificates, account registration and final distribution review are user work.
+requires the registered GitHub App client id (see above). Certificates, account registration and final distribution review are user work.
 A checked-in CI workflow is not a remote green run. An unsigned candidate is not a release.
 CI currently targets macOS only (`macos-15`); Windows CI is deferred while Windows build commands and portability fixes remain available.
 

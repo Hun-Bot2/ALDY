@@ -44,10 +44,12 @@ test('a band the wide page leaves short is searched by itself',async()=>{
  assert.deepEqual(calls,['(#dp) *4..14','(#dp) *11..14']);
 });
 
-test('a run that stopped goes on from the last saved concept; a finished one starts over',async()=>{
+test('a run that stopped goes on from the last saved concept; a finished one is reused for a day',async()=>{
  const calls=[],get=async(_,q)=>{calls.push(q.q);return answer(q.q);},at=h=>new Date(Date.UTC(2026,11,16,h));
  const first=await prefetchBoj({get,cachePath:null,plan,limit:2,now:at(1)});assert.deepEqual([first.done,first.total],[2,3]);
  const again=await prefetchBoj({get,cachePath:null,plan,limit:2,now:at(2)});assert.equal(again.done,3);
  assert.deepEqual(calls,plan.groups.map(g=>g.query));assert.equal(loadBojCache(null).prefetch.searches,3);
- assert.equal((await prefetchBoj({get,cachePath:null,plan,limit:2,now:at(3)})).done,2);
+ const pressedAgain=await prefetchBoj({get,cachePath:null,plan,limit:2,now:at(3)});
+ assert.deepEqual([pressedAgain.done,pressedAgain.total,pressedAgain.reused,calls.length],[3,3,true,3],'no request for the same month on the same day');
+ assert.equal((await prefetchBoj({get,cachePath:null,plan,limit:2,now:at(27)})).done,2,'a day later it starts over');
 });

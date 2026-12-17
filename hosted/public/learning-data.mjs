@@ -100,5 +100,8 @@ export function dailyStreak(events,today,window=14){
   const recent=Array.from({length:window},(_,i)=>{const date=shift(today,i-window+1);return {date,active:days.has(date)};});
   // Longest run of consecutive recorded days in the loaded history.
   let longest=0,run=0,prev=null;for(const d of [...days].filter(d=>d<=today).sort()){run=prev&&shift(prev,1)===d?run+1:1;longest=Math.max(longest,run);prev=d;}
-  return {days:count,today_done:todayDone,recent,dates:streakDates,longest};
+  // All recorded days (never falls), and how long ago the last one was.
+  const past=[...days].filter(d=>d<=today).sort(),total=past.length;
+  const idle_days=total?Math.round((Date.parse(today+'T00:00:00Z')-Date.parse(past.at(-1)+'T00:00:00Z'))/864e5):null;
+  return {days:count,today_done:todayDone,recent,dates:streakDates,longest,total,idle_days};
 }

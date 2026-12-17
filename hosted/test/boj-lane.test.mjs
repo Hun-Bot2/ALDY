@@ -138,3 +138,14 @@ test('bojStepOf picks the section sharing most tags, then the more specific and 
  assert.equal(bojStepOf(['dijkstra']).title,'그래프 3. 최단 경로');
  assert.equal(bojStepOf(['no-such-tag']),null);assert.equal(bojStepOf([]),null);
 });
+
+test('pressing 추천 새로 받기 again the same day asks solved.ac nothing; a day later it asks again',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'boj-reuse-'));let asked=0;
+ const get=async()=>{asked++;return {total:1,problems:[{problemId:1874,titles:[{language:'ko',title:'스택 수열'}],level:9,tags:[{key:'stack'}],solvedUserCount:4}]};};
+ const press=hour=>refreshBojLane({get,cachePath:join(dir,'boj.json'),solves:[],profile:{purpose:'coding_test'},conceptCounts:{},now:new Date(Date.UTC(2026,11,16,hour))});
+ try{
+  const first=await press(1),sent=asked;assert.ok(sent>0);assert.equal(first.calls.search,sent);
+  for(let i=0;i<20;i++){const again=await press(2);assert.equal(again.calls.search,0);assert.equal(again.calls.reused,sent);assert.deepEqual(again.candidates,first.candidates);}
+  assert.equal(asked,sent);await press(26);assert.equal(asked,2*sent);
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

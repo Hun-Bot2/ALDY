@@ -35,10 +35,10 @@ try{
  if(credentials){
   const {createAskpassBroker}=await import(pathToFileURL(join(root,'desktop/runtime/askpass.mjs')).href);
   broker=await createAskpassBroker({store:credentials,node:process.execPath,helper:fileURLToPath(new URL('./askpass-helper.mjs',import.meta.url)),directory:join(process.env.DESKTOP_APP_DATA,'native-session')});
-  Object.assign(process.env,broker.environment);
+  globalThis[Symbol.for('aldy.gitCredentials')]=broker.environment;
  }
  return startDesktop({appData:process.env.DESKTOP_APP_DATA,catalogRoot:process.env.DESKTOP_CATALOG_ROOT??join(root,'private-learning/mastery'),companyRoot:process.env.DESKTOP_COMPANY_ROOT??process.env.DESKTOP_CATALOG_ROOT??join(root,'private-learning/mastery')});
  })();
  app=await startup;
- if(!closing)console.log(JSON.stringify({type:'ready',url:app.url,pid:process.pid,node:process.versions.node,sqlite:true}));
+ if(!closing)console.log(JSON.stringify({type:'ready',url:app.launchUrl??app.url,pid:process.pid,node:process.versions.node,sqlite:true}));
 }catch(error){await broker?.close();console.error('DA-0 startup failed: '+error.message);process.exit(1);}

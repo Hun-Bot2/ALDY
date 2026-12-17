@@ -14,12 +14,12 @@ on:
         required: false
         default: ''
 
+# Only the job that opens the release may write; the build runs code from npm and crates.io.
 permissions:
-  contents: write
+  contents: read
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
-  GH_TOKEN: ${{ github.token }}
   # Public OAuth App client id for the built-in GitHub sign-in (device flow; no secret). Repository variable.
   ALDY_GITHUB_CLIENT_ID: ${{ vars.ALDY_GITHUB_CLIENT_ID }}
   # <dataset name>=<committed receipt>, one per line
@@ -48,6 +48,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '26.8.1'
@@ -62,6 +63,8 @@ jobs:
           test "v$version" = "$TAG" || { echo "tauri.conf.json is $version, tag is $TAG"; exit 1; }
       # Paths stay relative: Git Bash tar on Windows reads a drive letter (D:\...) as a remote host.
       - name: Fetch the approved datasets and check them against the committed receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "$DATASETS" | while IFS='=' read -r name receipt; do
             [ -n "$name" ] || continue
@@ -97,6 +100,8 @@ jobs:
 
   release:
     needs: build
+    permissions:
+      contents: write
     if: github.event_name == 'push' || inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
@@ -105,6 +110,8 @@ jobs:
           path: assets
           merge-multiple: true
       - name: Draft release with both installers
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           ls -l assets
           gh release create "$TAG" assets/ALDY_*_aarch64.dmg assets/ALDY_*_x64-setup.exe \

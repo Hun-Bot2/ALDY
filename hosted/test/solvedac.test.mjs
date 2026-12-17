@@ -1,3 +1,4 @@
+import {createSolvedAcFetch} from '../solvedac-boj.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -35,7 +36,7 @@ test('sign-in builds the authorize URL and exchanges the code through the relay 
   assert.deepEqual(done,{signedIn:true,handle:'hun_bot',scope:'profile solves offline.access'});
   assert.equal(calls[0].url,'https://relay.example/oauth/token');
   assert.equal(calls[0].init.headers['x-client-secret'],undefined);
-  assert.equal(calls[1].url,'https://relay.example/api/v4/me');
+  assert.equal(calls[1].url,'https://relay.example/usage');
   assert.equal(calls[1].init.headers.authorization,'Bearer A1');
   await assert.rejects(c.completeSignIn({code:'C',state:'x',expectedState:s.state,verifier:s.verifier,redirect_uri:s.redirect_uri}),/state mismatch/);
 });
@@ -59,11 +60,11 @@ test('direct mode sends app credentials; expired token refreshes once and stores
 
 test('failed refresh clears the session; 429 surfaces retryAfter; bad paths are refused', async()=>{
   const store=memoryStore();
-  await store.set('solvedac',JSON.stringify({access_token:'old',expires_at:0,refresh_token:'R1'}));
+  await store.set('solvedac-relay',JSON.stringify({access_token:'old',expires_at:0,refresh_token:'R1'}));
   const c=createSolvedAcClient({config:{mode:'relay',clientId:'cid',relay:'https://relay.example'},store,fetcher:async()=>reply(400,{error:'invalid_grant'}),now:()=>1});
   await assert.rejects(c.get('/api/v4/me'),e=>e.code==='SIGN_IN_REQUIRED');
-  assert.equal(store.m.has('solvedac'),false);
-  await store.set('solvedac',JSON.stringify({access_token:'ok',expires_at:10_000_000,refresh_token:'R'}));
+  assert.equal(store.m.has('solvedac-relay'),false);
+  await store.set('solvedac-relay',JSON.stringify({access_token:'ok',expires_at:10_000_000,refresh_token:'R'}));
   const limited=createSolvedAcClient({config:{mode:'relay',clientId:'cid',relay:'https://relay.example'},store,fetcher:async()=>reply(429,{},{'retry-after':'9'}),now:()=>1});
   await assert.rejects(limited.get('/api/v4/me'),e=>e.code==='RATE_LIMITED'&&e.retryAfter===9);
   await assert.rejects(limited.get('https://evil.example/x'),/invalid solved.ac path/);
@@ -78,4 +79,37 @@ test('loopback callback falls through to the next free port and returns code/sta
     const res=await fetch(`http://localhost:${port}/oauth/solvedac/callback?code=C1&state=S1`); await res.text();}});
   assert.deepEqual(await pending,{code:'C1',state:'S1',port:free});
   blocker.close();
+});
+
+test('a refresh that does not get through keeps the sign-in; the two kinds of sign-in are kept apart', async()=>{
+  const store=memoryStore(),old=JSON.stringify({access_token:'old',expires_at:0,refresh_token:'R1',handle:'me'});
+  await store.set('solvedac-relay',old);
+  const config={mode:'relay',clientId:'cid',relay:'https://relay.example'};
+  for (const fetcher of [async()=>{throw new TypeError('fetch failed');},async()=>reply(503,{}),async()=>reply(429,{})]) {
+    await assert.rejects(createSolvedAcClient({config,store,fetcher,now:()=>1}).get('/api/v4/problems'),e=>e.code!=='SIGN_IN_REQUIRED');
+    assert.equal(store.m.get('solvedac-relay'),old);
+  }
+  assert.equal((await createSolvedAcClient({config:{mode:'direct',clientId:'c',clientSecret:'s'},store}).status()).signedIn,false);
+});
+
+test('a callback with another state neither ends nor takes over the sign-in', async()=>{
+  const {createServer}=await import('node:http');
+  const free=await new Promise(r=>{const s=createServer();s.listen(0,'localhost',()=>{const p=s.address().port;s.close(()=>r(p));});});
+  const pending=waitForCallback({ports:[free],timeoutMs:5000,expectedState:()=>'REAL',onListening:async port=>{
+    const call=async q=>(await fetch(`http://localhost:${port}/oauth/solvedac/callback?${q}`)).status;
+    assert.equal(await call('code=EVIL&state=OTHER'),400); assert.equal(await call('error=access_denied&state=OTHER'),400); assert.equal(await call('code=EVIL'),400);
+    assert.equal(await call('code=C1&state=REAL'),200);}});
+  assert.deepEqual(await pending,{code:'C1',state:'REAL',port:free});
+});
+
+test('an own key reports what solved.ac says is left of its budget',async()=>{
+  const seen=[];
+  const get=createSolvedAcFetch({env:{SOLVED_AC_CLIENT_ID:'i',SOLVED_AC_CLIENT_SECRET:'s'},onRate:r=>seen.push(r),
+    fetcher:async()=>new Response('{}',{headers:{'x-ratelimit-limit':'600','x-ratelimit-remaining':'597'}})});
+  await get('/problems',{q:'a'});
+  assert.deepEqual(seen.map(r=>[r.limit,r.remaining]),[[600,597]]);assert.equal(typeof seen[0].at,'number');
+  const quiet=[];await createSolvedAcFetch({env:{SOLVED_AC_CLIENT_ID:'i',SOLVED_AC_CLIENT_SECRET:'s'},onRate:r=>quiet.push(r),fetcher:async()=>Response.json({})})('/x');
+  assert.equal(quiet.length,0,'no headers, no guess');
+  await createSolvedAcFetch({env:{SOLVED_AC_CLIENT_ID:'i',SOLVED_AC_CLIENT_SECRET:'s'},onRate:r=>quiet.push(r),fetcher:async()=>new Response('{}',{headers:{'x-ratelimit-limit':'600'}})})('/x');
+  assert.equal(quiet.length,0,'a limit without the remaining count is not read as nothing left');
 });
