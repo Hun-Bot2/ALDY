@@ -198,6 +198,11 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .table tbody tr:last-child > * { border-bottom: 1px solid var(--border); }
 .table tbody th { width: 13.5em; }
 .table code { color: var(--ink); }
+/* Values table: each basis opens with its conclusion in ink, the detail stays muted. */
+.table.values tbody th { width: 15em; }
+.table.values td b { display: block; margin-bottom: 3px; color: var(--ink); font-weight: 650; }
+.table.values td:last-child { width: 30%; }
+.table.values + h3 { margin-top: 48px; }
 .table.score td:last-child, .table.catalog td:nth-child(2) { color: var(--ink); font-weight: 650; white-space: nowrap; }
 
 .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 56px; }
@@ -307,6 +312,8 @@ code { font-family: var(--font-code); font-size: .92em; }
   .table tbody tr:last-child { border-bottom: 1px solid var(--border); }
   .table tbody th, .table td { width: auto; padding: 2px 0; border: 0; }
   .table td[data-label]::before { content: attr(data-label) " · "; font-weight: 650; color: var(--ink); }
+  .table.values tbody th, .table.values td:last-child { width: auto; }
+  .table.values td b { display: inline; }
   .table tbody tr:last-child > * { border-bottom: 0; }
   .page-head { padding-top: 40px; padding-bottom: 28px; }
   .doc { padding-block: 48px 72px; }

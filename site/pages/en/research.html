@@ -315,8 +315,8 @@
 <section class="section wrap" id="limits">
   <h2>Limitations</h2>
   <p class="section-lead">Level estimates, the placement test and the recommendation range include values that cannot be
-    determined until data accumulates. We set those values from the developer's own experience and material published by
-    the community.</p>
+    determined until data accumulates. We measured those values on public records first, and set only the ones we could not
+    measure from the developer's experience and community material.</p>
 
   <article class="result">
   <h3>What we could not do</h3>
@@ -341,34 +341,43 @@
   </article>
 
   <article class="result">
-  <h3>Values set from the developer and the community</h3>
-  <table class="table">
+  <h3>Values set by measuring data</h3>
+  <table class="table values">
     <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
     <tbody>
       <tr><th scope="row">Slope the app calculates with: 0.45</th>
-        <td data-label="Basis">With the real slope 0.41–0.47 estimated from the Codeforces study, 0.40–0.70 were compared: accuracy after 8 differed by 0.2 points at most (figure above)</td>
+        <td data-label="Basis"><b>0.40–0.70 gave the same accuracy after 8 (within 0.2 points).</b> So the app uses the middle of the real slope 0.41–0.47 estimated from the Codeforces study (figure above)</td>
         <td data-label="Limit">Not measured on Baekjoon records. Once placement answers accumulate, it is calculated again from them</td></tr>
       <tr><th scope="row">Break length, date of the last solve without AI help</th>
-        <td data-label="Basis">On Codeforces contests, people back from a break performed almost at their old rating (under 1 month −0.2 levels, 1–6 months +0.1).
-          So the start level is not lowered; both are stored with the placement test. A blank date uses the break-length answer; if both are blank, "no break" is used</td>
+        <td data-label="Basis"><b>People back from a break performed almost the same.</b> On Codeforces contests, under 1 month was −0.2 levels and 1–6 months +0.1. So the start level is not lowered; both are stored with the placement test. A blank date uses the break-length answer; if both are blank, "no break" is used</td>
         <td data-label="Limit">Breaks over six months are rare in the data, so differences under 0.7 levels cannot be seen. These are people who chose to return to a contest</td></tr>
       <tr><th scope="row">Start level = 75th percentile of past solves</th>
-        <td data-label="Basis">For 688 Codeforces users who came back to contests after more than 6 months, their past solves were compared with their results after the return. The 75th percentile was on average 1 level below their skill, the median 4 levels and the 25th percentile 7 levels below, and the highest level 6.5 levels above. Of the values past solves give, the 75th percentile was closest</td>
+        <td data-label="Basis"><b>Of the values past solves give, it was closest to skill (on average 1 level low).</b> 688 Codeforces users back after more than 6 months were compared: the median was 4 levels low, the 25th percentile 7 levels low and the highest level 6.5 levels high</td>
         <td data-label="Limit">Codeforces records, not Baekjoon, from people who chose to come back to contests. The skill estimate after the return also varies by about 2 levels</td></tr>
       <tr><th scope="row">Baekjoon range: estimate −4 … +2 levels</th>
-        <td data-label="Basis">With the slope 0.41–0.47 estimated from the Codeforces study this is a solve chance from 84–87% (−4 levels) to 28–31% (+2 levels), which contains the 70% target</td>
+        <td data-label="Basis"><b>The 70% target solve chance lies inside this range.</b> With the slope 0.41–0.47, −4 levels is a solve chance of 84–87% and +2 levels 28–31%</td>
         <td data-label="Limit">Whether this range raises skill faster was not measured</td></tr>
-      <tr><th scope="row">Coding-test range: Silver 2 – Platinum 5</th>
-        <td data-label="Basis">The middle 80% of the 1,049 problems in the <a href="https://github.com/tony9402/baekjoon">tony9402 coding-test list</a> (Silver 4 – Gold 2), raised by 2 levels. The 2 levels are how much higher 37 Samsung SW test problems and the 7 problems of Kakao’s 2025 second-half round 1 (together, median Gold 3) sit than that list (median Gold 5). Kakao problems have no Baekjoon level, so each was rated by Baekjoon problems with the same algorithm and similar input sizes. Other countries were measured apart. On AtCoder the app recommends up to difficulty 1696, the 90% point of the Japanese prep list (E869120’s 精選100問). Problems US big tech asked in the last six months were not harder than NeetCode (rating difference −39, 95% interval −124 – +52), so LeetCode is not limited.</td>
-        <td data-label="Limit">Kakao ratings come from similar problems and can be off by 1–2 levels each; Naver is not included. Whether practising in this range leads to passing cannot be measured</td></tr>
+      <tr><th scope="row">Coding-test range (Baekjoon): Silver 2 – Platinum 5</th>
+        <td data-label="Basis"><b>The middle 80% of a prep list, raised by 2 levels.</b> The middle 80% of the 1,049 problems in the <a href="https://github.com/tony9402/baekjoon">tony9402 coding-test list</a> is Silver 4 – Gold 2. The 2 levels are how much higher 37 Samsung SW test problems and the 7 problems of Kakao’s 2025 second-half round 1 (together, median Gold 3) sit than that list (median Gold 5). Kakao problems were rated by Baekjoon problems with the same algorithm and similar input sizes</td>
+        <td data-label="Limit">Kakao ratings can be off by 1–2 levels each; Naver is not included. Whether practising in this range leads to passing cannot be measured</td></tr>
+      <tr><th scope="row">Coding-test range (AtCoder): difficulty up to 1696</th>
+        <td data-label="Basis"><b>The 90% point of the Japanese prep list.</b> The middle 80% of the 35 rated tasks in E869120’s 精選100問 is 335–1696</td>
+        <td data-label="Limit">Japanese company tests are not public, so whether to go above the list could not be measured</td></tr>
+      <tr><th scope="row">Coding-test range (LeetCode): not limited</th>
+        <td data-label="Basis"><b>US big-tech problems were not harder than NeetCode.</b> Problems Google, Meta, Amazon, Microsoft and Apple asked in the last six months differ from NeetCode by −39 rating points (95% interval −124 – +52). LeetCode has only Easy, Medium and Hard, so there is no range to cut</td>
+        <td data-label="Limit">Ratings exist only for contest problems, about half of each list</td></tr>
+    </tbody>
+  </table>
+  <h3>Values set without a measurement</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
       <tr><th scope="row">Concept order</th>
         <td data-label="Basis">Baekjoon's "단계별로 풀어보기" (step-by-step) list</td>
         <td data-label="Limit">Not checked to fit every learner</td></tr>
       <tr><th scope="row">solved.ac tier ↔ Codeforces/AtCoder rating table</th>
-        <td data-label="Basis">Community material: a solved.ac tier vs Codeforces rating comparison (624 users, reported R² 0.60), a
-          Codeforces blog rating converter, a three-platform comparison on the PS gallery (2024), a Reddit thread</td>
-        <td data-label="Limit">Used only for the start point when the survey gives a rating alone. Bronze and Silver are squeezed against the
-          Codeforces problem floor of 800 and are imprecise</td></tr>
+        <td data-label="Basis">Community material: a solved.ac tier vs Codeforces rating comparison (624 users, reported R² 0.60), a Codeforces blog rating converter, a three-platform comparison on the PS gallery (2024), a Reddit thread</td>
+        <td data-label="Limit">Used only for the start point when the survey gives a rating alone. Bronze and Silver are squeezed against the Codeforces problem floor of 800 and are imprecise</td></tr>
       <tr><th scope="row">Baekjoon score weights (step 1, level 0.5, solvers 0.6)</th>
         <td data-label="Basis">Set by the developer</td>
         <td data-label="Limit">Not chosen by comparing other weights</td></tr>
