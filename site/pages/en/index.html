@@ -36,9 +36,14 @@
 
 <section class="section wrap" id="news">
   <h2>What's new</h2>
-  <p class="section-lead">What the next version brings, and the changes in v0.1.5.</p>
-  <h3>v0.1.6 (in progress)</h3>
+  <p class="section-lead">What changed in v0.1.6 and v0.1.5.</p>
+  <h3>v0.1.6</h3>
   <ul class="facts">
+    <li><b>The new Aldy.</b> Aldy sits at the right end of the status bar on every screen. Click her to talk; in Settings, choose Live2D Aldy, robot Aldy or none.</li>
+    <li><b>Draw tickets.</b> Each problem you solve above your own level gives one draw ticket (Baekjoon, Codeforces, AtCoder). A draw opens one locked expression, hair colour, outfit or robot face.</li>
+    <li><b>Solving in a row in the workspace.</b> Open recommended problems right in the workspace and move on to the next one after a record. <b>Import today's solves</b> puts today's placement problems and Codeforces/AtCoder submissions into today's log.</li>
+    <li><b>Today's task.</b> Set how many problems to solve a day yourself. Problems recorded on any site count.</li>
+    <li><b>A placement test set by measurement.</b> The slope of the solve curve (0.45), the level to restart from (the 75th percentile of past solves) and the coding-test range (Baekjoon Silver 2 – Platinum 5, AtCoder up to 1696) were measured on public records. The problem's level stays hidden while you solve, and leaving midway asks whether to go on. <a href="%HOME%research/">See the measurements</a></li>
     <li><b>Automatic indentation.</b> When you write Python, C++, Java or JavaScript in the code workspace, a new line gets the right indentation: one level more after <code>:</code> or <code>{</code>, one level less when you type <code>}</code>. Tab inserts four spaces, and brackets and quotes close themselves. Code you paste into the judge as written no longer fails on indentation.</li>
   </ul>
   <h3>v0.1.5</h3>
@@ -50,8 +55,6 @@
     <li><b>Security fixes.</b> Local security issues in earlier versions are fixed. If you use an earlier version, please update; the installers of earlier versions have been taken down.</li>
     <li><b>Smoother settings.</b> Changing a setting no longer reloads the screen behind it, and unsaved input is listed before you close. The update check button works in the installed app.</li>
   </ul>
-  <figure class="news-figure"><img src="%ROOT%media/aldy.svg" width="830" height="222" loading="lazy" alt="Four looks of Aldy: the first day, a sprout antenna, a headset and cap, a red cape">
-    <figcaption>The more days you record, the more Aldy is repaired and decorated.</figcaption></figure>
   <p class="news-policy">The privacy policy is now version 1.1 (the solved.ac sign-in server and recommendation feedback). <a href="%HOME%privacy/">Read the new policy</a></p>
   <h3>v0.1.4</h3>
   <ul class="facts">
@@ -63,6 +66,94 @@
   <p class="more">
     <a class="btn outline" href="%HOME%guide/">New here? Read the user guide<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </p>
+</section>
+
+<section class="section wrap" id="character">
+  <h2>Character preview</h2>
+  <p class="section-lead">The character in the app from v0.1.6. Pick an expression, a hair colour and an outfit (in the lab coat she salutes); the eyes follow your pointer, and clicking the picture makes her talk.</p>
+  <div class="character-grid">
+    <figure class="character-stage" data-character data-lines='["Which problem shall we solve today?", "Solve a problem above your level and you get a draw ticket.", "How about reviewing yesterday&#39;s problem?", "Commit it and today&#39;s record is done!"]'>
+      <figcaption>Live2D</figcaption>
+      <div class="stage-canvas">
+        <canvas width="770" height="800" role="img" aria-label="Main character: an android with silver twin tails and headphones"></canvas>
+        <p class="bubble" hidden aria-live="polite"></p>
+      </div>
+      <div class="chips" role="group" aria-label="Pick an expression">
+      <button type="button" class="chip" data-face="neutral" aria-pressed="true">Neutral</button>
+      <button type="button" class="chip" data-face="laugh" aria-pressed="false">Laugh</button>
+      <button type="button" class="chip" data-face="surprised" aria-pressed="false">Surprised</button>
+      <button type="button" class="chip" data-face="thinking" aria-pressed="false">Thinking</button>
+      <button type="button" class="chip" data-face="sad" aria-pressed="false">Sad</button>
+      <button type="button" class="chip" data-face="crying" aria-pressed="false">Crying</button>
+      <button type="button" class="chip" data-face="angry" aria-pressed="false">Angry</button>
+      <button type="button" class="chip" data-face="flustered" aria-pressed="false">Flustered</button>
+      <button type="button" class="chip" data-face="shy" aria-pressed="false">Shy</button>
+      <button type="button" class="chip" data-face="smug" aria-pressed="false">Smug</button>
+      <button type="button" class="chip" data-face="sleepy" aria-pressed="false">Sleepy</button>
+      <button type="button" class="chip" data-face="wink" aria-pressed="false">Wink</button>
+      <button type="button" class="chip" data-face="cat" aria-pressed="false">Cat eyes</button>
+      </div>
+      <p class="chip-label">Hair colour</p>
+      <div class="chips hair" role="group" aria-label="Pick a hair colour">
+      <button type="button" class="chip swatch" data-hair="silver" aria-pressed="true"><i style="background:#dcdde5"></i>Silver</button>
+      <button type="button" class="chip swatch" data-hair="navy" aria-pressed="false"><i style="background:#2b3557"></i>Navy</button>
+      <button type="button" class="chip swatch" data-hair="brown" aria-pressed="false"><i style="background:#9c5b33"></i>Brown</button>
+      <button type="button" class="chip swatch" data-hair="pink" aria-pressed="false"><i style="background:#f4c6d1"></i>Pink</button>
+      <button type="button" class="chip swatch" data-hair="lavender" aria-pressed="false"><i style="background:#d1c3f0"></i>Lavender</button>
+      <button type="button" class="chip swatch" data-hair="mint" aria-pressed="false"><i style="background:#b8e6cf"></i>Mint</button>
+      <button type="button" class="chip swatch" data-hair="bluetip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#6f95d8)"></i>Blue tips</button>
+      <button type="button" class="chip swatch" data-hair="peachtip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#f59a8a)"></i>Peach tips</button>
+      </div>
+      <p class="chip-label">Outfit</p>
+      <div class="chips outfit" role="group" aria-label="Pick an outfit">
+      <button type="button" class="chip" data-outfit="uniform" aria-pressed="true">Uniform</button>
+      <button type="button" class="chip" data-outfit="hoodie" aria-pressed="false">Hoodie</button>
+      <button type="button" class="chip" data-outfit="pyjamas" aria-pressed="false">Pyjamas</button>
+      <button type="button" class="chip" data-outfit="labcoat" aria-pressed="false">Lab coat</button>
+      <button type="button" class="chip action" data-salute hidden>Salute</button>
+      </div>
+    </figure>
+    <figure class="character-stage robot" data-robot>
+      <figcaption>Robot Aldy</figcaption>
+      <div class="robot-head" role="img" aria-label="Robot Aldy"></div>
+      <div class="chips" role="group" aria-label="Robot Aldy">
+      <button type="button" class="chip" data-robot-face="normal" aria-pressed="true">Neutral</button>
+      <button type="button" class="chip" data-robot-face="happy" aria-pressed="false">Happy</button>
+      <button type="button" class="chip" data-robot-face="heart" aria-pressed="false">Heart</button>
+      <button type="button" class="chip" data-robot-face="sad" aria-pressed="false">Sad</button>
+      <button type="button" class="chip" data-robot-face="surprised" aria-pressed="false">Surprised</button>
+      <button type="button" class="chip" data-robot-face="wink" aria-pressed="false">Wink</button>
+      </div>
+      <p class="chip-label">Frame</p>
+      <div class="chips" role="group" aria-label="Frame">
+      <button type="button" class="chip swatch" data-frame="white" aria-pressed="true"><i style="background:#ffffff"></i>White</button>
+      <button type="button" class="chip swatch" data-frame="charcoal" aria-pressed="false"><i style="background:#4a515b"></i>Charcoal</button>
+      <button type="button" class="chip swatch" data-frame="yellow" aria-pressed="false"><i style="background:#f5c542"></i>Yellow</button>
+      <button type="button" class="chip swatch" data-frame="mint" aria-pressed="false"><i style="background:#8fe3c6"></i>Mint</button>
+      <button type="button" class="chip swatch" data-frame="pink" aria-pressed="false"><i style="background:#ffadc0"></i>Pink</button>
+      <button type="button" class="chip swatch" data-frame="sky" aria-pressed="false"><i style="background:#9fd6ff"></i>Sky</button>
+      </div>
+      <p class="chip-label">Screen light</p>
+      <div class="chips" role="group" aria-label="Screen light">
+      <button type="button" class="chip swatch" data-led="ice" aria-pressed="true"><i style="background:#7fe9ff"></i>Ice</button>
+      <button type="button" class="chip swatch" data-led="amber" aria-pressed="false"><i style="background:#ffb340"></i>Amber</button>
+      <button type="button" class="chip swatch" data-led="green" aria-pressed="false"><i style="background:#5df07a"></i>Green</button>
+      <button type="button" class="chip swatch" data-led="pink" aria-pressed="false"><i style="background:#ffadc0"></i>Pink</button>
+      <button type="button" class="chip swatch" data-led="violet" aria-pressed="false"><i style="background:#b48cff"></i>Violet</button>
+      </div>
+    </figure>
+  </div>
+  <h3>When the expression changes in the app</h3>
+  <ul class="facts">
+    <li><b>Neutral.</b> When you open the app. She asks which problem to solve today.</li>
+    <li><b>Laugh.</b> When today's record comes in, and when a draw opens a new look.</li>
+    <li><b>Sleepy.</b> After two or more days without a record. Solving a problem wakes her up.</li>
+    <li><b>Surprised.</b> When you click the character.</li>
+    <li><b>Opening by draws.</b> The other expressions, the cat eyes, the hair colours, the outfits (hoodie, pyjamas, lab coat) and the robot faces start locked and open one by one with draw tickets. Pick from what you have opened in Settings → Character, opened with the shirt icon.</li>
+  </ul>
+  <p class="section-lead">She stays still and moves only when her expression changes or you click her. You can turn her off in Settings.</p>
+  <p class="character-note">Made with Gemini and Cubism.</p>
+  <script type="module" src="%ROOT%character.js"></script>
 </section>
 
 <section class="section wrap" id="flow">

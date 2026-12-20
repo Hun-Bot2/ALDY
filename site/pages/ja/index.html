@@ -35,9 +35,14 @@
 
 <section class="section wrap" id="news">
   <h2>新しい内容</h2>
-  <p class="section-lead">次のバージョンに入る内容と、v0.1.5 で変わった点です。</p>
-  <h3>v0.1.6（準備中）</h3>
+  <p class="section-lead">v0.1.6 と v0.1.5 で変わった点です。</p>
+  <h3>v0.1.6</h3>
   <ul class="facts">
+    <li><b>新しいアルディ。</b>すべての画面のステータスバーの右端にアルディがいます。押すと話しかけ、設定で Live2D のアルディ、ロボットのアルディ、オフから選べます。</li>
+    <li><b>抽選券。</b>自分のレベルより高い問題を解くと、1問につき抽選券を1枚もらえます（Baekjoon、Codeforces、AtCoder）。引くと、ロックされた表情、髪の色、服、ロボットの顔のどれかが開きます。</li>
+    <li><b>ワークスペースで続けて解く。</b>おすすめの問題をワークスペースでそのまま開き、記録したら次のおすすめに進みます。<b>今日解いた問題を取り込む</b>は、今日のレベル診断の問題と Codeforces・AtCoder の提出を今日の記録に入れます。</li>
+    <li><b>今日の課題。</b>1日に解く問題数を自分で決めます。どのサイトで記録した問題もすべて数えます。</li>
+    <li><b>測定した値で決めたレベル診断。</b>正答曲線の傾き（0.45）、再開するときのレベル（過去の記録の上位25%）、コーディングテスト目標の範囲（Baekjoon シルバー2〜プラチナ5、AtCoder 1696まで）を公開された記録で測定して決めました。解いている間は問題のレベルが見えず、途中で抜けると続けるか聞きます。<a href="%HOME%research/">測定の内容を見る</a></li>
     <li><b>コードの自動インデント。</b> コードワークスペースで Python、C++、Java、JavaScript を書くと、改行時にインデントが自動でそろいます。<code>:</code> や <code>{</code> の後は一段深く、<code>}</code> を入力すると一段戻ります。Tab は空白4つを入れ、括弧と引用符は自動で閉じます。書いたコードをそのまま提出しても、インデントで失敗しません。</li>
   </ul>
   <h3>v0.1.5</h3>
@@ -49,8 +54,6 @@
     <li><b>セキュリティ修正。</b> 以前のバージョンにあったローカルのセキュリティ問題を直しました。以前のバージョンを使っている場合は必ず更新してください。以前のバージョンのインストーラーは取り下げました。</li>
     <li><b>使いやすい設定。</b> 設定を変えても後ろの画面が再読み込みされず、保存していない入力は何が消えるかを表示して確認します。更新の確認ボタンがインストールしたアプリで動きます。</li>
   </ul>
-  <figure class="news-figure"><img src="%ROOT%media/aldy.svg" width="830" height="222" loading="lazy" alt="アルディの4つの姿：最初の日、新芽のアンテナ、ヘッドセットと学帽、赤いマント">
-    <figcaption>記録した日が増えるほど、アルディが直り、飾られていきます。</figcaption></figure>
   <p class="news-policy">プライバシーポリシーはバージョン 1.1 に変わりました（solved.ac ログインサーバー、おすすめフィードバック）。<a href="%HOME%privacy/">新しいポリシーを見る</a></p>
   <h3>v0.1.4</h3>
   <ul class="facts">
@@ -62,6 +65,94 @@
   <p class="more">
     <a class="btn outline" href="%HOME%guide/">初めての方は使い方ガイドへ<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </p>
+</section>
+
+<section class="section wrap" id="character">
+  <h2>キャラクターのプレビュー</h2>
+  <p class="section-lead">v0.1.6 からアプリに登場するキャラクターです。表情、髪の色、服を押してみてください。白衣を着せると敬礼もします。絵の上にマウスを置くと目が追いかけ、絵を押すと話しかけてきます。</p>
+  <div class="character-grid">
+    <figure class="character-stage" data-character data-lines='["今日はどの問題を解きますか？", "自分のレベルより高い問題を解くと抽選券がもらえます。", "昨日の問題、復習してみましょうか？", "コミットまでしたら今日の記録は完了！"]'>
+      <figcaption>Live2D</figcaption>
+      <div class="stage-canvas">
+        <canvas width="770" height="800" role="img" aria-label="メインキャラクター: 銀髪のツインテールにヘッドホンのアンドロイド"></canvas>
+        <p class="bubble" hidden aria-live="polite"></p>
+      </div>
+      <div class="chips" role="group" aria-label="表情を選ぶ">
+      <button type="button" class="chip" data-face="neutral" aria-pressed="true">基本</button>
+      <button type="button" class="chip" data-face="laugh" aria-pressed="false">笑い</button>
+      <button type="button" class="chip" data-face="surprised" aria-pressed="false">驚き</button>
+      <button type="button" class="chip" data-face="thinking" aria-pressed="false">考え中</button>
+      <button type="button" class="chip" data-face="sad" aria-pressed="false">悲しみ</button>
+      <button type="button" class="chip" data-face="crying" aria-pressed="false">泣き</button>
+      <button type="button" class="chip" data-face="angry" aria-pressed="false">怒り</button>
+      <button type="button" class="chip" data-face="flustered" aria-pressed="false">焦り</button>
+      <button type="button" class="chip" data-face="shy" aria-pressed="false">照れ</button>
+      <button type="button" class="chip" data-face="smug" aria-pressed="false">得意げ</button>
+      <button type="button" class="chip" data-face="sleepy" aria-pressed="false">眠い</button>
+      <button type="button" class="chip" data-face="wink" aria-pressed="false">ウインク</button>
+      <button type="button" class="chip" data-face="cat" aria-pressed="false">猫の目</button>
+      </div>
+      <p class="chip-label">髪の色</p>
+      <div class="chips hair" role="group" aria-label="髪の色を選ぶ">
+      <button type="button" class="chip swatch" data-hair="silver" aria-pressed="true"><i style="background:#dcdde5"></i>銀</button>
+      <button type="button" class="chip swatch" data-hair="navy" aria-pressed="false"><i style="background:#2b3557"></i>紺</button>
+      <button type="button" class="chip swatch" data-hair="brown" aria-pressed="false"><i style="background:#9c5b33"></i>茶</button>
+      <button type="button" class="chip swatch" data-hair="pink" aria-pressed="false"><i style="background:#f4c6d1"></i>ピンク</button>
+      <button type="button" class="chip swatch" data-hair="lavender" aria-pressed="false"><i style="background:#d1c3f0"></i>ラベンダー</button>
+      <button type="button" class="chip swatch" data-hair="mint" aria-pressed="false"><i style="background:#b8e6cf"></i>ミント</button>
+      <button type="button" class="chip swatch" data-hair="bluetip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#6f95d8)"></i>毛先ブルー</button>
+      <button type="button" class="chip swatch" data-hair="peachtip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#f59a8a)"></i>毛先ピーチ</button>
+      </div>
+      <p class="chip-label">服</p>
+      <div class="chips outfit" role="group" aria-label="服を選ぶ">
+      <button type="button" class="chip" data-outfit="uniform" aria-pressed="true">制服</button>
+      <button type="button" class="chip" data-outfit="hoodie" aria-pressed="false">パーカー</button>
+      <button type="button" class="chip" data-outfit="pyjamas" aria-pressed="false">パジャマ</button>
+      <button type="button" class="chip" data-outfit="labcoat" aria-pressed="false">白衣</button>
+      <button type="button" class="chip action" data-salute hidden>敬礼</button>
+      </div>
+    </figure>
+    <figure class="character-stage robot" data-robot>
+      <figcaption>ロボットのアルディ</figcaption>
+      <div class="robot-head" role="img" aria-label="ロボットのアルディ"></div>
+      <div class="chips" role="group" aria-label="ロボットのアルディ">
+      <button type="button" class="chip" data-robot-face="normal" aria-pressed="true">基本</button>
+      <button type="button" class="chip" data-robot-face="happy" aria-pressed="false">喜び</button>
+      <button type="button" class="chip" data-robot-face="heart" aria-pressed="false">ハート</button>
+      <button type="button" class="chip" data-robot-face="sad" aria-pressed="false">悲しみ</button>
+      <button type="button" class="chip" data-robot-face="surprised" aria-pressed="false">驚き</button>
+      <button type="button" class="chip" data-robot-face="wink" aria-pressed="false">ウインク</button>
+      </div>
+      <p class="chip-label">フレーム</p>
+      <div class="chips" role="group" aria-label="フレーム">
+      <button type="button" class="chip swatch" data-frame="white" aria-pressed="true"><i style="background:#ffffff"></i>白</button>
+      <button type="button" class="chip swatch" data-frame="charcoal" aria-pressed="false"><i style="background:#4a515b"></i>墨</button>
+      <button type="button" class="chip swatch" data-frame="yellow" aria-pressed="false"><i style="background:#f5c542"></i>黄</button>
+      <button type="button" class="chip swatch" data-frame="mint" aria-pressed="false"><i style="background:#8fe3c6"></i>ミント</button>
+      <button type="button" class="chip swatch" data-frame="pink" aria-pressed="false"><i style="background:#ffadc0"></i>ピンク</button>
+      <button type="button" class="chip swatch" data-frame="sky" aria-pressed="false"><i style="background:#9fd6ff"></i>空色</button>
+      </div>
+      <p class="chip-label">画面の光</p>
+      <div class="chips" role="group" aria-label="画面の光">
+      <button type="button" class="chip swatch" data-led="ice" aria-pressed="true"><i style="background:#7fe9ff"></i>氷</button>
+      <button type="button" class="chip swatch" data-led="amber" aria-pressed="false"><i style="background:#ffb340"></i>琥珀</button>
+      <button type="button" class="chip swatch" data-led="green" aria-pressed="false"><i style="background:#5df07a"></i>緑</button>
+      <button type="button" class="chip swatch" data-led="pink" aria-pressed="false"><i style="background:#ffadc0"></i>ピンク</button>
+      <button type="button" class="chip swatch" data-led="violet" aria-pressed="false"><i style="background:#b48cff"></i>紫</button>
+      </div>
+    </figure>
+  </div>
+  <h3>アプリで表情が変わるとき</h3>
+  <ul class="facts">
+    <li><b>基本。</b>アプリを開いたとき。「今日はどの問題を解きますか？」と聞きます。</li>
+    <li><b>笑い。</b>今日の記録を受け取ったときと、抽選で新しい姿が開いたとき。</li>
+    <li><b>眠い。</b>2日以上記録がないとき。問題を解くと目を覚まします。</li>
+    <li><b>驚き。</b>キャラクターを押したとき。</li>
+    <li><b>抽選で開く。</b>ほかの表情、猫の目、髪の色、服（パーカー、パジャマ、白衣）とロボットの顔は最初は閉じていて、抽選券で一つずつ開きます。開いたものはシャツのアイコンで開く設定 → キャラクターで選べます。</li>
+  </ul>
+  <p class="section-lead">ふだんは静かで、表情が変わるときや押したときだけ動きます。設定でオフにできます。</p>
+  <p class="character-note">Gemini と Cubism を使って制作しました。</p>
+  <script type="module" src="%ROOT%character.js"></script>
 </section>
 
 <section class="section wrap" id="flow">

@@ -35,9 +35,14 @@
 
 <section class="section wrap" id="news">
   <h2>새로운 내용</h2>
-  <p class="section-lead">다음 버전에 들어갈 내용과 v0.1.5에서 바뀐 점입니다.</p>
-  <h3>v0.1.6 (준비 중)</h3>
+  <p class="section-lead">v0.1.6과 v0.1.5에서 바뀐 점입니다.</p>
+  <h3>v0.1.6</h3>
   <ul class="facts">
+    <li><b>새 알디.</b> 모든 화면의 상태 표시줄 오른쪽 끝에 알디가 함께합니다. 누르면 말을 걸고, 설정에서 Live2D 알디, 로봇 알디, 끄기 중에서 고릅니다.</li>
+    <li><b>뽑기권.</b> 자기 레벨보다 높은 문제를 풀면 한 문제에 뽑기권 1장을 받습니다(백준, Codeforces, AtCoder). 뽑으면 잠긴 표정, 머리 색, 옷, 로봇 얼굴 중 하나가 열립니다.</li>
+    <li><b>워크스페이스에서 이어서 풀기.</b> 추천 문제를 워크스페이스에서 바로 열고, 기록한 뒤 다음 추천으로 넘어갑니다. <b>오늘 푼 문제 가져오기</b>는 오늘 푼 배치 테스트 문제와 Codeforces·AtCoder 제출을 오늘 기록에 넣습니다.</li>
+    <li><b>오늘의 과제.</b> 하루에 풀 문제 수를 직접 정합니다. 어느 사이트에서 기록한 문제든 모두 셉니다.</li>
+    <li><b>측정한 값으로 바뀐 배치 테스트.</b> 정답 곡선의 기울기(0.45), 다시 시작할 때의 레벨(과거 기록 상위 25%), 코딩테스트 목표의 범위(백준 실버 2–플래티넘 5, AtCoder 1696까지)를 공개된 기록으로 측정해 정했습니다. 푸는 동안에는 문제 레벨이 보이지 않고, 중간에 나가면 이어서 볼지 묻습니다. <a href="%HOME%research/">측정 내용 보기</a></li>
     <li><b>코드 자동 들여쓰기.</b> 코드 워크스페이스에서 Python, C++, Java, JavaScript를 쓸 때 줄을 바꾸면 들여쓰기가 자동으로 맞춰집니다. <code>:</code>나 <code>{</code> 뒤에서는 한 칸 더 들어가고, <code>}</code>를 치면 한 칸 나옵니다. Tab은 공백 4칸을 넣고, 괄호와 따옴표는 저절로 닫힙니다. 적은 코드를 그대로 제출해도 들여쓰기 때문에 틀리지 않습니다.</li>
   </ul>
   <h3>v0.1.5</h3>
@@ -49,8 +54,6 @@
     <li><b>보안 수정.</b> 이전 버전에 있던 로컬 보안 문제를 고쳤습니다. 이전 버전을 쓰고 있다면 꼭 업데이트해 주세요. 이전 버전의 설치 파일은 내렸습니다.</li>
     <li><b>더 편한 설정.</b> 설정을 바꿔도 뒤 화면이 새로 고쳐지지 않고, 저장하지 않은 입력은 무엇이 사라지는지 보여 주고 묻습니다. 업데이트 확인 버튼이 설치한 앱에서 동작합니다.</li>
   </ul>
-  <figure class="news-figure"><img src="%ROOT%media/aldy.svg" width="830" height="222" loading="lazy" alt="알디의 네 모습: 처음 만난 날, 새싹 안테나, 헤드셋과 학사모, 빨간 망토">
-    <figcaption>기록한 날이 늘수록 알디가 고쳐지고 꾸며집니다.</figcaption></figure>
   <p class="news-policy">개인정보 처리방침이 버전 1.1로 바뀌었습니다(solved.ac 로그인 서버, 추천 피드백). <a href="%HOME%privacy/">바뀐 방침 보기</a></p>
   <h3>v0.1.4</h3>
   <ul class="facts">
@@ -62,6 +65,94 @@
   <p class="more">
     <a class="btn outline" href="%HOME%guide/">처음이라면 사용 안내서 보기<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </p>
+</section>
+
+<section class="section wrap" id="character">
+  <h2>캐릭터 미리보기</h2>
+  <p class="section-lead">v0.1.6부터 앱에 함께하는 캐릭터입니다. 표정, 머리 색, 옷을 눌러 보세요. 연구원 가운을 입히면 경례도 합니다. 그림 위에 마우스를 올리면 눈이 따라오고, 그림을 누르면 말을 겁니다.</p>
+  <div class="character-grid">
+    <figure class="character-stage" data-character data-lines='["오늘은 어떤 문제를 풀까요?", "내 레벨보다 높은 문제를 풀면 뽑기권을 받아요.", "어제 푼 문제, 복습해 볼까요?", "커밋까지 하면 오늘 기록 끝!"]'>
+      <figcaption>Live2D</figcaption>
+      <div class="stage-canvas">
+        <canvas width="770" height="800" role="img" aria-label="메인 캐릭터: 은발 트윈테일에 헤드폰을 쓴 안드로이드"></canvas>
+        <p class="bubble" hidden aria-live="polite"></p>
+      </div>
+      <div class="chips" role="group" aria-label="표정 고르기">
+      <button type="button" class="chip" data-face="neutral" aria-pressed="true">기본</button>
+      <button type="button" class="chip" data-face="laugh" aria-pressed="false">웃음</button>
+      <button type="button" class="chip" data-face="surprised" aria-pressed="false">놀람</button>
+      <button type="button" class="chip" data-face="thinking" aria-pressed="false">생각</button>
+      <button type="button" class="chip" data-face="sad" aria-pressed="false">슬픔</button>
+      <button type="button" class="chip" data-face="crying" aria-pressed="false">울음</button>
+      <button type="button" class="chip" data-face="angry" aria-pressed="false">화남</button>
+      <button type="button" class="chip" data-face="flustered" aria-pressed="false">당황</button>
+      <button type="button" class="chip" data-face="shy" aria-pressed="false">부끄러움</button>
+      <button type="button" class="chip" data-face="smug" aria-pressed="false">의기양양</button>
+      <button type="button" class="chip" data-face="sleepy" aria-pressed="false">졸림</button>
+      <button type="button" class="chip" data-face="wink" aria-pressed="false">윙크</button>
+      <button type="button" class="chip" data-face="cat" aria-pressed="false">고양이 눈</button>
+      </div>
+      <p class="chip-label">머리 색</p>
+      <div class="chips hair" role="group" aria-label="머리 색 고르기">
+      <button type="button" class="chip swatch" data-hair="silver" aria-pressed="true"><i style="background:#dcdde5"></i>은발</button>
+      <button type="button" class="chip swatch" data-hair="navy" aria-pressed="false"><i style="background:#2b3557"></i>남색</button>
+      <button type="button" class="chip swatch" data-hair="brown" aria-pressed="false"><i style="background:#9c5b33"></i>갈색</button>
+      <button type="button" class="chip swatch" data-hair="pink" aria-pressed="false"><i style="background:#f4c6d1"></i>분홍</button>
+      <button type="button" class="chip swatch" data-hair="lavender" aria-pressed="false"><i style="background:#d1c3f0"></i>라벤더</button>
+      <button type="button" class="chip swatch" data-hair="mint" aria-pressed="false"><i style="background:#b8e6cf"></i>민트</button>
+      <button type="button" class="chip swatch" data-hair="bluetip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#6f95d8)"></i>끝 파랑</button>
+      <button type="button" class="chip swatch" data-hair="peachtip" aria-pressed="false"><i style="background:linear-gradient(#e6e7ee 45%,#f59a8a)"></i>끝 복숭아</button>
+      </div>
+      <p class="chip-label">옷</p>
+      <div class="chips outfit" role="group" aria-label="옷 고르기">
+      <button type="button" class="chip" data-outfit="uniform" aria-pressed="true">기본 옷</button>
+      <button type="button" class="chip" data-outfit="hoodie" aria-pressed="false">후드티</button>
+      <button type="button" class="chip" data-outfit="pyjamas" aria-pressed="false">잠옷</button>
+      <button type="button" class="chip" data-outfit="labcoat" aria-pressed="false">연구원 가운</button>
+      <button type="button" class="chip action" data-salute hidden>경례</button>
+      </div>
+    </figure>
+    <figure class="character-stage robot" data-robot>
+      <figcaption>로봇 알디</figcaption>
+      <div class="robot-head" role="img" aria-label="로봇 알디"></div>
+      <div class="chips" role="group" aria-label="로봇 알디">
+      <button type="button" class="chip" data-robot-face="normal" aria-pressed="true">기본</button>
+      <button type="button" class="chip" data-robot-face="happy" aria-pressed="false">기쁨</button>
+      <button type="button" class="chip" data-robot-face="heart" aria-pressed="false">하트</button>
+      <button type="button" class="chip" data-robot-face="sad" aria-pressed="false">슬픔</button>
+      <button type="button" class="chip" data-robot-face="surprised" aria-pressed="false">놀람</button>
+      <button type="button" class="chip" data-robot-face="wink" aria-pressed="false">윙크</button>
+      </div>
+      <p class="chip-label">테두리</p>
+      <div class="chips" role="group" aria-label="테두리">
+      <button type="button" class="chip swatch" data-frame="white" aria-pressed="true"><i style="background:#ffffff"></i>흰색</button>
+      <button type="button" class="chip swatch" data-frame="charcoal" aria-pressed="false"><i style="background:#4a515b"></i>먹색</button>
+      <button type="button" class="chip swatch" data-frame="yellow" aria-pressed="false"><i style="background:#f5c542"></i>노랑</button>
+      <button type="button" class="chip swatch" data-frame="mint" aria-pressed="false"><i style="background:#8fe3c6"></i>민트</button>
+      <button type="button" class="chip swatch" data-frame="pink" aria-pressed="false"><i style="background:#ffadc0"></i>분홍</button>
+      <button type="button" class="chip swatch" data-frame="sky" aria-pressed="false"><i style="background:#9fd6ff"></i>하늘</button>
+      </div>
+      <p class="chip-label">화면 빛</p>
+      <div class="chips" role="group" aria-label="화면 빛">
+      <button type="button" class="chip swatch" data-led="ice" aria-pressed="true"><i style="background:#7fe9ff"></i>얼음</button>
+      <button type="button" class="chip swatch" data-led="amber" aria-pressed="false"><i style="background:#ffb340"></i>호박</button>
+      <button type="button" class="chip swatch" data-led="green" aria-pressed="false"><i style="background:#5df07a"></i>초록</button>
+      <button type="button" class="chip swatch" data-led="pink" aria-pressed="false"><i style="background:#ffadc0"></i>분홍</button>
+      <button type="button" class="chip swatch" data-led="violet" aria-pressed="false"><i style="background:#b48cff"></i>보라</button>
+      </div>
+    </figure>
+  </div>
+  <h3>앱에서는 언제 표정이 바뀌나요</h3>
+  <ul class="facts">
+    <li><b>기본.</b> 앱을 열었을 때입니다. "오늘은 어떤 문제를 풀까요?"라고 묻습니다.</li>
+    <li><b>웃음.</b> 오늘 기록을 받았을 때와, 뽑기로 새 모습이 열렸을 때입니다.</li>
+    <li><b>졸림.</b> 이틀 이상 기록이 없을 때입니다. 문제를 풀면 깨어납니다.</li>
+    <li><b>놀람.</b> 캐릭터를 눌렀을 때입니다.</li>
+    <li><b>뽑기로 열기.</b> 나머지 표정, 고양이 눈, 머리 색, 옷(후드티, 잠옷, 연구원 가운)과 로봇 얼굴은 처음에 잠겨 있고, 뽑기권으로 하나씩 열립니다. 열린 것은 셔츠 아이콘으로 여는 설정 → 캐릭터에서 고릅니다.</li>
+  </ul>
+  <p class="section-lead">평소에는 가만히 있고, 표정이 바뀌거나 누를 때만 움직입니다. 설정에서 끌 수 있습니다.</p>
+  <p class="character-note">Gemini와 Cubism을 사용해 제작했습니다.</p>
+  <script type="module" src="%ROOT%character.js"></script>
 </section>
 
 <section class="section wrap" id="flow">

@@ -382,3 +382,31 @@ code { font-family: var(--font-code); font-size: .92em; }
 @media (max-width: 560px) {
   .toc { padding-inline: 20px; }
 }
+
+/* Character preview: the procedural face rig and the robot head side by side. */
+.character-grid { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 40px; margin-top: 40px; align-items: start; }
+.character-stage { margin: 0; text-align: center; }
+.stage-canvas { position: relative; max-width: 520px; margin: 0 auto; }
+.stage-canvas canvas { cursor: pointer; }
+.bubble { position: absolute; top: 6%; right: 4%; max-width: 46%; margin: 0; padding: 10px 14px; border: 1px solid var(--border-strong);
+  border-radius: 16px 16px 4px 16px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.45; text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08); }
+.character-stage canvas { width: 100%; max-width: 520px; height: auto; aspect-ratio: 770 / 800; border-radius: var(--radius);
+  background: linear-gradient(#f4f5f7, #e9ecf0); }
+.character-stage figcaption { margin-bottom: 12px; font-size: 16px; font-weight: 650; }
+#character h3 { margin-top: 40px; }
+.character-note { margin-top: 24px; font-size: 13px; color: var(--muted); }
+.robot-head { max-width: 260px; margin: 40px auto 24px; }
+.robot-head svg { width: 100%; height: auto; display: block; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-strong);
+  border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; }
+.chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.chips.hair { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; }
+.chip.swatch { gap: 5px; padding-inline: 10px; font-size: 13px; }
+.chip[hidden] { display: none; }
+.chip.action { border-style: dashed; }
+.swatch i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
+.chip-label { margin-top: 18px; font-size: 13px; color: var(--muted); }
+@media (max-width: 860px) { .character-grid { grid-template-columns: 1fr; } }

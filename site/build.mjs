@@ -67,7 +67,9 @@ const FILES = [
   ['site/media/demo-baekjoon.jpg', 'media/demo-baekjoon.jpg'],
   ['site/media/demo-codeforces.mp4', 'media/demo-codeforces.mp4'],
   ['site/media/demo-codeforces.jpg', 'media/demo-codeforces.jpg'],
-  ['site/media/aldy.svg', 'media/aldy.svg'],
+  ['site/character.js', 'character.js'],
+  ['site/character-core.js', 'character-core.js'],
+  ['site/media/character', 'media/character'],
   ['site/fonts/Pretendard-subset.woff2', 'fonts/Pretendard-subset.woff2'],
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],
@@ -119,7 +121,7 @@ export async function build(outDir = join(SITE, 'dist')) {
   await rm(outDir, { recursive: true, force: true });
   for (const [from, to] of FILES) {
     await mkdir(dirname(join(outDir, to)), { recursive: true });
-    await cp(join(ROOT, from), join(outDir, to));
+    await cp(join(ROOT, from), join(outDir, to), { recursive: true });
   }
   await writeFile(join(outDir, 'CNAME'), `${DOMAIN}\n`);
 
