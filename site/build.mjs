@@ -4,7 +4,8 @@
 // screenshots, so those are copied from where they already live instead of being kept twice. The build stops when a
 // page points at a file that is not in the output, or uses a character that the subset font does not hold.
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
@@ -107,8 +108,21 @@ export async function pageCharacters() {
 // Local files a page asks for: src, href, poster and data-zoom in the HTML, url() in the CSS.
 function localReferences(text, pattern) {
   const refs = new Set();
-  for (const match of text.matchAll(pattern)) refs.add(match[1].split('#')[0]);
+  for (const match of text.matchAll(pattern)) refs.add(match[1].split(/[?#]/)[0]);
   return [...refs].filter(ref => ref && !/^[a-z]+:/i.test(ref));
+}
+
+// Browsers keep a file for a while under the same address, so a changed figure would still show the old one. Each
+// local file a page points at gets ?v=<hash of its bytes>: the address changes exactly when the file does. The font
+// is left alone so its preload and the stylesheet's url() stay one request.
+function versioned(html, dir) {
+  return html.replace(/(\s(?:src|href|poster|data-zoom)=")([^"?#]+)"/g, (whole, attr, ref) => {
+    if (/^[a-z]+:/i.test(ref) || ref.startsWith('fonts/') || ref.includes('/fonts/')) return whole;
+    const file = join(dir, ref);
+    if (!existsSync(file) || !statSync(file).isFile()) return whole;
+    const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+    return `${attr}${ref}?v=${hash}"`;
+  });
 }
 
 async function replaceAsync(text, pattern, fn) {
@@ -132,8 +146,8 @@ export async function build(outDir = join(SITE, 'dist')) {
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
     // Formulas are SVG made by site/math/render.mjs; %EQ:name% puts site/math/name.svg in place.
     body = await replaceAsync(body, /%EQ:([a-z0-9-]+)%/g, name => readFile(join(SITE, 'math', `${name}.svg`), 'utf8').then(svg => svg.trim()));
-    const html = page({ lang, section, title, description, body });
     const dir = join(outDir, path);
+    const html = versioned(page({ lang, section, title, description, body }), dir);
     await mkdir(dir, { recursive: true });
     await writeFile(join(dir, 'index.html'), html);
     for (const ref of localReferences(html, /\s(?:src|href|poster|data-zoom)="([^"]+)"/g)) {
