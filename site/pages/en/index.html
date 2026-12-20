@@ -19,21 +19,21 @@
 <section class="demo wrap" aria-labelledby="demo-title">
   <h2 id="demo-title" class="sr-only">Videos</h2>
   <div class="segmented" role="group" aria-label="Choose a video">
-    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true" aria-label="Baekjoon · 1158 Josephus problem"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 Josephus problem</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
+    <button type="button" class="segment" data-demo="tour" aria-pressed="true" aria-label="App tour · v0.1.6"><span class="segment-long" aria-hidden="true">App tour · v0.1.6</span><span class="segment-short" aria-hidden="true">Tour</span></button>
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="false" aria-label="Baekjoon · 1158 Josephus problem"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 Josephus problem</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
     <button type="button" class="segment" data-demo="codeforces" aria-pressed="false" aria-label="Codeforces · 2284A1"><span class="segment-long" aria-hidden="true">Codeforces · 2284A1</span><span class="segment-short" aria-hidden="true">CF 2284A1</span></button>
-    <button type="button" class="segment" data-demo="tour" aria-pressed="false" aria-label="App tour · v0.1.6"><span class="segment-long" aria-hidden="true">App tour · v0.1.6</span><span class="segment-short" aria-hidden="true">Tour</span></button>
   </div>
   <div class="window">
-    <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
+    <video data-demo-video src="%ROOT%media/demo-tour.mp4" poster="%ROOT%media/demo-tour.jpg" width="1100" height="762"
       autoplay muted loop playsinline controls preload="metadata"
-      aria-label="Screen recording of opening a problem in ALDY, writing up the solution and committing it"></video>
+      aria-label="Screen recording of ALDY"></video>
   </div>
-  <p class="caption" data-demo-caption="baekjoon">Open the problem, write the approach and the code, pick tags, and
+  <p class="caption" data-demo-caption="baekjoon" hidden>Open the problem, write the approach and the code, pick tags, and
     commit. The solve then shows up in the study calendar and the progress page. 2× speed; the app is shown with its
     Korean interface.</p>
   <p class="caption" data-demo-caption="codeforces" hidden>The same flow with a Codeforces problem, including picking the
     tags the app suggests when saving. 2× speed; the app is shown with its Korean interface.</p>
-  <p class="caption" data-demo-caption="tour" hidden>The dashboard, settings, recording a Baekjoon problem in the code
+  <p class="caption" data-demo-caption="tour">The dashboard, settings, recording a Baekjoon problem in the code
     workspace, the study calendar, contests, problem explorer and progress page in turn. 2.5× speed; the app is shown
     with its Korean interface, and account names and the repository path are blurred.</p>
 </section>
@@ -240,7 +240,7 @@
       <p><b>Progress</b><span>Solved problems, yearly activity map, recent solves</span></p></li>
     <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/settings.jpg">
       <img src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
-        alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key) with the usage bar"></button>
+        alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key)"></button>
       <p><b>Settings</b><span>Accounts and solved.ac key</span></p></li>
   </ul>
 </section>

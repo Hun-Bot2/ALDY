@@ -32,7 +32,13 @@ ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems 
 
 ## Videos
 
-Both videos play at 2× speed. The app is shown with its Korean interface.
+The app tour plays at 2.5× speed and the two problem videos at 2×. The app is shown with its Korean interface.
+
+### App tour · v0.1.6
+
+The dashboard, settings, recording a Baekjoon problem in the code workspace, the study calendar, contests, problem explorer (concept map and problem list) and progress page in turn. Account names and the repository path are blurred.
+
+<p align="center"><img src="docs/assets/demo-tour.gif" alt="Screen recording of ALDY v0.1.6: dashboard, settings, code workspace, study calendar, contests, problem explorer and progress page in turn (2.5× speed)" width="88%"></p>
 
 ### Baekjoon · 1158 Josephus problem
 
@@ -56,7 +62,7 @@ The same flow with a Codeforces problem, including picking the tags the app sugg
 <p align="center">
   <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan and scheduled problems" width="32%">
   <img src="docs/assets/screens/analytics.jpg" alt="Progress: solved problems, yearly activity map, recent solves" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key) with the usage bar" width="32%">
+  <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key)" width="32%">
 </p>
 <p align="center">Start survey · Dashboard · Code workspace · Study calendar · Progress · Settings</p>
 

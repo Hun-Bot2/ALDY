@@ -32,7 +32,13 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 
 ## 動画
 
-どちらも2倍速です。アプリは韓国語の画面で表示されています。
+アプリの紹介は2.5倍速、問題を解く動画2本は2倍速です。アプリは韓国語の画面で表示されています。
+
+### アプリの紹介 · v0.1.6
+
+ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、コンテスト日程、問題探索（概念マップと問題リスト）、学習管理を順に見せます。アカウント名と保存先のパスはモザイクをかけています。
+
+<p align="center"><img src="docs/assets/demo-tour.gif" alt="ALDY v0.1.6 のダッシュボード、設定、コードワークスペース、学習カレンダー、コンテスト日程、問題探索、学習管理を順に見せる画面の録画（2.5倍速）" width="88%"></p>
 
 ### Baekjoon · 1158 ヨセフス問題
 
@@ -56,7 +62,7 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 <p align="center">
   <img src="docs/assets/screens/calendar.jpg" alt="学習カレンダー: 曜日ごとの学習計画と予定の問題" width="32%">
   <img src="docs/assets/screens/analytics.jpg" alt="学習管理: 解いた問題、年間アクティビティ、最近の解答" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）、使用量バー" width="32%">
+  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）" width="32%">
 </p>
 <p align="center">初期アンケート · ダッシュボード · コードワークスペース · 学習カレンダー · 学習管理 · 設定</p>
 

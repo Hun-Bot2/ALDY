@@ -19,20 +19,20 @@
 <section class="demo wrap" aria-labelledby="demo-title">
   <h2 id="demo-title" class="sr-only">動画</h2>
   <div class="segmented" role="group" aria-label="動画を選ぶ">
-    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true" aria-label="Baekjoon · 1158 ヨセフス問題"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 ヨセフス問題</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
+    <button type="button" class="segment" data-demo="tour" aria-pressed="true" aria-label="アプリの紹介 · v0.1.6"><span class="segment-long" aria-hidden="true">アプリの紹介 · v0.1.6</span><span class="segment-short" aria-hidden="true">アプリの紹介</span></button>
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="false" aria-label="Baekjoon · 1158 ヨセフス問題"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 ヨセフス問題</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
     <button type="button" class="segment" data-demo="codeforces" aria-pressed="false" aria-label="Codeforces · 2284A1"><span class="segment-long" aria-hidden="true">Codeforces · 2284A1</span><span class="segment-short" aria-hidden="true">CF 2284A1</span></button>
-    <button type="button" class="segment" data-demo="tour" aria-pressed="false" aria-label="アプリの紹介 · v0.1.6"><span class="segment-long" aria-hidden="true">アプリの紹介 · v0.1.6</span><span class="segment-short" aria-hidden="true">アプリの紹介</span></button>
   </div>
   <div class="window">
-    <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
+    <video data-demo-video src="%ROOT%media/demo-tour.mp4" poster="%ROOT%media/demo-tour.jpg" width="1100" height="762"
       autoplay muted loop playsinline controls preload="metadata"
-      aria-label="ALDY で問題を開き、解法を記録してコミットする画面の録画"></video>
+      aria-label="ALDY の画面の録画"></video>
   </div>
-  <p class="caption" data-demo-caption="baekjoon">問題を開き、解法とコードを書き、タグを選んでコミットすると、学習カレンダーと
+  <p class="caption" data-demo-caption="baekjoon" hidden>問題を開き、解法とコードを書き、タグを選んでコミットすると、学習カレンダーと
     学習管理に記録されるまでの流れです。2倍速で、アプリは韓国語の画面で表示されています。</p>
   <p class="caption" data-demo-caption="codeforces" hidden>同じ流れを Codeforces の問題で行います。保存時にアプリが提案した
     タグを選ぶ場面があります。2倍速で、アプリは韓国語の画面で表示されています。</p>
-  <p class="caption" data-demo-caption="tour" hidden>ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
+  <p class="caption" data-demo-caption="tour">ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
     コンテスト日程、問題探索、学習管理を順に見せます。2.5倍速で、アプリは韓国語の画面で表示され、アカウント名と保存先のパスはモザイクをかけています。</p>
 </section>
 
@@ -234,7 +234,7 @@
       <p><b>学習管理</b><span>解いた問題、年間アクティビティ、最近の解答</span></p></li>
     <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/settings.jpg">
       <img src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
-        alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）、使用量バー"></button>
+        alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）"></button>
       <p><b>設定</b><span>アカウントと solved.ac キーの連携</span></p></li>
   </ul>
 </section>

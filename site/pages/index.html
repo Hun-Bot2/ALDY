@@ -19,20 +19,20 @@
 <section class="demo wrap" aria-labelledby="demo-title">
   <h2 id="demo-title" class="sr-only">사용 영상</h2>
   <div class="segmented" role="group" aria-label="영상 고르기">
-    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true" aria-label="백준 · 1158 요세푸스 문제"><span class="segment-long" aria-hidden="true">백준 · 1158 요세푸스 문제</span><span class="segment-short" aria-hidden="true">백준 1158</span></button>
+    <button type="button" class="segment" data-demo="tour" aria-pressed="true" aria-label="앱 둘러보기 · v0.1.6"><span class="segment-long" aria-hidden="true">앱 둘러보기 · v0.1.6</span><span class="segment-short" aria-hidden="true">둘러보기</span></button>
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="false" aria-label="백준 · 1158 요세푸스 문제"><span class="segment-long" aria-hidden="true">백준 · 1158 요세푸스 문제</span><span class="segment-short" aria-hidden="true">백준 1158</span></button>
     <button type="button" class="segment" data-demo="codeforces" aria-pressed="false" aria-label="Codeforces · 2284A1"><span class="segment-long" aria-hidden="true">Codeforces · 2284A1</span><span class="segment-short" aria-hidden="true">CF 2284A1</span></button>
-    <button type="button" class="segment" data-demo="tour" aria-pressed="false" aria-label="앱 둘러보기 · v0.1.6"><span class="segment-long" aria-hidden="true">앱 둘러보기 · v0.1.6</span><span class="segment-short" aria-hidden="true">둘러보기</span></button>
   </div>
   <div class="window">
-    <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
+    <video data-demo-video src="%ROOT%media/demo-tour.mp4" poster="%ROOT%media/demo-tour.jpg" width="1100" height="762"
       autoplay muted loop playsinline controls preload="metadata"
-      aria-label="ALDY에서 문제를 열고 풀이를 기록해 커밋하는 화면 녹화"></video>
+      aria-label="ALDY 사용 화면 녹화"></video>
   </div>
-  <p class="caption" data-demo-caption="baekjoon">문제를 열고, 풀이와 코드를 적고, 태그를 고른 뒤 커밋해서 학습 캘린더와
+  <p class="caption" data-demo-caption="baekjoon" hidden>문제를 열고, 풀이와 코드를 적고, 태그를 고른 뒤 커밋해서 학습 캘린더와
     학습 관리에 기록되는 과정입니다. 2배속 영상입니다.</p>
   <p class="caption" data-demo-caption="codeforces" hidden>같은 과정을 Codeforces 문제로 진행합니다. 저장할 때 앱이 제안한
     태그를 고르는 장면이 나옵니다. 2배속 영상입니다.</p>
-  <p class="caption" data-demo-caption="tour" hidden>대시보드, 설정, 코드 워크스페이스에서 백준 문제를 기록하는 장면, 학습 캘린더,
+  <p class="caption" data-demo-caption="tour">대시보드, 설정, 코드 워크스페이스에서 백준 문제를 기록하는 장면, 학습 캘린더,
     대회 일정, 문제 탐색, 학습 관리를 차례로 보여 줍니다. 2.5배속 영상이고, 아이디와 저장소 경로는 모자이크했습니다.</p>
 </section>
 
@@ -232,7 +232,7 @@
       <p><b>학습 관리</b><span>해결 문제, 연간 활동 지도, 최근 풀이</span></p></li>
     <li><button type="button" class="shot" data-zoom="%ROOT%assets/screens/settings.jpg">
       <img src="%ROOT%assets/screens/settings.jpg" width="1440" height="900" loading="lazy"
-        alt="설정 화면: 아이디와 solved.ac 연결(ALDY로 로그인 또는 내 앱 키)과 사용량 막대"></button>
+        alt="설정 화면: 아이디 연결과 solved.ac 연결(ALDY로 로그인 또는 내 앱 키)"></button>
       <p><b>설정</b><span>아이디와 solved.ac 키 연결</span></p></li>
   </ul>
 </section>
