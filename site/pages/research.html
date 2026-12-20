@@ -8,7 +8,8 @@
 <nav class="toc" aria-label="이 페이지의 내용">
   <a href="#method">추천 방식</a>
   <a href="#catalog">문제 카탈로그</a>
-  <a href="#evidence">검증한 결과</a>
+  <a href="#evidence">Result</a>
+  <a href="#limits">Limitations</a>
   <a href="#reproduce">재현 방법</a>
 </nav>
 
@@ -75,28 +76,28 @@
 
   <h3>5. 점수</h3>
   <p>먼저 문제마다 풀 확률 p를 계산합니다.</p>
-  <p class="formula">p = σ( a(μ − d) / √(1 + π a² σ² / 8) )</p>
+  <p class="eq-block">%EQ:solve-p%</p>
   <p>바깥의 σ( )는 로지스틱 함수, 식 안의 μ와 σ는 실력 추정의 평균과 표준편차, d는 문제 난이도입니다.
     a는 Codeforces에서 ln 10 / 400이고 AtCoder에서는 문제별 변별도입니다.</p>
   <table class="table score">
     <thead><tr><th scope="col">기준</th><th scope="col">계산 (각 0–1)</th><th scope="col">가중치</th></tr></thead>
     <tbody>
-      <tr><th scope="row">D · 난이도 적합도</th>
-        <td><code>1 − |p − τ| / max(τ, 1 − τ)</code>. 목표 풀 확률 τ는 0.7, 기초 목적일 때 0.8</td><td>0.5</td></tr>
-      <tr><th scope="row">I · 정보량 기준</th>
-        <td><code>f / (1 + f)</code>, <code>f = σ² a² p (1 − p)</code></td><td>0.3</td></tr>
-      <tr><th scope="row">C · 학습 필요성</th>
-        <td>후보 개념의 <code>1 − 숙련도</code> 평균</td><td>0.2</td></tr>
-      <tr><th scope="row">F · 명시적 복습 필요</th>
-        <td>후보 개념의 복습 표시 비율 평균. 표시가 없으면 0</td><td>0.3</td></tr>
-      <tr><th scope="row">K · 기록과의 개념 연결</th>
-        <td>후보 개념 중 내 기록에 있는 개념의 비율</td><td>0.2</td></tr>
-      <tr><th scope="row">G · 목표 대회 대비 부족 개념</th>
-        <td><code>(개념 우선순위 최댓값 / 최상위 우선순위) × max(0, 1 − |공통 난이도 − 이번 주 목표| / 300)</code>.
+      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · 난이도 적합도</th>
+        <td>%EQ:crit-d%<br>목표 풀 확률 τ는 0.7, 기초 목적일 때 0.8</td><td>0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#F28E2B">I</span> · 정보량 기준</th>
+        <td>%EQ:crit-i%</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#E15759">C</span> · 학습 필요성</th>
+        <td>%EQ:crit-c%<br>T = 후보 문제의 개념, m<sub>t</sub> = 개념 t의 숙련도</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#76B7B2">F</span> · 명시적 복습 필요</th>
+        <td>%EQ:crit-f%<br>r<sub>t</sub> = 개념 t의 복습 표시 비율 (표시가 없으면 0)</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#59A14F">K</span> · 기록과의 개념 연결</th>
+        <td>%EQ:crit-k%<br>R = 내 기록에 있는 개념</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#B07AA1">G</span> · 목표 대회 대비 부족 개념</th>
+        <td>%EQ:crit-g%<br>q<sub>max</sub> = 후보 개념의 우선순위 최댓값, q<sub>top</sub> = 최상위 우선순위, r̄ = 공통 난이도, r<sub>w</sub> = 이번 주 목표.
           설문에 목표 레이팅과 날짜가 있을 때만 더합니다</td><td>0.5</td></tr>
     </tbody>
   </table>
-  <p class="formula">B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)</p>
+  <p class="eq-block">%EQ:score-b%</p>
   <p>B의 최댓값은 1.50이고, G가 있으면 2.00입니다. 가중치는 직접 정한 값이며 데이터에 맞춰 추정한 값이 아닙니다.</p>
 
   <h3>6. 순위와 추천 이유</h3>
@@ -151,9 +152,9 @@
 </section>
 
 <section class="section wrap" id="evidence">
-  <h2>검증한 결과</h2>
+  <h2>Result</h2>
   <p class="section-lead">수치마다 데이터 규모, 계산 방법, 다시 실행한 결과를 함께 적었습니다.
-    모든 값은 오프라인에서 잰 값이고, 학습 효과나 레이팅 상승은 측정 대상이 아닙니다.</p>
+    모든 값은 오프라인에서 측정한 값이고, 학습 효과나 레이팅 상승은 측정 대상이 아닙니다.</p>
 
   <article class="result">
   <h3>풀이 저장 시 개념 태그 제안</h3>
@@ -201,9 +202,9 @@
     <div><dt>단계별 중앙값</dt>
       <dd>문제 카탈로그 적재 310.8 ms, 엔진 점수 계산 20.5 ms, 엔진 적재 16.7 ms, 기록 DB 읽기 2.4 ms.</dd></div>
     <div><dt>교차 확인</dt>
-      <dd>화면 전체를 만드는 다른 스크립트로 잰 중앙값은 351.1 ms입니다.</dd></div>
+      <dd>화면 전체를 만드는 다른 스크립트로 측정한 중앙값은 351.1 ms입니다.</dd></div>
     <div><dt>측정 범위</dt>
-      <dd>추천 계산까지 잰 값입니다. 창 그리기와 앱 시작 시간은 이 값에 들어 있지 않습니다.</dd></div>
+      <dd>추천 계산까지 측정한 값입니다. 창 그리기와 앱 시작 시간은 이 값에 들어 있지 않습니다.</dd></div>
   </dl>
   </article>
   <article class="result">
@@ -230,6 +231,122 @@
       <dd>공개한 데이터에는 학습자의 기록 개수만 있습니다. 문제 키, 날짜, 메모, 계정 정보는 뺐습니다.</dd></div>
   </dl>
   </article>
+  <article class="result">
+  <h3>배치 테스트 (시뮬레이션)</h3>
+  <p>가상 학습자 4,000명에게 앱과 같은 방식으로 배치 테스트를 풀게 했습니다. 실제 학습자의 기록이 아니므로, 아래 "믿을 수 있는 정도"의 가정이 맞을 때만 성립합니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:402">
+    <img src="%ROOT%assets/solve-curve-ko-light.svg" width="1080" height="470" loading="lazy"
+      alt="기울기 0.45일 때 풀 확률: 같은 레벨 50%, 3레벨 쉬우면 79%, 3레벨 어려우면 21%">
+  </div>
+  </div>
+  <p class="figure-note">앱은 실력과 문제 레벨의 차이로 풀 확률을 계산합니다. 앱은 기울기 0.45를 써서, 3레벨 쉬운 문제는 1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%로 계산합니다.
+    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces 공개 자료 (Hugging Face)
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>의 대회 기록으로 계산한 실제 기울기 0.41–0.47 안에 있는 값입니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-ko-light.svg" width="1080" height="606" loading="lazy"
+      alt="실제 기울기 0.45일 때 설문 오차 ±2: 5문제 뒤 80%, 8문제 뒤 85%. 설문 오차 ±4: 5문제 뒤 67%, 8문제 뒤 77%">
+  </div>
+  </div>
+  <p class="figure-note"><b>설문 티어가 ±2 안으로 맞으면 5문제로 80%, 8문제로 85%가 정해집니다</b> (가장 가능성이 큰 실제 기울기 0.45, 주황 선).
+    설문이 ±4까지 틀리면 5문제로는 67%, 8문제로는 77%입니다. 그래서 5문제부터는 학습자가 끝낼 수 있고, 8문제에서 자동으로 끝납니다. 8문제 뒤로는 한 문제마다 1–2%p만 오릅니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-ko-light.svg" width="1080" height="420" loading="lazy"
+      alt="티어별 정확도: 모든 티어에서 5문제 뒤 78–80%, 8문제 뒤 85–86%">
+  </div>
+  </div>
+  <p class="figure-note"><b>티어에 따른 차이는 없습니다.</b> 브론즈부터 플래티넘까지 5문제 뒤 78–80%, 8문제 뒤 85–86%이고, 구간이 서로 겹칩니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:432">
+    <img src="%ROOT%assets/slope-compare-ko-light.svg" width="1080" height="500" loading="lazy"
+      alt="실제 기울기 0.41, 0.44, 0.47에서 앱 기울기 0.40–0.70의 8문제 뒤 정확도는 각각 83%, 85%, 86%로 같습니다">
+  </div>
+  </div>
+  <p class="figure-note"><b>0.40–0.70을 비교한 결과 정확도는 같았고, 그래서 실제 기울기 범위 안의 0.45를 씁니다.</b> Codeforces 연구로 추정한 실제 기울기(0.41, 0.44, 0.47)마다 앱이 0.40–0.70으로 계산하게 하고,
+    같은 학습자·같은 답으로 비교했습니다. 8문제 뒤 정확도 차이는 0.2%p 이내였습니다. 정확도를 정하는 것은 학습자들의 실제 기울기이고, 0.41–0.47이면 8문제 뒤 83–87%입니다. 정확도가 같으므로, 측정한 실제 범위 0.41–0.47의 가운데 값인 0.45를 씁니다.</p>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <dl class="checks">
+    <div><dt>우연 오차</dt>
+      <dd><b>확인함.</b> 그림의 음영과 선이 95% 신뢰구간이며 ±1–2%p입니다. 결론을 바꿀 만큼 크지 않습니다.</dd></div>
+    <div><dt>계산 방식</dt>
+      <dd><b>확인함.</b> 앱과 같은 값(문제 선택 방식, 기울기 0.45, 시작 추정의 표준편차 3)으로 계산했습니다.</dd></div>
+    <div><dt>실제 기울기</dt>
+      <dd><b>일부 확인.</b> Codeforces 기록으로 0.41–0.47을 계산했지만, 백준 기록으로 측정한 값은 아닙니다.</dd></div>
+    <div><dt>설문 오차</dt>
+      <dd><b>가정.</b> 설문 티어가 실제와 ±2, ±4 다르다고 놓았습니다. 실제 오차는 모릅니다.</dd></div>
+    <div><dt>학습자 분포</dt>
+      <dd><b>가정.</b> 브론즈 V – 플래티넘 I에 고르게 있다고 놓았습니다.</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">레벨 추정, 배치 테스트, 추천 범위에는 데이터가 쌓이기 전에는 밝혀낼 수 없는 값이 있습니다.
+    그런 값은 개발자 본인의 경험과 커뮤니티에 공개된 자료를 근거로 정했습니다.</p>
+
+  <article class="result">
+  <h3>하지 못한 것</h3>
+  <ul class="facts">
+    <li>실제 학습자로 배치 테스트를 검증하지 못했습니다. 위의 정확도는 모두 가상 학습자의 값입니다.</li>
+    <li>백준 기록으로 기울기를 측정하지 못했습니다. Codeforces 기록과 커뮤니티 표(solved.ac 한 레벨 ≈ Codeforces 92점)를 빌려 계산했습니다.</li>
+    <li>알고리즘 유형에 따른 난이도 차이를 엔진에 넣지 못했습니다. 지금 엔진은 문제 레벨만 봅니다.</li>
+    <li>쉰 기간의 영향을 백준 학습자로 측정하지 못했습니다. Codeforces 기록에서는 거의 차이가 없었습니다 (−0.2 – +0.1레벨).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>증명할 수 없는 것</h3>
+  <ul class="facts">
+    <li>설문 티어가 실제 실력과 얼마나 다른지 증명할 수 없습니다. 이 차이에 따라 5문제 뒤 정확도가 67%에서 80%까지 달라집니다.</li>
+    <li>커뮤니티 표가 맞는지 증명할 수 없습니다. 표가 틀리면 실제 기울기 0.41–0.47도 달라집니다.</li>
+    <li>6개월 넘게 쉰 경우의 영향은 기록이 적어, 0.7레벨보다 작은 차이를 증명할 수 없습니다.</li>
+    <li>ALDY로 공부하면 실력이나 레이팅이 더 오르는지 증명할 수 없습니다. 측정 대상이 아닙니다.</li>
+    <li>알디(캐릭터)가 공부 동기를 높이는지 증명할 수 없습니다. 측정하지 않았고, 정규 수업이 아닌 혼자 하는 학습에서는
+      게이미피케이션 효과가 유의하지 않았다는 메타분석이 있습니다 (Sailer &amp; Homner, 2020).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>개발자와 커뮤니티를 근거로 정한 값</h3>
+  <table class="table">
+    <thead><tr><th scope="col">값</th><th scope="col">근거</th><th scope="col">한계</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">앱이 계산에 쓰는 기울기 0.45</th>
+        <td data-label="근거">Codeforces 연구로 추정한 실제 기울기 0.41–0.47에서 0.40–0.70을 비교했을 때, 8문제 뒤 정확도 차이가 0.2%p 이내였습니다 (위 그림)</td>
+        <td data-label="한계">백준 기록으로 측정한 값이 아닙니다. 배치 테스트 답안이 쌓이면 그 답안으로 다시 계산합니다</td></tr>
+      <tr><th scope="row">쉰 기간, 마지막으로 AI 없이 푼 날짜</th>
+        <td data-label="근거">Codeforces 대회 기록에서 쉬었다 돌아온 사람은 예전 레이팅과 거의 같은 성적을 냈습니다 (1개월 미만 −0.2레벨, 1–6개월 +0.1레벨).
+          그래서 시작 레벨을 낮추지 않고 배치 테스트 기록에 함께 저장합니다. 날짜를 비워 두면 쉰 기간 답을, 둘 다 비워 두면 "쉬지 않음"으로 봅니다</td>
+        <td data-label="한계">6개월 이상 쉰 경우는 기록이 적어 0.7레벨보다 작은 차이는 알 수 없습니다. 스스로 대회에 돌아온 사람들의 기록입니다</td></tr>
+      <tr><th scope="row">시작 레벨 = 예전 풀이의 상위 25% 레벨</th>
+        <td data-label="근거">Codeforces에서 6개월 넘게 쉬고 대회에 돌아온 688명의 예전 풀이를 돌아온 뒤 성적과 비교했습니다. 상위 25%는 실력보다 평균 1레벨 낮았고, 가운데는 4레벨, 하위 25%는 7레벨 낮았으며, 최고 레벨은 6.5레벨 높았습니다. 예전 풀이로 고를 수 있는 값 중 상위 25%가 가장 가까웠습니다</td>
+        <td data-label="한계">백준이 아니라 Codeforces 기록이고, 스스로 대회에 돌아온 사람들입니다. 돌아온 뒤 실력 추정에도 약 2레벨의 흔들림이 있습니다</td></tr>
+      <tr><th scope="row">백준 추천 범위: 추정 레벨 −4 … +2</th>
+        <td data-label="근거">Codeforces 연구로 추정한 기울기 0.41–0.47로 계산하면 풀 확률 84–87%(−4레벨)에서 28–31%(+2레벨)까지의 구간이며, 목표 풀 확률 70%를 포함합니다</td>
+        <td data-label="한계">이 범위가 실력을 더 빨리 올리는지는 측정하지 않았습니다</td></tr>
+      <tr><th scope="row">코딩테스트 범위: 실버 2 – 플래티넘 5</th>
+        <td data-label="근거"><a href="https://github.com/tony9402/baekjoon">tony9402 코딩테스트 문제집</a> 1,049문제의 가운데 80%(실버 4 – 골드 2)에 2레벨을 더했습니다. 2레벨은 삼성 SW 역량 테스트 기출 37문제와 카카오 2025 하반기 1차 7문제(합쳐서 가운데 골드 3)가 이 문제집(가운데 골드 5)보다 높은 만큼입니다. 카카오 문제는 백준 레벨이 없어, 같은 알고리즘과 비슷한 입력 크기의 백준 문제 레벨로 매겼습니다. 다른 나라는 따로 측정했습니다. AtCoder는 일본 대비 문제집(E869120 精選100問) 난이도의 90% 지점인 1696까지 추천합니다. 미국 대기업이 최근 6개월에 낸 문제는 NeetCode보다 어렵지 않아(레이팅 차이 −39, 95% 구간 −124 – +52) LeetCode는 제한하지 않습니다.</td>
+        <td data-label="한계">카카오 난이도는 비슷한 문제로 매긴 값이라 문제마다 1–2레벨 흔들릴 수 있고, 네이버는 들어가지 않았습니다. 이 범위로 연습하면 합격하는지는 측정할 수 없습니다</td></tr>
+      <tr><th scope="row">개념 순서</th>
+        <td data-label="근거">백준 "단계별로 풀어보기"</td>
+        <td data-label="한계">학습자마다 이 순서가 맞는지는 확인하지 않았습니다</td></tr>
+      <tr><th scope="row">solved.ac 티어 ↔ Codeforces·AtCoder 레이팅 대응표</th>
+        <td data-label="근거">커뮤니티 자료: solved.ac 티어와 Codeforces 레이팅 비교 (사용자 624명, 보고된 R² 0.60), Codeforces 블로그의
+          레이팅 변환, PS 갤러리의 세 플랫폼 비교 (2024), Reddit 글</td>
+        <td data-label="한계">설문에 레이팅만 답했을 때 시작점에만 씁니다. 브론즈·실버 구간은 Codeforces 문제 레이팅 바닥(800)에 눌려 부정확합니다</td></tr>
+      <tr><th scope="row">백준 점수 가중치 (단계 1, 레벨 0.5, 푼 사람 수 0.6)</th>
+        <td data-label="근거">개발자가 정함</td>
+        <td data-label="한계">다른 가중치와 비교해 고르지 않았습니다</td></tr>
+      <tr><th scope="row">알디 뽑기권: 자기 레벨보다 높은 문제를 풀 때 1장</th>
+        <td data-label="근거">개발자가 정함. "자기 레벨"은 엔진이 그 풀이 전 기록으로 추정한 값입니다</td>
+        <td data-label="한계">AI나 검색 도움은 확인하지 않습니다. 학습자의 양심에 맡깁니다</td></tr>
+    </tbody>
+  </table>
+  </article>
+
 </section>
 
 <section class="section wrap" id="reproduce">

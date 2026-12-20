@@ -9,6 +9,7 @@
   <a href="#method">推薦の仕組み</a>
   <a href="#catalog">問題カタログ</a>
   <a href="#evidence">検証した結果</a>
+  <a href="#limits">Limitations</a>
   <a href="#reproduce">再現方法</a>
 </nav>
 
@@ -78,28 +79,28 @@
 
   <h3>5. スコア</h3>
   <p>まず問題ごとに解ける確率 p を計算します。</p>
-  <p class="formula">p = σ( a(μ − d) / √(1 + π a² σ² / 8) )</p>
+  <p class="eq-block">%EQ:solve-p%</p>
   <p>外側の σ( ) はロジスティック関数、式の中の μ と σ は実力推定の平均と標準偏差、d は問題の難易度です。
     a は Codeforces では ln 10 / 400、AtCoder では問題ごとの識別力です。</p>
   <table class="table score">
     <thead><tr><th scope="col">基準</th><th scope="col">計算（各 0–1）</th><th scope="col">重み</th></tr></thead>
     <tbody>
-      <tr><th scope="row">D · 難易度の適合</th>
-        <td><code>1 − |p − τ| / max(τ, 1 − τ)</code>。目標の正解確率 τ は 0.7、目的が基礎のときは 0.8</td><td>0.5</td></tr>
-      <tr><th scope="row">I · 情報量</th>
-        <td><code>f / (1 + f)</code>、<code>f = σ² a² p (1 − p)</code></td><td>0.3</td></tr>
-      <tr><th scope="row">C · 学習の必要性</th>
-        <td>候補の概念の <code>1 − 習熟度</code> の平均</td><td>0.2</td></tr>
-      <tr><th scope="row">F · 明示的な復習の必要</th>
-        <td>候補の概念の復習の印の割合の平均。印がなければ 0</td><td>0.3</td></tr>
-      <tr><th scope="row">K · 記録との概念のつながり</th>
-        <td>候補の概念のうち自分の記録にある概念の割合</td><td>0.2</td></tr>
-      <tr><th scope="row">G · 目標コンテストに足りない概念</th>
-        <td><code>(概念の優先度の最大値 / 最上位の優先度) × max(0, 1 − |共通の難易度 − 今週の目標| / 300)</code>。
+      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · 難易度の適合</th>
+        <td>%EQ:crit-d%<br>目標の正解確率 τ は 0.7、目的が基礎のときは 0.8</td><td>0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#F28E2B">I</span> · 情報量</th>
+        <td>%EQ:crit-i%</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#E15759">C</span> · 学習の必要性</th>
+        <td>%EQ:crit-c%<br>T = 候補の問題の概念、m<sub>t</sub> = 概念 t の習熟度</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#76B7B2">F</span> · 明示的な復習の必要</th>
+        <td>%EQ:crit-f%<br>r<sub>t</sub> = 概念 t の復習の印の割合（印がなければ 0）</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#59A14F">K</span> · 記録との概念のつながり</th>
+        <td>%EQ:crit-k%<br>R = 自分の記録にある概念</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#B07AA1">G</span> · 目標コンテストに足りない概念</th>
+        <td>%EQ:crit-g%<br>q<sub>max</sub> = 候補の概念の優先度の最大値、q<sub>top</sub> = 最上位の優先度、r̄ = 共通の難易度、r<sub>w</sub> = 今週の目標。
           アンケートに目標レーティングと日付があるときだけ足します</td><td>0.5</td></tr>
     </tbody>
   </table>
-  <p class="formula">B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)</p>
+  <p class="eq-block">%EQ:score-b%</p>
   <p>B の最大値は 1.50、G があれば 2.00 です。重みは手動で決めた値で、データに合わせて推定した値ではありません。</p>
 
   <h3>6. 順位とおすすめの理由</h3>
@@ -239,6 +240,123 @@
       <dd>公開したデータには学習者の記録の件数だけがあります。問題キー、日付、メモ、アカウント情報は除きました。</dd></div>
   </dl>
   </article>
+  <article class="result">
+  <h3>レベル診断（シミュレーション）</h3>
+  <p>仮想の学習者4,000人に、アプリと同じ方法でレベル診断を解かせました。実際の学習者の記録ではないため、下の「どこまで信頼できるか」の仮定が正しい場合にのみ成り立ちます。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:402">
+    <img src="%ROOT%assets/solve-curve-ja-light.svg" width="1080" height="470" loading="lazy"
+      alt="傾き0.45のときの解ける確率：同じレベル50%、3レベル易しいと79%、3レベル難しいと21%">
+  </div>
+  </div>
+  <p class="figure-note">アプリは実力と問題レベルの差から解ける確率を計算します。アプリは傾き0.45を使い、3レベル易しい問題は1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%と計算します。
+    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforcesの公開データ（Hugging Face）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>のコンテスト記録から計算した実際の傾き0.41〜0.47の範囲内の値です。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-ja-light.svg" width="1080" height="606" loading="lazy"
+      alt="実際の傾き0.45のとき、アンケート誤差±2：5問後80%、8問後85%。アンケート誤差±4：5問後67%、8問後77%">
+  </div>
+  </div>
+  <p class="figure-note"><b>アンケートのティアが±2以内で合っていれば、5問で80%、8問で85%が決まります</b>（最も可能性の高い実際の傾き0.45、オレンジの線）。
+    アンケートが±4まで外れていると5問で67%、8問で77%です。そのため5問目からは学習者が終えられ、8問目で自動的に終わります。8問を過ぎると1問ごとに1〜2ポイントしか上がりません。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-ja-light.svg" width="1080" height="420" loading="lazy"
+      alt="ティア別の精度：どのティアでも5問後78〜80%、8問後85〜86%">
+  </div>
+  </div>
+  <p class="figure-note"><b>ティアによる差はありません。</b>ブロンズからプラチナまで5問後78〜80%、8問後85〜86%で、区間が重なっています。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:432">
+    <img src="%ROOT%assets/slope-compare-ja-light.svg" width="1080" height="500" loading="lazy"
+      alt="実際の傾き0.41、0.44、0.47で、アプリの傾き0.40〜0.70の8問後の精度はそれぞれ83%、85%、86%で同じです">
+  </div>
+  </div>
+  <p class="figure-note"><b>0.40〜0.70を比べた結果精度は同じで、そのため実際の傾きの範囲内の0.45を使います。</b>Codeforcesの研究から推定した実際の傾き（0.41、0.44、0.47）ごとに、アプリが0.40〜0.70で計算するようにし、
+    同じ学習者・同じ回答で比べました。8問後の精度の差は0.2ポイント以内でした。精度を決めるのは学習者の実際の傾きで、0.41〜0.47なら8問後83〜87%です。精度が同じなので、測定した実際の範囲0.41〜0.47の中央の値である0.45を使います。</p>
+  <p class="scroll-hint">図を横にスライドすると残りが見えます。</p>
+  <dl class="checks">
+    <div><dt>偶然の誤差</dt>
+      <dd><b>確認済み。</b>図の帯と線は95%信頼区間で±1〜2ポイントです。結論を変えるほどではありません。</dd></div>
+    <div><dt>計算方法</dt>
+      <dd><b>確認済み。</b>アプリと同じ値（問題の選び方、傾き0.45、開始推定の標準偏差3）で計算しました。</dd></div>
+    <div><dt>実際の傾き</dt>
+      <dd><b>一部確認。</b>0.41〜0.47はCodeforcesの記録から計算した値で、Baekjoonの記録で測った値ではありません。</dd></div>
+    <div><dt>アンケート誤差</dt>
+      <dd><b>仮定。</b>アンケートのティアが実際と±2、±4違うと置きました。実際の誤差は分かりません。</dd></div>
+    <div><dt>学習者の分布</dt>
+      <dd><b>仮定。</b>ブロンズV〜プラチナIに均等にいると置きました。</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">レベル推定、レベル診断、推薦範囲には、データが蓄積されるまで明らかにできない値があります。
+    そうした値は、開発者自身の経験とコミュニティで公開されている資料をもとに決めました。</p>
+
+  <article class="result">
+  <h3>できなかったこと</h3>
+  <ul class="facts">
+    <li>実際の学習者でレベル診断を検証できていません。上の精度はすべて仮想学習者の値です。</li>
+    <li>Baekjoonの記録で傾きを測れていません。Codeforcesの記録とコミュニティの表（solved.acの1レベル ≈ Codeforces 92点）を借りて計算しました。</li>
+    <li>アルゴリズムの種類による難しさの違いをエンジンに入れられていません。今のエンジンは問題レベルだけを見ます。</li>
+    <li>休んだ期間の影響をBaekjoonの学習者で測れていません。Codeforcesの記録ではほとんど差がありませんでした（−0.2〜+0.1レベル）。</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>証明できないこと</h3>
+  <ul class="facts">
+    <li>アンケートのティアが実際の実力とどれだけ違うかは証明できません。この差によって5問後の精度は67%から80%まで変わります。</li>
+    <li>コミュニティの表が正しいかは証明できません。表が違えば実際の傾き0.41〜0.47も変わります。</li>
+    <li>6か月を超えて休んだ場合は記録が少なく、0.7レベルより小さい差は証明できません。</li>
+    <li>ALDYで勉強すると実力やレーティングがより上がるかは証明できません。測定の対象ではありません。</li>
+    <li>アルディ（キャラクター）が学習意欲を高めるかは証明できません。測っておらず、正規の授業ではない独学では
+      ゲーミフィケーションの効果が有意でなかったというメタ分析があります（Sailer &amp; Homner, 2020）。</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>開発者とコミュニティをもとに決めた値</h3>
+  <table class="table">
+    <thead><tr><th scope="col">値</th><th scope="col">根拠</th><th scope="col">限界</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">アプリが計算に使う傾き0.45</th>
+        <td data-label="根拠">Codeforcesの研究から推定した実際の傾き0.41〜0.47で0.40〜0.70を比べたところ、8問後の精度の差は0.2ポイント以内でした（上の図）</td>
+        <td data-label="限界">Baekjoonの記録で測った値ではありません。レベル診断の回答が蓄積されたら、それをもとに計算し直します</td></tr>
+      <tr><th scope="row">休んだ期間、AIの助けなしに最後に解いた日</th>
+        <td data-label="根拠">Codeforcesのコンテスト記録では、休んでから戻った人は以前のレーティングとほぼ同じ成績でした（1か月未満 −0.2レベル、1〜6か月 +0.1レベル）。
+          そのため開始レベルは下げず、レベル診断の記録と一緒に保存します。日付が空欄なら休んだ期間の回答を、両方空欄なら「休んでいない」とみなします</td>
+        <td data-label="限界">6か月以上休んだ例は記録が少なく、0.7レベルより小さい差は分かりません。自らコンテストに戻った人の記録です</td></tr>
+      <tr><th scope="row">開始レベル＝過去の解答の上位25%のレベル</th>
+        <td data-label="根拠">Codeforcesで6か月以上休んでコンテストに戻った688人の過去の解答を、戻った後の成績と比べました。上位25%は実力より平均1レベル低く、中央値は4レベル、下位25%は7レベル低く、最高レベルは6.5レベル高いものでした。過去の解答から選べる値の中で上位25%が最も近い値でした</td>
+        <td data-label="限界">百準ではなくCodeforcesの記録で、自分からコンテストに戻った人たちです。戻った後の実力推定にも約2レベルのぶれがあります</td></tr>
+      <tr><th scope="row">Baekjoonの推薦範囲：推定レベル−4〜+2</th>
+        <td data-label="根拠">Codeforcesの研究から推定した傾き0.41〜0.47で計算すると、解ける確率84〜87%（−4レベル）から28〜31%（+2レベル）までの区間で、目標の70%を含みます</td>
+        <td data-label="限界">この範囲で実力が早く伸びるかは測定していません</td></tr>
+      <tr><th scope="row">コーディングテストの範囲：シルバー2〜プラチナ5</th>
+        <td data-label="根拠"><a href="https://github.com/tony9402/baekjoon">tony9402のコーディングテスト問題集</a>1,049問の中央80%（シルバー4〜ゴールド2）に2レベルを足しました。2レベルは、サムスンSW力量テストの過去問37問とカカオ2025年下半期1次の7問（合わせて中央値ゴールド3）がこの問題集（中央値ゴールド5）より高い分です。カカオの問題は百準のレベルがないため、同じアルゴリズムで入力サイズが近い百準の問題のレベルで評価しました。他の国は別に測定しました。AtCoderは日本の対策問題集（E869120の精選100問）の難易度の90%の位置である1696まで推薦します。米国の大手企業が直近6か月に出した問題はNeetCodeより難しくなかったため（レーティング差−39、95%区間−124〜+52）、LeetCodeは制限しません。</td>
+        <td data-label="限界">カカオの難易度は似た問題から評価した値で、問題ごとに1〜2レベルずれることがあり、ネイバーは含まれていません。この範囲で練習すれば合格するかは測定できません</td></tr>
+      <tr><th scope="row">概念の順序</th>
+        <td data-label="根拠">Baekjoonの「단계별로 풀어보기」（ステップ別の問題集）</td>
+        <td data-label="限界">学習者ごとにこの順序が合うかは確認していません</td></tr>
+      <tr><th scope="row">solved.acティア ↔ Codeforces・AtCoderレーティング対応表</th>
+        <td data-label="根拠">コミュニティの資料：solved.acティアとCodeforcesレーティングの比較（ユーザー624人、報告されたR² 0.60）、
+          Codeforcesブログのレーティング換算、PSギャラリーの3プラットフォーム比較（2024年）、Redditの投稿</td>
+        <td data-label="限界">アンケートでレーティングだけを答えた場合の開始点にのみ使います。
+          ブロンズ・シルバー帯はCodeforcesの問題レーティングの下限（800）に押し込まれ、不正確です</td></tr>
+      <tr><th scope="row">Baekjoonのスコアの重み（ステップ1、レベル0.5、解いた人数0.6）</th>
+        <td data-label="根拠">開発者が決定</td>
+        <td data-label="限界">他の重みと比べて選んではいません</td></tr>
+      <tr><th scope="row">アルディの抽選券：自分のレベルより高い問題を解くと1枚</th>
+        <td data-label="根拠">開発者が決定。「自分のレベル」は、その解答より前の記録からエンジンが推定した値です</td>
+        <td data-label="限界">AIや検索の助けは確認しません。学習者の良心に任せます</td></tr>
+    </tbody>
+  </table>
+  </article>
+
 </section>
 
 <section class="section wrap" id="reproduce">

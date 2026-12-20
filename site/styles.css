@@ -97,7 +97,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .lang-nav a[aria-current] { color: var(--ink); font-weight: 650; }
 
 /* Hero */
-.hero { padding-top: 88px; text-align: center; }
+.hero { padding-top: 64px; text-align: center; }
 .hero h1 { font-size: clamp(38px, 6.4vw, 68px); font-weight: 750; line-height: 1.14; letter-spacing: -.035em; }
 .lead { max-width: 34em; margin: 24px auto 0; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.6; color: var(--muted); text-wrap: pretty; }
 .downloads { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 36px; }
@@ -107,7 +107,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .hero-meta span { font-variant-numeric: tabular-nums; }
 
 /* Demo */
-.demo { padding-top: 64px; padding-bottom: 96px; text-align: center; }
+.demo { padding-top: 48px; padding-bottom: 48px; text-align: center; }
 .segmented { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
 .segment {
   min-height: 40px; padding: 8px 18px;
@@ -126,7 +126,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .caption { margin: 18px auto 0; font-size: 15px; color: var(--muted); text-wrap: pretty; }
 
 /* Sections */
-.section { padding-block: 88px; border-top: 1px solid var(--border); }
+.section { padding-block: 48px; border-top: 1px solid var(--border); }
 .section h2 { font-size: clamp(27px, 3.2vw, 34px); font-weight: 750; line-height: 1.3; letter-spacing: -.02em; }
 .section-lead { margin-top: 12px; font-size: 18px; color: var(--muted); text-wrap: pretty; }
 
@@ -148,7 +148,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 }
 .steps h3 { margin-top: 16px; font-size: 19px; font-weight: 700; }
 .steps p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--muted); }
-.figure-scroll { margin-top: 56px; overflow-x: auto; }
+.figure-scroll { margin-top: 28px; overflow-x: auto; }
 .scroll-hint { display: none; margin-top: 10px; font-size: 13px; color: var(--muted); }
 .figure-link { display: block; }
 .figure-link img { width: 100%; }
@@ -178,10 +178,13 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .news-policy { margin-top: 20px; color: var(--muted); }
 
 /* Research and verification: each result is a figure followed by its checks; rows are split by hairlines, no boxes. */
-.result { margin-top: 72px; }
+.result { margin-top: 48px; }
 .result h3 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
 .result > p { margin-top: 10px; }
+.result .facts { margin-top: 14px; }
 .result .figure-scroll { margin-top: 28px; }
+.figure-note { margin-top: 12px; color: var(--muted); }
+.figure-note b { color: var(--ink); }
 .checks { margin-top: 28px; border-bottom: 1px solid var(--border); font-size: 15px; }
 .checks > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 24px; padding: 11px 0; border-top: 1px solid var(--border); }
 .checks dt { font-weight: 650; }
@@ -205,17 +208,17 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .more { margin-top: 48px; }
 
 /* Research page */
-.page-head { padding-top: 72px; padding-bottom: 56px; }
+.page-head { padding-top: 56px; padding-bottom: 32px; }
 .page-head h1, .doc h1 { font-size: clamp(32px, 4.6vw, 46px); font-weight: 750; line-height: 1.2; letter-spacing: -.03em; }
 .page-head .lead { max-width: none; margin: 16px 0 0; }
 .steps-detail { margin-top: 24px; }
 .steps-detail h3 { margin-top: 52px; font-size: 21px; font-weight: 700; }
 .steps-detail > p { margin-top: 14px; }
 .steps-detail .facts { margin-top: 12px; }
-.formula {
-  padding: 14px 0; border-block: 1px solid var(--border);
-  font-family: var(--font-code); font-size: 17px; color: var(--ink); overflow-x: auto; white-space: nowrap;
-}
+.eq-block { padding: 14px 0; border-block: 1px solid var(--border); color: var(--ink); overflow-x: auto; overflow-y: hidden; }
+.eq-block .eq-svg { display: block; font-size: 19px; max-width: 100%; height: auto; }
+.table.score td .eq-svg { display: inline-block; margin: 2px 0 6px; font-size: 16px; color: var(--ink); max-width: 100%; height: auto; }
+.crit { color: var(--c); font-weight: 800; }
 .code {
   margin: 24px 0 0; padding: 16px 0; border-block: 1px solid var(--border);
   font-family: var(--font-code); font-size: 13px; line-height: 1.7; overflow-x: auto;
@@ -232,7 +235,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .doc li { margin-top: 6px; }
 .doc li::marker { color: var(--muted); }
 [aria-current='page'] { font-weight: 700; }
-.links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 48px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 24px; }
 .links a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
 .links .icon { width: 16px; height: 16px; }
 
@@ -292,8 +295,8 @@ code { font-family: var(--font-code); font-size: .92em; }
 }
 @media (max-width: 480px) {
   .hero { padding-top: 56px; }
-  .demo { padding-top: 48px; padding-bottom: 64px; }
-  .section { padding-block: 64px; }
+  .demo { padding-top: 36px; padding-bottom: 36px; }
+  .section { padding-block: 36px; }
   .section-lead { font-size: 17px; }
   .result { margin-top: 56px; }
   .checks > div { grid-template-columns: 1fr; }
@@ -303,8 +306,9 @@ code { font-family: var(--font-code); font-size: .92em; }
   .table tr { padding: 12px 0; border-top: 1px solid var(--border); }
   .table tbody tr:last-child { border-bottom: 1px solid var(--border); }
   .table tbody th, .table td { width: auto; padding: 2px 0; border: 0; }
+  .table td[data-label]::before { content: attr(data-label) " · "; font-weight: 650; color: var(--ink); }
   .table tbody tr:last-child > * { border-bottom: 0; }
-  .page-head { padding-top: 48px; padding-bottom: 40px; }
+  .page-head { padding-top: 40px; padding-bottom: 28px; }
   .doc { padding-block: 48px 72px; }
   .install { grid-template-columns: 1fr; gap: 48px; }
   .figure-scroll > * { min-width: 720px; }

@@ -6,7 +6,7 @@ Bar lengths are linear in the plotted value.
 
 Usage: python3 research/evidence/figures.py   -> docs/assets/evidence/<figure>-<lang>-light.svg (5 figures x ko, en, ja)
 """
-import json, os
+import json, math, os
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
@@ -349,7 +349,193 @@ def perf(lang):
     return s
 
 
-FIGS = {"mechanism": mechanism, "why-this-problem": why, "concept-benchmark": concept, "retrieval-benchmark": retrieval, "performance": perf}
+# ---- Placement test (simulation): research/evidence/viz/placement.json from ALDY-Research research/placement/chart_data.py ----
+APPS = V["placement"]["app_slope"]
+SER = {"0.6": "#257DE0", "0.45": "#F47230", "0.3": "#00B894"}   # dataviz default slots 1-3, validated all-pairs; direct labels (relief)
+N5, N8 = "#F47230", "#257DE0"
+PT = {
+    "ko": dict(acc="배치 테스트 정확도", acc_sub="실제 레벨 ±2 안으로 정해진 가상 학습자 비율 · 4,000명 · 음영 = 95% 신뢰구간",
+               sd2="설문 티어가 실제와 ±2 이내로 다를 때", sd4="설문 티어가 실제와 ±4 이내로 다를 때", x="푼 문제 수", slope="실제 기울기 {a}",
+               mn="최소 5", mx="최대 8", foot="시뮬레이션 · 브론즈 V – 플래티넘 I 학습자 · 앱은 기울기 0.45로 계산 · 설문 오차는 표준편차 2, 4",
+               tier="티어별 정확도", tier_sub="실제 기울기 0.45, 설문 오차 ±2 · 선 = 95% 신뢰구간", t5="5문제 뒤", t8="8문제 뒤",
+               tiers={"bronze": "브론즈", "silver": "실버", "gold": "골드", "platinum": "플래티넘"}, tfoot="시뮬레이션 · 가상 학습자 8,000명 (티어마다 약 2,000명)",
+               curve="기울기에 따른 풀 확률", curve_sub="풀 확률 = 1 / (1 + e^(−기울기 × (실력 − 문제 레벨)))", cx="실력 − 문제 레벨", app="앱이 쓰는 0.45",
+               real="Codeforces 기록으로 추정한 0.41–0.47", cfoot="계산값 · 0.41–0.47 = Codeforces 대회 기록 500만 건의 기울기 × 커뮤니티 표 (solved.ac 한 레벨 ≈ 92점)",
+               rob="앱이 계산에 쓰는 기울기 비교 (0.40–0.70)", rob_sub="8문제 뒤 정확도 · 선 = Codeforces 연구로 추정한 실제 기울기 · 음영 = 95% 신뢰구간", rx="앱이 계산에 쓰는 기울기", rapp="앱이 쓰는 0.45", rreal="실제 {a} · {v}",
+               rfoot="시뮬레이션 · 조건마다 80,000명 (같은 학습자·같은 답으로 비교) · 설문 오차 ±2"),
+    "en": dict(acc="Placement test accuracy", acc_sub="Share of simulated learners placed within ±2 of their true level · 4,000 learners · band = 95% CI",
+               sd2="Survey tier off by up to ±2", sd4="Survey tier off by up to ±4", x="Problems solved", slope="Real slope {a}",
+               mn="min 5", mx="max 8", foot="Simulation · learners Bronze V – Platinum I · the app calculates with slope 0.45 · survey error SD 2 and 4",
+               tier="Accuracy by tier", tier_sub="Real slope 0.45, survey error ±2 · line = 95% CI", t5="after 5", t8="after 8",
+               tiers={"bronze": "Bronze", "silver": "Silver", "gold": "Gold", "platinum": "Platinum"}, tfoot="Simulation · 8,000 learners (about 2,000 per tier)",
+               curve="Solve chance by slope", curve_sub="solve chance = 1 / (1 + e^(−slope × (skill − problem level)))", cx="skill − problem level", app="0.45 used by the app",
+               real="0.41–0.47 estimated from Codeforces", cfoot="Calculated · 0.41–0.47 = slope from 5 million Codeforces contest records × community table (one solved.ac level ≈ 92 points)",
+               rob="Comparing the slope the app calculates with (0.40–0.70)",
+               rob_sub="Accuracy after 8 · line = real slope estimated from the Codeforces study · band = 95% CI",
+               rx="slope the app calculates with", rapp="0.45 used by the app", rreal="real {a} · {v}",
+               rfoot="Simulation · 80,000 learners per setting (same learners and answers for every value) · survey error ±2"),
+    "ja": dict(acc="配置テストの精度", acc_sub="実際のレベル±2以内に決まった仮想学習者の割合 · 4,000人 · 帯 = 95%信頼区間",
+               sd2="アンケートのティアが実際と±2以内で違うとき", sd4="アンケートのティアが実際と±4以内で違うとき", x="解いた問題数", slope="実際の傾き {a}",
+               mn="最小 5", mx="最大 8", foot="シミュレーション · ブロンズV – プラチナIの学習者 · アプリは傾き0.45で計算 · アンケート誤差は標準偏差2と4",
+               tier="ティア別の精度", tier_sub="実際の傾き0.45、アンケート誤差±2 · 線 = 95%信頼区間", t5="5問後", t8="8問後",
+               tiers={"bronze": "ブロンズ", "silver": "シルバー", "gold": "ゴールド", "platinum": "プラチナ"}, tfoot="シミュレーション · 仮想学習者8,000人（ティアごとに約2,000人）",
+               curve="傾きによる解ける確率", curve_sub="解ける確率 = 1 / (1 + e^(−傾き × (実力 − 問題レベル)))", cx="実力 − 問題レベル", app="アプリが使う0.45",
+               real="Codeforcesの記録から推定した0.41–0.47", cfoot="計算値 · 0.41–0.47 = Codeforcesのコンテスト記録500万件の傾き × コミュニティの表（solved.acの1レベル ≈ 92点）",
+               rob="アプリが計算に使う傾きの比較（0.40〜0.70）", rob_sub="8問後の精度 · 線 = Codeforcesの研究から推定した実際の傾き · 帯 = 95%信頼区間", rx="アプリが計算に使う傾き", rapp="アプリが使う0.45", rreal="実際 {a} · {v}",
+               rfoot="シミュレーション · 条件ごとに80,000人（同じ学習者・同じ回答で比較） · アンケート誤差±2"),
+}
+
+
+def pct(v):
+    return f"{round(v * 100)}%"
+
+
+def dot(s, x, y, color, r=5):
+    s.add(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{color}" stroke="#FFFFFF" stroke-width="2"/>')
+
+
+def placement_accuracy(lang):
+    t, P = PT[lang], V["placement"]
+    s = Svg(606, t["acc"])
+    s.title_(t["acc"])
+    s.text(X0, 88, t["acc_sub"], 15)
+    lo, hi, top, bot = 0.3, 1.0, 140, 470
+    panels = [(2.0, t["sd2"], X0 + 46, X0 + 470), (4.0, t["sd4"], X0 + 574, X1 - 4)]
+    for sd, label, px0, px1 in panels:
+        X = lambda n: px0 + (px1 - px0) * n / 10
+        Y = lambda v: bot - (bot - top) * (v - lo) / (hi - lo)
+        s.text(px0, top - 18, label, 15, INK, 700)
+        for g in (0.4, 0.6, 0.8, 1.0):
+            s.line(px0, Y(g), px1, Y(g), GRID)
+            s.text(px0 - 8, Y(g) + 5, pct(g), 13, INK2, anchor="end")
+        for n in range(0, 11, 2):
+            s.text(X(n), bot + 22, n, 13, INK2, anchor="middle")
+        s.text((px0 + px1) / 2, bot + 44, t["x"], 13, INK2, anchor="middle")
+        for n, lab in ((5, t["mn"]), (8, t["mx"])):
+            s.add(f'<line x1="{X(n):.1f}" y1="{top - 4}" x2="{X(n):.1f}" y2="{bot}" stroke="{RULE}" stroke-width="1" stroke-dasharray="3 4"/>')
+            s.text(X(n) + 4, top + 8, lab, 12, INK2)
+        rows = [r for r in P["accuracy"] if r["survey_sd"] == sd]
+        for r in rows:
+            c = SER[str(r["a_true"])]
+            up = " ".join(f"{X(n):.1f},{Y(p['ci95'][1]):.1f}" for n, p in enumerate(r["by_n"]))
+            dn = " ".join(f"{X(n):.1f},{Y(p['ci95'][0]):.1f}" for n, p in reversed(list(enumerate(r["by_n"]))))
+            s.add(f'<polygon points="{up} {dn}" fill="{c}" fill-opacity="0.16" stroke="none"/>')
+        for r in rows:
+            c = SER[str(r["a_true"])]
+            pts = " ".join(f"{X(n):.1f},{Y(p['share']):.1f}" for n, p in enumerate(r["by_n"]))
+            s.add(f'<polyline points="{pts}" fill="none" stroke="{c}" stroke-width="2" stroke-linejoin="round"/>')
+            for n in (5, 8):
+                p = r["by_n"][n]["share"]
+                dot(s, X(n), Y(p), c, 4.5)
+                s.text(X(n) + (-8 if n == 5 else 8), Y(p) - 9, pct(p), 13, INK, 600, anchor="end" if n == 5 else "start")
+    # legend (direct names)
+    lx = X0
+    for a in ("0.6", "0.45", "0.3"):
+        s.add(f'<line x1="{lx}" y1="{bot + 78}" x2="{lx + 22}" y2="{bot + 78}" stroke="{SER[a]}" stroke-width="3"/>')
+        s.text(lx + 30, bot + 83, t["slope"].format(a=a), 14, INK)
+        lx += 30 + tw(t["slope"].format(a=a), 14) + 34
+    s.fit(X0, 588, t["foot"], X1 - X0, 13)
+    return s
+
+
+def placement_tiers(lang):
+    t, P = PT[lang], V["placement"]
+    s = Svg(420, t["tier"])
+    s.title_(t["tier"])
+    s.text(X0, 88, t["tier_sub"], 15)
+    lo, hi, x0, x1 = 0.8, 0.95, X0 + 130, X1 - 20
+    X = lambda v: x0 + (x1 - x0) * (v - lo) / (hi - lo)
+    top = 124
+    for g in (0.8, 0.85, 0.9, 0.95):
+        s.line(X(g), top, X(g), top + 4 * 48, GRID)
+        s.text(X(g), top + 4 * 48 + 20, pct(g), 13, INK2, anchor="middle")
+    for i, r in enumerate(P["tiers"]):
+        y = top + 24 + i * 48
+        s.text(X0, y + 5, t["tiers"][r["tier"]], 15, INK, 600)
+        for key, c in (("n5", N5), ("n8", N8)):
+            p = r[key]
+            s.add(f'<line x1="{X(p["ci95"][0]):.1f}" y1="{y}" x2="{X(p["ci95"][1]):.1f}" y2="{y}" stroke="{c}" stroke-width="2"/>')
+            dot(s, X(p["share"]), y, c, 6)
+            s.text(X(p["share"]), y - 12, pct(p["share"]), 13, INK, 600, anchor="middle")
+    ly = top + 4 * 48 + 50
+    for k, (lab, c) in enumerate(((t["t5"], N5), (t["t8"], N8))):
+        lx = X0 + k * 160
+        dot(s, lx + 6, ly - 5, c, 6)
+        s.text(lx + 20, ly, lab, 14, INK)
+    s.fit(X0, 402, t["tfoot"], X1 - X0, 13)
+    return s
+
+
+def solve_curve(lang):
+    t = PT[lang]
+    s = Svg(470, t["curve"])
+    s.title_(t["curve"])
+    s.text(X0, 88, t["curve_sub"], 15)
+    x0, x1, top, bot = X0 + 46, X1 - 260, 120, 380
+    X = lambda d: x0 + (x1 - x0) * (d + 8) / 16
+    Y = lambda p: bot - (bot - top) * p
+    sig = lambda a, d: 1 / (1 + math.exp(-a * d))
+    for g in (0, .25, .5, .75, 1):
+        s.line(x0, Y(g), x1, Y(g), GRID)
+        s.text(x0 - 8, Y(g) + 5, pct(g), 13, INK2, anchor="end")
+    for d in range(-8, 9, 2):
+        s.text(X(d), bot + 22, f"{d:+d}" if d else "0", 13, INK2, anchor="middle")
+    s.text((x0 + x1) / 2, bot + 44, t["cx"], 13, INK2, anchor="middle")
+    ds = [i / 10 for i in range(-80, 81)]
+    up = " ".join(f"{X(d):.1f},{Y(sig(0.47 if d > 0 else 0.41, d)):.1f}" for d in ds)
+    dn = " ".join(f"{X(d):.1f},{Y(sig(0.41 if d > 0 else 0.47, d)):.1f}" for d in reversed(ds))
+    s.add(f'<polygon points="{up} {dn}" fill="{N5}" fill-opacity="0.22" stroke="{N5}" stroke-width="1" stroke-opacity="0.6"/>')
+    s.add(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(sig(APPS, d)):.1f}" for d in ds)}" fill="none" stroke="{N8}" stroke-width="2"/>')
+    for d in (-3, 0, 3):
+        p = sig(APPS, d)
+        s.add(f'<line x1="{X(d):.1f}" y1="{Y(p):.1f}" x2="{X(d):.1f}" y2="{bot}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+        dot(s, X(d), Y(p), N8, 5)
+        s.text(X(d) + (10 if d <= 0 else -10), Y(p) + (-8 if d <= 0 else 18), pct(p), 14, INK, 700, anchor="start" if d <= 0 else "end")
+    lx = x1 + 34
+    s.add(f'<line x1="{lx}" y1="{170}" x2="{lx + 22}" y2="{170}" stroke="{N8}" stroke-width="3"/>')
+    s.text(lx + 30, 175, t["app"], 14, INK)
+    s.add(f'<rect x="{lx}" y="{196}" width="22" height="12" fill="{N5}" fill-opacity="0.22" stroke="{N5}" stroke-opacity="0.6"/>')
+    s.fit(lx + 30, 207, t["real"], X1 - lx - 30, 14)
+    s.fit(X0, 452, t["cfoot"], X1 - X0, 13)
+    return s
+
+
+def slope_compare(lang):
+    t, P = PT[lang], V["placement"]["slope_compare"]
+    s = Svg(500, t["rob"])
+    s.title_(t["rob"])
+    s.text(X0, 88, t["rob_sub"], 15)
+    apps = [0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70]
+    x0, x1, top, bot, lo, hi = X0 + 60, X1 - 220, 130, 400, 0.80, 0.90
+    X = lambda a: x0 + (x1 - x0) * (a - 0.40) / 0.30
+    Y = lambda v: bot - (bot - top) * (v - lo) / (hi - lo)
+    for g in (0.80, 0.82, 0.84, 0.86, 0.88, 0.90):
+        s.line(x0, Y(g), x1, Y(g), GRID)
+        s.text(x0 - 8, Y(g) + 5, pct(g), 13, INK2, anchor="end")
+    for a in apps:
+        s.text(X(a), bot + 22, f"{a:.2f}", 13, INK2, anchor="middle")
+    s.text((x0 + x1) / 2, bot + 44, t["rx"], 13, INK2, anchor="middle")
+    s.add(f'<line x1="{X(APPS):.1f}" y1="{top - 6}" x2="{X(0.6):.1f}" y2="{bot}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+    s.text(X(APPS), top - 12, t["rapp"], 12, INK2, anchor="middle")
+    col = {0.47: "#257DE0", 0.44: "#F47230", 0.41: "#00B894"}
+    for r in sorted(P["rows"], key=lambda r: -r["a_true"]):
+        c = col[r["a_true"]]
+        pts = r["by_app"]
+        up = " ".join(f"{X(q['a_app']):.1f},{Y(q['ci95'][1]):.1f}" for q in pts)
+        dn = " ".join(f"{X(q['a_app']):.1f},{Y(q['ci95'][0]):.1f}" for q in reversed(pts))
+        s.add(f'<polygon points="{up} {dn}" fill="{c}" fill-opacity="0.18" stroke="none"/>')
+        s.add(f'<polyline points="{" ".join(f"{X(q["a_app"]):.1f},{Y(q["n8"]):.1f}" for q in pts)}" fill="none" stroke="{c}" stroke-width="2"/>')
+        for q in pts:
+            dot(s, X(q["a_app"]), Y(q["n8"]), c, 4)
+        last = pts[-1]
+        s.add(f'<line x1="{X(0.70) + 14}" y1="{Y(last["n8"]):.1f}" x2="{X(0.70) + 34}" y2="{Y(last["n8"]):.1f}" stroke="{c}" stroke-width="3"/>')
+        s.text(X(0.70) + 42, Y(last["n8"]) + 5, t["rreal"].format(a=r["a_true"], v=pct(last["n8"])), 14, INK)
+    s.fit(X0, 482, t["rfoot"], X1 - X0, 13)
+    return s
+
+
+FIGS = {"mechanism": mechanism, "why-this-problem": why, "concept-benchmark": concept, "retrieval-benchmark": retrieval, "performance": perf,
+        "placement-accuracy": placement_accuracy, "placement-tiers": placement_tiers, "solve-curve": solve_curve, "slope-compare": slope_compare}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

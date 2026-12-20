@@ -73,7 +73,7 @@ const FILES = [
   ['branding/aldy-icon.svg', 'favicon.svg'],
   ['branding/aldy-icon-256.png', 'assets/aldy-icon-256.png'],
   ...['flow', 'flow-en', 'flow-ja'].map(name => [`docs/assets/${name}.png`, `assets/${name}.png`]),
-  ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem'].flatMap(name => LANGS
+  ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem', 'solve-curve', 'placement-accuracy', 'placement-tiers', 'slope-compare'].flatMap(name => LANGS
     .map(lang => [`docs/assets/evidence/${name}-${lang}-light.svg`, `assets/${name}-${lang}-light.svg`])),
   ...['survey', 'dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings', 'settings-solvedac']
     .map(name => [`docs/assets/screens/${name}.jpg`, `assets/screens/${name}.jpg`]),
@@ -109,6 +109,12 @@ function localReferences(text, pattern) {
   return [...refs].filter(ref => ref && !/^[a-z]+:/i.test(ref));
 }
 
+async function replaceAsync(text, pattern, fn) {
+  const parts = await Promise.all([...text.matchAll(pattern)].map(match => fn(match[1])));
+  let i = 0;
+  return text.replace(pattern, () => parts[i++]);
+}
+
 export async function build(outDir = join(SITE, 'dist')) {
   await rm(outDir, { recursive: true, force: true });
   for (const [from, to] of FILES) {
@@ -122,6 +128,8 @@ export async function build(outDir = join(SITE, 'dist')) {
     let body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
     // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
+    // Formulas are SVG made by site/math/render.mjs; %EQ:name% puts site/math/name.svg in place.
+    body = await replaceAsync(body, /%EQ:([a-z0-9-]+)%/g, name => readFile(join(SITE, 'math', `${name}.svg`), 'utf8').then(svg => svg.trim()));
     const html = page({ lang, section, title, description, body });
     const dir = join(outDir, path);
     await mkdir(dir, { recursive: true });

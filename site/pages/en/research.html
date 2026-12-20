@@ -9,6 +9,7 @@
   <a href="#method">Method</a>
   <a href="#catalog">Problem catalog</a>
   <a href="#evidence">Verified results</a>
+  <a href="#limits">Limitations</a>
   <a href="#reproduce">Reproduce</a>
 </nav>
 
@@ -86,30 +87,30 @@
 
   <h3>5. Score</h3>
   <p>First, the chance p of solving each problem.</p>
-  <p class="formula">p = σ( a(μ − d) / √(1 + π a² σ² / 8) )</p>
+  <p class="eq-block">%EQ:solve-p%</p>
   <p>The outer σ( ) is the logistic function; μ and σ inside are the mean and standard deviation of the ability
     estimate, and d is the problem's difficulty. a is ln 10 / 400 on Codeforces and the per-problem discrimination on
     AtCoder.</p>
   <table class="table score">
     <thead><tr><th scope="col">Criterion</th><th scope="col">Computation (each 0–1)</th><th scope="col">Weight</th></tr></thead>
     <tbody>
-      <tr><th scope="row">D · Difficulty fit</th>
-        <td><code>1 − |p − τ| / max(τ, 1 − τ)</code>. The target solve chance τ is 0.7, or 0.8 for the basics
+      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · Difficulty fit</th>
+        <td>%EQ:crit-d%<br>The target solve chance τ is 0.7, or 0.8 for the basics
           goal</td><td>0.5</td></tr>
-      <tr><th scope="row">I · Information</th>
-        <td><code>f / (1 + f)</code>, <code>f = σ² a² p (1 − p)</code></td><td>0.3</td></tr>
-      <tr><th scope="row">C · Need to learn</th>
-        <td>Mean of <code>1 − mastery</code> over the candidate's concepts</td><td>0.2</td></tr>
-      <tr><th scope="row">F · Marked for review</th>
-        <td>Mean share of review marks over the candidate's concepts; 0 when there are none</td><td>0.3</td></tr>
-      <tr><th scope="row">K · Link to your record</th>
-        <td>Share of the candidate's concepts that appear in your record</td><td>0.2</td></tr>
-      <tr><th scope="row">G · Gap for the target contest</th>
-        <td><code>(highest concept priority / top priority) × max(0, 1 − |common difficulty − this week's target| / 300)</code>.
+      <tr><th scope="row"><span class="crit" style="--c:#F28E2B">I</span> · Information</th>
+        <td>%EQ:crit-i%</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#E15759">C</span> · Need to learn</th>
+        <td>%EQ:crit-c%<br>T = the candidate's concepts, m<sub>t</sub> = mastery of concept t</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#76B7B2">F</span> · Marked for review</th>
+        <td>%EQ:crit-f%<br>r<sub>t</sub> = share of review marks on concept t (0 when there are none)</td><td>0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#59A14F">K</span> · Link to your record</th>
+        <td>%EQ:crit-k%<br>R = concepts in your record</td><td>0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#B07AA1">G</span> · Gap for the target contest</th>
+        <td>%EQ:crit-g%<br>q<sub>max</sub> = highest priority among the candidate's concepts, q<sub>top</sub> = top priority, r̄ = common difficulty, r<sub>w</sub> = this week's target.
           Added only when the survey has a target rating and date</td><td>0.5</td></tr>
     </tbody>
   </table>
-  <p class="formula">B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G)</p>
+  <p class="eq-block">%EQ:score-b%</p>
   <p>B is at most 1.50, or 2.00 with G. The weights are set by hand, not fitted to data.</p>
 
   <h3>6. Rank and reasons</h3>
@@ -256,6 +257,128 @@
         details were removed.</dd></div>
   </dl>
   </article>
+  <article class="result">
+  <h3>Placement test (simulation)</h3>
+  <p>We had 4,000 simulated learners take the placement test the way the app runs it. These are not real learners'
+    records, so the results hold only if the assumptions under "How far to trust this" hold.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:402">
+    <img src="%ROOT%assets/solve-curve-en-light.svg" width="1080" height="470" loading="lazy"
+      alt="Solve chance with slope 0.45: 50% at one’s level, 79% three levels easier, 21% three levels harder">
+  </div>
+  </div>
+  <p class="figure-note">The app computes the chance of solving from the gap between skill and problem level. It uses a slope of 0.45,
+    so a problem 3 levels easier gives 1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%. That value lies within the real slope computed from contest records in a
+    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces dataset (Hugging Face)
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>, 0.41–0.47.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-en-light.svg" width="1080" height="606" loading="lazy"
+      alt="With real slope 0.45, survey error ±2: 80% after 5, 85% after 8. Survey error ±4: 67% after 5, 77% after 8">
+  </div>
+  </div>
+  <p class="figure-note"><b>If the survey tier is within ±2, five problems place 80% and eight place 85%</b> (most likely real slope 0.45, orange line).
+    If the survey is off by up to ±4, five problems give 67% and eight give 77%. So the learner may finish from the 5th
+    problem, and the test ends by itself at the 8th; after the 8th each problem adds only 1–2 points.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-en-light.svg" width="1080" height="420" loading="lazy"
+      alt="Accuracy by tier: 78–80% after 5 and 85–86% after 8 in every tier">
+  </div>
+  </div>
+  <p class="figure-note"><b>Tier makes no difference.</b> From Bronze to Platinum it is 78–80% after 5 and 85–86% after 8, and the intervals overlap.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:432">
+    <img src="%ROOT%assets/slope-compare-en-light.svg" width="1080" height="500" loading="lazy"
+      alt="At real slopes 0.41, 0.44 and 0.47, app slopes 0.40–0.70 give the same accuracy after 8: 83%, 85% and 86%">
+  </div>
+  </div>
+  <p class="figure-note"><b>Across 0.40–0.70 accuracy was the same, so the app uses 0.45, inside the real range.</b> For each real slope estimated from the
+    Codeforces study (0.41, 0.44, 0.47) the app calculated with 0.40–0.70 on the same learners and answers. Accuracy after 8
+    differed by 0.2 points at most. What sets accuracy is the learners' real slope; at 0.41–0.47 it is 83–87% after 8. With accuracy equal, the app uses 0.45, the middle of the measured real range 0.41–0.47.</p>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="checks">
+    <div><dt>Chance</dt>
+      <dd><b>Checked.</b> The bands and lines in the figures are 95% intervals, ±1–2 points: too small to change a conclusion.</dd></div>
+    <div><dt>Calculation</dt>
+      <dd><b>Checked.</b> Same values as the app (problem choice, slope 0.45, starting SD 3).</dd></div>
+    <div><dt>Real slope</dt>
+      <dd><b>Partly checked.</b> 0.41–0.47 comes from Codeforces records, not from Baekjoon records.</dd></div>
+    <div><dt>Survey error</dt>
+      <dd><b>Assumed.</b> We set the survey tier to differ from the truth by ±2 and ±4. The real error is unknown.</dd></div>
+    <div><dt>Learners</dt>
+      <dd><b>Assumed.</b> Spread evenly from Bronze V to Platinum I.</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">Level estimates, the placement test and the recommendation range include values that cannot be
+    determined until data accumulates. We set those values from the developer's own experience and material published by
+    the community.</p>
+
+  <article class="result">
+  <h3>What we could not do</h3>
+  <ul class="facts">
+    <li>We could not check the placement test with real learners. Every accuracy above is from simulated learners.</li>
+    <li>We could not measure the slope on Baekjoon records. We borrowed Codeforces records and a community table (one solved.ac level ≈ 92 Codeforces points).</li>
+    <li>We could not put topic-dependent difficulty into the engine. It looks only at the problem level.</li>
+    <li>We could not measure the effect of a break on Baekjoon learners. On Codeforces records it made almost no difference (−0.2 to +0.1 levels).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>What we cannot prove</h3>
+  <ul class="facts">
+    <li>We cannot prove how far a survey tier is from real skill. Depending on it, accuracy after 5 problems ranges from 67% to 80%.</li>
+    <li>We cannot prove the community table is right. If it is wrong, the real slope of 0.41–0.47 changes too.</li>
+    <li>For breaks over 6 months there are too few records to prove any difference smaller than 0.7 levels.</li>
+    <li>We cannot prove that studying with ALDY raises skill or rating. It is not measured.</li>
+    <li>We cannot prove that Aldy (the character) raises motivation. We did not measure it, and a meta-analysis found
+      no significant gamification effect outside regular classes (Sailer &amp; Homner, 2020).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>Values set from the developer and the community</h3>
+  <table class="table">
+    <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Slope the app calculates with: 0.45</th>
+        <td data-label="Basis">With the real slope 0.41–0.47 estimated from the Codeforces study, 0.40–0.70 were compared: accuracy after 8 differed by 0.2 points at most (figure above)</td>
+        <td data-label="Limit">Not measured on Baekjoon records. Once placement answers accumulate, it is calculated again from them</td></tr>
+      <tr><th scope="row">Break length, date of the last solve without AI help</th>
+        <td data-label="Basis">On Codeforces contests, people back from a break performed almost at their old rating (under 1 month −0.2 levels, 1–6 months +0.1).
+          So the start level is not lowered; both are stored with the placement test. A blank date uses the break-length answer; if both are blank, "no break" is used</td>
+        <td data-label="Limit">Breaks over six months are rare in the data, so differences under 0.7 levels cannot be seen. These are people who chose to return to a contest</td></tr>
+      <tr><th scope="row">Start level = 75th percentile of past solves</th>
+        <td data-label="Basis">For 688 Codeforces users who came back to contests after more than 6 months, their past solves were compared with their results after the return. The 75th percentile was on average 1 level below their skill, the median 4 levels and the 25th percentile 7 levels below, and the highest level 6.5 levels above. Of the values past solves give, the 75th percentile was closest</td>
+        <td data-label="Limit">Codeforces records, not Baekjoon, from people who chose to come back to contests. The skill estimate after the return also varies by about 2 levels</td></tr>
+      <tr><th scope="row">Baekjoon range: estimate −4 … +2 levels</th>
+        <td data-label="Basis">With the slope 0.41–0.47 estimated from the Codeforces study this is a solve chance from 84–87% (−4 levels) to 28–31% (+2 levels), which contains the 70% target</td>
+        <td data-label="Limit">Whether this range raises skill faster was not measured</td></tr>
+      <tr><th scope="row">Coding-test range: Silver 2 – Platinum 5</th>
+        <td data-label="Basis">The middle 80% of the 1,049 problems in the <a href="https://github.com/tony9402/baekjoon">tony9402 coding-test list</a> (Silver 4 – Gold 2), raised by 2 levels. The 2 levels are how much higher 37 Samsung SW test problems and the 7 problems of Kakao’s 2025 second-half round 1 (together, median Gold 3) sit than that list (median Gold 5). Kakao problems have no Baekjoon level, so each was rated by Baekjoon problems with the same algorithm and similar input sizes. Other countries were measured apart. On AtCoder the app recommends up to difficulty 1696, the 90% point of the Japanese prep list (E869120’s 精選100問). Problems US big tech asked in the last six months were not harder than NeetCode (rating difference −39, 95% interval −124 – +52), so LeetCode is not limited.</td>
+        <td data-label="Limit">Kakao ratings come from similar problems and can be off by 1–2 levels each; Naver is not included. Whether practising in this range leads to passing cannot be measured</td></tr>
+      <tr><th scope="row">Concept order</th>
+        <td data-label="Basis">Baekjoon's "단계별로 풀어보기" (step-by-step) list</td>
+        <td data-label="Limit">Not checked to fit every learner</td></tr>
+      <tr><th scope="row">solved.ac tier ↔ Codeforces/AtCoder rating table</th>
+        <td data-label="Basis">Community material: a solved.ac tier vs Codeforces rating comparison (624 users, reported R² 0.60), a
+          Codeforces blog rating converter, a three-platform comparison on the PS gallery (2024), a Reddit thread</td>
+        <td data-label="Limit">Used only for the start point when the survey gives a rating alone. Bronze and Silver are squeezed against the
+          Codeforces problem floor of 800 and are imprecise</td></tr>
+      <tr><th scope="row">Baekjoon score weights (step 1, level 0.5, solvers 0.6)</th>
+        <td data-label="Basis">Set by the developer</td>
+        <td data-label="Limit">Not chosen by comparing other weights</td></tr>
+      <tr><th scope="row">Aldy draw tickets: one per problem solved above one's own level</th>
+        <td data-label="Basis">Set by the developer. "One's own level" is the engine's estimate from the records before that solve</td>
+        <td data-label="Limit">Help from AI or search is not checked; it is left to the learner's conscience</td></tr>
+    </tbody>
+  </table>
+  </article>
+
 </section>
 
 <section class="section wrap" id="reproduce">
