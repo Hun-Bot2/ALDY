@@ -19,8 +19,9 @@
 <section class="demo wrap" aria-labelledby="demo-title">
   <h2 id="demo-title" class="sr-only">動画</h2>
   <div class="segmented" role="group" aria-label="動画を選ぶ">
-    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true">Baekjoon · 1158 ヨセフス問題</button>
-    <button type="button" class="segment" data-demo="codeforces" aria-pressed="false">Codeforces · 2284A1</button>
+    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="true" aria-label="Baekjoon · 1158 ヨセフス問題"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 ヨセフス問題</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
+    <button type="button" class="segment" data-demo="codeforces" aria-pressed="false" aria-label="Codeforces · 2284A1"><span class="segment-long" aria-hidden="true">Codeforces · 2284A1</span><span class="segment-short" aria-hidden="true">CF 2284A1</span></button>
+    <button type="button" class="segment" data-demo="tour" aria-pressed="false" aria-label="アプリの紹介 · v0.1.6"><span class="segment-long" aria-hidden="true">アプリの紹介 · v0.1.6</span><span class="segment-short" aria-hidden="true">アプリの紹介</span></button>
   </div>
   <div class="window">
     <video data-demo-video src="%ROOT%media/demo-baekjoon.mp4" poster="%ROOT%media/demo-baekjoon.jpg" width="1100" height="688"
@@ -31,6 +32,8 @@
     学習管理に記録されるまでの流れです。2倍速で、アプリは韓国語の画面で表示されています。</p>
   <p class="caption" data-demo-caption="codeforces" hidden>同じ流れを Codeforces の問題で行います。保存時にアプリが提案した
     タグを選ぶ場面があります。2倍速で、アプリは韓国語の画面で表示されています。</p>
+  <p class="caption" data-demo-caption="tour" hidden>ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
+    コンテスト日程、問題探索、学習管理を順に見せます。2.5倍速で、アプリは韓国語の画面で表示され、アカウント名と保存先のパスはモザイクをかけています。</p>
 </section>
 
 <section class="section wrap" id="news">

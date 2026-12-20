@@ -114,6 +114,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
   border: 0; background: transparent; color: var(--ink);
   font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
 }
+.segment-short { display: none; }
 .segment + .segment { border-left: 1px solid var(--border-strong); }
 .segment:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .segment[aria-pressed='true'] { background: var(--ink); color: #fff; font-weight: 600; }
@@ -330,7 +331,9 @@ code { font-family: var(--font-code); font-size: .92em; }
   .hero-meta { gap: 2px 16px; }
   .hero-meta > :not([hidden]) ~ *::before { content: none; }
   .segmented { display: flex; }
-  .segment { flex: 1; padding-inline: 8px; font-size: 14px; }
+  .segment { flex: 1; padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+  .segment-long { display: none; }
+  .segment-short { display: inline; }
   .install .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {

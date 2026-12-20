@@ -67,6 +67,8 @@ const FILES = [
   ['site/media/demo-baekjoon.mp4', 'media/demo-baekjoon.mp4'],
   ['site/media/demo-baekjoon.jpg', 'media/demo-baekjoon.jpg'],
   ['site/media/demo-codeforces.mp4', 'media/demo-codeforces.mp4'],
+  ['site/media/demo-tour.mp4', 'media/demo-tour.mp4'],
+  ['site/media/demo-tour.jpg', 'media/demo-tour.jpg'],
   ['site/media/demo-codeforces.jpg', 'media/demo-codeforces.jpg'],
   ['site/character.js', 'character.js'],
   ['site/character-core.js', 'character-core.js'],
