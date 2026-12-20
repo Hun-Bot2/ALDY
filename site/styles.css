@@ -399,3 +399,4 @@ code { font-family: var(--font-code); font-size: .92em; }
 .swatch i { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
 .chip-label { margin-top: 18px; font-size: 13px; color: var(--muted); }
 @media (max-width: 860px) { .character-grid { grid-template-columns: 1fr; } }
+.nobr { white-space: nowrap; }
