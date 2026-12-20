@@ -87,6 +87,14 @@ export function usageNotes({ block }) {
   ];
 }
 
+/** What leaving a running placement test costs, in words: how far it got, whether the result will be used, its error. */
+export function placementLeftText(pl) {
+  const n = pl.items.length, st = pl.state ?? {}, sd = st.estimate?.sd, min = st.min_items ?? 5;
+  return { progress: uiFormat('{n}/{max}문제까지 답했어요.', { n, max: st.max_items ?? 8 }),
+    accuracy: (n < min ? uiFormat('{min}문제 전에 멈추면 결과를 시작 레벨로 쓰지 않아요.', { min }) : uiText('여기서 끝내면 결과는 쓰지만, 끝까지 풀 때보다 오차가 커요.'))
+      + (Number.isFinite(sd) ? ' ' + uiFormat('지금 추정 오차 ±{sd}레벨', { sd: sd.toFixed(1) }) : '') };
+}
+
 export function installStartPoint({ $, request, action, notify, problemPane, openExternal, refresh = () => {}, signedIn = () => {}, onAccount = () => {} }) {
   let view = null;
   const render = () => {
@@ -135,7 +143,8 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
     const pl = view?.placement, bar = $('placement-bar'), cur = pl && !pl.finished_at ? pl.current : null;
     bar.hidden = !cur;
     if (!cur) return;
-    $('placement-progress').textContent = uiFormat('배치 테스트 {n}/{max} · {level}', { n: pl.items.length + 1, max: pl.state.max_items, level: levelLabel(cur.level) });
+    // the level of the problem stays hidden while it is being solved (knowing it changes how one approaches it)
+    $('placement-progress').textContent = uiFormat('배치 테스트 {n}/{max}', { n: pl.items.length + 1, max: pl.state.max_items });
     $('placement-finish').disabled = !pl.state.can_finish;
   };
   const load = async () => { try { view = await request('/api/start-point'); render(); } catch { /* engine not ready */ } };
@@ -222,6 +231,21 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
   action('placement-start', start);
   action('placement-resume', async () => { if ($('settings-drawer').open) $('settings-drawer').close(); showProblem(); });
   action('placement-clear', async () => { view = await request('/api/start-point/placement', { method: 'DELETE' }); render(); refresh(); });
+  // Leaving a running test (the problem closed, or back in the workspace): ask to go on, and say what stopping costs.
+  // The level is a posterior over the answers (placement.mjs): with fewer than 5 it is not used at all, and its
+  // spread (sd, in levels) narrows with each answer up to 8.
+  let reminded = false;
+  const leftDialog = () => {
+    const pl = view?.placement; if (!pl || pl.finished_at || !pl.current || $('placement-left').open) return;
+    const text = placementLeftText(pl);
+    $('placement-left-progress').textContent = text.progress; $('placement-left-accuracy').textContent = text.accuracy;
+    reminded = true; $('placement-left').showModal();
+  };
+  $('problem-pane-close').addEventListener('click', () => setTimeout(leftDialog, 0));
+  action('placement-left-resume', () => { $('placement-left').close(); showProblem(); });
+  action('placement-left-later', () => $('placement-left').close());
+  /** Back in the workspace with a test left open: ask once per session. */
+  const remind = () => { if (!reminded && $('problem-pane').hidden) leftDialog(); };
   action('placement-finish', async () => { view = await request('/api/start-point/placement/finish', { method: 'POST', body: '{}' }); render(); done(); });
   for (const button of document.querySelectorAll('[data-placement-answer]')) button.addEventListener('click', async () => {
     const buttons = document.querySelectorAll('[data-placement-answer]'); buttons.forEach(b => { b.disabled = true; });
@@ -231,5 +255,5 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
     } catch (error) { notify(error.message, true); } finally { buttons.forEach(b => { b.disabled = false; }); renderBar(); }
   });
   load();
-  return { load, offer, loadUsage, setWay };
+  return { load, offer, loadUsage, setWay, remind };
 }

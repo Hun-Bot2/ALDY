@@ -169,10 +169,15 @@
 .desktop-app .language-menu{inset-inline-start:auto;inset-inline-end:0;transform:none;max-width:calc(100vw - 24px)}
 /* B10 capture bar and R29 first-run survey. The bar keeps its grid row when hidden so the editor rows stay aligned. */
 #capture-bar[hidden]{display:block!important;visibility:hidden;height:0;padding:0;border:0;overflow:hidden}
+.next-problem:not([hidden]){display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--border);background:var(--background);font-size:var(--text-meta)}
+.next-problem-label{color:var(--text-secondary)}
+.next-problem strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next-problem small{color:var(--text-secondary)}
+.next-problem .primary{margin-left:auto}
 .capture-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:6px 14px;border-bottom:1px solid var(--border);background:var(--surface-secondary);font-size:var(--text-meta)}
 .capture-bar .button-row{margin-top:0}
 .capture-bar button.danger-outline{color:var(--status-error);border-color:color-mix(in srgb,var(--status-error) 55%,transparent);background:transparent}.capture-bar button.danger-outline:hover{border-color:var(--status-error);background:color-mix(in srgb,var(--status-error) 8%,transparent)}.capture-bar[data-state=paused] .capture-timer{color:var(--text-secondary)}.capture-head{display:flex;align-items:baseline;gap:12px;min-width:0}.capture-head strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.capture-timer{font-family:var(--font-code);color:var(--text-secondary)}.capture-review{display:flex;flex-wrap:wrap;align-items:end;gap:8px;width:100%}.capture-review label:first-child{width:120px}.capture-review>span{padding-bottom:7px}.capture-note{flex:1 1 280px;max-width:480px}.capture-concepts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex-basis:100%;min-width:0}.capture-chips{display:flex;flex-wrap:wrap;gap:6px}.capture-chips .capture-chip{display:inline-flex;flex-direction:row;align-items:center;gap:5px;font-weight:400;min-height:26px;padding:2px 9px 2px 6px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text-primary);font-size:var(--text-meta);cursor:pointer}.capture-chip input{margin:0;accent-color:var(--text-primary)}.capture-chip .capture-star,.capture-star-legend>span:first-child{color:var(--text-primary);font-size:12px;line-height:1}.capture-star-legend{margin-left:8px;color:var(--text-secondary);font-size:var(--text-micro)}.capture-chips .capture-chip[data-recommended=true]{border-color:var(--text-secondary)}.capture-chip:hover{border-color:var(--text-primary)}.capture-chips .capture-chip:has(input:checked){border-color:var(--text-primary);font-weight:600}.capture-evidence{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
+.capture-timer{font-family:var(--font-code);color:var(--text-secondary)}.capture-review{display:flex;flex-wrap:wrap;align-items:end;gap:8px;width:100%}.capture-review label:first-child{width:120px}.capture-review>span{padding-bottom:7px}.capture-note{flex:1 1 280px;max-width:480px}.capture-concepts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;flex-basis:100%;min-width:0}.capture-chips{display:flex;flex-wrap:wrap;gap:6px}.capture-chips .capture-chip{display:inline-flex;flex-direction:row;align-items:center;gap:5px;font-weight:400;min-height:26px;padding:2px 9px 2px 6px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text-primary);font-size:var(--text-meta);cursor:pointer}.capture-chip input{margin:0;accent-color:var(--text-primary)}.capture-chip .capture-star,.capture-star-legend>span:first-child{color:var(--data-primary);font-size:12px;line-height:1}.capture-star-legend{margin-left:8px;color:var(--text-secondary);font-size:var(--text-micro)}.capture-chips .capture-chip[data-recommended=true]{border-color:var(--data-primary);background:color-mix(in srgb,var(--data-primary) 10%,var(--background))}.capture-chip:hover{border-color:var(--text-primary)}.capture-chips .capture-chip:has(input:checked){border-color:var(--text-primary);font-weight:600}.capture-evidence{flex:1 1 200px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
 .profile-dialog{width:min(640px,calc(100vw - 32px))}
 
 /* Motion layer: short, purposeful transitions (150–240ms, ease-out); off under prefers-reduced-motion. */
@@ -351,14 +356,14 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
 .platform-account-name{font-weight:600;color:var(--text-primary)}
 .platform-account[data-connected=true] .platform-account-handle{font-weight:600;color:#16703b}
 .platform-account-key{margin-left:4px;padding-left:6px;border-left:1px solid var(--border);color:var(--text-secondary)}.platform-account-key[data-stored=true]{color:#16703b}
-.app-catalog{margin-right:10px;padding-right:10px;border-right:1px solid var(--border)}
+.app-catalog{padding-right:8px;border-right:1px solid var(--border)}
 .platform-account[data-connected=false] .platform-account-handle{color:var(--primary);text-decoration:underline;text-underline-offset:2px}
 .platform-account:hover{color:var(--text-primary)}
 [data-theme=dark] .platform-account[data-connected=true] .platform-account-handle{color:#42be65}
 
 /* ⓘ in survey/workspace headings: keep the small round mark, not the dialog button chrome. */
 .desktop-app .info-tip-button{inline-size:18px;block-size:18px;min-height:0!important;min-width:0;padding:0!important;border:1px solid var(--text-secondary)!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;font:italic 600 11px/1 Georgia,serif!important;color:var(--text-secondary)}
-.desktop-app .info-tip:focus-within .info-tip-panel{display:flex}
+.desktop-app .info-tip:focus-within .info-tip-panel,.desktop-app .info-tip.is-open .info-tip-panel{display:flex}
 .level-scale .confidence-option{word-break:keep-all}
 
 .info-tip-wrap .info-tip-panel{word-break:keep-all}
@@ -494,3 +499,57 @@ dialog[open]::backdrop{animation:aldy-fade-in var(--dur-base) var(--ease-out)}
  box-sizing:border-box;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:aldy-spin .8s linear infinite}
 @keyframes aldy-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.desktop-app .workspace-action[aria-busy=true]::after{animation-duration:2.4s}}
+button.remote-candidate{width:100%;padding:0 8px;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;text-align:left;font:inherit;font-size:12px;cursor:pointer}
+button.remote-candidate:hover{background:var(--surface-secondary)}
+
+.character-choice,.character-swatches{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#settings-character .character-choice button,#settings-character .character-swatches button{
+  display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:4px 12px;border:1px solid var(--border-strong);border-radius:999px;
+  background:transparent;color:var(--text-primary);font-size:13px;cursor:pointer}
+#settings-character .character-choice button:hover,#settings-character .character-swatches button:hover{border-color:var(--text-primary)}
+#settings-character .character-choice button[aria-checked=true],#settings-character .character-swatches button[aria-checked=true]{
+  border-color:var(--primary);background:var(--primary);color:var(--primary-contrast);font-weight:600}
+.character-swatches i{width:12px;height:12px;border-radius:50%;border:1px solid rgb(0 0 0/.25)}
+.character-row-label{margin:10px 0 0;font-size:12px;color:var(--text-secondary)}
+
+.concept-tools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:12px}
+.concept-tools input[type=search]{width:140px;min-height:26px;padding:2px 8px;font-size:12px}
+.concept-groups{display:inline-flex;flex-wrap:wrap;gap:4px}
+.desktop-app .concept-groups button,.desktop-app .concept-sort{
+  min-height:26px;padding:2px 9px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--text-primary);font-size:12px;
+  cursor:pointer}
+.desktop-app .concept-groups button:hover,.desktop-app .concept-sort:hover{border-color:var(--text-primary)}
+.desktop-app .concept-groups button[aria-checked=true],.desktop-app .concept-sort[aria-pressed=true]{
+  border-color:var(--primary);background:var(--primary);color:var(--primary-contrast);font-weight:600}
+
+.live2d-dress{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.live2d-preview{width:200px;height:220px;overflow:hidden;border-radius:8px;background:var(--surface-secondary)}
+.live2d-preview canvas{width:290px;margin-left:-45px;margin-top:-6px}
+.character-items{display:grid;gap:10px;min-width:0}
+#settings-character .companion-chip{
+  display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 10px;border:1px solid var(--border-strong);border-radius:999px;
+  background:transparent;color:var(--text-primary);font-size:12px;cursor:pointer}
+#settings-character .companion-chip:hover:not(:disabled){border-color:var(--text-primary)}
+#settings-character .companion-chip[aria-pressed=true]{border-color:var(--primary);background:var(--primary);color:var(--primary-contrast);font-weight:600}
+#settings-character .companion-chip:disabled{cursor:default;color:var(--text-secondary);border-style:dashed;background:transparent}
+.robot-preview{display:grid;place-items:center}
+.robot-preview svg{width:170px;height:auto}
+/* 알디 on the status bar (companion-dock.mjs): she sits on the bar's right end and peeks above it; her bubble opens to
+   her left. The bar keeps room for her so 엔진 연결됨 and the version never sit under her. */
+.desktop-status-footer{position:relative}
+.desktop-status-footer.has-aldy{padding-right:96px}
+.aldy-dock{position:absolute;right:10px;bottom:0;z-index:30;display:flex;align-items:flex-end;gap:2px;pointer-events:none}
+.aldy-dock[hidden]{display:none}
+.aldy-dock>*{pointer-events:auto}
+.aldy-figure{position:relative;width:62px;height:62px;overflow:hidden;cursor:pointer;border-radius:8px 8px 0 0}
+.aldy-figure:focus-visible{outline:2px solid var(--interaction-primary);outline-offset:1px}
+.aldy-canvas{position:absolute;left:-14px;top:-1px;width:90px;height:auto}
+.aldy-figure svg{width:100%;height:100%}
+.desktop-status-footer .aldy-dress:not([hidden]){width:22px;min-height:22px;margin-bottom:1px;color:var(--text-secondary)}
+.desktop-status-footer .aldy-dress svg{width:14px;height:14px}
+.aldy-dress:hover{color:var(--text-primary)}
+.aldy-bubble{position:absolute;right:68px;bottom:34px;margin:0;width:max-content;max-width:260px;padding:7px 11px;border:1px solid var(--text-primary);border-radius:12px 12px 2px 12px;
+  background:var(--background,#fff);color:var(--text-primary);font-size:12px;line-height:1.45;box-shadow:0 4px 14px rgb(0 0 0 / .1)}
+.aldy-bubble[hidden]{display:none}
+/* notices sit above 알디 and her bubble while she is on the status bar */
+.desktop-app:has(.desktop-status-footer.has-aldy) .desktop-notice{bottom:84px}

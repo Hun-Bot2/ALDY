@@ -42,6 +42,8 @@ function navigate(view,{notify=true}={}){
  if(notify&&embedded)window.parent.postMessage({type:'algorithm-route-changed',view:currentView},window.location.origin);
  window.scrollTo?.({top:0,behavior:'instant'});
 }
+// The character chosen in settings (the desktop shell writes it to this origin's storage) redraws the dashboard at once.
+
 window.addEventListener('message',event=>{if(!embedded||event.source!==window.parent||event.origin!==window.location.origin)return;if(event.data?.type==='algorithm-navigate')navigate(event.data.view,{notify:false});
  if(event.data?.type==='algorithm-data-changed')void refreshInPlace(event.data.reason);});
 // The shell saved something: read it again without leaving the page, the month or the scroll position.
@@ -1309,6 +1311,13 @@ function openEditor(problem){if(globalThis.algorithmDesktop?.openProblem)return 
 const workspace = createWorkspace({root:app,getState:()=>state,getJournal:()=>journalState,adapters:{
   problemTitle,explanationUsageCard,providerSyncCard,manualContestForm,participationCard,participationHistory,canOpenEditor,openEditor,request,navigate,
   tools:()=>navigate("settings"),
+  // today's plan again (after new Baekjoon picks); the dashboard redraws only if the plan changed, keeping its scroll
+  async reloadJournal(){
+    let next;try{next=await request("/journal");}catch{return;}
+    const keys=j=>JSON.stringify((j?.plan?.slots??[]).map(s=>s.problem_key));if(keys(next)===keys(journalState)){journalState=next;return;}
+    journalState=next;if(currentView!=='dashboard')return;
+    const top=document.scrollingElement.scrollTop;render();requestAnimationFrame(()=>document.scrollingElement.scrollTo(0,top));
+  },
   weeklyReport:()=>{const wrap=node('div','weekly-panel'),side=node('div','weekly-side');side.append(focusCard(),patternHistoryCard());wrap.append(weeklyCard(),side);if(state?.capabilities?.delivery_enabled)wrap.append(deliveryCard());wrap.append(button('전체 학습 일지 ›',()=>{currentView='journal';render();},'text-button weekly-journal-link'));return [wrap];},
   contestSchedule:(target,compact)=>renderContestSchedule(target,request,error=>showNotice(error.message,true),compact),
   async syncContests(){

@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {goalSummary,todayTask,dailyStreak} from '../public/learning-data.mjs';
+import {goalSummary,todayTask,dailyStreak,loadDailyTarget,saveDailyTarget} from '../public/learning-data.mjs';
 const solve=(date,key)=>({layer:'actual',date,problem_key:key,status:'solved'});
 test('goal summary reads purpose and D-day from the plan profile; missing stays null',()=>{
  assert.deepEqual(goalSummary({progression:{profile:{purpose:'coding_test',target_date:'2026-12-20'}}},'2026-12-10'),{purpose:'coding_test',label:'코딩 테스트·면접 통과',target_date:'2026-12-20',dday:10});
  assert.deepEqual(goalSummary({},'2026-12-10'),{purpose:null,label:null,target_date:null,dday:null});
+});
+test("today's task counts every problem recorded today against the learner's target",()=>{
+ const journal={plan:{date:'2026-12-10',slots:[{problem_key:'a'}]}};
+ const r=todayTask(journal,[solve('2026-12-10','baekjoon:1874'),solve('2026-12-10','baekjoon:1874')],'2026-12-10',2);
+ assert.deepEqual([r.total,r.done,r.items.map(i=>i.problem_key+':'+i.done).join()],[2,1,'a:false,baekjoon:1874:true'],'a Baekjoon pick counts; one problem twice is one');
+ const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+ assert.equal(loadDailyTarget(storage),null);saveDailyTarget(3,storage);assert.equal(loadDailyTarget(storage),3);
+ saveDailyTarget(0,storage);assert.equal(loadDailyTarget(storage),null);
 });
 test("today's task counts recommended slots recorded today",()=>{
  const journal={plan:{date:'2026-12-10',slots:[{problem_key:'a'},{problem_key:'b'},{problem_key:'c'}]}};

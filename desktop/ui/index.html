@@ -96,7 +96,8 @@
         <div class="toolbar-actions"><button id="toggle-explorer" type="button" aria-pressed="false"
             title="탐색기 접기 · ⌘/Ctrl+B" data-ui-title="탐색기 접기 · ⌘/Ctrl+B">탐색기</button><span class="toolbar-help-group"><button id="open-today" type="button"
               aria-describedby="today-markdown-help">오늘 마크다운 열기</button><span id="today-markdown-help" class="toolbar-tooltip"
-              role="tooltip">선택한 저장소에서 오늘 날짜의 Markdown 풀이 기록을 열어요. 파일이 없으면 새로 만들어요.</span></span><button id="open-problem" type="button"><span data-ui-phrase="문제 추가">문제 추가
+              role="tooltip">선택한 저장소에서 오늘 날짜의 Markdown 풀이 기록을 열어요. 파일이 없으면 새로 만들어요.</span></span><button id="import-today" type="button"
+              title="오늘 배치 테스트에서 푼 백준 문제와 Codeforces·AtCoder 제출을 오늘 기록에 넣어요" data-ui-title="오늘 배치 테스트에서 푼 백준 문제와 Codeforces·AtCoder 제출을 오늘 기록에 넣어요"><span data-ui-phrase="오늘 푼 문제 가져오기">오늘 푼 문제 가져오기</span></button><button id="open-problem" type="button"><span data-ui-phrase="문제 추가">문제 추가
             </span><kbd>⌘ P</kbd></button><button id="save" class="primary" type="button"><span data-ui-phrase="저장">저장
             </span><kbd>⌘ S</kbd></button></div>
       </div>
@@ -178,8 +179,8 @@
                 id="problem-pane-close" type="button"><span data-ui-phrase="문제 닫기">문제 닫기</span></button></span></div>
           <div id="placement-bar" class="placement-bar" role="group" aria-labelledby="placement-progress" hidden><strong id="placement-progress"></strong><span class="placement-answers"><button
                 type="button" data-placement-answer="solved"><span data-ui-phrase="풀었어요">풀었어요</span></button><button type="button" data-placement-answer="missed"><span data-ui-phrase="못 풀었어요">못 풀었어요</span></button><button
-                type="button" data-placement-answer="too_easy"><span data-ui-phrase="너무 쉬움">너무 쉬움</span></button><button type="button" data-placement-answer="too_hard"><span data-ui-phrase="너무 어려움">너무 어려움</span></button><button
-                id="placement-finish" type="button" class="text-control"><span data-ui-phrase="여기서 끝내기">여기서 끝내기</span></button></span></div>
+                type="button" data-placement-answer="too_easy" title="풀지 않아도 풀 수 있다고 보면: 풀었어요와 똑같이 계산해요" data-ui-title="풀지 않아도 풀 수 있다고 보면: 풀었어요와 똑같이 계산해요"><span data-ui-phrase="너무 쉬움">너무 쉬움</span></button><button type="button" data-placement-answer="too_hard" title="손대기 어렵다고 보면: 못 풀었어요와 똑같이 계산해요" data-ui-title="손대기 어렵다고 보면: 못 풀었어요와 똑같이 계산해요"><span data-ui-phrase="너무 어려움">너무 어려움</span></button><button
+                id="placement-finish" type="button" class="text-control" title="8문제를 다 풀지 않고 끝내면 시작 레벨의 오차가 커져요" data-ui-title="8문제를 다 풀지 않고 끝내면 시작 레벨의 오차가 커져요"><span data-ui-phrase="여기서 끝내기">여기서 끝내기</span></button></span></div>
           <div id="problem-pane-view" class="problem-pane-view"><p class="panel-note" data-ui-phrase="백준 공식 문제 페이지를 여는 중…">백준 공식 문제 페이지를 여는 중…</p></div>
         </section>
         <section class="editor-workbench" aria-label="풀이 기록 편집" data-ui-aria-label="풀이 기록 편집">
@@ -189,6 +190,7 @@
           </div>
           <aside id="solve-ask" class="solve-ask" aria-label="추천 피드백" data-ui-aria-label="추천 피드백" hidden><p id="solve-ask-text" role="status"></p><div
               id="solve-ask-actions" class="button-row"></div><button id="solve-ask-close" class="overlay-dismiss" type="button" aria-label="닫기" data-ui-aria-label="닫기">×</button></aside>
+          <aside id="next-problem" class="next-problem" aria-label="다음 추천 문제" data-ui-aria-label="다음 추천 문제" hidden><span class="next-problem-label" data-ui-phrase="다음 추천">다음 추천</span><strong id="next-problem-title"></strong><small id="next-problem-meta"></small><button id="next-problem-open" type="button" class="primary"><span data-ui-phrase="이어서 풀기">이어서 풀기</span></button><button id="next-problem-close" class="overlay-dismiss" type="button" aria-label="닫기" data-ui-aria-label="닫기">×</button></aside>
           <section id="capture-bar" class="capture-bar" aria-label="풀이 기록" data-ui-aria-label="풀이 기록" hidden>
             <div class="capture-head"><strong id="capture-title"></strong><span id="capture-timer" class="capture-timer"
                 role="timer" aria-live="off"></span></div>
@@ -200,7 +202,8 @@
                   id="capture-minutes" type="number" min="1" max="525600" step="1" inputmode="numeric"></label><label class="capture-note"><span data-ui-phrase="어떻게 풀었나요?">어떻게 풀었나요?</span><input id="capture-note" type="text"
                   maxlength="200" autocomplete="off" placeholder="예: 답을 이분 탐색으로 좁혀 찾음" data-ui-placeholder="예: 답을 이분 탐색으로 좁혀 찾음"></label>
               <div class="capture-concepts" role="group" aria-labelledby="capture-concepts-label"><span id="capture-concepts-label"
-                  data-ui-phrase="개념 고르기">개념 고르기</span><span class="capture-star-legend"><span aria-hidden="true">★</span> <span data-ui-phrase="풀이에서 찾은 개념">풀이에서 찾은 개념</span></span><span id="capture-concept-chips" class="capture-chips"></span><span
+                  data-ui-phrase="개념 고르기">개념 고르기</span><span class="capture-star-legend"><span aria-hidden="true">★</span> <span data-ui-phrase="풀이에서 찾은 개념">풀이에서 찾은 개념</span></span><span class="concept-tools"><input id="capture-concept-search" type="search" placeholder="개념 검색" data-ui-placeholder="개념 검색" aria-label="개념 검색" data-ui-aria-label="개념 검색"><span
+                  id="capture-concept-groups" class="concept-groups" role="radiogroup" aria-label="개념 묶음" data-ui-aria-label="개념 묶음"></span><button id="capture-concept-sort" type="button" class="concept-sort" aria-pressed="false">A–Z</button></span><span id="capture-concept-chips" class="capture-chips"></span><span
                   id="capture-concept-evidence" class="capture-evidence" aria-live="polite"></span></div>
               <span class="capture-review-question"><span data-ui-phrase="AI나 검색의 도움을 받았나요?">AI나 검색의 도움을 받았나요?</span> <small class="capture-review-hint"
                   data-ui-phrase="공식 레퍼런스만 봤다면 혼자 푼 거예요">공식 레퍼런스만 봤다면 혼자 푼 거예요</small></span><button id="capture-review-yes"
@@ -250,6 +253,7 @@
           data-ui-phrase="저장소 · GitHub">저장소 · GitHub</span></button><button type="button"
         data-settings-target="settings-profile"><span data-ui-phrase="목표 · 설문 · 배치 테스트">목표 · 설문 · 배치 테스트</span></button><button type="button"
         data-settings-target="submission-sync"><span data-ui-phrase="아이디 · solved.ac 키">아이디 · solved.ac 키</span></button><button type="button"
+        data-settings-target="settings-character"><span data-ui-phrase="캐릭터">캐릭터</span></button><button type="button"
         data-settings-target="settings-updates"><span data-ui-phrase="앱 정보">앱 정보</span></button></nav>
     <div class="drawer-body">
       <section id="settings-repository" tabindex="-1">
@@ -357,6 +361,26 @@
         </div>
         <p class="panel-note boj-credit"><img src="/boj/logo.png" alt="Baekjoon Online Judge" width="131" height="30"><span><span data-ui-phrase="백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.">백준 문제의 출처는 백준 온라인 저지입니다. 문제 링크는 공식 문제 페이지를 엽니다.</span> <span data-ui-phrase="ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.">ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</span> <span data-ui-phrase="티어 아이콘은 solved.ac의 자산입니다.">티어 아이콘은 solved.ac의 자산입니다.</span></span></p>
       </section>
+      <section id="settings-character" tabindex="-1">
+        <h3><span data-ui-phrase="캐릭터">캐릭터</span></h3>
+        <p class="panel-note"><span data-ui-phrase="오른쪽 아래 상태 바에 함께할 캐릭터와 모습을 고릅니다. 잠긴 것은 추첨으로 열립니다.">오른쪽 아래 상태 바에 함께할 캐릭터와 모습을 고릅니다. 잠긴 것은 추첨으로 열립니다.</span></p>
+        <div id="character-choice" class="character-choice" role="radiogroup" aria-label="캐릭터" data-ui-aria-label="캐릭터">
+          <button type="button" role="radio" data-character="live2d"><span data-ui-phrase="Live2D 알디">Live2D 알디</span></button><button type="button" role="radio"
+            data-character="robot"><span data-ui-phrase="로봇 알디">로봇 알디</span></button><button type="button" role="radio"
+            data-character="off"><span data-ui-phrase="표시 안 함">표시 안 함</span></button></div>
+        <div id="live2d-dress" class="live2d-dress" hidden>
+          <div class="live2d-preview"><canvas id="character-preview" aria-label="알디 미리보기" data-ui-aria-label="알디 미리보기" role="img"></canvas></div>
+          <div id="character-items" class="character-items"></div>
+        </div>
+        <div id="robot-colours" class="live2d-dress robot-colours" hidden>
+          <div id="robot-preview" class="live2d-preview robot-preview" role="img" aria-label="로봇 알디 미리보기" data-ui-aria-label="로봇 알디 미리보기"></div>
+          <div class="character-items">
+          <p class="character-row-label"><span data-ui-phrase="테두리">테두리</span></p><div id="robot-frames" class="character-swatches" role="radiogroup" aria-label="테두리" data-ui-aria-label="테두리"></div>
+          <p class="character-row-label"><span data-ui-phrase="화면 빛">화면 빛</span></p><div id="robot-leds" class="character-swatches" role="radiogroup" aria-label="화면 빛" data-ui-aria-label="화면 빛"></div>
+          <div id="robot-faces"></div>
+          </div>
+        </div>
+      </section>
       <section id="settings-updates" tabindex="-1">
         <div class="settings-line"><h3><span data-ui-phrase="업데이트">업데이트</span></h3>
           <p class="panel-note"><strong id="update-current-version"></strong> <span id="update-status" role="status"></span></p>
@@ -457,6 +481,15 @@
       </fieldset>
       <div class="button-row survey-actions"><button id="profile-later" type="button"><span data-ui-phrase="나중에">나중에</span></button><button class="primary" type="submit"><span data-ui-phrase="저장">저장</span></button></div>
     </form>
+  </dialog>
+  <dialog id="placement-left" class="problem-dialog" aria-labelledby="placement-left-title">
+    <header class="drawer-head"><h2 id="placement-left-title"><span data-ui-phrase="배치 테스트를 이어서 보시겠습니까?">배치 테스트를 이어서 보시겠습니까?</span></h2></header>
+    <div class="drawer-body placement-left-body">
+      <p id="placement-left-progress"></p>
+      <p id="placement-left-accuracy" class="panel-note"></p>
+      <div class="button-row"><button id="placement-left-later" type="button"><span data-ui-phrase="나중에">나중에</span></button><button
+        id="placement-left-resume" type="button" class="primary"><span data-ui-phrase="이어서 풀기">이어서 풀기</span></button></div>
+    </div>
   </dialog>
   <dialog id="placement-offer" class="problem-dialog" aria-labelledby="placement-offer-title">
     <header class="drawer-head"><h2 id="placement-offer-title"><span data-ui-phrase="지금 실력에 맞춰 시작할까요?">지금 실력에 맞춰 시작할까요?</span></h2></header>

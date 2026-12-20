@@ -6,7 +6,10 @@ export function canvasCandidates(planValue:unknown,excluded:string[]=[]):Data[]{
  const plan=record(planValue),progression=record(plan.progression),seen=new Set(excluded),out:Data[]=[];
  const candidates=Array.isArray(progression.recommendation_candidates)?progression.recommendation_candidates:[];
  const slots=Array.isArray(plan.slots)?plan.slots:[];
- const input=candidates.length?candidates.map((value,index)=>({value,index,candidate:true})):slots.map((value,index)=>({value,index,candidate:false}));
+ // the engine's candidates; plan slots it does not list (the Baekjoon pick, R38 보충) come first
+ const listed=new Set(candidates.map(c=>record(c).problem_key));
+ const extra=candidates.length?slots.map((value,index)=>({value,index,candidate:false})).filter(x=>!listed.has(record(x.value).problem_key)):[];
+ const input=candidates.length?[...extra,...candidates.map((value,index)=>({value,index,candidate:true}))]:slots.map((value,index)=>({value,index,candidate:false}));
  for(const {value,index,candidate}of input){
   const row=record(value),key=row.problem_key;
   if(typeof key!=='string'||!key||seen.has(key)||row.kind==='review')continue;seen.add(key);

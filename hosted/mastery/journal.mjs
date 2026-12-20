@@ -113,14 +113,15 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
       :{...p,slots:(p.slots??[]).filter(s=>triedToday.has(canonicalKey(catalog,s.problem_key)))}):plans;
     // What only the screen uses stays out of the key, or pressing 밀린 항목 초기화 would make another plan for today.
     const {backlog_reset_on,platform_accounts,...planning}=preferences;
-    // Baekjoon only (R38): the plan changes when the fetched problems change its picks, not on every fetch.
-    const boj=bojCache&&isStudyEngine(progressionVersion)&&isBojOnly(preferences)?await bojCache():null;
+    // Fetched Baekjoon problems (R38 and its 2026-12-18 supplement): the plan changes when they change its picks,
+    // not on every fetch.
+    const boj=bojCache&&isStudyEngine(progressionVersion)?await bojCache():null;
     const bojPicks=boj?planBojDaily({date,ledger,catalog,preferences,priorPlans:plans,cache:boj}).rows.map(r=>[r.problem_key,r.benefit_proxy]):null;
     const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences:planning,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(progressionVersion==='baseline-b'||isStudyEngine(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
     let plan=await getSnapshot(db,learnerId,key,date);
     if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,progressionVersion,progressionConfig,priorPlans:[...shown,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
     const all=[...historyPlans.filter(p=>p.archived || p.snapshot_id!==key),plan];
-    const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog).filter(r=>!boj||r.platform==='baekjoon'):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
+    const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog).filter(r=>!(boj&&isBojOnly(preferences))||r.platform==='baekjoon'):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
     const entries=[];
     for(const a of ledger.attempts){
       const pk=canonicalKey(catalog,a.problem_key),p=isStudyEngine(progressionVersion)?studyProblem({...a,problem_key:pk},catalog):catalog.problems.get(pk);

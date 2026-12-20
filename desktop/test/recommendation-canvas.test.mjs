@@ -19,6 +19,12 @@ test('primary cached AI output survives while candidate scores and pointers rema
  const plan={slots:[{...candidate('a'),explanation}],progression:{recommendation_candidates:[candidate('a'),candidate('b')]}};
  const rows=canvasCandidates(plan);assert.equal(rows[0].explanation,explanation);assert.equal(rows[1].explanation,undefined);
 });
+test('a plan slot the engine does not list (the Baekjoon pick) comes first, from the slots',()=>{
+ const plan={slots:[{problem_key:'baekjoon:1874',title:'스택 수열',kind:'practice',platform:'baekjoon'},{problem_key:'r',kind:'review'},candidate('a')],
+  progression:{recommendation_candidates:[candidate('a'),candidate('b')]}};
+ const rows=canvasCandidates(plan);assert.deepEqual(rows.map(r=>r.problem_key),['baekjoon:1874','a','b']);
+ assert.equal(rows[0].snapshot_slot_index,0);assert.equal(rows[1].snapshot_candidate_index,0);
+});
 test('alternatives adapt to actual available width and remain bounded',()=>{
  assert.equal(alternativeLimit(380),2);assert.equal(alternativeLimit(600),4);assert.equal(alternativeLimit(900),6);assert.equal(alternativeLimit(1200),8);
  assert.equal(alternativeLimit(1200,600),2);assert.equal(alternativeLimit(1200,1100),8);assert.equal(alternativeLimit(600,800),2);

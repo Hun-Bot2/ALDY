@@ -94,6 +94,28 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
   }
   return {...summary,needsConfirmation:false,written:true};
  }
+ // 오늘 푼 문제 가져오기: one day's known problems (synced submissions, placement test answers) become rows of that
+ // day's <platform>/YY-MM-DD.md with their result, each with a heading and an empty code block like 문제 추가 makes.
+ // Problems the file already names are left alone; a file with unsaved editor changes is skipped. Nothing is committed.
+ async function appendDayRows(repo,date,language){
+  const {items}=await engine('/api/local/solves/day?date='+encodeURIComponent(date)),byFolder=new Map(),written=[],skipped=[];let rows=0,unrecognised=0;
+  for(const item of items){if(!byFolder.has(item.platform))byFolder.set(item.platform,[]);byFolder.get(item.platform).push(item);}
+  for(const [folder,group] of byFolder){
+   const file=readDailyOrTemplate(repo.path,{date,folder});
+   const {keys}=file.exists?await engine('/api/local/daily-log/keys',{method:'POST',body:{path:file.relative,source:file.content}}):{keys:[]};
+   const fresh=group.filter(item=>!keys.includes(item.problem_key));if(!fresh.length)continue;
+   const draft=file.exists?loadDraft(appData,repo.path,file.relative):null;
+   if(draft&&draft.content!==file.content){skipped.push(file.relative);continue;}
+   const content=withResultRows(file.content,fresh);
+   const validated=await engine('/api/local/daily-log/validate',{method:'POST',body:{path:file.relative,source:content}});
+   const recorded=new Set((validated.rows??[]).map(r=>r.metadata.problem_key));unrecognised+=fresh.filter(r=>!recorded.has(r.problem_key)).length;
+   repositories.saveFile(repo.path,file.relative,content);
+   let last=content;for(const item of fresh)last=addProblemToDaily(repo.path,{date,folder,url:item.url,title:item.title??item.problem_key,language}).content;
+   if(file.exists&&draft)saveDraft(appData,repo.path,file.relative,last);
+   written.push(file.relative);rows+=fresh.length;
+  }
+  return {found:items.length,rows,files:written.length,paths:written,skipped_drafts:skipped,unrecognised};
+ }
  const commands=async input=>{
   if(closing)throw Error('desktop shutting down');
   const {command}=input;
@@ -161,6 +183,10 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
      try{const registration=await registerEngine(repo);return {...result,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}
      catch(error){return {...result,ingestion:{status:'error',error:error.message},notice:'Commit saved locally; retry ingestion, not commit.'};}
     }
+    case 'day-import':{
+     if(!/^\d{4}-\d{2}-\d{2}$/.test(input.date??''))throw Error('invalid date');
+     return await repositories.withRepositoryLock(repo.path,()=>appendDayRows(repo,input.date,['python','cpp'].includes(input.language)?input.language:'python'));
+    }
     case 'submissions-log':return await repositories.withRepositoryLock(repo.path,()=>appendSubmissionRows(repo,input.confirmed===true));
     case 'preview':return repositories.previewCommit(repo.path,input.paths);
     case 'commit':{const committed=await repositories.withRepositoryLock(repo.path,()=>commitWithIndex(repo.path,input.paths,input.message));try{const registration=await registerEngine(repo);return {...committed,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}catch(error){return {...committed,ingestion:{status:'error',error:error.message},notice:'Commit saved locally; retry ingestion, not commit.'};}}
@@ -205,7 +231,7 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
    // fixed local port: another program there would run its page with this app's rights.
    if(process.env.DESKTOP_PACKAGED==='1'&&/^\/(api\/local\/)?(comparison|library)(\/|$)/.test(url.pathname)){json(res,{available:false,reason:'development_only'},503);return;}
    if(!connection){json(res,{error:'engine reconnecting'},503);return;}
-   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/boj-month.mjs','/companion.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
+   const allowed=url.pathname.startsWith('/api/')||['/workspace/','/index.html','/app.mjs','/workspace.mjs','/workspace-data.mjs','/company.mjs','/styles.css','/design-system.css','/ui.mjs','/overlays.mjs','/appearance.mjs','/loading-bot.mjs','/locale.mjs','/locale-catalog.mjs','/analytics.mjs','/analytics-data.mjs','/analytics.css','/analytics-insight.mjs','/analysis-layout.css','/motion.css','/components.css','/usability.css','/explorer-view.mjs','/company.css','/learning-data.mjs','/learning-views.mjs','/research-view.mjs','/platform-levels.mjs','/workspace-layout.css','/recommendation-copy.mjs','/boj-month.mjs','/companion.mjs','/character.mjs','/character-unlocks.mjs','/robot.mjs','/recommendation.mjs','/recommendation-graph.mjs','/recommendation.css','/recommendation-LICENSES.txt','/fonts/PretendardVariable.woff2','/fonts/JetBrainsMonoVariable.woff2','/fonts/Pretendard-LICENSE.txt','/fonts/JetBrainsMono-LICENSE.txt','/fonts/manifest.json','/solvedac-tier/NOTICE.txt','/boj/logo.png','/boj/NOTICE.txt'].includes(url.pathname)||/^\/solvedac-tier\/(?:[0-9]|[12][0-9]|30)\.svg$/.test(url.pathname)||/^\/character\/(?:rig\.json|[a-z0-9-]+\.webp)$/.test(url.pathname)||/^\/library\/file\/[a-z0-9-]+$/.test(url.pathname)||url.pathname.startsWith('/comparison/');
    if(!allowed){json(res,{error:'not found'},404);return;}
    if(!hasSession(req)){json(res,{error:'desktop session required'},403);return;}
    if(!['GET','HEAD'].includes(req.method)&&req.headers.origin!==origin){json(res,{error:'same-origin required'},403);return;}

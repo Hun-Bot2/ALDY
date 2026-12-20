@@ -21,6 +21,14 @@ const FACTOR_ORDER=['G','D','I','C','F','K','company_share'];
 
 /** τ from the stored profile; without a survey the policy default from the shipped config. */
 /** ⓘ with the detail lines in a tooltip (hover / keyboard focus); keeps the first-glance text to marks and labels. */
+/** A click opens or closes the panel (hover alone does nothing on a trackpad tap); a click elsewhere or Escape closes it. */
+export function toggleOnClick(doc:Document,wrap:HTMLElement,button:HTMLElement,place:()=>void=()=>{}){
+ button.setAttribute('aria-expanded','false');
+ const set=(open:boolean)=>{wrap.classList.toggle('is-open',open);button.setAttribute('aria-expanded',String(open));if(open)place();};
+ button.addEventListener('click',event=>{event.stopPropagation();set(!wrap.classList.contains('is-open'));});
+ doc.addEventListener('click',event=>{if(!wrap.contains(event.target as Node))set(false);});
+ button.addEventListener('keydown',event=>{if((event as KeyboardEvent).key==='Escape')set(false);});
+}
 export function infoTip(doc:Document,lines:string[],label:string){
  const wrap=doc.createElement('span');wrap.className='info-tip';
  const button=doc.createElement('button');button.type='button';button.className='info-tip-button';button.textContent='i';button.setAttribute('aria-label',label);
@@ -29,6 +37,7 @@ export function infoTip(doc:Document,lines:string[],label:string){
  // Keep the panel inside its column (or the window): shift it left by the overflow once it is shown.
  const place=()=>{panel.style.left='';requestAnimationFrame(()=>{const r=panel.getBoundingClientRect();if(!r.width)return;const host=wrap.closest('.insight-grid,section,aside'),edge=Math.min(host?host.getBoundingClientRect().right:Infinity,(doc.defaultView?.innerWidth??Infinity)-8);const over=r.right-edge;if(over>0)panel.style.left=`${-8-over}px`;});};
  wrap.addEventListener('mouseenter',place);button.addEventListener('focus',place);
+ toggleOnClick(doc,wrap,button,place);
  button.setAttribute('aria-describedby',id);wrap.append(button,panel);return wrap;
 }
 export function targetOf(plan:unknown):{tau:number;source:'profile'|'default'}{

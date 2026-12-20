@@ -1,7 +1,7 @@
 import {planEngine1,planEngine3,planEngine4,studyReviewQueue} from './engine-1.mjs';
 // Node journal composition for the opt-in v2 view; no durable evidence changes.
 import {planBaselineB} from './baseline-b.mjs';
-import {planBojDaily,bojProgression} from './boj-plan.mjs';
+import {planBojDaily,bojProgression,isBojOnly} from './boj-plan.mjs';
 import {deriveObservations} from './observations.mjs';
 import {replayReviewsV2} from './reviews-v2.mjs';
 import {reviewQueue} from './reviews.mjs';
@@ -18,18 +18,22 @@ export function v2ReviewQueue(ledger,catalog,date,config=defaultConfig){
   return rows.sort((a,b)=>Number(b.due)-Number(a.due)||b.urgency-a.urgency||b.retention_risk-a.retention_risk||a.due_date.localeCompare(b.due_date)||a.problem_key.localeCompare(b.problem_key));
 }
 export function journalPlanBaselineB({date,now,ledger,catalog,preferences,priorPlans=[],config=defaultConfig,implementationHash,learnerId='local-owner',scope=null,policy='baseline-b',boj=null}){
-  // boj: the fetched Baekjoon problems, given only when the learner chose Baekjoon only (R38).
-  const daily=boj&&isEngine(policy)?planBojDaily({date,ledger,catalog,preferences,priorPlans,cache:boj}):null;
+  // boj: the Baekjoon problems fetched on this computer. "백준만" (R38): every new problem and review is Baekjoon's.
+  // Otherwise (R38 보충, 2026-12-18) the Baekjoon pick comes first and the engine's own pick follows it.
+  const daily=boj&&isEngine(policy)?planBojDaily({date,ledger,catalog,preferences,priorPlans,cache:boj}):null,only=Boolean(daily)&&isBojOnly(preferences);
   const engine={catalog_version:catalog.version,...(policy==='engine-1'?planEngine1:policy==='engine-3'?planEngine3:policy==='engine-4'?planEngine4:planBaselineB)({date,ledger,catalog,preferences,priorPlans,config,learnerId,scope,includeCandidates:true})};
-  const progression=daily?bojProgression(engine,daily):engine;
+  const progression=only?bojProgression(engine,daily):engine;
   const budget=preferences.weekday_minutes,slots=[];let used=0;
-  for(const row of (isEngine(policy)?studyReviewQueue(ledger,catalog):v2ReviewQueue(ledger,catalog,date,config)).filter(r=>r.due&&(!daily||r.platform==='baekjoon'))){
+  for(const row of (isEngine(policy)?studyReviewQueue(ledger,catalog):v2ReviewQueue(ledger,catalog,date,config)).filter(r=>r.due&&(!only||r.platform==='baekjoon'))){
     if(used+row.estimated_minutes>budget)continue;
     slots.push({...row,kind:'review',reason:isEngine(policy)?row.reason:`${row.review_priority} review due ${row.due_date}`});used+=row.estimated_minutes;
   }
   const next=progression.next;
-  if(next&&daily)slots.push({...next,concepts:next.concepts,estimated_minutes:30});
-  else if(next){const p=catalog.problems.get(next.problem_key);slots.push({...next,title:p.title,url:p.url,concepts:[next.concept],estimated_minutes:30,difficulty:p.difficulty_value});}
+  if(next&&only)slots.push({...next,concepts:next.concepts,estimated_minutes:30});
+  else{
+    if(daily?.next)slots.push({...daily.next,concepts:daily.next.concepts,estimated_minutes:30});
+    if(next){const p=catalog.problems.get(next.problem_key);slots.push({...next,title:p.title,url:p.url,concepts:[next.concept],estimated_minutes:30,difficulty:p.difficulty_value});}
+  }
   return {date,prepared_at:now,event_cutoff:ledger.cutoff??now,policy_bundle:isEngine(policy)?`journal-${policy}`:'journal-v2',catalog_version:catalog.version,
     slots,progression,high_water:ledger.high_water,budget_minutes:budget,review_lane_minutes:used,notes:[...(next&&used+30>budget?['Review lane is separate from the 30-minute progression item; total suggested time exceeds the daily budget.']:[]),...(!next?['No concept-backed candidate; see coverage statuses.']:[])],
     progression_config_sha256:canonicalConfigHash(config),implementation_sha256:implementationHash};

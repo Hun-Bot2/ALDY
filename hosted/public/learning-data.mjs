@@ -85,13 +85,23 @@ export function goalSummary(plan,today){
   const tier=typeof profile.target_tier==='string'?profile.target_tier:null;
   return {purpose,label:purpose?PURPOSE_LABELS[purpose]??purpose:null,...(tier?{tier}:{}),target_date:target,dday};
 }
-/** Today's assigned task: the recommended slots of today's plan; done = recorded today. */
-export function todayTask(journal,events,today){
+/** Today's task: how many problems to record today (the learner's own target, or else the size of today's plan) and
+ *  how many are recorded. Every problem recorded today counts, recommended or not, from any lane (the engine's plan,
+ *  the Baekjoon picks, one opened by hand): a Baekjoon pick solved from the dashboard fills it like a plan slot. */
+export function todayTask(journal,events,today,target=null){
   const plan=journal?.plan,slots=(plan?.date===undefined||plan?.date===today)?(plan?.slots??[]).filter(s=>s?.problem_key):[];
-  const doneKeys=new Set(activeAttempts(events).filter(e=>e.date===today).map(e=>e.problem_key));
-  const items=slots.map(s=>({problem_key:s.problem_key,title:s.title??s.problem_key,done:doneKeys.has(s.problem_key)}));
-  return {total:items.length,done:items.filter(i=>i.done).length,items};
+  const recorded=[...new Set(activeAttempts(events).filter(e=>e.date===today).map(e=>e.problem_key))];
+  const items=[...slots.map(s=>({problem_key:s.problem_key,title:s.title??s.problem_key,done:recorded.includes(s.problem_key)})),
+    ...recorded.filter(k=>!slots.some(s=>s.problem_key===k)).map(k=>({problem_key:k,title:k,done:true}))];
+  const total=Number.isInteger(target)&&target>0?target:slots.length;
+  return {total,done:recorded.length,items,target:Number.isInteger(target)&&target>0?target:null};
 }
+/** The learner's daily target (problems a day), kept on this computer; null = follow today's plan. */
+export const DAILY_TARGET_KEY='aldy.daily-target.v1';
+export function loadDailyTarget(storage=globalThis.localStorage){
+  try{const n=Number(storage?.getItem(DAILY_TARGET_KEY));return Number.isInteger(n)&&n>=1&&n<=10?n:null;}catch{return null;}
+}
+export function saveDailyTarget(n,storage=globalThis.localStorage){try{storage?.setItem(DAILY_TARGET_KEY,String(n));}catch{}}
 /** Daily streak: consecutive days with at least one recorded solve, ending today (or yesterday while today is open). */
 export function dailyStreak(events,today,window=14){
   const days=new Set(activeAttempts(events).map(e=>e.date).filter(Boolean)),shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);

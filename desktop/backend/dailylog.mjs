@@ -77,7 +77,7 @@ export function withResultRows(content,rows){
  let end=header+2;while(end<lines.length&&/^\|/.test(lines[end]))end++;
  const names=dailyHeader(lines[header]);
  for(const {url,solved} of rows){
-  const link=new URL(url);if(link.protocol!=='https:'||!['codeforces.com','atcoder.jp'].includes(link.hostname)||link.username||link.password||/[|\r\n\s]/.test(url))throw new Error('invalid problem URL');
+  const link=new URL(url);if(link.protocol!=='https:'||!['codeforces.com','atcoder.jp','www.acmicpc.net'].includes(link.hostname)||link.username||link.password||/[|\r\n\s]/.test(url))throw new Error('invalid problem URL');
   if(typeof solved!=='boolean')throw new Error('invalid result');
   lines.splice(end++,0,('| '+names.map(name=>name==='문제'?url:name==='결과'?(solved?'1':'0'):name==='복습'?'0':'').join(' | ')+' |').replace(/ {2,}\|/g,' |'));
  }

@@ -92,8 +92,67 @@ try{
   try{for(let i=0;i<40;i++){await new Promise(r=>w.setTimeout(r,20));const now=d.querySelector('.boj-group');
    if(now&&now!==old)return now.hidden?'hidden':now.textContent.includes('Silver III')?'shown':'empty';}return 'not redrawn';}finally{w.fetch=real;}})()`),'shown','a redraw keeps the BOJ section on screen');
  checks.push('dashboard BOJ section reads the cache with the survey tier estimate');
+ // 알디: on the status bar (shell), not in the dashboard; drawn, a click makes her talk, and her shirt button opens settings.
+ assert.equal(await bx("d.querySelectorAll('.companion,.companion-canvas').length"),0,'the dashboard has no 알디 panel');
+ const drawn="(()=>{const c=document.querySelector('#aldy-dock .aldy-canvas');if(!c||!c.width)return false;return c.getContext('2d').getImageData(c.width/2,c.height/3,1,1).data[3]>0;})()";
+ for(let i=0;i<150&&!await evaluate(drawn);i++)await pause(80);
+ assert.ok(await evaluate(drawn),'the character is drawn on the status bar');
+ await evaluate("document.querySelector('#aldy-dock .aldy-canvas').click()");await pause(100);
+ assert.ok(await evaluate("!document.querySelector('#aldy-dock .aldy-bubble').hidden"),'clicking her opens a bubble');
+ const dockBox="(()=>{const a=document.getElementById('aldy-dock').getBoundingClientRect(),"
+  +"f=document.querySelector('.desktop-status-footer').getBoundingClientRect(),v=document.getElementById('app-version').getBoundingClientRect();"
+  +"return [Math.round(a.bottom-f.bottom),a.top<f.top,v.right<=a.left]})()";
+ assert.deepEqual(await evaluate(dockBox),[0,true,true],'she sits on the bar, peeks above it, and the version text stays clear of her');
+ await shot('aldy-dock.png');
+ assert.equal(await bx("d.querySelectorAll('.goal-streak canvas').length"),0,'the streak line carries no face');
+ // 추첨 row: the tickets and what the next one takes, counted from the Baekjoon records
+ for(let i=0;i<100&&!await bx("/추첨권 \\d+장|기록하면 추첨권/.test(d.querySelector('.goal-streak')?.textContent??'')");i++)await pause(80);
+ assert.match(await bx("d.querySelector('.goal-streak').textContent"),/추첨.*(추첨권 \d+장|기록하면 추첨권)/,'the draw row shows tickets or how to earn them');
+ // the draw row's ⓘ opens its rule on a click and closes on a click elsewhere
+ await bx("d.querySelector('.draw-info .info-tip-button').click()");
+ assert.equal(await bx("getComputedStyle(d.querySelector('.draw-info .info-tip-panel')).display"),'flex','a click on ⓘ says what a ticket is');
+ assert.match(await bx("d.querySelector('.draw-info .info-tip-panel').textContent"),/Codeforces · AtCoder에서 내 실력보다 높은 문제.*AI를 썼는지는 따지지 않아요/);await shot('draw-info.png');
+ assert.doesNotMatch(await bx("d.querySelector('.goal-streak').textContent"),/기준 레벨|브론즈 4/,'no unverified rule text on the dashboard');
+ await bx("d.body.click()");
+ assert.equal(await bx("getComputedStyle(d.querySelector('.draw-info .info-tip-panel')).display"),'none','a click elsewhere closes it');
+ // her shirt button opens settings → 캐릭터: every item, the closed ones locked, the current choice marked, a live preview
+ await evaluate("document.querySelector('#aldy-dock .aldy-dress').click()");
+ await wait("document.getElementById('settings-drawer').open&&!document.getElementById('live2d-dress').hidden&&document.querySelectorAll('#character-items .companion-chip').length>20");
+ const dressState="(()=>{const c=[...document.querySelectorAll('#character-items .companion-chip')];return [c.some(b=>b.disabled),"
+  +"c.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.id).sort().join(','),"
+  +"c.filter(b=>b.dataset.kind==='outfit').map(b=>b.dataset.id+(b.disabled?'-':'+')).join(','),document.querySelector('[data-action=salute]').disabled]})()";
+ assert.deepEqual(await evaluate(dressState),
+  [true,'neutral,silver,uniform','uniform+,hoodie-,pyjamas-,labcoat-',true],'settings lists every item, locks the closed ones, marks the choice; the salute waits for the lab coat');
+ assert.ok(!await evaluate("[...document.querySelectorAll('#character-items .companion-chip')].some(b=>b.dataset.id==='happy')"),'기쁨 is gone');
+ const previewDrawn="(()=>{const c=document.getElementById('character-preview');return c.width>0&&c.getContext('2d').getImageData(c.width/2,c.height/3,1,1).data[3]>0})()";
+ for(let i=0;i<150&&!await evaluate(previewDrawn);i++)await pause(80);
+ assert.ok(await evaluate(previewDrawn),'the settings preview draws her');await shot('settings-character.png');
+ // switching to the robot: settings and the status bar draw it; the dashboard is not touched and keeps its scroll
+ await bx("d.scrollingElement.scrollTo(0,400)");const scrolled=await bx("d.scrollingElement.scrollTop");
+ await evaluate("document.querySelector('#character-choice [data-character=robot]').click()");await pause(400);
+ assert.ok(await evaluate("!!document.querySelector('#robot-preview svg')"),'settings shows the robot');
+ const robotFaces="(()=>{const c=[...document.querySelectorAll('#robot-faces .companion-chip')];"
+  +"return [c.length,c.filter(b=>b.disabled).length,c.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.id]})()";
+ assert.deepEqual(await evaluate(robotFaces),
+  [10,5,'robot-normal'],'the robot\'s ten faces: its five mood faces open, the rest by draws');
+ assert.ok(await evaluate("!!document.querySelector('#aldy-dock .aldy-figure svg')"),'the status bar shows the robot');
+ assert.equal(await bx("d.scrollingElement.scrollTop"),scrolled,'the dashboard keeps its place');
+ await shot('settings-robot.png');
+ await evaluate("document.querySelector('#character-choice [data-character=live2d]').click()");await pause(400);
+ assert.ok(await evaluate("!!document.querySelector('#aldy-dock .aldy-canvas')"),'and back to Live2D');
+ await evaluate("document.querySelector('#character-choice [data-character=off]').click()");await pause(200);
+ assert.ok(await evaluate("document.getElementById('aldy-dock').hidden"),'끄기 hides her');
+ await evaluate("document.querySelector('#character-choice [data-character=live2d]').click()");await pause(200);
+ await evaluate("document.getElementById('settings-drawer').close()");
+ checks.push('알디: on the status bar on every screen, talks when clicked; her shirt button opens settings with items and a preview');
  assert.equal(solvedacCalls.filter(c=>c.startsWith('/problems ')).length,0,'no solved.ac search before the explicit refresh');
  for(let i=0;i<120&&!await bx("!!d.querySelector('.boj-refresh')");i++)await pause(80);await bx("d.querySelector('.boj-refresh').click()");for(let i=0;i<120&&!await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1874'))");i++)await pause(80);await shot('boj.png');
+ // the new picks reach today's plan (R38 보충): 오늘 할 문제 lists the Baekjoon pick first, without a reload
+ const inToday="(d.querySelector('.dashboard-issues')?.textContent??'').includes('스택 수열')";
+ for(let i=0;i<100&&!await bx(inToday);i++)await pause(80);
+ assert.ok(await bx(inToday),'today\'s plan takes the Baekjoon pick');checks.push('Baekjoon picks join today\'s plan for every-site learners');
+ const solveButtons="[...d.querySelectorAll('.daily-issue-row')].every(r=>r.querySelector('button.dashboard-open')?.textContent==='풀기')";
+ assert.ok(await bx(solveButtons),'오늘 할 문제 opens in the workspace (today\'s log), not the browser');
  // Pressing it again the same day asks solved.ac nothing and says so.
  const sent=solvedacCalls.length;await bx("d.querySelector('.boj-refresh').click()");
  const reusedShown="d.querySelector('.boj-refresh-status')?.textContent.startsWith('오늘 받은 추천이에요')";
@@ -157,6 +216,30 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  let nav=await navState();assert.deepEqual([nav.shown,nav.more,nav.overlap],[6,false,false],JSON.stringify(nav));
  await call('Emulation.setDeviceMetricsOverride',{width:600,height:800,deviceScaleFactor:1,mobile:false});await pause(300);
  nav=await navState();assert.ok(nav.more&&nav.shown<6&&nav.menu.split(',').length===6-nav.shown&&!nav.overlap,JSON.stringify(nav));checks.push('top bar: language and settings never overlap; 더 보기 appears only when routes overflow');
+ // Typing code in a daily log: Enter keeps and adds indentation, brackets close themselves, `}` steps back.
+ await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+ await evaluate("document.querySelector('#desktop-navigation [data-route=workspace],#desktop-navigation [data-view=workspace]').click()");
+ await wait("!!document.querySelector('#files button[data-path$=\".md\"]')");
+ await evaluate("document.querySelector('#files button[data-path$=\".md\"]').click()");await wait("document.querySelector('.cm-content')?.innerText.length>0");
+ await evaluate("document.querySelector('.cm-content').focus()");
+ const key=async(k,code=k,vk=0,modifiers=0)=>{for(const type of ['keyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key:k,code,windowsVirtualKeyCode:vk,modifiers});};
+ const typeText=async text=>{for(const ch of text){if(ch==='\n')await key('Enter','Enter',13);else await call('Input.insertText',{text:ch});await pause(15);}};
+ await key('End','End',35,4);await key('End','End',35,2);await pause(100);
+ await typeText('\n```python\nfor i in range(3):\nif i:\nprint(i)\n');
+ // one Backspace takes back one level (8 → 4 spaces); another at 4 spaces goes to the line start
+ await key('Backspace','Backspace',8);await typeText('x = [1, 2]\n');
+ await key('Backspace','Backspace',8);await typeText('```\n```cpp\nint main() {\nreturn 0;\n}\n```\n```java\nclass Main {\nvoid f() {\nx();\n}\n}\n```');await pause(200);
+ const typed=await evaluate("(()=>{const t=document.querySelector('.cm-content').innerText;return t.slice(t.lastIndexOf('```python'))})()");
+ assert.equal(typed.replace(/\u00a0/g,' '),'```python\nfor i in range(3):\n    if i:\n        print(i)\n    x = [1, 2]\n```\n'
+  +'```cpp\nint main() {\n    return 0;\n}\n```\n```java\nclass Main {\n    void f() {\n        x();\n    }\n}\n```',JSON.stringify(typed));
+ assert.ok(await evaluate("(()=>{const a=document.getElementById('aldy-dock');return !a.hidden&&a.getBoundingClientRect().width>0})()"),'알디 stays on screen in the code workspace');
+ await shot('code-indent.png');
+ // 오늘 푼 문제 가져오기: one press, and it says what it did (here: nothing from today besides what the log names)
+ await evaluate("document.getElementById('import-today').click()");
+ await wait("/오늘 푼 문제|가져올 오늘 문제/.test(document.getElementById('notice').textContent)");
+ assert.ok(await evaluate("(()=>{const b=document.getElementById('import-today').getBoundingClientRect(),s=document.getElementById('save').getBoundingClientRect();return Math.abs(b.top-s.top)<4})()"),
+  'the import button sits on the toolbar line');
+ checks.push('오늘 푼 문제 가져오기 answers with what it found');checks.push('code typing (Python, C++, Java): Enter indents after : and {, brackets close themselves, } steps back');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({ok:true,checks},null,2));
 }finally{socket?.close();chrome.kill();await desktop?.close();await engine?.close?.();await rm(temp,{recursive:true,force:true}).catch(()=>{});}

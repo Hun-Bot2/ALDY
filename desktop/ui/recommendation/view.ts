@@ -100,3 +100,4 @@ export function renderRecommendationExplanation(options: Options): {mount: () =>
 export {problemUrl} from './model.ts';
 export {renderRecommendationCanvas} from './canvas.ts';
 export {renderDashboardPipeline,AI_EXPLANATION} from './pipeline.ts';
+export {infoTip} from './target-fit.ts';

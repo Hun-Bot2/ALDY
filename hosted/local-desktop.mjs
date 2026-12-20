@@ -123,6 +123,27 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
     try{return json(await syncSubmissions(db,learnerId,{platform:input.platform,handle,fetcher:submissionFetcher,...(submissionSleep?{sleep:submissionSleep}:{})}));}
     finally{submissionSyncRunning=false;}
   }
+  // 오늘 푼 문제 가져오기: one day's problems the app knows of but the day's log may not name yet: Codeforces/AtCoder
+  // submissions (synced) and the Baekjoon problems of a placement test answered that day (풀었어요 → solved, 못 풀었어요 →
+  // not solved; 너무 쉬움/너무 어려움 were not attempted and stay out). The workspace writes them into the day's logs.
+  if(path==='/api/local/solves/day'&&method==='GET'){
+    const date=searchParams.get('date')??'';if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return json({error:'invalid date'},400);
+    let ledger={attempts:[]},catalog=null;try{({ledger,catalog}=await loadCatalog());}catch{}
+    const items=new Map();
+    for(const a of ledger.attempts??[]){
+      if(a.evidence_source!=='platform_submission'||a.id.slice(-10)!==date)continue;
+      const p=catalog?.problems.get(a.problem_key);if(!p||!SYNC_PLATFORMS.includes(p.platform)||typeof p.url!=='string')continue;
+      const prior=items.get(a.problem_key),solved=a.outcome==='independent'||prior?.solved===true;
+      items.set(a.problem_key,{platform:p.platform,date,problem_key:a.problem_key,url:p.url,title:p.title,solved});
+    }
+    const placement=(await getPreferences(db,learnerId)).start_point?.placement;
+    for(const it of placement?.items??[]){
+      if(!['solved','missed'].includes(it.answer)||!/^\d+$/.test(String(it.problem_id))||!it.at||seoulDate(new Date(it.at))!==date)continue;
+      const key='baekjoon:'+it.problem_id,title=it.title??catalog?.problems.get(key)?.title??null;
+      items.set(key,{platform:'baekjoon',date,problem_key:key,url:'https://www.acmicpc.net/problem/'+it.problem_id,title,solved:it.answer==='solved'});
+    }
+    return json({items:[...items.values()].sort((x,y)=>x.platform.localeCompare(y.platform)||x.problem_key.localeCompare(y.problem_key))});
+  }
   // Problem-days known only from platform submissions: the rows S7 may append to <platform>/YY-MM-DD.md.
   if(path==='/api/local/submissions/log-candidates'&&method==='GET'){
     const {ledger,catalog}=await loadCatalog(),items=[];
@@ -186,7 +207,12 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
     const laneOf=cache=>bojRecommendations({cache,solves,profile,startPoint,conceptCounts:counts(cache),date:today});
     if(method==='GET'&&path==='/api/local/boj'){
       const cache=loadBojCache(bojCachePath),{plan}=monthPlan(cache);
-      return json({configured:Boolean(get),needs,solves:solves.length,...laneOf(cache),platform_scope:profile?.platform_scope??'all',
+      const [{drawTickets},{profilePolicy},{defaultConfig}]=await Promise.all([import('./mastery/draw-tickets.mjs'),import('./mastery/engine-1.mjs'),
+        import('./mastery/engine-config.mjs')]);
+      const policy=profilePolicy(profile,defaultConfig);
+      const draws=drawTickets({observations,cache:cache.problems??{},profile,startPoint,catalog,ratings:ledger.rating_observations??[],
+        selfRatings:policy.self_ratings,crossPriors:policy.cross_priors,today});
+      return json({configured:Boolean(get),needs,solves:solves.length,...laneOf(cache),draws,platform_scope:profile?.platform_scope??'all',
         month:{concepts:plan.concepts.length,problems:plan.problems,fetched:cache.prefetch??null,skipped_at:cache.month_skipped_at??null}});
     }
     if(method==='POST'&&path==='/api/local/boj/prefetch/skip'){await skipMonth({cachePath:bojCachePath});return json({ok:true});}

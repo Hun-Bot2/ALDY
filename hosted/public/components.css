@@ -179,14 +179,12 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
 .goal-pips{display:inline-flex;gap:3px;flex:none}
 .goal-pip{width:10px;height:10px;border-radius:2px;border:1.5px solid var(--primary)}
 .goal-pip.is-done{background:var(--primary)}
+/* 추첨 row: tickets, points toward the next one, the draw button, why (info), and the streak in small type */
+/* 추첨 row: its parts sit close together (no wide label column, no push to the far edge) */
+.goal-streak .goal-label{min-width:0}
+.goal-item.goal-streak{gap:6px}
 /* Streak stairs: 14 rising steps filled from the left; a small 알디 at the end. */
 .goal-item.goal-streak{flex:1 1 auto;min-width:0}
-.streak-buddy{flex:none;align-self:flex-end;width:30px;height:30px;margin:-8px 0 -4px 2px}
-.streak-buddy svg{display:block;width:100%;height:100%}
-.streak-stairs{display:flex;align-items:flex-end;gap:2px;flex:1 1 140px;max-width:260px;min-width:110px;height:18px;margin-left:6px}
-.streak-step{flex:1 1 0;height:calc(4px + var(--step) * 1px);border-radius:2px 2px 0 0;background:color-mix(in srgb,#2f9e44 13%,var(--background))}
-.streak-step.is-filled{background:#2f9e44;box-shadow:none}
-.streak-step.is-next{background:transparent;outline:1px dashed #2f9e44;outline-offset:-1px}
 .goal-item+.goal-item{border-top:0}
 
 /* 난이도 가리기: a hidden value reads "난이도 미표시" (text, not a blur); click reveals that one value. */
@@ -249,16 +247,19 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
 .week-total{margin:0;font-size:13px;font-weight:600}
 .week-platforms{display:grid;gap:2px}
 .week-platform>span:first-child{min-width:72px}
-/* 알디 at the end of the side column: the figure, what it says and the next repair. */
-.companion-row{display:grid;grid-template-columns:102px minmax(0,1fr);gap:10px;align-items:center}
-.companion-button{display:block;width:102px;min-height:0;padding:0;border:0;background:none;cursor:pointer}
-.companion-button svg{display:block;width:100%;height:auto;overflow:visible}
-.companion-button:active .companion-figure{transform:translateY(3px)}
-.companion-words{display:grid;gap:4px;min-width:0}
-.companion-words>p{margin:0;font-size:12px;line-height:1.5}
-.companion-words>.companion-line{font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.companion-bar{display:block;height:6px;border-radius:3px;background:color-mix(in srgb,#2f9e44 13%,var(--background));overflow:hidden}
-.companion-bar>i{display:block;height:100%;border-radius:3px;background:#2f9e44}
+/* 알디 dress-up chips in settings → 캐릭터 */
+.companion-group{display:grid;gap:6px}
+.companion-group-title{margin:0;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.companion-chips{display:flex;flex-wrap:wrap;gap:4px}
+.companion-chip{
+  display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:2px 8px;border:1px solid var(--border);border-radius:999px;
+  background:transparent;color:var(--text-primary);font:inherit;font-size:12px;cursor:pointer}
+.companion-chip:hover:not(:disabled){border-color:var(--text-primary)}
+.companion-chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-contrast);font-weight:600}
+.companion-chip:disabled{cursor:default;color:var(--text-secondary);border-style:dashed}
+.companion-chip .ui-icon{width:11px;height:11px}
+.companion-days{font-size:11px}
+.companion-swatch{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.25)}
 /* Calendar: paging at the right end, streak days, today's task and the goal date. */
 .calendar-paging{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding-left:12px;border-left:1px solid var(--border)}
 .calendar-cell.in-streak{box-shadow:inset 0 -3px 0 #2f9e44}
@@ -508,3 +509,12 @@ body.desktop-app #feedback-leave::before{content:'';flex:none;width:14px;height:
 [data-hide-difficulty=true] .graph-legend i.platform-cf{background:var(--platform-codeforces);border:0}
 [data-hide-difficulty=true] .graph-legend i.platform-ac{background:var(--platform-atcoder);border:0}
 [data-hide-difficulty=true] .graph-legend i.platform-boj{background:var(--platform-baekjoon);border:0}
+.goal-target-button{
+  min-height:24px;padding:1px 8px;border:1px solid var(--border-strong);border-radius:999px;background:transparent;color:var(--text-primary);
+  font:inherit;font-size:12px;cursor:pointer}
+.goal-target-button:hover{border-color:var(--text-primary)}
+.goal-stepper{display:inline-flex;align-items:center;gap:4px}
+.goal-stepper[hidden]{display:none}
+.goal-step{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid var(--border-strong);border-radius:6px;background:transparent;color:var(--text-primary);cursor:pointer}
+.goal-step:hover:not(:disabled){border-color:var(--text-primary)}
+.goal-step .ui-icon{width:12px;height:12px}

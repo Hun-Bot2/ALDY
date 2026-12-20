@@ -108,3 +108,30 @@ test('a large backfill returns counts first and writes only after confirmation; 
   assert.equal(readFileSync(join(repo.path,'codeforces/26-10-10.md'),'utf8'),disk,'file with an unsaved draft left untouched');
   assert.match(readFileSync(join(repo.path,'codeforces/26-10-21.md'),'utf8'),/problem\/111\/A \| 1 \|/);
 });
+
+test('오늘 푼 문제 가져오기 writes one day\'s synced problems into that day\'s log, each with a heading and a code block',async t=>{
+  const root=mkdtempSync(join(tmpdir(),'aldy day import '));
+  const submissions=[cf(1,'B','OK','2026-11-01T02:00:00Z'),cf(4,'A','OK','2026-11-01T01:30:00Z'),cf(2,'C','WRONG_ANSWER','2026-11-02T03:00:00Z')].sort((a,b)=>b.id-a.id);
+  const submissionFetcher=async url=>{const u=new URL(url),from=Number(u.searchParams.get('from')),count=Number(u.searchParams.get('count'));
+    return {ok:true,status:200,text:async()=>JSON.stringify({status:'OK',result:submissions.slice(from-1,from-1+count)})};};
+  const port=await freePort(),origin=`http://127.0.0.1:${port}`,token='t'.repeat(40);
+  const engine=await startLocal({progressionVersion:'baseline-b',port:0,database:join(root,'learner.sqlite3'),curriculum:{schema_version:1,curriculum_version:'fixture',problems:[],relationships:[]},
+    apiOnly:true,appToken:token,allowedOrigin:origin,autoGitSync:false,catalogProvider:()=>catalog,submissionFetcher,submissionSleep:async()=>{}});
+  t.after(()=>engine.close());
+  const app=await startDesktop({port,appData:join(root,'app'),catalogRoot:root,engineConnection:{url:engine.url,token}});
+  t.after(()=>app.close());t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const command=async(name,input={})=>{const r=await fetch(app.url+'/desktop/api/command',{method:'POST',
+    headers:{Origin:app.url,'Content-Type':'application/json','X-Desktop-Token':app.token},body:JSON.stringify({command:name,...input})});
+    const data=await r.json();assert.equal(r.status,200,JSON.stringify(data));return data;};
+  const repo=await command('create',{path:join(root,'solutions')});
+  mkdirSync(join(repo.path,'codeforces'),{recursive:true});
+  writeFileSync(join(repo.path,'codeforces/26-11-01.md'),'# 2026-11-01\n\n| Problem | Result | Time | Review | Memo |\n| --- | --- | --- | --- | --- |\n'
+    +'| https://codeforces.com/problemset/problem/4/A | 1 | | 0 | |\n');
+  await command('submissions-sync',{platform:'codeforces',handle:'fixture_user'});
+  const done=await command('day-import',{repoId:repo.id,date:'2026-11-01',language:'cpp'});
+  assert.deepEqual([done.found,done.rows,done.paths],[2,1,['codeforces/26-11-01.md']],'4A is already in the log; only 1B is added');
+  const day=readFileSync(join(repo.path,'codeforces/26-11-01.md'),'utf8');
+  assert.match(day,/\| https:\/\/codeforces\.com\/problemset\/problem\/1\/B \| 1 \|/);assert.match(day,/## Spreadsheets\n\nhttps:\/\/codeforces\.com\/problemset\/problem\/1\/B\n\n```cpp\n/);
+  assert.ok(!existsSync(join(repo.path,'codeforces/26-11-02.md')),'other days are left alone');
+  assert.equal((await command('day-import',{repoId:repo.id,date:'2026-11-01'})).rows,0,'a second press adds nothing');
+});

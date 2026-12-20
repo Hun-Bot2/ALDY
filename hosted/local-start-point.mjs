@@ -136,7 +136,7 @@ export async function startPointResponse(request,{db,learnerId,service}){
       const body=await request.json().catch(()=>({})),pl=start.placement;
       if(!pl?.current||pl.finished_at)return json({error:'진행 중인 배치 테스트가 없어요.'},409);
       if(!['solved','missed','too_easy','too_hard'].includes(body.answer))return json({error:'invalid answer'},400);
-      const items=[...pl.items,{problem_id:pl.current.problem_id,level:pl.current.level,answer:body.answer,at:service.now().toISOString()}];
+      const items=[...pl.items,{problem_id:pl.current.problem_id,level:pl.current.level,title:pl.current.title??null,answer:body.answer,at:service.now().toISOString()}];
       const next={...pl,items,current:null},state=placementState(next);
       if(state.done)next.finished_at=service.now().toISOString();
       else{const account=await service.account();next.current=await service.pickProblem(state.next_level,account.handle,new Set(items.map(i=>i.problem_id)));}

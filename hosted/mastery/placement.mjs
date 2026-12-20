@@ -83,8 +83,11 @@ export function normalizeStartPoint(input){
     if(typeof p!=='object'||Object.keys(p).some(k=>!keys.includes(k))||!isIso(p.started_at)||(p.finished_at!=null&&!isIso(p.finished_at))||!isLevel(p.prior_level)
       ||typeof p.prior_source!=='string'||!/^[a-z_]{1,40}$/.test(p.prior_source)||!Array.isArray(p.items)||p.items.length>PLACEMENT.max_items)throw new Error('invalid placement');
     for(const it of p.items){
-      if(!it||typeof it!=='object'||Object.keys(it).sort().join('|')!=='answer|at|level|problem_id'||!/^[0-9]{1,6}$/.test(it.problem_id)||!isLevel(it.level)
-        ||!(it.answer in PLACEMENT_ANSWERS)||!isIso(it.at))throw new Error('invalid placement item');
+      // title (solved.ac's, kept since 2026-12-18 so the day's log can name the problem) is optional for older items
+      const keys=Object.keys(it??{}).sort().join('|');
+      if(!it||typeof it!=='object'||!['answer|at|level|problem_id','answer|at|level|problem_id|title'].includes(keys)||!/^[0-9]{1,6}$/.test(it.problem_id)
+        ||!isLevel(it.level)||!(it.answer in PLACEMENT_ANSWERS)||!isIso(it.at)||(it.title!=null&&(typeof it.title!=='string'||it.title.length>200)))
+        throw new Error('invalid placement item');
     }
     // current: the problem shown and not yet answered (solved.ac metadata only: id, level, title).
     const c=p.current??null;

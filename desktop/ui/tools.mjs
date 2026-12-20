@@ -1,4 +1,9 @@
 import {mountRecommendationRemote, ingestionConfirmed, studyMarkdownFiles} from './recommendation-remote.mjs';
+import {CONCEPT_GROUPS, filterConcepts} from './concept-filter.mjs';
+import {PREFS_KEY as CHARACTER_PREFS, CHARACTERS, ROBOT_FRAMES, ROBOT_LEDS, ITEMS as CHARACTER_ITEMS, HAIR_SWATCH, RARITY, DRAWS_KEY,
+    isOpen as itemOpen, loadDraws, drawChance, normalizePrefs, robotFaceName} from '../../hosted/public/character-unlocks.mjs';
+import {headSVG as robotHead} from '../../hosted/public/robot.mjs';
+import {installCompanionDock} from './companion-dock.mjs';
 import {getLocale,uiFormat,uiText} from '../../hosted/public/locale.mjs';
 import { installLocale } from './i18n.mjs';
 import { installAppearance, normalizeAppearance } from '../../hosted/public/appearance.mjs';
@@ -11,6 +16,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { python } from '@codemirror/lang-python';
 import { cpp } from '@codemirror/lang-cpp';
 import { markdownLanguage, editorHighlighting } from './editor-theme.mjs';
+import { codeIndent, codeIndentFile } from './code-indent.mjs';
 import { configureDialog, markDialogSaved, requestDialogClose } from '../../hosted/public/overlays.mjs';
 import { installSurvey } from './profile-survey.mjs';
 import { applyLearningShell, createNavigation, NAVIGATION, icon } from '../../hosted/public/ui.mjs';
@@ -44,10 +50,11 @@ try { layout = startupLayout(JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}'
 let repo = null, path = null, repos = [], files = [], loading = false, draftTimer = null, saveQueue = Promise.resolve(), route = 'dashboard', layoutSupported = false, layoutHydrated = false, historyRequest = 0;
 const buffers = new Map();
 const language = new Compartment();
+codeIndentFile(() => path ?? ''); // which language Enter and Tab follow outside a fenced block
 const editor = new EditorView({
     state: EditorState.create({
         doc: '', extensions: [
-            lineNumbers(), highlightActiveLine(), history(), keymap.of([...defaultKeymap, ...historyKeymap]), editorHighlighting(), EditorView.lineWrapping, language.of(python()),
+            lineNumbers(), highlightActiveLine(), history(), codeIndent(), keymap.of([...defaultKeymap, ...historyKeymap]), editorHighlighting(), EditorView.lineWrapping, language.of(python()),
             EditorView.updateListener.of(update => {
                 if (update.selectionSet || update.docChanged) { const position = update.state.selection.main.head, line = update.state.doc.lineAt(position); $('cursor-position').textContent = `Ln ${line.number}, Col ${position - line.from + 1}`; }
                 if (update.docChanged && !loading && repo && path) {
@@ -122,7 +129,7 @@ for(const b of document.querySelectorAll('[data-panel]'))b.prepend(icon(b.datase
 $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepend(icon('network'));
 // Code Workspace: one button style (primary only for the main action), every action with an icon + its label.
 {
-  const glyphs={'toggle-explorer':'panel','open-today':'file','open-problem':'plus','save':'save','refresh-files':'refresh','connect-repository':'link',
+  const glyphs={'toggle-explorer':'panel','open-today':'file','import-today':'download','open-problem':'plus','save':'save','refresh-files':'refresh','connect-repository':'link',
     'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review','capture-review-no':'check',
     'open-all-records':'search','preview':'eye','commit':'commit','sync':'download','push':'upload'};
   const decorate=(b,name)=>{if(!b||b.querySelector(':scope>.ui-icon'))return;
@@ -132,7 +139,23 @@ $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepen
   for(const b of document.querySelectorAll('#workspace-start [data-pick]'))decorate(b,'folder');
   for(const [start,name] of [['register','link'],['clone','download'],['create','plus']])decorate(document.querySelector(`#workspace-start [data-start=${start}] button[type=submit]`),name);
 }
-const recommendationRemote = mountRecommendationRemote($('recommendation-remote'), {load:()=>request('/api/journal'), translate:uiText});
+// Recommended problems open right here: solving one after another never goes back through the dashboard.
+const recommendationRemote = mountRecommendationRemote($('recommendation-remote'), {load:()=>request('/api/journal'), loadBoj:()=>request('/api/local/boj'),
+    open:row=>openInWorkspace({platform:row.platform,id:row.id,url:row.url,title:row.title}), translate:uiText});
+function openInWorkspace(value) {
+    const problem = validatedProblem(value); if (!problem) return; hideNext();
+    navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? ''; if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
+}
+// After a record: the next recommended problem, one press away.
+let nextRow = null;
+function hideNext() { nextRow = null; $('next-problem').hidden = true; }
+function offerNext(except) {
+    nextRow = recommendationRemote.next(except); if (!nextRow) { hideNext(); return; }
+    $('next-problem-title').textContent = nextRow.title; $('next-problem-meta').textContent = nextRow.difficulty ? String(nextRow.difficulty) : '';
+    $('next-problem').hidden = false;
+}
+$('next-problem-open').addEventListener('click', () => { if (nextRow) openInWorkspace({ platform: nextRow.platform, id: nextRow.id, url: nextRow.url, title: nextRow.title }); });
+$('next-problem-close').addEventListener('click', hideNext);
 function selectExplorerTab(recommendations){
     $('study-files-panel').hidden=recommendations;$('recommendation-remote').hidden=!recommendations;
     for(const [id,selected] of [['study-files-tab',!recommendations],['study-recommendations-tab',recommendations]]){const tab=$(id);tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;}
@@ -147,6 +170,9 @@ $('desktop-content').append(shellFooter);
 shellFooter.append($('connection'));
 const versionLabel = document.createElement('span'); versionLabel.id = 'app-version'; versionLabel.className = 'app-version'; shellFooter.append(versionLabel);
 const updateButton = document.createElement('button'); updateButton.id = 'footer-update'; updateButton.type = 'button'; updateButton.hidden = true; versionLabel.after(updateButton);
+// 알디 on the status bar's right end, on every screen (companion-dock.mjs); 꾸미기 opens settings → 캐릭터.
+const companionDock = installCompanionDock({ footer: shellFooter, uiText, uiFormat, icon, characterUrl: new URL('/character.mjs', location.href).href,
+    openDress: () => { openSettingsAt('settings-character'); renderCharacterSettings(); } });
 const catalogLabel = document.createElement('span'); catalogLabel.id = 'app-catalog'; catalogLabel.className = 'app-version app-catalog'; catalogLabel.hidden = true; versionLabel.before(catalogLabel);
 // Footer: the catalog the engine recommends from, next to the app version.
 async function loadFooterCatalog() { try { const info = await request('/api/local/catalog-info'); catalogLabel.hidden = false; catalogLabel.textContent = info.available ? uiFormat('카탈로그 {value1}', { value1: info.version }) : uiText('카탈로그 없음 · 풀이 기록으로 추천'); catalogLabel.title = info.available ? uiFormat('학습 카탈로그 {value1} · 문제 {value2}개 · 개념 {value3}개', { value1: info.version, value2: Number(info.problems).toLocaleString(), value3: Number(info.concepts).toLocaleString() }) : ''; } catch { catalogLabel.hidden = true; } }
@@ -219,12 +245,29 @@ function updateNavigation(view) {
     for (const button of $('desktop-navigation').querySelectorAll('[data-view],[data-route]')) { const id = button.dataset.view ?? button.dataset.route; button.title = NAVIGATION.find(item => item.id === id)?.label ?? id; button.setAttribute('aria-current', id === view ? 'page' : 'false'); button.classList.toggle('active', id === view); }
     const item = NAVIGATION.find(item => item.id === view); $('route-label').textContent = uiText(item?.label ?? '학습 설정');
 }
+// ⓘ tips written in the shell's HTML (settings): a click opens or closes one, a click elsewhere or Escape closes it, and
+// an open panel moves left until it fits inside its drawer or the window, so it never makes the drawer scroll sideways.
+function fitTip(wrap) {
+    const panel = wrap.querySelector('.info-tip-panel'); if (!panel) return; panel.style.left = '';
+    const r = panel.getBoundingClientRect(); if (!r.width) return;
+    const box = wrap.closest('.drawer-body,dialog')?.getBoundingClientRect(), edge = Math.min(box ? box.right - 12 : Infinity, window.innerWidth - 8);
+    const over = r.right - edge; if (over > 0) panel.style.left = `${-8 - over}px`;
+}
+document.addEventListener('click', event => {
+    const button = event.target.closest?.('.info-tip-button'), wrap = button?.closest('.info-tip');
+    for (const open of document.querySelectorAll('.info-tip.is-open')) if (open !== wrap) open.classList.remove('is-open');
+    if (wrap) { wrap.classList.toggle('is-open'); button.setAttribute('aria-expanded', String(wrap.classList.contains('is-open'))); fitTip(wrap); }
+});
+document.addEventListener('mouseover', event => { const wrap = event.target.closest?.('.info-tip'); if (wrap) fitTip(wrap); });
+document.addEventListener('focusin', event => { const wrap = event.target.closest?.('.info-tip'); if (wrap) fitTip(wrap); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.info-tip.is-open').forEach(w => w.classList.remove('is-open')); });
+let remindPlacement = () => {}; // set once the start point is installed (navigate can run before that)
 function navigate(value, { notifyFrame = true, legacy = false } = {}) {
     const view = normalizeRoute(value);
     if (view === 'settings') { if (legacy) { route = 'settings'; $('workspace').hidden = false; $('tools').hidden = true; updateNavigation('settings'); if (notifyFrame) frame.contentWindow?.postMessage({ type: 'algorithm-navigate', view: 'today' }, location.origin); } else $('settings-drawer').showModal(); return; }
     route = view; $('workspace').hidden = view === 'workspace'; $('tools').hidden = view !== 'workspace'; updateNavigation(view);
     window.history.replaceState(null, '', '#' + view);
-    if (view === 'workspace') { recommendationRemote.ensure(); applyLayout(); editor.requestMeasure(); return; }
+    if (view === 'workspace') { recommendationRemote.ensure(); applyLayout(); editor.requestMeasure(); remindPlacement(); return; }
     if (notifyFrame) frame.contentWindow?.postMessage({ type: 'algorithm-navigate', view: legacy ? value : view }, location.origin);
 }
 frame.addEventListener('load', () => { if (route !== 'workspace') frame.contentWindow.postMessage({ type: 'algorithm-navigate', view: route }, location.origin); });
@@ -234,10 +277,10 @@ action('open-settings', () => { $('settings-drawer').showModal(); void loadSubmi
 {const label=document.createElement('span');label.dataset.uiPhrase='닫기';label.textContent=uiText('닫기');$('close-settings').replaceChildren(icon('close'),label);$('close-settings').classList.add('labelled-close');}
 $('settings-drawer').querySelectorAll('.panel-note br').forEach(br=>br.replaceWith(document.createTextNode(' ')));
 const settingsTabs=[...document.querySelectorAll('[data-settings-target]')];
-const settingsGlyphs={'settings-repository':'code','settings-profile':'flag','submission-sync':'external','settings-updates':'building'};
+const settingsGlyphs={'settings-repository':'code','settings-profile':'flag','submission-sync':'external','settings-character':'eye','settings-updates':'building'};
 // Four tabs; light sections share a tab so the dialog keeps one size and only its content changes.
 const SETTINGS_GROUPS={'settings-repository':['settings-repository','settings-account'],'settings-profile':['settings-profile','start-point'],
- 'submission-sync':['submission-sync','settings-solvedac'],'settings-updates':['settings-updates','settings-feedback','settings-guides','settings-legal']};
+ 'submission-sync':['submission-sync','settings-solvedac'],'settings-character':['settings-character'],'settings-updates':['settings-updates','settings-feedback','settings-guides','settings-legal']};
 const settingsGroupOf=id=>Object.keys(SETTINGS_GROUPS).find(key=>SETTINGS_GROUPS[key].includes(id))??'settings-repository';
 $('settings-drawer').querySelector('.settings-jump').setAttribute('role','tablist');
 function selectSettingsSection(id,{focus=false}={}){
@@ -348,6 +391,25 @@ async function refreshState({ selectRepoId } = {}) {
 $('repositories').addEventListener('change', async () => { try { await flushDraft(); repo = repos.find(r => r.id === $('repositories').value); $('repo-path').value = repo?.path ?? ''; path = null; setText('', '왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요'); $('sync-enabled').checked = Boolean(repo.sync); $('repo-branch').textContent = repo.path.split(/[\\/]/).at(-1); await refreshFiles(); } catch (error) { report(error); } });
 $('repository-form').addEventListener('submit', async event => { event.preventDefault(); try { const result = await command($('repo-operation').value, { path: $('repo-path').value, url: $('clone-url').value }); await refreshState({ selectRepoId: result.id }); $('settings-drawer').close(); navigate('workspace'); notify('저장소를 연결했습니다.'); } catch (error) { report(error); } });
 function showDaily(result, line) { path = result.relative; buffers.set(bufferKey(repo.id, path), { repoId: repo.id, path, content: result.content }); setText(result.content, path); $('commit-paths').value = path; if (line) { const target = editor.state.doc.line(Math.min(line, editor.state.doc.lines)); editor.dispatch({ selection: { anchor: target.from }, scrollIntoView: true }); editor.focus(); } }
+// 오늘 푼 문제 가져오기: Codeforces/AtCoder submissions are synced first for the handles saved in settings (the press is the
+// explicit request), then today's known problems (those and today's placement test answers) go into today's logs.
+async function importToday() {
+    if (!repo) { notify('풀이 저장소를 먼저 연결한 뒤 가져와 주세요.'); return; }
+    const button = $('import-today'); button.disabled = true; button.setAttribute('aria-busy', 'true');
+    try {
+        const accounts = preferencesCache?.platform_accounts ?? (await request('/api/preferences').catch(() => null))?.platform_accounts ?? {};
+        for (const platform of ['codeforces', 'atcoder']) if (typeof accounts[platform] === 'string' && accounts[platform]) {
+            try { await command('submissions-sync', { platform, handle: accounts[platform] }); } catch { /* the import still writes what is known */ }
+        }
+        await flushDraft();
+        const result = await command('day-import', { repoId: repo.id, date: todayKst(), language: $('language').value });
+        const skipped = result.skipped_drafts?.length ? ' · ' + uiFormat('편집 중이라 건너뜀: {value1}', { value1: result.skipped_drafts.join(', ') }) : '';
+        if (result.rows) { await openToday(result.paths[0].split('/')[0]); notify(uiFormat('오늘 푼 문제 {value1}개를 오늘 기록에 넣었어요. 커밋은 Git 패널에서 해요.', { value1: result.rows }) + skipped); }
+        else notify((result.found ? uiText('오늘 푼 문제는 이미 모두 기록에 있어요.') : uiText('가져올 오늘 문제가 없어요. Codeforces·AtCoder는 설정에 아이디를 넣으면 제출을 가져와요.')) + skipped);
+    } catch (error) { notify(uiText('가져오기 실패: ') + error.message, true); }
+    finally { button.disabled = false; button.removeAttribute('aria-busy'); }
+}
+action('import-today', importToday);
 async function openToday(folder = dailyFolder) { await flushDraft(); const result = await command('daily-open', { repoId: selected(), date: todayKst(), folder }); showDaily(result, result.content.split(/\r?\n/).length); navigate('workspace'); await refreshFiles(); if (result.created) notify(result.relative + ' 파일을 만들었습니다.'); }
 action('open-today', () => openToday());
 $('problem-form').addEventListener('submit', async event => { event.preventDefault(); try { const problem = problemFromUrl($('problem-url').value); $('platform').value = problem.platform; $('problem-id').value = problem.id; await flushDraft(); const folder = problem.platform; dailyFolder = folder; try { localStorage.setItem('aldy.daily-folder', folder); } catch { } const result = await command('daily-add', { repoId: selected(), date: todayKst(), folder, url: problem.url, title: $('problem-title').value.trim() || problem.title, language: $('language').value }); showDaily(result, result.line); $('problem-dialog').close(); navigate('workspace'); await refreshFiles(); startCapture({ ...problem, folder, date: todayKst(), relative: result.relative, repoId: repo.id }); notify(result.added ? '오늘 기록에 문제를 추가했습니다.' : '이미 오늘 기록에 있는 문제입니다.'); } catch (error) { report(error); } });
@@ -440,6 +502,7 @@ const startPoint = installStartPoint({ $, request, action, notify, problemPane, 
     },
     signedIn: () => learningChanged('signed-in'),
     refresh: () => { recommendationRemote.stale(); learningChanged(); } });
+remindPlacement = startPoint.remind;
 // R44: the month's recommendation feedback, shown before anything is sent.
 const contribution = installContribution({ $, request, action, notify, version: () => $('update-current-version').textContent.replace(/^v/, '') });
 // GitHub sign-in (NW-2..NW-6): device flow in the native shell; the renderer only sees codes, the login and repository metadata.
@@ -594,10 +657,14 @@ window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'algorithm-route-changed') { const value = normalizeRoute(event.data.view); if (value === 'settings' && route !== 'workspace') navigate('today', { notifyFrame: false, legacy: true }); else if (value !== 'workspace' && route !== 'workspace') navigate(value, { notifyFrame: false }); return; }
     if (event.data?.type === 'algorithm-open-goals') { openGoals(); return; }
-    if (event.data?.type === 'algorithm-open-settings') { $('settings-drawer').showModal(); void loadSubmissionStatus(); return; }
+    if (event.data?.type === 'algorithm-companion') { companionDock.update({ mood: String(event.data.mood), line: String(event.data.line ?? ''), todo: event.data.todo ?? null }); return; }
+    if (event.data?.type === 'algorithm-open-settings') {
+      if (typeof event.data.section === 'string' && $(event.data.section)) { openSettingsAt(event.data.section); renderCharacterSettings(); }
+      else { $('settings-drawer').showModal(); void loadSubmissionStatus(); }
+      return;
+    }
     if (event.data?.type === 'algorithm-solvedac-signin') { openSettingsAt('settings-solvedac'); $('solvedac-signin').click(); return; }
-    if (event.data?.type !== 'algorithm-open-problem') return; const problem = validatedProblem(event.data.problem); if (!problem) return;
-    navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? ''; if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
+    if (event.data?.type !== 'algorithm-open-problem') return; openInWorkspace(event.data.problem);
 });
 window.addEventListener('keydown', event => {
     const modifier = event.metaKey || event.ctrlKey; if (document.querySelector('dialog[open]')) return;
@@ -684,6 +751,19 @@ action('capture-cancel', () => { capture = null; persistCapture(); renderCapture
 // code names are marked ★, the rest are the concepts most often tagged on this platform. Nothing is tagged unless the
 // learner checks it.
 let conceptBody = '', conceptCode = '', pickedConcepts = [], shownSuggestions = [];
+// filters beside the ★ legend: a group (easy problems are mostly 기초: implementation, strings), a search word, name order
+let conceptGroup = 'all', conceptSort = 'suggested';
+$('capture-concept-groups').replaceChildren(...[{ id: 'all', name: 'All' }, ...CONCEPT_GROUPS].map(g => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.group = g.id; b.textContent = g.name; // English in every language, like the concept names
+    b.setAttribute('aria-checked', String(g.id === conceptGroup)); b.addEventListener('click', () => {
+        conceptGroup = g.id; for (const x of $('capture-concept-groups').children) x.setAttribute('aria-checked', String(x === b)); renderConceptChips();
+    }); return b;
+}));
+$('capture-concept-search').addEventListener('input', () => renderConceptChips());
+$('capture-concept-sort').addEventListener('click', () => {
+    conceptSort = conceptSort === 'name' ? 'suggested' : 'name';
+    $('capture-concept-sort').setAttribute('aria-pressed', String(conceptSort === 'name')); renderConceptChips();
+});
 function conceptEvidence(suggestion) {
     if (!suggestion) return '';
     const why = suggestion.source === 'memo' ? uiFormat("메모의 '{value1}'", { value1: suggestion.evidence }) : suggestion.source === 'code' ? uiFormat("코드의 '{value1}'", { value1: suggestion.evidence }) : uiText('자주 나오는 개념');
@@ -693,7 +773,8 @@ function renderConceptChips(focus = null) {
     const memo = [$('capture-note').value, conceptBody].filter(Boolean).join('\n');
     const ranked = suggestConcepts({ memo, code: conceptCode, platform: capture?.platform ?? null }).suggestions, recommended = ranked.filter(s => s.source !== 'frequency');
     shownSuggestions = [...ranked, ...Object.keys(CONCEPT_KEYWORDS).filter(id => !ranked.some(s => s.concept === id)).map(concept => ({ concept, source: 'list', evidence: null }))];
-    $('capture-concept-chips').replaceChildren(...shownSuggestions.map(s => {
+    const visible = filterConcepts(shownSuggestions, { group: conceptGroup, query: $('capture-concept-search').value, sort: conceptSort, picked: pickedConcepts, label: c => uiText(topicLabel(c)) });
+    $('capture-concept-chips').replaceChildren(...visible.map(s => {
         const chip = document.createElement('label'); chip.className = 'capture-chip'; chip.dataset.concept = s.concept; chip.dataset.recommended = String(s.source === 'memo' || s.source === 'code');
         const box = document.createElement('input'); box.type = 'checkbox'; box.value = s.concept; box.checked = pickedConcepts.includes(s.concept);
         const name = document.createElement('span'); name.textContent = uiText(topicLabel(s.concept));
@@ -737,6 +818,7 @@ async function finishCapture(review) {
     notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '기록하고 커밋했습니다: ' + result.problem_key, result.ingestion?.status === 'error');
     void contribution.solved(result.problem_key);
     if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged();
+    offerNext(result.problem_key);
 }
 action('capture-review-yes', () => finishCapture(true));
 action('capture-review-no', () => finishCapture(false));
@@ -819,3 +901,84 @@ installLocale(document, { getItem: key => localStorage.getItem(key), setItem: (k
 if(!path)$('filename').textContent=uiText('왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요');
 
 window.addEventListener("aldy:locale", () => { const item = NAVIGATION.find(item => item.id === normalizeRoute(location.hash.slice(1))); $("route-label").textContent = uiText(item?.label ?? "학습 설정"); applyLayout(); if(!path)$('filename').textContent=uiText('왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요'); renderAccountControl(); connectionText({engine:$("connection").dataset.connected==="true"?"running":"stopped"}); });
+
+// Settings → 캐릭터: which character the dashboard shows, and the robot's colours. Kept in this origin's storage, where
+// the dashboard (character-unlocks.mjs) reads it; a change there redraws the dashboard through the storage event.
+const ROBOT_NAMES = { white: '흰색', charcoal: '먹색', yellow: '노랑', mint: '민트', pink: '분홍', sky: '하늘', ice: '얼음', amber: '호박', green: '초록', violet: '보라' };
+function characterPrefs() { try { return JSON.parse(localStorage.getItem(CHARACTER_PREFS) ?? '{}') ?? {}; } catch { return {}; } }
+function saveCharacter(patch) {
+    const next = { ...characterPrefs(), ...patch }; delete next.on;
+    try { localStorage.setItem(CHARACTER_PREFS, JSON.stringify(next)); } catch { }
+    renderCharacterSettings(); companionDock.paint(); frame.contentWindow?.dispatchEvent(new StorageEvent('storage', { key: CHARACTER_PREFS }));
+}
+let preview = null; // the Live2D preview's controls
+function renderCharacterSettings() {
+    const prefs = characterPrefs(), chosen = CHARACTERS.includes(prefs.character) ? prefs.character : prefs.on === false ? 'off' : 'live2d';
+    for (const b of document.querySelectorAll('#character-choice [data-character]')) b.setAttribute('aria-checked', String(b.dataset.character === chosen));
+    $('robot-colours').hidden = chosen !== 'robot'; $('live2d-dress').hidden = chosen !== 'live2d';
+    if (chosen === 'live2d') renderDress(normalizePrefs(prefs, loadDraws().owned));
+    const swatches = (box, colours, key, fallback) => box.replaceChildren(...Object.entries(colours).map(([id, colour]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.id = id;
+        b.setAttribute('aria-checked', String((prefs[key] ?? fallback) === id));
+        const dot = document.createElement('i'); dot.style.background = colour; b.append(dot, document.createTextNode(uiText(ROBOT_NAMES[id])));
+        b.addEventListener('click', () => saveCharacter({ [key]: id })); return b;
+    }));
+    swatches($('robot-frames'), ROBOT_FRAMES, 'frame', 'white'); swatches($('robot-leds'), ROBOT_LEDS, 'led', 'ice');
+    // the robot head as the dashboard draws it, in the chosen colours
+    // the robot head as the status bar draws it, in the chosen colours and face; its faces open by draws like her looks
+    if (chosen === 'robot') {
+        const open = normalizePrefs(prefs, loadDraws().owned);
+        $('robot-preview').innerHTML = robotHead({ face: robotFaceName(open.robotFace), frame: open.frame, led: open.led, id: 'settings' });
+        $('robot-faces').replaceChildren(itemGroup('robotFace', '표정', open));
+    }
+}
+for (const b of document.querySelectorAll('#character-choice [data-character]')) b.addEventListener('click', () => saveCharacter({ character: b.dataset.character }));
+renderCharacterSettings();
+
+// One kind of item as chips: open ones pick it, locked ones show their rarity and the chance of the next draw.
+function itemGroup(kind, title, prefs) {
+    const wrap = document.createElement('div'); wrap.className = 'companion-group';
+    const head = document.createElement('p'); head.className = 'companion-group-title'; head.textContent = uiText(title);
+    const chips = document.createElement('div'); chips.className = 'companion-chips';
+    for (const item of CHARACTER_ITEMS.filter(i => i.kind === kind)) {
+        const owned = loadDraws().owned, open = itemOpen(item, owned), b = document.createElement('button');
+        b.type = 'button'; b.className = 'companion-chip'; b.dataset.kind = kind; b.dataset.id = item.id;
+        b.setAttribute('aria-pressed', String(prefs[kind] === item.id));
+        if (kind === 'hair') { const dot = document.createElement('i'); dot.className = 'companion-swatch'; dot.style.background = HAIR_SWATCH[item.id]; b.append(dot); }
+        const name = document.createElement('span'); name.textContent = uiText(item.name); b.append(name);
+        if (!open) {
+            b.disabled = true; b.append(icon('lock')); const days = document.createElement('span'); days.className = 'companion-days';
+            days.textContent = uiText(RARITY[item.rarity].name); b.append(days);
+            b.title = uiFormat('추첨으로 열려요 · 다음 추첨에서 {value1}%', { value1: drawChance(item, owned).toFixed(1) });
+        } else b.addEventListener('click', () => saveCharacter({ [kind]: item.id }));
+        chips.append(b);
+    }
+    wrap.append(head, chips); return wrap;
+}
+
+// Dress-up (Live2D): open items can be picked and show on the preview at once; locked ones show the days that open them.
+function renderDress(prefs) {
+    if (!preview && $('settings-drawer').open) {
+        preview = import(new URL('/character.mjs', location.href).href).then(m => m.createCharacter($('character-preview'), prefs)).catch(() => null);
+    }
+    preview?.then(api => { if (!api) return; api.setFace(prefs.face, true); api.setHair(prefs.hair, true); void api.setOutfit(prefs.outfit, true); });
+    const group = (kind, title) => itemGroup(kind, title, prefs);
+    // 경례 comes with the lab coat: open once the coat is open, usable while she wears it
+    const coat = CHARACTER_ITEMS.find(i => i.id === 'labcoat'), acts = document.createElement('div'); acts.className = 'companion-group';
+    const actHead = document.createElement('p'); actHead.className = 'companion-group-title'; actHead.textContent = uiText('동작');
+    const actChips = document.createElement('div'); actChips.className = 'companion-chips';
+    const salute = document.createElement('button'); salute.type = 'button'; salute.className = 'companion-chip'; salute.dataset.action = 'salute';
+    const coatOpen = itemOpen(coat, loadDraws().owned), worn = prefs.outfit === 'labcoat';
+    salute.append(document.createTextNode(uiText('경례'))); salute.disabled = !coatOpen || !worn;
+    if (!coatOpen) salute.append(icon('lock'));
+    const note = document.createElement('span'); note.className = 'companion-days';
+    note.textContent = coatOpen ? (worn ? '' : uiText('연구원 가운을 입으면')) : uiText('연구원 가운이 열리면'); salute.append(note);
+    salute.addEventListener('click', () => preview?.then(api => api?.salute()));
+    actChips.append(salute); acts.append(actHead, actChips);
+    $('character-items').replaceChildren(group('face', '표정'), group('hair', '머리 색'), group('outfit', '옷'), acts);
+}
+// the preview loads once the tab is shown (the settings drawer opens often without it)
+$('settings-drawer').addEventListener('toggle', () => { if ($('settings-drawer').open) renderCharacterSettings(); });
+$('tab-settings-character').addEventListener('click', () => renderCharacterSettings());
+// a draw on the dashboard opens an item: the open tab shows it at once
+window.addEventListener('storage', event => { if (event.key !== DRAWS_KEY) return; companionDock.paint(); if ($('settings-drawer').open) renderCharacterSettings(); });

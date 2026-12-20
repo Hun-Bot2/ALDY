@@ -4,9 +4,11 @@ import {topicLabel as storedTopicLabel} from './analytics-data.mjs';
 import {COMPANY_WINDOW_LABELS} from './company.mjs';
 import {renderResearchComparison} from './research-view.mjs';
 import {managementTabs,openGoals,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
-import {companionStage,companionMood,companionSvg,LINES as COMPANION_LINES} from './companion.mjs';
-import {calendarLearningSummary,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak} from './learning-data.mjs';
+import {companionMood,LINES as COMPANION_LINES} from './companion.mjs';
+import {ITEMS as CHARACTER_ITEMS,RARITY,loadDraws,saveDraws,drawItem,isOpen} from './character-unlocks.mjs';
+import {calendarLearningSummary,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak,loadDailyTarget,saveDailyTarget} from './learning-data.mjs';
 import {renderAnalytics} from './analytics.mjs';
+import {infoTip} from './recommendation.mjs';
 import {renderDashboardPipeline,renderRecommendationExplanation,createExplanationState,problemUrl as recommendationUrl,AI_EXPLANATION} from './recommendation.mjs';
 import {TIME_ZONE,localDate,shiftDate,calendarDates,navigateDate,workspaceEvents,activeAttempts,filterAttempts,completion,outcomeText as storedOutcomeText,outcomeSymbol,groupCounts,conversion,eventCategory,filterCalendarEvents,daySummary,contestList,recommendationBasis,pendingPlans,CARRY_DAYS,editorProblem,contestDuration,PLATFORM_NAMES,submissionLabel,EVIDENCE_LABELS} from './workspace-data.mjs';
 const topicLabel=id=>uiText(storedTopicLabel(id));
@@ -280,30 +282,23 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(level){const dot=el('i','level-dot');dot.style.setProperty('--level',level.color);dot.setAttribute('aria-hidden','true');wrap.querySelector('.difficulty-value')?.prepend(dot);}
     return wrap;
   }
-  // 알디 is repaired by recorded days: the total decides how it looks, the last day how it feels.
   let sideHeight=null; // the dashboard's one size observer, replaced on each redraw
-  function companion(streak){
-    const stage=companionStage(streak.total),mood=companionMood(streak),panel=el('section','companion'),head=el('div','section-heading');
-    head.append(el('h2','','알디'),el('span','meta',uiFormat('기록한 날 {value1}일',{value1:streak.total})));
-    let back=null;
-    const poke=()=>{clearTimeout(back);draw('poke');back=setTimeout(()=>draw(mood),1400);};
-    const figure=btn('',poke,'companion-button'),words=el('div','companion-words'),say=el('p','companion-line',COMPANION_LINES[mood]);
-    const draw=now=>{figure.innerHTML=companionSvg(now,stage.index);say.textContent=uiText(COMPANION_LINES[now]);};
-    draw(mood);figure.setAttribute('aria-label',uiText('알디 눌러 보기'));
-    words.append(say,el('p','meta',uiFormat('수리 {value1}단계 · {value2}',{value1:stage.index+1,value2:uiText(stage.name)})));
-    if(stage.next){
-      const {from,to,left,name}=stage.next,bar=el('span','companion-bar'),fill=el('i','');
-      fill.style.width=Math.round((streak.total-from)/(to-from)*100)+'%';bar.append(fill);bar.setAttribute('aria-hidden','true');
-      words.append(bar,el('p','meta',uiFormat('다음 수리 {value1}까지 {value2}일',{value1:uiText(name),value2:left})));
-    }
-    const row=el('div','companion-row');row.append(figure,words);panel.append(head,row);return panel;
+  let stepperOpen=false; // the daily target stepper stays open across redraws until closed
+  let justDrawn=null;    // the item the last draw opened, for her line until the next redraw
+  // 알디 lives in the app's status bar (desktop/ui/companion-dock.mjs), on every screen. The dashboard only tells her
+  // what it knows from the records: her mood, the line for it, and today's first open problem.
+  function announceCompanion(streak,task){
+    if(window.parent===window)return;
+    const mood=companionMood({...streak,opened:!!justDrawn}),todo=task?.items?.find(i=>!i.done);
+    const line=justDrawn?uiFormat('{value1}이(가) 열렸어요!',{value1:uiText(justDrawn.name)}):uiText(COMPANION_LINES[mood]);
+    window.parent.postMessage({type:'algorithm-companion',mood,line,todo:todo?.title??null},window.location.origin);
   }
   function dashboard(){
     const events=data(),model=dashboardQueues(events,getJournal()),bojRequest=()=>adapters.request?adapters.request('/local/boj'):fetch('/api/local/boj',{cache:'no-store'}).then(r=>r.ok?r.json():null);let bojPromise=null;const bojOnce=()=>bojPromise??=bojRequest();const overview=el('article','dashboard-overview'),head=heading('대시보드',labelDate(model.today)),actions=el('div','page-actions');
     actions.append(difficultyToggle(),btn('학습 기록 보기',()=>{adapters.navigate?adapters.navigate('analytics'):render('analytics');},'rec-text-button'),btn('문제 탐색',()=>adapters.navigate?adapters.navigate('explorer'):render('explorer'),'rec-primary'));
     head.append(actions);overview.append(head);
-    // Goal-oriented strip (process over volume): 목표 · 오늘의 과제 · 데일리 스트릭. No solve/attempt counts.
-    const summary=el('div','dashboard-summary goal-strip'),goal=goalSummary(getJournal()?.plan,model.today),task=todayTask(getJournal(),events,model.today),streak=dailyStreak(events,model.today);
+    // Goal-oriented strip (process over volume): 목표 · 오늘의 과제 · 추첨. No solve/attempt counts.
+    const summary=el('div','dashboard-summary goal-strip'),goal=goalSummary(getJournal()?.plan,model.today),task=todayTask(getJournal(),events,model.today,loadDailyTarget()),streak=dailyStreak(events,model.today);
     // One text line per item (no cards): icon + label + value + one short note.
     const item=(cls,glyph,label)=>{const row=el('p','goal-item '+cls);if(glyph)row.append(glyph);row.append(el('span','goal-label',label));summary.append(row);return row;};
     const goalRow=item('goal-target',icon('flag'),'목표');
@@ -312,17 +307,53 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     bojOnce().then(lane=>{const entry=lane?.entry?.title,level=lane?.level?.name;if(!entry&&!level)return;stepLine.textContent='· '+[entry?uiText('백준 단계')+' '+entry:null,level?uiText('현재 추정')+' '+level:null].filter(Boolean).join(' · ');stepLine.hidden=false;}).catch(()=>{});
     const pair=el('div','goal-pair');summary.append(pair);const pairItem=(cls,glyph,label)=>{const row=el('p','goal-item '+cls);if(glyph)row.append(glyph);row.append(el('span','goal-label',label));pair.append(row);return row;};
     const taskRow=pairItem('goal-task',icon('check'),'오늘의 과제');
-    const pips=el('span','goal-pips');pips.setAttribute('aria-hidden','true');for(const i of task.items){const pip=el('i','goal-pip'+(i.done?' is-done':''));pip.title=i.title;pips.append(pip);}
-    taskRow.append(el('strong','goal-value',task.total?task.done+' / '+task.total:'—'),pips,el('span','meta goal-note',task.total?(task.done===task.total?'완료':'추천 문제를 기록하면 채워져요'):'오늘 추천 0건'));
-    // Streak: days in a row as steps, and a small 알디 at the end. 알디 alone shows growth (total recorded days).
-    const streakRow=pairItem('goal-streak',icon('calendar'),'데일리 스트릭'),buddy=companionStage(streak.total);
-    // Steps 1–14 rise left to right and fill from day 1; the step today would add is dashed.
-    const STEPS=14,filled=Math.min(streak.days,STEPS),stairs=el('span','streak-stairs');stairs.setAttribute('aria-hidden','true');
-    for(let i=1;i<=STEPS;i++){const step=el('i','streak-step'+(i<=filled?' is-filled':'')+(!streak.today_done&&i===filled+1?' is-next':''));step.style.setProperty('--step',String(i));stairs.append(step);}
-    const today=streak.today_done?uiText('오늘 기록 완료'):uiFormat('오늘 기록하면 {value1}일',{value1:streak.days+1});
-    const note=today+' · '+uiFormat('알디 수리 {value1}단계',{value1:buddy.index+1});
-    const mini=el('span','streak-buddy');mini.innerHTML=companionSvg(companionMood(streak),buddy.index,{mini:true});
-    streakRow.append(el('strong','goal-value',uiFormat('{value1}일',{value1:streak.days})),el('span','meta goal-note',note),stairs,mini);
+    // one square per problem of the target, filled by today's records (titles of what was recorded on hover)
+    const pips=el('span','goal-pips');pips.setAttribute('aria-hidden','true');const doneItems=task.items.filter(i=>i.done);
+    for(let n=0;n<Math.min(task.total,10);n++){const pip=el('i','goal-pip'+(n<task.done?' is-done':''));if(doneItems[n])pip.title=doneItems[n].title;pips.append(pip);}
+    taskRow.append(el('strong','goal-value',task.total?task.done+' / '+task.total:'—'),pips,el('span','meta goal-note',task.total?(task.done>=task.total?'완료':'오늘 기록한 문제가 채워져요'):'오늘 추천 0건'));
+    // the daily target: how many problems a day; without one, today's plan decides
+    const goalButton=btn(task.target?uiFormat('하루 {value1}문제',{value1:task.target}):uiText('하루 목표 정하기'),()=>{stepper.hidden=!stepper.hidden;stepperOpen=!stepper.hidden;},'goal-target-button');
+    goalButton.title=uiText('오늘의 과제 개수 바꾸기');
+    const stepper=el('span','goal-stepper');stepper.hidden=!stepperOpen;
+    const setTarget=n=>{saveDailyTarget(Math.max(1,Math.min(10,n)));render('dashboard');};
+    const current=task.target??Math.max(1,task.total);
+    const minus=btn('',()=>setTarget(current-1),'goal-step'),plus=btn('',()=>setTarget(current+1),'goal-step');
+    minus.append(icon('minus'));plus.append(icon('plus'));minus.setAttribute('aria-label',uiText('하나 줄이기'));plus.setAttribute('aria-label',uiText('하나 늘리기'));
+    minus.disabled=current<=1;plus.disabled=current>=10;
+    stepper.append(minus,el('strong','',uiFormat('{value1}문제',{value1:current})),plus);
+    // 오늘의 과제 is the learner's own daily target, not a quota from the app: say so beside it
+    const taskWhy=infoTip(document,['오늘의 과제는 내가 정하는 하루 목표예요.','하루 목표 정하기에서 하루에 풀 문제 수를 정하면, 오늘 기록한 문제가 칸을 채워요.',
+      '정하지 않으면 오늘 추천된 문제 수를 따라가요.'].map(uiText),uiText('오늘의 과제란'));
+    taskRow.append(goalButton,stepper,taskWhy);
+    // 추첨 (draw-ticket-v2): tickets from problems that were hard for the learner, a draw button, and what the next ticket
+    // takes. The points come from the records (/api/local/boj → draws); the draws spent stay on this computer.
+    const drawRow=pairItem('goal-streak',icon('gift'),'추첨');
+    const drawValue=el('strong','goal-value','—'),drawNote=el('span','meta goal-note',uiText('기록으로 계산하는 중'));
+    const drawButton=btn('뽑기',()=>{},'goal-target-button draw-button');drawButton.disabled=true;
+    const why=infoTip(document,['백준 · Codeforces · AtCoder에서 내 실력보다 높은 문제를 풀면 1장씩 받아요.',
+      '한 장으로 알디의 옷 · 머리색 · 표정 중 하나를 뽑아 열어요. 드문 모습일수록 덜 나와요.',
+      'AI를 썼는지는 따지지 않아요. AI로 풀어서라도 열고 싶다면 그렇게 하셔도 돼요.'].map(uiText),uiText('추첨권이란'));
+    why.classList.add('draw-info');
+    drawRow.append(drawValue,drawNote,drawButton,why,el('span','meta goal-note draw-streak',uiFormat('연속 {value1}일',{value1:streak.days})));
+    bojOnce().then(lane=>{
+      const d=lane?.draws;if(!d)return void(drawNote.textContent=uiText('내 실력보다 높은 문제를 기록하면 추첨권이 생겨요'));
+      const spent=loadDraws(),left=Math.max(0,d.tickets-spent.used),locked=CHARACTER_ITEMS.some(i=>!isOpen(i,spent.owned));
+      drawValue.textContent=uiFormat('추첨권 {value1}장',{value1:left});
+      // the level a problem has to beat right now: Baekjoon always, Codeforces/AtCoder once the learner solved there
+      const beat=[d.levels?.baekjoon?.name?uiText('백준')+' '+d.levels.baekjoon.name:null,
+        ...['codeforces','atcoder'].filter(p=>d.levels?.[p]?.n>0).map(p=>PLATFORM_NAMES[p]+' '+d.levels[p].rating)].filter(Boolean);
+      drawNote.textContent=uiFormat('{value1}보다 높은 문제를 풀면 1장',{value1:beat.join(' · ')})
+        +(d.today_tickets?' · '+uiFormat('오늘 +{value1}장',{value1:d.today_tickets}):'');
+      // what the last draw opened, said here too (the character may be off)
+      if(justDrawn)drawNote.textContent=uiFormat('{value1}({value2}) 열림 · 설정 → 캐릭터에서 골라 보세요',{value1:uiText(justDrawn.name),value2:uiText(RARITY[justDrawn.rarity].name)});
+      drawButton.disabled=!left||!locked;if(!locked)drawButton.title=uiText('모두 열렸어요');
+      drawButton.onclick=()=>{
+        const now=loadDraws();if(d.tickets-now.used<=0)return;
+        const random=()=>crypto.getRandomValues(new Uint32Array(1))[0]/2**32,item=drawItem(now.owned,random);if(!item)return;
+        saveDraws({used:now.used+1,owned:[...now.owned,item.id]});justDrawn=item;
+        render('dashboard');setTimeout(()=>{justDrawn=null;},4000);
+      };
+    }).catch(()=>{drawNote.textContent=uiText('추첨 정보를 불러오지 못했어요');});
     overview.append(summary);
     const layout=el('div','dashboard-layout'),primary=el('div','dashboard-primary'),aside=el('aside','dashboard-secondary');
     const issue=el('section','dashboard-issues'),issueHead=el('div','section-heading'),issueTitle=el('h2','','오늘 할 문제'),issueCount=el('span','meta'),issueList=el('div','daily-issue-list');
@@ -340,13 +371,21 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         meta.classList.add('dashboard-due');titleNode.title=titleNode.textContent;
         const statusNode=main.querySelector('.row-status');statusNode.textContent=uiText(region==='overdue'?(item.carried_from?'이월':'기한 지남'):region==='reviews'?'오늘 복습':'추천 후보');
         const action=el('div','daily-issue-actions'),url=recommendationUrl(item.url);
-        if(url){const open=el('a','dashboard-open','문제 열기 ↗');open.href=url;open.target='_blank';open.rel='noopener noreferrer';action.append(open);}
+        // in the app: 풀기 opens it in the workspace and records it in today's log (solved later = a new line on that day)
+        const editor=adapters.canOpenEditor?.()?editorProblem(item):null;
+        if(editor){const solve=btn('풀기',()=>adapters.openEditor(editor),'dashboard-open');solve.title=uiText('코드 워크스페이스에서 열고 오늘 기록에 추가해요');action.append(solve);}
+        else if(url){const open=el('a','dashboard-open','문제 열기 ↗');open.href=url;open.target='_blank';open.rel='noopener noreferrer';action.append(open);}
         wrap.append(main,action);issueList.append(wrap);
       }
       markDashboardSelection();
     }
     const pipelineExplanation=el('section','pipeline-explanation');pipelineExplanation.hidden=true;aside.append(pipelineExplanation);
-    disposeCanvas=renderDashboardPipeline({conceptLabel:topicLabel,openProblem:adapters.canOpenEditor?.()?problem=>adapters.openEditor(problem):undefined,refreshBoj:()=>adapters.request?adapters.request('/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}):fetch('/api/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()),loadBoj:bojOnce,root:primary,explanationRoot:pipelineExplanation,plan:getJournal()?.plan,records:events,overdue:model.lanes.overdue,reviews:model.lanes.reviews,excluded:[...model.lanes.overdue,...model.lanes.reviews,...activeAttempts(events).filter(a=>a.date===model.today)].map(a=>a.problem_key),translate:uiText,onSelect:showIssues,
+    disposeCanvas=renderDashboardPipeline({conceptLabel:topicLabel,openProblem:adapters.canOpenEditor?.()?problem=>adapters.openEditor(problem):undefined,refreshBoj:()=>(adapters.request?adapters.request('/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}):fetch('/api/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()))
+      // new Baekjoon picks can change today's plan (R38 보충): reload it, after the list has shown them
+      .then(result=>{setTimeout(()=>adapters.reloadJournal?.(),1200);return result;}),
+      loadBoj:bojOnce,root:primary,explanationRoot:pipelineExplanation,plan:getJournal()?.plan,records:events,
+      overdue:model.lanes.overdue,reviews:model.lanes.reviews,excluded:[...model.lanes.overdue,...model.lanes.reviews,...activeAttempts(events).filter(a=>a.date===model.today)].map(a=>a.problem_key),
+      translate:uiText,onSelect:showIssues,
       // Layered detail in the existing selection panel (specs/hci-usability/problem-detail.md); the drawer is "전체 상세 보기".
       detailMeta:item=>platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),
       detailActions:item=>{const actions=el('div','pipeline-detail-buttons'),url=recommendationUrl(item.url),editor=editorProblem(item);if(url){const a=el('a','button secondary','문제 원문 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);}if(editor&&adapters.canOpenEditor?.())actions.append(btn('편집기에서 열기',()=>adapters.openEditor(editor),'button primary'));return actions.childElementCount?actions:null;},
@@ -401,7 +440,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       panel.append(el('p','week-total',uiFormat('기록 {value1}건',{value1:week.activity.total??0})));
       const list=el('div','week-platforms');for(const [platform,n] of Object.entries(week.activity.by_platform??{}).sort((a,b)=>b[1]-a[1])){const r=el('div','week-platform');const bar=el('span','focus-bar');const fill=el('i','focus-fill');fill.style.width=Math.round(n/Math.max(1,week.activity.total)*100)+'%';bar.append(fill);r.append(el('span','',PLATFORM_NAMES[platform]??platform),bar,el('strong','',String(n)));list.append(r);}
       if(list.childElementCount)panel.append(list);aside.append(panel);}
-    aside.append(companion(streak));
+    // a comment marks her place (no wrapper, so the sidebar's sibling rules still apply)
+    announceCompanion(streak,task);
     // A side column taller than the window sticks by its end, so its last block stays in view while the page scrolls.
     const stick=()=>{aside.style.top=Math.min(12,window.innerHeight-aside.offsetHeight-12)+'px';};
     sideHeight?.disconnect();sideHeight=new ResizeObserver(()=>{if(aside.isConnected)stick();else sideHeight.disconnect();});
@@ -494,7 +534,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
 
     right.append(switcher,filter,inspectorToggle,navigation);tools.append(left,right);root.append(tools);
     // Goal date, today's task and the daily streak (same values as the dashboard goal lines).
-    const all=data(),journal=getJournal(),goal=goalSummary(journal?.plan,today),task=todayTask(journal,all,today),streak=dailyStreak(all,today),streakDates=new Set(streak.dates);
+    const all=data(),journal=getJournal(),goal=goalSummary(journal?.plan,today),task=todayTask(journal,all,today,loadDailyTarget()),streak=dailyStreak(all,today),streakDates=new Set(streak.dates);
     const layout=el('div','calendar-workspace'),calendar=el('section',`calendar-board ${mode}`);calendar.setAttribute('aria-label',mode==='month'?'월간 학습 캘린더':'주간 학습 캘린더');
     // Weekday headers carry the saved 요일별 학습 plan (학습 관리 › 학습 계획); nothing is shown before one is saved.
     const rhythm=getState()?.preferences?.weekly_rhythm,rhythmLabel={practice:'새 문제 연습',review:'복습',virtual:'모의 대회',upsolve:'대회 복기'};

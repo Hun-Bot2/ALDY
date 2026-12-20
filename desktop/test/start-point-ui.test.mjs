@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { levelLabel, shouldOfferMonth, shouldOfferPlacement, startPointSummary } from '../ui/start-point.mjs';
+import { levelLabel, placementLeftText, shouldOfferMonth, shouldOfferPlacement, startPointSummary } from '../ui/start-point.mjs';
 
 test('solved.ac level labels', () => {
   assert.deepEqual([1, 4, 6, 15, 30, 0, 31].map(levelLabel), ['Bronze V', 'Bronze II', 'Silver V', 'Gold I', 'Ruby I', '', '']);
@@ -32,4 +32,11 @@ test('the month of problems is offered once, after the key, and not during a pla
   assert.equal(shouldOfferMonth(view, { month: { ...lane.month, fetched: { done: 78 } } }), false);
   assert.equal(shouldOfferMonth(view, { month: { ...lane.month, skipped_at: 'x' } }), false);
   assert.equal(shouldOfferMonth(view, null), false);
+});
+
+test('leaving a placement test says how far it got, whether the result counts, and its error', () => {
+  const early = placementLeftText({ items: [1, 2], state: { max_items: 8, min_items: 5, estimate: { sd: 2.14 } } });
+  assert.deepEqual(early, { progress: '2/8문제까지 답했어요.', accuracy: '5문제 전에 멈추면 결과를 시작 레벨로 쓰지 않아요. 지금 추정 오차 ±2.1레벨' });
+  const late = placementLeftText({ items: [1, 2, 3, 4, 5, 6], state: { max_items: 8, min_items: 5, estimate: { sd: 1.2 } } });
+  assert.equal(late.accuracy, '여기서 끝내면 결과는 쓰지만, 끝까지 풀 때보다 오차가 커요. 지금 추정 오차 ±1.2레벨');
 });
