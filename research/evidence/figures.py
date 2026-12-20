@@ -443,10 +443,10 @@ def placement_tiers(lang):
     s = Svg(420, t["tier"])
     s.title_(t["tier"])
     s.text(X0, 88, t["tier_sub"], 15)
-    lo, hi, x0, x1 = 0.8, 0.95, X0 + 130, X1 - 20
+    lo, hi, x0, x1 = 0.75, 0.90, X0 + 130, X1 - 20
     X = lambda v: x0 + (x1 - x0) * (v - lo) / (hi - lo)
     top = 124
-    for g in (0.8, 0.85, 0.9, 0.95):
+    for g in (0.75, 0.8, 0.85, 0.9):
         s.line(X(g), top, X(g), top + 4 * 48, GRID)
         s.text(X(g), top + 4 * 48 + 20, pct(g), 13, INK2, anchor="middle")
     for i, r in enumerate(P["tiers"]):
@@ -506,16 +506,16 @@ def slope_compare(lang):
     s.title_(t["rob"])
     s.text(X0, 88, t["rob_sub"], 15)
     apps = [0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70]
-    x0, x1, top, bot, lo, hi = X0 + 60, X1 - 220, 130, 400, 0.80, 0.90
+    x0, x1, top, bot, lo, hi = X0 + 60, X1 - 220, 130, 400, 0.82, 0.88
     X = lambda a: x0 + (x1 - x0) * (a - 0.40) / 0.30
     Y = lambda v: bot - (bot - top) * (v - lo) / (hi - lo)
-    for g in (0.80, 0.82, 0.84, 0.86, 0.88, 0.90):
+    for g in (0.82, 0.83, 0.84, 0.85, 0.86, 0.87, 0.88):
         s.line(x0, Y(g), x1, Y(g), GRID)
         s.text(x0 - 8, Y(g) + 5, pct(g), 13, INK2, anchor="end")
     for a in apps:
         s.text(X(a), bot + 22, f"{a:.2f}", 13, INK2, anchor="middle")
     s.text((x0 + x1) / 2, bot + 44, t["rx"], 13, INK2, anchor="middle")
-    s.add(f'<line x1="{X(APPS):.1f}" y1="{top - 6}" x2="{X(0.6):.1f}" y2="{bot}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+    s.add(f'<line x1="{X(APPS):.1f}" y1="{top - 6}" x2="{X(APPS):.1f}" y2="{bot}" stroke="{RULE}" stroke-dasharray="3 4"/>')
     s.text(X(APPS), top - 12, t["rapp"], 12, INK2, anchor="middle")
     col = {0.47: "#257DE0", 0.44: "#F47230", 0.41: "#00B894"}
     for r in sorted(P["rows"], key=lambda r: -r["a_true"]):
