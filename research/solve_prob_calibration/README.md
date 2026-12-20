@@ -49,3 +49,44 @@ Solve rate by gap (pre-2023): −800 → 0.02, −400 → 0.15, −200 → 0.36,
 - **What the current stretch means.** ALDY's +150 stretch (d = r + 150) corresponds to about a 0.37 contest-solve probability. An 85%-style target would be d ≈ r − 370. These are time-limited contest solves; practice without a clock should be higher. That gap is not measured here.
 - **Era shift.** 2023+ solve rates are higher at the same gap (0.65 → 0.71 at gap 0). This fits AI-assisted solving or rating drift, so pre-2023 stays the main window.
 - **Use in the simulator.** This curve is the S1 success model. It says nothing about learning, which is S2.
+
+## A3: does a break lower performance? — `run_gap.py` (≈50 s)
+
+**Setup.** As A2 (forced exposure, pre-2023). Gap = time from the user's previous submission of any kind to the round
+start. Codeforces keeps the rating while a user is away, so r is the pre-break rating and a drop shows as a negative
+logit offset at the same r − d. Categories follow the survey's `break_length`; "none" < 14 days is our definition.
+User-clustered 95% intervals. 280,175 participations with an earlier submission, 1,658,179 exposures.
+
+| Break | Exposures | Logit offset [95%] | CF points | solved.ac levels (a = 0.41 / 0.6) |
+|---|---|---|---|---|
+| < 1 month | 73,383 | −0.08 [−0.12, −0.04] | −18 | −0.19 / −0.13 |
+| 1–6 months | 44,593 | +0.06 [+0.01, +0.11] | +12 | +0.14 / +0.09 |
+| 6–12 months | 3,307 | +0.09 [−0.10, +0.29] | +21 | +0.23 / +0.16 |
+| > 1 year | 1,400 | −0.12 [−0.41, +0.17] | −27 | −0.30 / −0.20 |
+
+**Reading.** Codeforces contestants who come back perform within about a third of a level of their old rating, and
+breaks over six months are too rare here to say more (the interval spans ±0.7 levels). Limits: the dataset is about
+15,000 active users, and a user who returns straight into a rated round has chosen to; returning BOJ learners may
+differ. This does not support shifting the start level by break length; BOJ placement records with `break_length`
+can measure it directly.
+
+## A4: start level after a break (2026-12-20)
+
+`run_start_level.py` → `private-learning/solve-prob-calibration-v1/results-a4.json` (21 s, CPU, pre-2023 only).
+Codeforces users back in a rated round after a break, ≥ 5 rated solves before it. Truth = skill in the first 3 rated
+rounds after the return (forced exposure, flat prior on 0–4000, pooled slope 0.78 × Elo; truth SD median ≈ 180 points,
+so about 150 points of every MAE is the truth's own noise). Error = candidate − truth; 92 points per solved.ac level.
+
+| candidate (before the break) | 6 months + (n 688) MAE · bias | 1–6 months (n 6,968) MAE · bias |
+|---|---|---|
+| rating before the break | 267 · +3 | 228 · −14 |
+| p75 of solved problem ratings | 294 · −91 | 279 · −141 |
+| mean | 380 · −312 | 410 · −364 |
+| median | 421 · −364 | 455 · −419 |
+| p25 (the app's rule) | 634 · −618 | 677 · −665 |
+| max | 644 · +599 | 649 · +620 |
+
+On Codeforces the 25th percentile starts returners about 6.7–7.2 levels too low; the 75th percentile is the best
+solve-based summary (≈1–1.5 levels low), and the rating before the break is best overall (no drop, as in A3).
+Limits: Codeforces practice solves, not Baekjoon; the 800 floor of problem ratings squeezes the low end; returners chose
+to come back to contests. Adopted 2026-12-20: the app's start level is the 75th percentile (hosted/mastery/placement.mjs startPointLevel).

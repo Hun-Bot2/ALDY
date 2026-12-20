@@ -8,9 +8,9 @@ test('solved.ac level labels', () => {
 
 test('start point summary names the source of the start level', () => {
   assert.deepEqual(startPointSummary(null), ['아직 시작점이 없어요. 설문의 solved.ac 티어로 시작합니다.']);
-  const view = { past_solves: { n: 173, p25: 2, median: 3, max: 15 },
-    placement: { finished_at: null, items: [1, 2], state: { max_items: 8 } }, start_level: { level: 2, source: 'past_solves' } };
-  assert.deepEqual(startPointSummary(view), ['과거 기록 173문제 · 중앙값 Bronze III · 최고 Gold I', '배치 테스트 진행 중 2/8', '지금 시작 레벨 Bronze IV (과거 기록 하위 25%)']);
+  const view = { past_solves: { n: 173, p25: 2, median: 3, p75: 5, max: 15 },
+    placement: { finished_at: null, items: [1, 2], state: { max_items: 8 } }, start_level: { level: 5, source: 'past_solves' } };
+  assert.deepEqual(startPointSummary(view), ['과거 기록 173문제 · 중앙값 Bronze III · 최고 Gold I', '배치 테스트 진행 중 2/8', '지금 시작 레벨 Bronze I (과거 기록 상위 25%)']);
 });
 
 test('the placement test is offered once, only while it can still set the start level', () => {

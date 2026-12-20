@@ -9,7 +9,7 @@ import {createSolvedAcClient,waitForCallback,fileStore} from './solvedac.mjs';
 import {solvedAcKeyFromStores,createSolvedAcFetch,createRelayFetch,SOLVEDAC_ERRORS} from './solvedac-boj.mjs';
 import {USER_LIMIT,ACTION_COST,BLOCK,OWN_KEY_LIMIT} from './core/relay-limits.mjs';
 import {bojLevel,levelName} from './mastery/boj-lane.mjs';
-import {PLACEMENT,levelCode,pastSolveSummary,placementState,startPointLevel} from './mastery/placement.mjs';
+import {PLACEMENT,gapAtStart,levelCode,pastSolveSummary,placementState,startPointLevel} from './mastery/placement.mjs';
 
 // Above this many result pages (50 problems each) the import asks for the number of solves per level instead: 30 small
 // searches, whatever the size, so one click never costs more than 31.
@@ -126,11 +126,12 @@ export async function startPointResponse(request,{db,learnerId,service}){
     if(path==='/api/start-point/import'&&method==='POST')return json(await save({...start,past_solves:await service.importPastSolves()}));
     if(path==='/api/start-point/past-solves'&&method==='DELETE'){const {past_solves:_,...rest}=start;return json(await save(rest));}
     if(path==='/api/start-point/placement/start'&&method==='POST'){
-      // The test starts where recommendations would start without it: past solves (25th percentile), else the survey.
+      // The test starts where recommendations would start without it: past solves (75th percentile), else the survey.
       const {placement:_,...withoutPlacement}=start,account=await service.account();
       const prior=bojLevel({profile:prefs.learner_profile??null,startPoint:withoutPlacement});
       const current=await service.pickProblem(prior.level,account.handle,new Set());
-      return json(await save({...withoutPlacement,placement:{started_at:service.now().toISOString(),finished_at:null,prior_level:prior.level,prior_source:prior.source,items:[],current}}));
+      const started=service.now().toISOString(),gap=gapAtStart(prefs.learner_profile??null,started.slice(0,10));
+      return json(await save({...withoutPlacement,placement:{started_at:started,finished_at:null,prior_level:prior.level,prior_source:prior.source,items:[],current,gap}}));
     }
     if(path==='/api/start-point/placement/answer'&&method==='POST'){
       const body=await request.json().catch(()=>({})),pl=start.placement;

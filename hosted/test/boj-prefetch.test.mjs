@@ -12,7 +12,7 @@ test('한 달치 plan: size by tier (research/boj_prefetch), step order, three l
   assert.ok(p.bands.every((b,i)=>b.lo<=b.hi&&(i===0||b.lo===p.bands[i-1].hi+1)),'bands tile the range');
   for(const s of p.groups.flatMap(g=>[g,...g.bands])){assert.ok(s.query.length<=100,s.query);assert.ok(s.query.split(/[|() ]+/).filter(Boolean).length<=8,s.query);}
  }
- assert.equal(silver.bands.at(-1).hi,14,'Silver III: window 4–10 grows to 14');assert.equal(gold.bands.at(-1).hi,17,'coding test stops at Platinum IV');
+ assert.equal(silver.bands.at(-1).hi,14,'Silver III: window 4–10 grows to 14');assert.equal(gold.bands.at(-1).hi,16,'coding test stops at Platinum V');
  assert.ok(!prefetchPlan({level:8,purpose:'coding_test',conceptCounts:{implementation:3}}).concepts.includes('implementation'),'done concepts are skipped');
  assert.ok(silver.groups.length*4*3<=600,'even the worst case fits the 600-unit bucket');
 });

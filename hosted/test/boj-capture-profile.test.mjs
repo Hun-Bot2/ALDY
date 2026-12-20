@@ -5,7 +5,7 @@ import {catalogFromData} from '../mastery/catalog.mjs';
 import {parseDailyLog,dailyPath} from '../mastery/daily-log.mjs';
 import {keyFromPath} from '../mastery/git-convention.mjs';
 import {deriveStudyObservations} from '../mastery/observations.mjs';
-import {planEngine1} from '../mastery/engine-1.mjs';
+import {planEngine1,profilePolicy} from '../mastery/engine-1.mjs';
 import {priorFor} from '../mastery/calibration.mjs';
 import {normalizePreferences,normalizeProfile} from '../core/preferences.mjs';
 import {SOLVEDAC_TAG_MAP,solvedacTagEntries} from '../mastery/solvedac-tags.mjs';
@@ -89,6 +89,18 @@ test('R29: coding_test purpose limits v3 candidates to interview-curriculum conc
  assert.deepEqual(keys(contest),['codeforces:1A','codeforces:2A','codeforces:3A']);assert.equal(contest.profile.concept_scope,'all');
  const basics=planEngine1({date:'2026-12-09',ledger,catalog,preferences:{learner_profile:profile({purpose:'fundamentals'})}});
  assert.equal(basics.profile.tau,0.8);
+ assert.equal(profilePolicy(profile({purpose:'fundamentals'}),{tau:0.7}).atcoder_max,null);assert.equal(profilePolicy(profile(),{tau:0.7}).atcoder_max,1696);
+});
+
+test('coding_test keeps AtCoder tasks at or below difficulty 1696 (Japanese prep list p90); unrated and contest pass',()=>{
+ const at=(id,d)=>({key:`atcoder:${id}`,platform:'atcoder',title:id,url:`https://atcoder.jp/contests/abc1/tasks/${id}`,
+  difficulty_kind:d===null?'none':'atc_irt',difficulty_value:d,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]});
+ const catalog=catalogFromData({problems:[at('abc1_a',800),at('abc1_b',1696),at('abc1_c',1697),at('abc1_d',null)],concepts:[{id:'greedy'}]}),ledger={attempts:[]};
+ const keys=plan=>[plan.next,...plan.alternatives].filter(Boolean).map(r=>r.problem_key).sort();
+ const ct=planEngine1({date:'2026-12-09',ledger,catalog,preferences:{learner_profile:profile({self_ratings:{atcoder:1200}})}});
+ assert.ok(!keys(ct).includes('atcoder:abc1_c'),'above the ceiling is left out');assert.ok(keys(ct).includes('atcoder:abc1_b'),'the ceiling itself stays');
+ const contest=planEngine1({date:'2026-12-09',ledger,catalog,preferences:{learner_profile:profile({purpose:'contest',self_ratings:{atcoder:1200}})}});
+ assert.ok(keys(contest).includes('atcoder:abc1_c'),'contest keeps every difficulty');
 });
 
 test('B3: solved.ac tag map is explicit, keeps unknown/broad tags unmapped and stays inactive until approved',()=>{

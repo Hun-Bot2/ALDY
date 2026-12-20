@@ -28,11 +28,11 @@ test('level estimate: recorded solves (≥3 known levels) > survey tier > labell
  assert.equal(bojLevel({solves:[],cache,profile:null}).source,'default');
 });
 
-test('window spreads four levels below to two above; coding_test never goes above Platinum 4',()=>{
+test('window spreads four levels below to two above; coding_test never goes above Platinum 5',()=>{
  assert.deepEqual(levelWindow(8,'coding_test'),{lo:4,hi:10},'Silver III → Bronze II – Silver I');
  assert.deepEqual(levelWindow(2,'coding_test'),{lo:1,hi:4});
- assert.deepEqual(levelWindow(16,'coding_test'),{lo:12,hi:17});
- assert.deepEqual(levelWindow(20,'coding_test'),{lo:16,hi:17});
+ assert.deepEqual(levelWindow(16,'coding_test'),{lo:12,hi:16});
+ assert.deepEqual(levelWindow(20,'coding_test'),{lo:16,hi:16});
  assert.deepEqual(levelWindow(16,'contest'),{lo:12,hi:18});
  assert.deepEqual(levelBands(levelWindow(8,'coding_test'),8).map(b=>[b.lo,b.hi,b.role]),[[4,5,'warmup'],[6,8,'current'],[9,10,'stretch']]);
 });

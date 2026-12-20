@@ -18,7 +18,10 @@ export function bojStepOf(tags=[]){
   return best?{order:best.step.order,step:best.step.step,title:best.step.title}:null;
 }
 export const LEVEL_SOURCE=Object.freeze({recorded_solves:'기록한 풀이',self_report:'설문 티어',community_correspondence:'CF/AtCoder 레이팅 대응표',default:'기본값'});
-export const CODING_TEST_BAND=Object.freeze({lo:8,hi:17}); // Silver 3 – Platinum 4 (owner, R30)
+// Silver 2 – Platinum 5 (R30, measured 2026-12-20, research/coding_test_range): the tony9402 coding-test list's 10–90%
+// levels (Silver 4 – Gold 2) raised by +2, the gap between Samsung SW test and Kakao 2025 H2 round 1 problems (median
+// Gold 3) and that list (median Gold 5). Only hi limits recommendations; lo documents the band.
+export const CODING_TEST_BAND=Object.freeze({lo:9,hi:16});
 // coding_test scope for BOJ: concepts of the step sections marked coding_test. Not the CF/AtCoder interview list,
 // which leaves out implementation, number theory and geometry that Korean coding tests do use.
 export const CODING_TEST_CONCEPTS=new Set(steps.steps.filter(s=>s.coding_test).flatMap(s=>s.concepts));
@@ -44,7 +47,7 @@ const median=xs=>{const s=[...xs].sort((a,b)=>a-b);return s.length?s.length%2?s[
 // 3 = "적당한 것" keeps it. Authored offsets; recorded solves are never shifted.
 export const CONFIDENCE_OFFSET=Object.freeze({1:-5,2:-2,3:0,4:1,5:2});
 // Success-only heuristic: the median level of the 10 most recent solves with a known level (≥3 needed),
-// else the X5 start point (a finished placement test, else the 25th percentile of imported past solves),
+// else the X5 start point (a finished placement test, else the 75th percentile of imported past solves),
 // else the survey tier, else a CF/AtCoder rating through the community correspondence (R32), else a labelled default.
 export function bojLevel({solves=[],cache={},profile=null,startPoint=null}){
   const known=solves.map(s=>({...s,level:cache[s.id]?.level})).filter(s=>Number.isInteger(s.level)&&s.level>0)
@@ -65,7 +68,7 @@ export function bojLevel({solves=[],cache={},profile=null,startPoint=null}){
 export const STEP_ENTRY=Object.freeze([[5,1],[8,7],[11,12],[13,16],[15,21],[Infinity,27]]);
 export const entryOrder=level=>STEP_ENTRY.find(([max])=>level<=max)[1];
 // Spread around the estimate (owner, 2026-12-10): four levels below for warm-up to two above for stretch, so a
-// Silver III estimate yields Bronze II – Silver I. coding_test keeps the Platinum 4 ceiling (R30).
+// Silver III estimate yields Bronze II – Silver I. coding_test keeps the Platinum 5 ceiling (R30).
 export const WINDOW_BELOW=4,WINDOW_ABOVE=2;
 export function levelWindow(level,purpose){
   const lo=Math.max(1,level-WINDOW_BELOW),hi=level+WINDOW_ABOVE;

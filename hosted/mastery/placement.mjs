@@ -3,12 +3,14 @@
 // and the start level the Baekjoon lane uses before new records exist.
 
 // Constants of the placement model (research/placement/README.md, "Assumptions"):
-// - SLOPE 0.6: P(solve) = σ(a·(θ − d)) on the solved.ac level scale. a is not measured on Baekjoon; 0.6 is the owner's
-//   own report (easy Bronze ≈ 0.9, S3 ≈ 0.1, about 7 levels apart). Placement records will estimate it.
+// - SLOPE 0.45: P(solve) = σ(a·(θ − d)) on the solved.ac level scale. Codeforces contest records (study A2,
+//   research/solve_prob_calibration) give 0.78 × Elo, i.e. 0.41–0.47 per solved.ac level at 92 Codeforces points per level.
+//   Placement accuracy is the same for any app slope 0.40–0.70 (research/placement/slope_compare.py, within 0.2 points);
+//   0.45 is the middle of the measured range (owner, 2026-12-20). Placement records will estimate it on Baekjoon.
 // - PRIOR_SD 3: the prior width the simulation used for the survey/past-solve start.
-// - MIN_ITEMS 5 / MAX_ITEMS 8: with a ≥ 0.6 five problems put 77–96% of simulated learners within ±2 levels; after
-//   eight the gain per problem is small.
-export const PLACEMENT=Object.freeze({slope:0.6,prior_sd:3,min_items:5,max_items:8});
+// - MIN_ITEMS 5 / MAX_ITEMS 8: with a real slope 0.41–0.47 and survey error SD 2, five problems put 77–81% of simulated
+//   learners within ±2 levels and eight 83–87%; each problem after eight adds 1–2 points.
+export const PLACEMENT=Object.freeze({slope:0.45,prior_sd:3,min_items:5,max_items:8});
 export const PLACEMENT_ANSWERS=Object.freeze({solved:1,missed:0,too_easy:1,too_hard:0});
 const GRID=Array.from({length:411},(_,i)=>-5+i*0.1); // -5 … 36 in steps of 0.1, as in simulate.py
 const clampLevel=x=>Math.max(1,Math.min(30,Math.round(x)));
@@ -21,8 +23,9 @@ export function levelCode(level){
 
 // Lower observed value at the quantile (no interpolation): the summary is always a level the learner solved, and ties go low.
 const quantile=(sorted,q)=>sorted[Math.floor((sorted.length-1)*q)];
-/** Summary of past solved.ac levels (unrated 0 left out). The start is the 25th percentile (owner, 2026-12-15:
- *  "skipping starts low"; the median fit the owner's own re-solve attempt, the maximum overstated it). */
+/** Summary of past solved.ac levels (unrated 0 left out). The start is the 75th percentile (owner, 2026-12-20), from
+ *  study A4 (research/solve_prob_calibration/run_start_level.py): Codeforces returners after 6+ months started about
+ *  1 level low with it, against about 7 levels low with the 25th percentile and 7 high with the maximum. */
 export function pastSolveSummary(levels){
   const xs=levels.filter(l=>Number.isInteger(l)&&l>=1&&l<=30).sort((a,b)=>a-b);
   if(!xs.length)return {n:0,p25:null,median:null,p75:null,max:null};
@@ -41,6 +44,26 @@ export function placementPosterior(prior_level,items=[],{slope=PLACEMENT.slope,p
   return {mean:Math.round(mean*100)/100,sd:Math.round(sd*100)/100,level:clampLevel(mean)};
 }
 
+// Time away before the test (research/solve_prob_calibration, A3): Codeforces contestants back from a break solved
+// within about a third of a level of their old rating, and breaks over six months were too rare to say more. So the
+// break does not move the start; it is stored with the test, so that Baekjoon placement records can measure it.
+// The categories are the survey's break_length; "none" is under 14 days, as in A3.
+// Fixed values for blank answers (owner, 2026-12-20, "기억을 못하는 경우는 값을 고정"):
+// no date of the last solve without AI help → the break_length answer; no break_length either → 'none'.
+export const GAP_CATEGORIES=Object.freeze(['none','lt1m','1to6m','6to12m','gt1y']);
+const GAP_UPPER_DAYS=[[14,'none'],[30,'lt1m'],[182,'1to6m'],[365,'6to12m'],[Infinity,'gt1y']];
+const GAP_SOURCES=['last_unaided_solve','break_length','fixed_none'];
+/** Break category at the start of a test, and which answer it came from. today: 'YYYY-MM-DD'. */
+export function gapAtStart(profile,today){
+  const date=profile?.last_unaided_solve;
+  if(typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=today){
+    const days=(Date.parse(`${today}T00:00:00Z`)-Date.parse(`${date}T00:00:00Z`))/86400000;
+    return {category:GAP_UPPER_DAYS.find(([max])=>days<max)[1],source:'last_unaided_solve',days};
+  }
+  if(GAP_CATEGORIES.includes(profile?.break_length))return {category:profile.break_length,source:'break_length'};
+  return {category:'none',source:'fixed_none'};
+}
+
 /** State of a placement run: the next level to ask (rounded posterior mean), whether it may or must end. */
 export function placementState(placement){
   const items=placement?.items??[],post=placementPosterior(placement.prior_level,items);
@@ -48,14 +71,14 @@ export function placementState(placement){
   return {answered:items.length,can_finish:items.length>=PLACEMENT.min_items,done,next_level:done?null:post.level,estimate:post,...PLACEMENT};
 }
 
-/** Start level from X5 data, or null: a finished placement test first, else the past-solve 25th percentile. */
+/** Start level from X5 data, or null: a finished placement test first, else the past-solve 75th percentile. */
 export function startPointLevel(start){
   const pl=start?.placement;
   if(pl?.finished_at&&(pl.items?.length??0)>=PLACEMENT.min_items){
     const e=placementPosterior(pl.prior_level,pl.items);return {level:e.level,source:'placement',n:pl.items.length,sd:e.sd};
   }
   const ps=start?.past_solves;
-  if(Number.isInteger(ps?.p25))return {level:ps.p25,source:'past_solves',n:ps.n,median:ps.median,max:ps.max};
+  if(Number.isInteger(ps?.p75))return {level:ps.p75,source:'past_solves',n:ps.n,median:ps.median,max:ps.max};
   return null;
 }
 
@@ -79,9 +102,13 @@ export function normalizeStartPoint(input){
     out.past_solves={...p};
   }
   if(input.placement!=null){
-    const p=input.placement,keys=['started_at','finished_at','prior_level','prior_source','items','current'];
+    const p=input.placement,keys=['started_at','finished_at','prior_level','prior_source','items','current','gap'];
     if(typeof p!=='object'||Object.keys(p).some(k=>!keys.includes(k))||!isIso(p.started_at)||(p.finished_at!=null&&!isIso(p.finished_at))||!isLevel(p.prior_level)
       ||typeof p.prior_source!=='string'||!/^[a-z_]{1,40}$/.test(p.prior_source)||!Array.isArray(p.items)||p.items.length>PLACEMENT.max_items)throw new Error('invalid placement');
+    // gap is absent on tests started before it was stored.
+    if(p.gap!=null){const g=p.gap;
+      if(typeof g!=='object'||Object.keys(g).some(k=>!['category','source','days'].includes(k))||!GAP_CATEGORIES.includes(g.category)||!GAP_SOURCES.includes(g.source)
+        ||(g.days!==undefined&&!(Number.isInteger(g.days)&&g.days>=0)))throw new Error('invalid placement gap');}
     for(const it of p.items){
       // title (solved.ac's, kept since 2026-12-18 so the day's log can name the problem) is optional for older items
       const keys=Object.keys(it??{}).sort().join('|');

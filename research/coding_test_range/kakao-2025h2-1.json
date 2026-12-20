@@ -1,0 +1,14 @@
+{
+ "test": "2025 카카오 하반기 1차 (2026 카카오그룹 신입크루 공채 1차)",
+ "sources": ["https://tech.kakao.com/posts/813 (commentary, pasted by the owner)", "https://school.programmers.co.kr/learn/courses/30/lessons/468370 … 468376"],
+ "method": "Each problem is matched to Baekjoon problems with the same core algorithm (from the commentary) and a similar input scale (from the statement's limits). Rating = median of the analogs' solved.ac levels. snapshot = level from the tony9402 solved.ac snapshot; memory = level recalled, not measured (to confirm on solved.ac).",
+ "problems": [
+  {"id": 468370, "title": "중요한 단어를 스포 방지", "core": "string split with indices, interval overlap, hash set", "analogs": [[20291, 8, "snapshot"], [1764, 7, "snapshot"]], "rating": 8},
+  {"id": 468371, "title": "노란불 신호등", "core": "simulation up to the LCM of cycles (≤ 20^5 steps)", "analogs": [[1934, 5, "snapshot"], [6064, 10, "memory"]], "rating": 7},
+  {"id": 468372, "title": "리프 노드 수 최대화", "core": "math + greedy with exchange argument, enumerate 2^i 3^j ≤ S", "analogs": [[1493, 14, "snapshot"]], "rating": 14},
+  {"id": 468373, "title": "바이러스 파이프", "core": "brute force over 3^k orders + BFS on a tree", "analogs": [[14502, 12, "snapshot"], [15683, 13, "snapshot"]], "rating": 12},
+  {"id": 468374, "title": "카카오 앱 정리하기", "core": "heavy simulation with chain pushes and wrap-around", "analogs": [[17837, 14, "snapshot"], [20061, 14, "snapshot"], [13460, 15, "snapshot"]], "rating": 14},
+  {"id": 468375, "title": "발전소 회로 복구", "core": "BFS distances + bitmask DP (TSP, k ≤ 15) with precedence", "analogs": [[2098, 15, "memory"], [17244, 14, "memory"], [1005, 13, "snapshot"]], "rating": 14},
+  {"id": 468376, "title": "최고 속도", "core": "axis-parallel segment intersections + DSU, max-bottleneck via Kruskal descending", "analogs": [[1939, 13, "snapshot"], [3108, 14, "snapshot"], [6497, 12, "snapshot"], [2887, 16, "snapshot"]], "rating": 14}
+ ]
+}

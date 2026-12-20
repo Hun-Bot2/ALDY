@@ -107,7 +107,11 @@ A learning catalog contains problem metadata such as titles, links, difficulty a
 Without a catalog, recommendations and ingestion may be unavailable; you can still write Markdown.
 Company lists do not guarantee interview questions. Catalog and company-data redistribution rights require separate review.
 
-**Aldy**, bottom right of the dashboard, is an android repaired a little on every day you record. Its look changes at 3, 7, 14, 30, 60, 100 and 365 recorded days, and a small Aldy also sits at the end of the daily streak at the top. A day off takes nothing away.
+**Aldy** sits at the right end of the status bar on every screen. Click her to talk; the shirt icon beside her opens Settings → **Character**, where you choose Live2D Aldy, robot Aldy or none.
+**Draw tickets.** Each problem you solve above your own level gives one ticket. Your own level is the engine's estimate from your records before that solve, on Baekjoon, Codeforces and AtCoder (LeetCode has no rating, so it gives none). A draw in the dashboard's **Draws** row opens one locked expression, hair colour, outfit or robot face. Help from AI or search is not checked; it is up to you.
+**Today's task.** Every problem recorded today counts, from any site. Set a daily count (1–10) on the task row; without one, today's recommendations decide.
+**Solving in a row in the workspace.** Open a problem from the workspace's **Recommended problems** list, record it, then **Solve next** opens the next one. **Import today's solves** in the toolbar puts today's placement problems and synced Codeforces/AtCoder submissions into today's log files (nothing is committed).
+**Typing help.** In Python, C++, Java and JavaScript code blocks and files, Enter, Tab and brackets keep the indentation.
 
 ## 7. Sign in and recover account access
 
@@ -141,7 +145,7 @@ Steps to get a key (when you choose **My app key**):
 3. Save the Client ID and Client Secret.
 4. If you reissue the secret, the old one stops working. Save the new one again.
 
-**Coming back after a break.** If you solved Baekjoon problems before and paused, press **Sign in with solved.ac** there, then **Import past Baekjoon solves** in Settings → **Goal · survey · placement test**. Only the levels of solved problems are imported, not dates or solutions. Imported solves set only the start level and are not added to your records. The start is the 25th percentile of your past levels: an old highest level usually overstates your level now, so ALDY starts low.
+**Coming back after a break.** If you solved Baekjoon problems before and paused, press **Sign in with solved.ac** there, then **Import past Baekjoon solves** in Settings → **Goal · survey · placement test**. Only the levels of solved problems are imported, not dates or solutions. Imported solves set only the start level and are not added to your records. The start is the 75th percentile of your past levels: for people coming back after a break, it was the value closest to their skill now. If your level has dropped, the placement test corrects it.
 
 To check your level now, press **Start placement test**. Baekjoon problems open one at a time; answer with the buttons above the problem. A solve moves the level up, a miss moves it down. **Too easy** and **Too hard** skip a problem without solving it to the end. You can finish after 5 problems; the test ends at 8. The result sets only the start level and is not added to your records. Once you have 3 or more new records, they set the level.
 

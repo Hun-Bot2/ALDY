@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PLACEMENT,levelCode,pastSolveSummary,placementPosterior,placementState,startPointLevel,normalizeStartPoint} from '../mastery/placement.mjs';
+import {PLACEMENT,GAP_CATEGORIES,gapAtStart,levelCode,pastSolveSummary,placementPosterior,placementState,startPointLevel,normalizeStartPoint} from '../mastery/placement.mjs';
 import {bojLevel} from '../mastery/boj-lane.mjs';
 import {normalizeProfile,normalizePreferences} from '../core/preferences.mjs';
 import {createStartPointService,startPointResponse} from '../local-start-point.mjs';
@@ -14,11 +14,32 @@ test('level codes follow solved.ac search syntax',()=>{
   assert.throws(()=>levelCode(0));assert.throws(()=>levelCode(31));
 });
 
-test('past solves: levels summarised, start is the 25th percentile (owner 2026-12-15), unrated left out',()=>{
+test('past solves: levels summarised, start is the 75th percentile (owner 2026-12-20), unrated left out',()=>{
   const s=pastSolveSummary([0,1,2,2,3,3,3,4,5,6,9,15]);
   assert.deepEqual(s,{n:11,p25:2,median:3,p75:5,max:15});
   assert.deepEqual(pastSolveSummary([]),{n:0,p25:null,median:null,p75:null,max:null});
-  assert.deepEqual(startPointLevel({past_solves:{handle:'a',...s,fetched_at:T}}),{level:2,source:'past_solves',n:11,median:3,max:15});
+  assert.deepEqual(startPointLevel({past_solves:{handle:'a',...s,fetched_at:T}}),{level:5,source:'past_solves',n:11,median:3,max:15});
+});
+
+test('break at the start: the date of the last solve without AI help first, else break_length, else fixed none',()=>{
+  const today='2026-12-20';
+  assert.deepEqual(gapAtStart({last_unaided_solve:'2026-12-10',break_length:'gt1y'},today),{category:'none',source:'last_unaided_solve',days:10});
+  assert.deepEqual(gapAtStart({last_unaided_solve:'2026-11-20'},today),{category:'1to6m',source:'last_unaided_solve',days:30});
+  assert.deepEqual(gapAtStart({last_unaided_solve:'2025-12-20'},today),{category:'gt1y',source:'last_unaided_solve',days:365});
+  // Blank date (the learner does not remember): the break_length answer is used as it is.
+  assert.deepEqual(gapAtStart({break_length:'6to12m'},today),{category:'6to12m',source:'break_length'});
+  // Both blank: fixed to no break.
+  assert.deepEqual(gapAtStart({},today),{category:'none',source:'fixed_none'});
+  assert.deepEqual(gapAtStart(null,today),{category:'none',source:'fixed_none'});
+  // A future or malformed date is ignored.
+  assert.deepEqual(gapAtStart({last_unaided_solve:'2027-01-01',break_length:'lt1m'},today),{category:'lt1m',source:'break_length'});
+  assert.deepEqual(GAP_CATEGORIES,['none','lt1m','1to6m','6to12m','gt1y']);
+  // Stored with the test; a bad value is refused; older tests without it stay valid.
+  const pl={started_at:T,finished_at:null,prior_level:5,prior_source:'self_report',items:[],current:null};
+  assert.deepEqual(normalizeStartPoint({placement:{...pl,gap:{category:'lt1m',source:'break_length'}}}).placement.gap,{category:'lt1m',source:'break_length'});
+  assert.ok(normalizeStartPoint({placement:pl}).placement);
+  assert.throws(()=>normalizeStartPoint({placement:{...pl,gap:{category:'2y',source:'break_length'}}}));
+  assert.throws(()=>normalizeStartPoint({placement:{...pl,gap:{category:'none',source:'guess'}}}));
 });
 
 test('placement posterior: no answers keep the prior; a solve moves up, a miss down; easy/hard buttons count as solve/miss',()=>{
@@ -43,7 +64,7 @@ test('start level priority: recorded solves, then a finished placement, then pas
   const past={handle:'a',n:10,p25:6,median:8,p75:9,max:12,fetched_at:T};
   const profile={solvedac_tier:'silver1'};
   assert.equal(bojLevel({profile}).source,'self_report');
-  assert.deepEqual([bojLevel({profile,startPoint:{past_solves:past}}).source,bojLevel({profile,startPoint:{past_solves:past}}).level],['past_solves',6]);
+  assert.deepEqual([bojLevel({profile,startPoint:{past_solves:past}}).source,bojLevel({profile,startPoint:{past_solves:past}}).level],['past_solves',9]);
   const pl=bojLevel({profile,startPoint:{past_solves:past,placement}});assert.equal(pl.source,'placement');assert.ok(pl.level<6);
   assert.equal(bojLevel({profile,startPoint:{past_solves:past,placement:{...placement,finished_at:null}}}).source,'past_solves','an unfinished test does not count');
   const cache={1:{level:10},2:{level:10},3:{level:10}};
@@ -106,14 +127,15 @@ test('server: sign in with the user key, import past solves, run a placement tes
   session={state:url.searchParams.get('state')};
   await new Promise(r=>setTimeout(r,30));
   const [, acct]=await call('/api/start-point');assert.deepEqual([acct.account.signedIn,acct.account.handle],[true,'me']);
-  // Import: levels only, start at the 25th percentile.
+  // Import: levels only, start at the 75th percentile.
   const [, imported]=await call('/api/start-point/import','POST');
-  assert.deepEqual([imported.past_solves.n,imported.past_solves.p25,imported.past_solves.median,imported.start_level.source,imported.start_level.level],[4,1,3,'past_solves',1]);
+  assert.deepEqual([imported.past_solves.n,imported.past_solves.p25,imported.past_solves.median,imported.start_level.source,imported.start_level.level],[4,1,3,'past_solves',3]);
   assert.ok(calls.filter(c=>c.path==='/api/v4/problems').every(c=>c.headers['x-client-secret']==='sec'),'search uses the user key');
   // Placement: starts at the start level, excludes the learner's solves, ends at 8.
   let [, st]=await call('/api/start-point/placement/start','POST');
-  assert.deepEqual([st.placement.prior_level,st.placement.current.level],[1,1]);
-  assert.equal(calls.at(-1).q,'*b5 -s@me');
+  assert.deepEqual([st.placement.prior_level,st.placement.current.level],[3,3]);
+  assert.deepEqual(st.placement.gap,{category:'none',source:'fixed_none'},'no survey answers: fixed to no break');
+  assert.equal(calls.at(-1).q,'*b3 -s@me');
   assert.equal((await call('/api/start-point/placement/finish','POST'))[0],409,'not before 5');
   for(let i=0;i<8;i++){const [code,body]=await call('/api/start-point/placement/answer','POST',{answer:i<4?'missed':'too_easy'});assert.equal(code,200,JSON.stringify(body));st=body;}
   assert.equal(st.placement.items.length,8);assert.ok(st.placement.finished_at);assert.equal(st.placement.current,null);

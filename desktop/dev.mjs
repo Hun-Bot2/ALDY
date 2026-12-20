@@ -55,7 +55,7 @@ export async function listenStable(server,ports){
  }
 }
 /** App version shown in the footer and compared with the latest release; a test keeps it equal to tauri.conf.json and Cargo.toml. */
-export const APP_VERSION='0.1.5';
+export const APP_VERSION='0.1.6';
 export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=process.env.DESKTOP_CATALOG_ROOT??join(ROOT,'private-learning/mastery'),companyRoot=catalogRoot,engineConnection=null,engineArgs=[],initialState=null}={}){
  await mkdir(appData,{recursive:true,mode:0o700});if(process.platform!=='win32')await chmod(appData,0o700);const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
  const token=randomBytes(32).toString('hex'),sessionName='mastery_'+randomBytes(8).toString('hex'),launchKey=randomBytes(32).toString('hex'),runs=new Map(),activeRuns=new Map();let closing=false;let supervisor=null,connection=engineConnection,origin=null,busy=new Set();

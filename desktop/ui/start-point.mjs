@@ -9,7 +9,7 @@ export function levelLabel(level) {
   if (!Number.isInteger(level) || level < 1 || level > 30) return '';
   return LEVEL_FAMILIES[Math.floor((level - 1) / 5)] + ' ' + ['V', 'IV', 'III', 'II', 'I'][(level - 1) % 5];
 }
-const SOURCE_TEXT = { placement: '배치 테스트', past_solves: '과거 기록 하위 25%' };
+const SOURCE_TEXT = { placement: '배치 테스트', past_solves: '과거 기록 상위 25%' };
 
 /** Text lines for the settings summary (pure, for tests). */
 export function startPointSummary(view) {

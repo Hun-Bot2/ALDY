@@ -14,9 +14,15 @@ import {toCommonScale} from './correspondence.mjs';
 // coding_test/fundamentals keep candidates inside the interview curriculum concepts; fundamentals also targets a higher
 // success probability. contest (or no survey) keeps every concept. Self-reported ratings only replace the default prior.
 const CORE=new Set(curriculum.concept_order);
+// coding_test ceiling on AtCoder (owner, 2026-12-20; research/coding_test_range/measure_jp_us.py): the 90th percentile of
+// AtCoder Problems difficulty in E869120's 精選100問, the common Japanese prep list (35 rated tasks, 10–90% 335–1696).
+// Like the Baekjoon band only the top limits; unrated tasks pass. Codeforces and LeetCode have no measured ceiling
+// (US big-tech problems were not harder than NeetCode, and LeetCode carries only Easy/Medium/Hard).
+export const CODING_TEST_ATCODER_MAX=1696;
 export function profilePolicy(profile,config){
   const purpose=profile?.purpose??null,scoped=['coding_test','fundamentals'].includes(purpose);
-  return {purpose,source:profile?'self_report':'none',concept_scope:scoped?curriculum.version:'all',tau:purpose==='fundamentals'?Math.max(config.tau,0.8):config.tau,
+  return {purpose,source:profile?'self_report':'none',concept_scope:scoped?curriculum.version:'all',
+    atcoder_max:purpose==='coding_test'?CODING_TEST_ATCODER_MAX:null,tau:purpose==='fundamentals'?Math.max(config.tau,0.8):config.tau,
     self_ratings:profile?.self_ratings??{},target_ratings:profile?.target_ratings??{},target_date:profile?.target_date??null,answered_at:profile?.answered_at??null,
     // R32: a survey solved.ac tier seeds CF/AtCoder priors through the community correspondence (cold start only).
     cross_priors:Object.fromEntries(['codeforces','atcoder'].map(p=>[p,ratingPriorFromLevel(p,tierLevel(profile?.solvedac_tier))]).filter(([,v])=>v))};
@@ -136,6 +142,7 @@ export function planEngine1({date,ledger,catalog,preferences={},priorPlans=[],co
     if(!config.transfer_platforms.includes(p.platform)||!recommendable(p)||solved.has(p.key)||exposed.has(p.key)||config.exclude_experimental_atcoder&&p.platform==='atcoder'&&p.atc_experimental)continue;
     const concepts=[...candidateConcepts(p)].sort();if(!concepts.length)continue;
     if(profile.concept_scope!=='all'&&!concepts.every(c=>CORE.has(c)))continue;
+    if(profile.atcoder_max!==null&&p.platform==='atcoder'&&p.difficulty_kind==='atc_irt'&&p.difficulty_value>profile.atcoder_max)continue;
     const estimate=platformPrediction(p,abilities,policyConfig);
     const need=mean(concepts.map(c=>1-(mastery[c]?.score??0))),review=mean(concepts.map(c=>mastery[c]?.review_need??0));
     const shared=concepts.filter(c=>mastery[c]);
