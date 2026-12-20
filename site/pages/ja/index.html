@@ -18,22 +18,13 @@
 
 <section class="demo wrap" aria-labelledby="demo-title">
   <h2 id="demo-title" class="sr-only">動画</h2>
-  <div class="segmented" role="group" aria-label="動画を選ぶ">
-    <button type="button" class="segment" data-demo="tour" aria-pressed="true" aria-label="アプリの紹介 · v0.1.6"><span class="segment-long" aria-hidden="true">アプリの紹介 · v0.1.6</span><span class="segment-short" aria-hidden="true">アプリの紹介</span></button>
-    <button type="button" class="segment" data-demo="baekjoon" aria-pressed="false" aria-label="Baekjoon · 1158 ヨセフス問題"><span class="segment-long" aria-hidden="true">Baekjoon · 1158 ヨセフス問題</span><span class="segment-short" aria-hidden="true">Baekjoon 1158</span></button>
-    <button type="button" class="segment" data-demo="codeforces" aria-pressed="false" aria-label="Codeforces · 2284A1"><span class="segment-long" aria-hidden="true">Codeforces · 2284A1</span><span class="segment-short" aria-hidden="true">CF 2284A1</span></button>
-  </div>
   <div class="window">
     <video data-demo-video src="%ROOT%media/demo-tour.mp4" poster="%ROOT%media/demo-tour.jpg" width="1100" height="762"
       autoplay muted loop playsinline controls preload="metadata"
       aria-label="ALDY の画面の録画"></video>
   </div>
-  <p class="caption" data-demo-caption="baekjoon" hidden>問題を開き、解法とコードを書き、タグを選んでコミットすると、学習カレンダーと
-    学習管理に記録されるまでの流れです。2倍速で、アプリは韓国語の画面で表示されています。</p>
-  <p class="caption" data-demo-caption="codeforces" hidden>同じ流れを Codeforces の問題で行います。保存時にアプリが提案した
-    タグを選ぶ場面があります。2倍速で、アプリは韓国語の画面で表示されています。</p>
-  <p class="caption" data-demo-caption="tour">ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
-    コンテスト日程、問題探索、学習管理を順に見せます。2.5倍速で、アプリは韓国語の画面で表示され、アカウント名と保存先のパスはモザイクをかけています。</p>
+  <p class="caption">ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
+    コンテスト日程、問題探索、学習管理を順に見せます。2倍速で、アプリは韓国語の画面で表示されています。</p>
 </section>
 
 <section class="section wrap" id="news">
@@ -47,16 +38,16 @@
     <li><b>ワークスペースで続けて解く。</b>おすすめの問題をワークスペースでそのまま開き、記録したら次のおすすめに進みます。<b>今日解いた問題を取り込む</b>は、今日のレベル診断の問題と Codeforces・AtCoder の提出を今日の記録に入れます。</li>
     <li><b>今日の課題。</b>1日に解く問題数を自分で決めます。どのサイトで記録した問題もすべて数えます。</li>
     <li><b>測定した値で決めたレベル診断。</b>正答曲線の傾き（0.45）、再開するときのレベル（過去の記録の上位25%）、コーディングテスト目標の範囲（Baekjoon シルバー2〜プラチナ5、AtCoder 1696まで）を公開された記録で測定して決めました。解いている間は問題のレベルが見えず、途中で抜けると続けるか聞きます。<a href="%HOME%research/">測定の内容を見る</a></li>
-    <li><b>コードの自動インデント。</b> コードワークスペースで Python、C++、Java、JavaScript を書くと、改行時にインデントが自動でそろいます。<code>:</code> や <code>{</code> の後は一段深く、<code>}</code> を入力すると一段戻ります。Tab は空白4つを入れ、括弧と引用符は自動で閉じます。書いたコードをそのまま提出しても、インデントで失敗しません。</li>
+    <li><b>コードの自動インデント。</b> コードワークスペースで Python、C++、Java、JavaScript を書くと、改行時にインデントが自動でそろいます。<code>:</code> や <code>{</code> の後は一段深く、<code>}</code> を入力すると一段戻ります。Tab は空白4つを入れ、括弧と引用符は自動で閉じます。</li>
   </ul>
   <h3>v0.1.5</h3>
   <ul class="facts">
-    <li><b>アルディ。</b> 記録した日ごとに少しずつ直っていくアンドロイドが、ダッシュボードで一緒にいます。記録した日が 3・7・14・30・60・100・365日になると、新芽のアンテナ、ヘッドセット、学帽、赤いマントなどに変わります。今日記録すると喜び、一日休んでも育った分はそのままです。</li>
+    <li><b>アルディ。</b> 記録した日ごとに少しずつ直っていくアンドロイドが、ダッシュボードで一緒にいます。記録した日が 3・7・14・30・60・100・365日になると、新芽のアンテナ、ヘッドセット、学帽、赤いマントなどに変わります。今日記録すると喜びます。</li>
     <li><b>キーなしで solved.ac にログイン。</b> solved.ac のアカウントでそのままログインし、Baekjoon の問題を取得します。残りの使用量はバーで表示され、自分のアプリキーも引き続き使えます。</li>
     <li><b>おすすめフィードバック（任意）。</b> 参加した場合だけ、1か月が終わると送る内容を先に表示し、送信を押したときだけ送ります。ID、コード、メモは送りません。</li>
     <li><b>選んだリポジトリにだけ書く GitHub ログイン。</b> ALDY が書けるリポジトリを GitHub で自分で選びます。</li>
     <li><b>セキュリティ修正。</b> 以前のバージョンにあったローカルのセキュリティ問題を直しました。以前のバージョンを使っている場合は必ず更新してください。以前のバージョンのインストーラーは取り下げました。</li>
-    <li><b>使いやすい設定。</b> 設定を変えても後ろの画面が再読み込みされず、保存していない入力は何が消えるかを表示して確認します。更新の確認ボタンがインストールしたアプリで動きます。</li>
+    <li><b>使いやすい設定。</b> 設定を変えると変わった部分だけが描き直され、保存していない入力は何が消えるかを表示して確認します。更新の確認ボタンがインストールしたアプリで動きます。</li>
   </ul>
   <p class="news-policy">プライバシーポリシーはバージョン 1.1 に変わりました（solved.ac ログインサーバー、おすすめフィードバック）。<a href="%HOME%privacy/">新しいポリシーを見る</a></p>
   <h3>v0.1.4</h3>

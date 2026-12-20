@@ -76,22 +76,6 @@ function setUpDemo() {
   if (!video) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still) { video.removeAttribute('autoplay'); video.pause(); }
-  for (const button of document.querySelectorAll('[data-demo]')) {
-    button.addEventListener('click', () => {
-      const name = button.dataset.demo;
-      for (const other of document.querySelectorAll('[data-demo]')) {
-        other.setAttribute('aria-pressed', String(other === button));
-      }
-      for (const caption of document.querySelectorAll('[data-demo-caption]')) {
-        caption.hidden = caption.dataset.demoCaption !== name;
-      }
-      // The page may sit in a folder (en/, ja/), so keep the folder the video was first loaded from.
-      const folder = video.getAttribute('src').replace(/demo-[^/]+$/, '');
-      video.poster = `${folder}demo-${name}.jpg`;
-      video.src = `${folder}demo-${name}.mp4`;
-      if (!still) video.play().catch(() => {});
-    });
-  }
 }
 
 function setUpLightbox() {

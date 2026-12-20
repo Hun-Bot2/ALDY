@@ -32,37 +32,27 @@ ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems 
 
 ## Videos
 
-The app tour plays at 2.5× speed and the two problem videos at 2×. The app is shown with its Korean interface.
+The app tour plays at 2× speed. The app is shown with its Korean interface.
 
 ### App tour · v0.1.6
 
-The dashboard, settings, recording a Baekjoon problem in the code workspace, the study calendar, contests, problem explorer (concept map and problem list) and progress page in turn. Account names and the repository path are blurred.
+The dashboard, settings, recording a Baekjoon problem in the code workspace, the study calendar, contests, problem explorer (concept map and problem list) and progress page in turn.
 
-<p align="center"><img src="docs/assets/demo-tour.gif" alt="Screen recording of ALDY v0.1.6: dashboard, settings, code workspace, study calendar, contests, problem explorer and progress page in turn (2.5× speed)" width="88%"></p>
-
-### Baekjoon · 1158 Josephus problem
-
-Open the problem, write the approach and the code, pick tags, and commit. The solve then shows up in the study calendar and the progress page.
-
-<p align="center"><img src="docs/assets/demo-baekjoon.gif" alt="Opening Baekjoon 1158, recording the solution, committing it and checking it in the study calendar and progress page (2× speed)" width="88%"></p>
-
-### Codeforces · 2284A1
-
-The same flow with a Codeforces problem, including picking the tags the app suggests when saving.
-
-<p align="center"><img src="docs/assets/demo-codeforces.gif" alt="Opening Codeforces 2284A1, recording the solution, picking tags, committing and checking it in the study calendar and progress page (2× speed)" width="88%"></p>
+<p align="center"><img src="docs/assets/demo-tour.gif" alt="Screen recording of ALDY v0.1.6: dashboard, settings, code workspace, study calendar, contests, problem explorer and progress page in turn (2× speed)" width="88%"></p>
 
 ## Screens
 
 <p align="center">
-  <img src="docs/assets/screens/survey.jpg" alt="Start survey: goal, level, rating, target date, daily study time" width="32%">
-  <img src="docs/assets/screens/dashboard.jpg" alt="Dashboard: today's picks and why each was picked" width="32%">
-  <img src="docs/assets/screens/workspace.jpg" alt="Code workspace: connecting the solution repository" width="32%">
+  <img src="docs/assets/screens/survey.jpg" alt="Start survey: goal, level, rating, target date, daily study time" width="48%">
+  <img src="docs/assets/screens/dashboard.jpg" alt="Dashboard: today's picks and why each was picked" width="48%">
 </p>
 <p align="center">
-  <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan and scheduled problems" width="32%">
-  <img src="docs/assets/screens/analytics.jpg" alt="Progress: solved problems, yearly activity map, recent solves" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key)" width="32%">
+  <img src="docs/assets/screens/workspace.jpg" alt="Code workspace: connecting the solution repository" width="48%">
+  <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan and scheduled problems" width="48%">
+</p>
+<p align="center">
+  <img src="docs/assets/screens/analytics.jpg" alt="Progress: solved problems, yearly activity map, recent solves" width="48%">
+  <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key)" width="48%">
 </p>
 <p align="center">Start survey · Dashboard · Code workspace · Study calendar · Progress · Settings</p>
 

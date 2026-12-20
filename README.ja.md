@@ -32,37 +32,27 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 
 ## 動画
 
-アプリの紹介は2.5倍速、問題を解く動画2本は2倍速です。アプリは韓国語の画面で表示されています。
+アプリの紹介は2倍速です。アプリは韓国語の画面で表示されています。
 
 ### アプリの紹介 · v0.1.6
 
-ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、コンテスト日程、問題探索（概念マップと問題リスト）、学習管理を順に見せます。アカウント名と保存先のパスはモザイクをかけています。
+ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、コンテスト日程、問題探索（概念マップと問題リスト）、学習管理を順に見せます。
 
-<p align="center"><img src="docs/assets/demo-tour.gif" alt="ALDY v0.1.6 のダッシュボード、設定、コードワークスペース、学習カレンダー、コンテスト日程、問題探索、学習管理を順に見せる画面の録画（2.5倍速）" width="88%"></p>
-
-### Baekjoon · 1158 ヨセフス問題
-
-問題を開き、解法とコードを書き、タグを選んでコミットすると、学習カレンダーと学習管理に記録されるまでの流れです。
-
-<p align="center"><img src="docs/assets/demo-baekjoon.gif" alt="Baekjoon 1158 を開いて解法を記録し、コミットしてから学習カレンダーと学習管理で確認する(2倍速)" width="88%"></p>
-
-### Codeforces · 2284A1
-
-同じ流れを Codeforces の問題で行います。保存時にアプリが提案したタグを選ぶ場面があります。
-
-<p align="center"><img src="docs/assets/demo-codeforces.gif" alt="Codeforces 2284A1 を開いて解法を記録し、タグを選んでコミットしてから学習カレンダーと学習管理で確認する(2倍速)" width="88%"></p>
+<p align="center"><img src="docs/assets/demo-tour.gif" alt="ALDY v0.1.6 のダッシュボード、設定、コードワークスペース、学習カレンダー、コンテスト日程、問題探索、学習管理を順に見せる画面の録画（2倍速）" width="88%"></p>
 
 ## 画面
 
 <p align="center">
-  <img src="docs/assets/screens/survey.jpg" alt="初期アンケート: 目的、レベル、レーティング、目標日、1日の学習時間" width="32%">
-  <img src="docs/assets/screens/dashboard.jpg" alt="ダッシュボード: 今日のおすすめとその理由" width="32%">
-  <img src="docs/assets/screens/workspace.jpg" alt="コードワークスペース: 解答リポジトリの接続" width="32%">
+  <img src="docs/assets/screens/survey.jpg" alt="初期アンケート: 目的、レベル、レーティング、目標日、1日の学習時間" width="48%">
+  <img src="docs/assets/screens/dashboard.jpg" alt="ダッシュボード: 今日のおすすめとその理由" width="48%">
 </p>
 <p align="center">
-  <img src="docs/assets/screens/calendar.jpg" alt="学習カレンダー: 曜日ごとの学習計画と予定の問題" width="32%">
-  <img src="docs/assets/screens/analytics.jpg" alt="学習管理: 解いた問題、年間アクティビティ、最近の解答" width="32%">
-  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）" width="32%">
+  <img src="docs/assets/screens/workspace.jpg" alt="コードワークスペース: 解答リポジトリの接続" width="48%">
+  <img src="docs/assets/screens/calendar.jpg" alt="学習カレンダー: 曜日ごとの学習計画と予定の問題" width="48%">
+</p>
+<p align="center">
+  <img src="docs/assets/screens/analytics.jpg" alt="学習管理: 解いた問題、年間アクティビティ、最近の解答" width="48%">
+  <img src="docs/assets/screens/settings.jpg" alt="設定: アカウントと solved.ac 接続（ALDYでログインまたは自分のキー）" width="48%">
 </p>
 <p align="center">初期アンケート · ダッシュボード · コードワークスペース · 学習カレンダー · 学習管理 · 設定</p>
 
