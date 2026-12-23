@@ -1,16 +1,16 @@
-import {koreanReason,learningStageLabel} from './recommendation-copy.mjs';
+import {learningStageLabel,reviewCopy} from './recommendation-copy.mjs';
 import {uiFormat,uiText,getLocale} from './locale.mjs';
 import {topicLabel as storedTopicLabel} from './analytics-data.mjs';
 import {COMPANY_WINDOW_LABELS} from './company.mjs';
 import {renderResearchComparison} from './research-view.mjs';
-import {managementTabs,openGoals,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
+import {managementTabs,openGoals,pageHeader,compactMetric,emptyState,icon,providerIcon,tierBadge,setMark,markName,problemName,nativeDifficulty,platformWithDifficulty,installDifficultyHiding,hidingDifficulty,setDifficultyHiding,detailSection as section,detailFacts as facts,detailDisclosure as disclosure} from './ui.mjs';
 import {companionMood,LINES as COMPANION_LINES} from './companion.mjs';
 import {ITEMS as CHARACTER_ITEMS,RARITY,loadDraws,saveDraws,drawItem,isOpen} from './character-unlocks.mjs';
-import {calendarLearningSummary,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak,loadDailyTarget,saveDailyTarget} from './learning-data.mjs';
+import {calendarLearningSummary,dashboardQueues,reviewQueue,plannedReviews,problemMarks,contestPhase,filterContestPhase,calendarMarks,goalSummary,todayTask,dailyStreak,loadDailyTarget,saveDailyTarget} from './learning-data.mjs';
 import {renderAnalytics} from './analytics.mjs';
 import {infoTip} from './recommendation.mjs';
-import {renderDashboardPipeline,renderRecommendationExplanation,createExplanationState,problemUrl as recommendationUrl,AI_EXPLANATION} from './recommendation.mjs';
-import {TIME_ZONE,localDate,shiftDate,calendarDates,navigateDate,workspaceEvents,activeAttempts,filterAttempts,completion,outcomeText as storedOutcomeText,outcomeSymbol,groupCounts,conversion,eventCategory,filterCalendarEvents,daySummary,contestList,recommendationBasis,pendingPlans,CARRY_DAYS,editorProblem,contestDuration,PLATFORM_NAMES,submissionLabel,EVIDENCE_LABELS} from './workspace-data.mjs';
+import {renderDashboardPipeline,renderRecommendationExplanation,problemUrl as recommendationUrl,AI_EXPLANATION} from './recommendation.mjs';
+import {TIME_ZONE,localDate,shiftDate,calendarDates,navigateDate,workspaceEvents,activeAttempts,filterAttempts,completion,outcomeText as storedOutcomeText,outcomeSymbol,groupCounts,conversion,eventCategory,filterCalendarEvents,daySummary,contestList,pendingPlans,CARRY_DAYS,editorProblem,contestDuration,PLATFORM_NAMES,submissionLabel,EVIDENCE_LABELS} from './workspace-data.mjs';
 const topicLabel=id=>uiText(storedTopicLabel(id));
 const outcomeText=e=>uiText(storedOutcomeText(e));
 const raw=(text)=>({uiRaw:true,text});
@@ -20,27 +20,24 @@ const fmt=(v,options={dateStyle:'medium',timeStyle:'short'})=>Number.isFinite(ne
 const labelDate=d=>new Intl.DateTimeFormat(getLocale(),{dateStyle:'full',timeZone:'UTC'}).format(new Date(`${d}T12:00:00Z`));
 const link=(title,url)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return null;const a=el('a','external-link',title+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return null;}};
 const recordedDuration=e=>e.self_seconds!=null?`${e.self_seconds}s`:e.self_minutes!=null?`${e.self_minutes}m`:'미기록';
-import {openDialog,openInspector,closeInspector,requestDialogClose} from './overlays.mjs';
+import {openDialog,openInspector as showInspector,closeInspector,requestDialogClose} from './overlays.mjs';
 import {fetchMonth,notConnected,signInButton} from './boj-month.mjs';
-import {PLATFORM_ORDER,PLATFORM_LEVELS,levelOf,levelText} from './platform-levels.mjs';
+import {PLATFORM_ORDER,PLATFORM_LEVELS,levelText} from './platform-levels.mjs';
 export {openDialog} from './overlays.mjs';
 export function createWorkspace({root,getState,getJournal,adapters}) {
-  const explanationStates=new Map();
-  let selectedDashboardProblem=null,dashboardDetailKey=null,disposeCanvas=()=>{},disposeCalendar=()=>{};
-  let selected=localDate(new Date()),cursor=selected,mode='month',view='dashboard';
-  // 난이도 가리기 (advisor's advice: hide levels so the problem, not its rating, sets expectations). On by default;
-  // each hidden value reveals on click. Stored per device.
-  const HIDE_KEY='aldy.hide-difficulty.v1',hidingDifficulty=()=>{try{return localStorage.getItem(HIDE_KEY)!=='false';}catch{return true;}};
-  const applyDifficultyHiding=()=>{const root=document.documentElement;root.dataset.hideDifficulty=String(hidingDifficulty());root.style?.setProperty?.('--difficulty-hidden-label',JSON.stringify(uiText('난이도 미표시')));};applyDifficultyHiding();
-  document.addEventListener('click',event=>{const n=event.target.closest?.('.difficulty-value');if(!n||document.documentElement.dataset.hideDifficulty!=='true'||n.classList.contains('is-revealed'))return;event.preventDefault();event.stopPropagation();n.classList.add('is-revealed');},true);
+  let selectedDashboardProblem=null,dashboardDetailKey=null,dashboardRegion=null,disposeCanvas=()=>{},disposeCalendar=()=>{};
+  // The study calendar shows details in a dialog over the month; the other views use the side panel.
+  const openInspector=(title,content,options={})=>showInspector(title,content,{modal:view==='calendar',...options});
+  let selected=localDate(new Date()),cursor=selected,view='dashboard';
+  installDifficultyHiding();
   function difficultyToggle(onToggle){
-    const b=btn('',()=>{try{localStorage.setItem(HIDE_KEY,String(!hidingDifficulty()));}catch{}applyDifficultyHiding();sync();onToggle?.();},'difficulty-toggle');
+    const b=btn('',()=>{setDifficultyHiding(!hidingDifficulty());sync();onToggle?.();},'difficulty-toggle');
     const sync=()=>{const shown=!hidingDifficulty();b.setAttribute('role','switch');b.setAttribute('aria-checked',String(shown));b.replaceChildren(el('span','difficulty-toggle-track'),el('span','','난이도 표시하기'));b.title=uiText(shown?'끄면 난이도를 가립니다':'켜면 난이도를 표시합니다 · 가린 값은 눌러서 하나씩 볼 수 있어요');};sync();return b;
   }
   let calendarPlatform='',showQueue=true,explorerOffset=0,researchTab='similarity',explorerRequest=0;
   let layers={solved:true,attempted:true,planned:true,mock:true,contest:true},filters={query:'',platform:'',outcome:'',difficulty:'',from:'',to:''};
   let contestPlatform='',contestScope='upcoming';
-  let explorerMode='network',explorerVisual='network',explorerConcept='',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,listChoice=readListChoice();
+  let explorerMode='map',explorerVisual='map',explorerConcept='',mapSize=readMapSize(),explorerDimension='topics',explorerTag='',explorerFacetLimit=6,listChoice=readListChoice();
   // solved.ac paging for 더 받기: per search (words + tier); `added` = keys new to the local cache, highlighted once.
   const boj={key:'',page:1,done:false,busy:false,note:'',added:new Set(),month:null};
   // 한 달치 받기 progress (searches done / planned, problems kept); null when not running.
@@ -52,15 +49,32 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   const MAP_MAX={recs:16,near:3};
   function readMapSize(){const ok=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max;try{const v=JSON.parse(localStorage.getItem('aldy.explorer.mapSize')??'{}');return {recs:ok(v.recs,MAP_MAX.recs)&&v.recs>0?v.recs:10,near:ok(v.near,MAP_MAX.near)?v.near:2};}catch{return {recs:10,near:2};}}
   const data=()=>workspaceEvents(getJournal(),getState());
-  const title=e=>e.title || adapters.problemTitle(e.problem_key) || e.problem_key || '학습 활동';
+  const title=e=>problemName(e.title || adapters.problemTitle(e.problem_key),e.problem_key) || '학습 활동';
   const heading=(name,subtitle)=>pageHeader(name,subtitle);
   const empty=text=>{const state=emptyState(text);state.classList.add('empty');return state;};
   const card=(name,description)=>{const c=el('section','card analytics-card');c.append(el('h2','',name));if(description)c.append(el('p','meta',description));return c;};
+  /** Judge and difficulty of a problem or record; the difficulty stays hidden while 난이도 가리기 is on. */
+  const aboutProblem=e=>platformWithDifficulty(e.platform,e.platform==='leetcode'?LEVELS[e.difficulty]??e.difficulty:e.difficulty);
   function status(e){return e.layer==='actual'?outcomeText(e)+(e.platform_submissions?' · '+uiText('제출 확인'):''):uiText(e.layer==='contest'?'대회':e.layer==='mock'?'모의 대회':e.kind==='review'?'복습 예정':'학습 예정');}
   const symbol=e=>e.layer==='actual'?outcomeSymbol(e):e.layer==='contest'?'⚑':e.layer==='mock'?'◆':'◇';
   const LEVELS=['','Easy','Medium','Hard'];
+  /** The learner chose Baekjoon only. (`progression.platform_scope` is where today's new problems came from: Baekjoon for every-site learners too.) */
+  const bojOnly=()=>getJournal()?.plan?.progression?.profile?.platform_scope==='baekjoon';
+  const spentTime=e=>e.self_seconds!=null?uiFormat('{value1}초',{value1:e.self_seconds}):e.self_minutes!=null?uiFormat('{value1}분',{value1:e.self_minutes}):uiText('미기록');
   const solvingTime=m=>m%60?(m>=60?uiFormat("{value1}시간 {value2}분", {value1: Math.floor(m/60), value2: m%60}):uiFormat("{value1}분", {value1: m})):uiFormat("{value1}시간", {value1: m/60});
   const mockMeta=e=>[uiFormat("풀이 시간 {value1}", {value1: solvingTime(e.duration_minutes)}),`E${e.composition?.easy ?? 0} M${e.composition?.medium ?? 0} H${e.composition?.hard ?? 0}`,uiFormat("기록 {value1}/{value2}", {value1: e.attempted, value2: e.problems.length})].join(' · ');
+  // What each problem is now (R50): worked out once per journal, so every list shows the same badge.
+  let markMemo={journal:null,state:null,picks:null,marks:null},bojPicks=null,bojLevel=0;
+  const bojRequest=()=>adapters.request?adapters.request('/local/boj'):fetch('/api/local/boj',{cache:'no-store'}).then(r=>r.ok?r.json():null);
+  const keepPicks=lane=>{bojPicks=lane?.candidates??[];bojLevel=lane?.level?.level??0;return lane;};
+  function marks(){
+    const journal=getJournal(),state=getState();
+    if(markMemo.journal!==journal||markMemo.state!==state||markMemo.picks!==bojPicks)
+      markMemo={journal,state,picks:bojPicks,marks:problemMarks(journal,{overdue:dashboardQueues(data(),journal).lanes.overdue,picks:bojPicks??[]})};
+    return markMemo.marks;
+  }
+  /** A solved problem is no longer recommended; its review still counts. */
+  const markOf=(key,{solved=false}={})=>{const mark=marks().get(key)??null;return solved&&mark?.kind!=='review'?null:mark;};
   const recommendationBadge=e=>{
     if(!e.recommended)return null;
     const icon=el('span','recommendation-badge');icon.setAttribute('role','img');icon.setAttribute('aria-label',uiText('시스템 추천 문제'));icon.title=uiText('시스템 추천 문제');
@@ -68,12 +82,22 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M10 2l2.2 5.8L18 10l-5.8 2.2L10 18l-2.2-5.8L2 10l5.8-2.2Z');svg.append(path);icon.append(svg);return icon;
   };
   const companyBadge=e=>el('span','company-badge',`${e.scope.company_name??e.scope.company_id} · ${COMPANY_WINDOW_LABELS[e.scope.window]??e.scope.window}${e.scope_match===false?' · 일반 보충':''}`);
+  const planSymbol=(node,mark,options)=>{node.className='event-symbol '+mark.kind+(mark.state==='today'?' is-today':'');return setMark(node,mark,options);};
   function row(e,action=()=>details(e)) {
     const b=btn('',action,`workspace-row ${e.layer}${e.layer==='actual'?' '+eventCategory(e):''}${e.status==='superseded'?' superseded':''}`);
     const kind=e.layer==='actual'?eventCategory(e):e.layer==='plan'?(e.priority==='overdue'?'overdue':e.kind==='review'?'review':'planned'):e.layer==='mock'?'mock':'contest';const mark=el('span','event-symbol '+kind);if(e.layer!=='actual'||kind==='solved')mark.append(icon(kind)); // owner 2026-12-09: only solved gets a mark; unsolved/unknown stay blank
-    const text=el('span','row-text');text.append(el('strong','',raw(title(e))),el('span','meta',e.layer==='mock'?mockMeta(e):[e.platform,e.difficulty,e.pattern?.split(',').map(value=>topicLabel(value.trim())).join(' · ')].filter(Boolean).join(' · ')||'추가 정보 미기록'));
-    if(e.recommended)text.append(recommendationBadge(e));if(e.scope)text.append(companyBadge(e));
-    b.append(mark,text,el('span','row-status',status(e)));return b;
+    const text=el('span','row-text'),about=el('span','meta',e.layer==='mock'?mockMeta(e):null);text.append(el('strong','',raw(title(e))),about);
+    if(e.layer!=='mock'){
+      const topics=(e.pattern??'').split(',').map(value=>value.trim()).filter(Boolean).map(topicLabel).join(' · ');
+      if(e.platform)about.append(aboutProblem(e));
+      about.append([e.platform?'':null,topics||null].filter(part=>part!==null).join(' · ')||(e.platform?'':uiText('추가 정보 미기록')));
+    }
+    // The first icon of today's plan is its badge; a record keeps its result, and the badge after its name says when it comes back.
+    const planned=e.status!=='superseded'&&e.layer==='plan'&&e.date>=localDate(new Date())?markOf(e.problem_key):null;
+    if(planned)planSymbol(mark,planned);
+    else if(e.layer==='actual'&&e.status!=='superseded')markName(text.firstChild,markOf(e.problem_key,{solved:true}));
+    if(e.recommended&&e.layer==='actual')text.append(recommendationBadge(e));if(e.scope)text.append(companyBadge(e));
+    b.append(mark,text);if(!planned)b.append(el('span','row-status',status(e)));return b;
   }
   function summaryStats(items) {
     const summary=daySummary(items),stats=el('div','day-stats');
@@ -93,7 +117,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(!items.length){c.append(el('p','agenda-empty','다른 날짜를 선택하거나 풀이 저장소를 동기화해 보세요.'));return c;}
     if(todo.length||date>=today){
       const s=el('section','day-section plan'),h=el('div','day-section-head');
-      h.append(el('h3','group-title',`${date<today?'남은 계획':'풀어야 할 문제'} · ${todo.length}`));
+      h.append(el('h3','group-title',uiText(date<today?'남은 계획':'풀어야 할 문제')+' · '+todo.length));
       if(todo.some(e=>e.carried_from)){const note=el('span','meta','이월 포함');note.title=uiText(uiFormat("최근 {value1}일의 미시도 계획 · 원본 추천은 보존됩니다", {value1: CARRY_DAYS}));h.append(note);}
       s.append(h);
       const fresh=todo.filter(e=>!e.carried_from),carried=todo.filter(e=>e.carried_from);
@@ -111,7 +135,11 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     selected=date;const content=el('div','daily-content');
     const items=calendarEvents().filter(e=>e.date===date);
     content.append(summaryStats(items),dayContent(date,items),el('p','meta',uiFormat("{value1} · 현재 캘린더 필터 기준 · 실제 풀이 시각과 계획 날짜를 구분해요.", {value1: TIME_ZONE})));
-    openInspector(labelDate(date),content);
+    openInspector(labelDate(date),content,{modal:true});
+  }
+  /** Opens a problem in the workspace; the same look wherever a list offers it. */
+  function solveButton(label,editor,hint=''){
+    const b=btn('',()=>adapters.openEditor(editor),'dashboard-open');b.append(icon('code'),el('span','',label));if(hint)b.title=uiText(hint);return b;
   }
   function problemActions(e){const actions=el('div','inspector-actions'),editor=editorProblem(e);if(editor&&adapters.canOpenEditor?.())actions.append(btn('편집기에서 열기',()=>{closeInspector({returnFocus:false});adapters.openEditor(editor);},'button primary'));return actions;}
   function details(e,inspectorOptions={}){
@@ -119,48 +147,64 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(e.layer==='plan')return recommendation(e,inspectorOptions);
     if(e.layer==='mock')return mockDetails(e);
     const c=el('div','problem-details'),actions=problemActions(e);
-    c.append(section('학습',facts([['결과',outcomeText(e)],...(e.platform_submissions?[['플랫폼 채점',submissionLabel(e)]]:[]),['풀이 시각',fmt(e.occurred_at)],['직접 기록 시간',recordedDuration(e)],['주제',e.pattern?.split(',').map(x=>topicLabel(x.trim())).join(' · ')||'미기록']])));
+    c.append(section('학습',facts([['결과',outcomeText(e)],...(e.platform_submissions?[['플랫폼 채점',submissionLabel(e)]]:[]),['풀이 시각',fmt(e.occurred_at)],['직접 기록 시간',spentTime(e)],['출처',EVIDENCE_LABELS[e.evidence_source]??'수동 기록'],['주제',e.pattern?.split(',').map(x=>topicLabel(x.trim())).join(' · ')||'미기록']])));
     if(e.reason)c.append(section('복습 · 메모',el('p','inspector-note',raw(e.reason))));
     const editable=(getState()?.events || []).some(x=>x.event_id===e.id&&x.source==='manual')&&e.status!=='superseded';
     const controls=el('div','actions');if(editable)controls.append(btn('기록 수정',()=>edit(e)));else controls.append(el('p','meta',e.status==='superseded'?'수정 전 기록 · 읽기 전용':'기록 수정은 원본 풀이 저장소에서 가능합니다.'));c.append(section('기록 관리',controls));
-    const attempts=data().filter(x=>x.layer==='actual'&&x.problem_key===e.problem_key).sort((a,b)=>b.date.localeCompare(a.date)),history=disclosure(uiFormat("모든 시도 · {value1}", {value1: attempts.length}));for(const x of attempts){const r=el('div','attempt-audit');r.append(el('strong','',`${x.date} · ${outcomeText(x)}${x.status==='superseded'?' · 수정 전':''}`),el('p','meta',`${fmt(x.occurred_at)} · ${recordedDuration(x)} · ${x.id}`));if(x.reason)r.append(el('p','inspector-note',raw(x.reason)));history.append(r);}c.append(section('풀이 이력',history));
-    c.append(section('기록 근거',disclosure('출처 · 시간 기록 범위',facts([['문제 키',e.problem_key],['저장 시각',e.recorded_at?fmt(e.recorded_at):'미기록'],['활동',e.activity_type||'미기록'],['출처',EVIDENCE_LABELS[e.evidence_source]??e.evidence_source??'수동 기록']]),el('p','meta','날짜만 있는 일지는 KST 날짜 경계로 저장됩니다. 확인된 타이머와 직접 입력 시간은 따로 보여 줍니다.'))));
-    openInspector(title(e),c,{...inspectorOptions,sourceUrl:e.url||getState()?.curriculum?.problems?.find(p=>p.problem_key===e.problem_key)?.canonical_url,metadata:[PLATFORM_NAMES[e.platform]??e.platform,e.platform==='leetcode'?LEVELS[e.difficulty]||e.difficulty:e.difficulty].filter(Boolean).join(' · '),actions});
+    const attempts=data().filter(x=>x.layer==='actual'&&x.problem_key===e.problem_key).sort((a,b)=>b.date.localeCompare(a.date));
+    // One record is already told above; from the second on, each on its own line.
+    if(attempts.length>1){
+      const history=el('ul','attempt-history');
+      for(const x of attempts){
+        const line=el('li');line.append(el('strong','',x.date),el('span','',outcomeText(x)+(x.status==='superseded'?' · '+uiText('수정 전'):'')),el('span','meta',spentTime(x)));
+        if(x.reason)line.append(el('p','meta',raw(x.reason)));history.append(line);
+      }
+      c.append(section(uiFormat('모든 시도 · {value1}',{value1:attempts.length}),history));
+    }
+    openInspector(title(e),c,{...inspectorOptions,sourceUrl:e.url||getState()?.curriculum?.problems?.find(p=>p.problem_key===e.problem_key)?.canonical_url,metadata:e.platform&&aboutProblem(e),actions});
   }
   function recommendation(e,inspectorOptions={}){
-    const c=el('div','recommendation-detail');
+    const c=el('div','recommendation-detail'),basic=el('div','recommendation-basic');
     // One strip of short facts first (status, dates, stage, time); the explanation follows.
-    const strip=el('dl','rec-facts');for(const[label,value]of [['학습 상태',[status(e),e.platform_submissions?'제출 확인':null].filter(Boolean).join(' · ')],['계획 날짜',e.date],['복습 기한',e.due_date||e.review_date||null],['학습 단계',learningStageLabel(e)],['예상 시간',e.estimated_minutes==null?null:uiFormat("{value1}분",{value1:e.estimated_minutes})]]){if(value==null||value==='')continue;const item=el('div','rec-fact');item.append(el('dt','',label),el('dd','',value));strip.append(item);}c.append(strip);
-    const plan=getJournal()?.plan,slotIndex=plan&&e.snapshot_id===plan.snapshot_id?(e.snapshot_slot_index??plan.slots.findIndex(s=>s.problem_key===e.problem_key&&s.kind===e.kind)):-1;
-    const candidateIndex=plan&&e.snapshot_id===plan.snapshot_id&&Number.isInteger(e.snapshot_candidate_index)&&plan.progression?.recommendation_candidates?.[e.snapshot_candidate_index]?.problem_key===e.problem_key?e.snapshot_candidate_index:-1;
-    const stateKey=[e.snapshot_id??'queue',e.problem_key,e.concept??'',e.action??''].join('|');
-    if(!explanationStates.has(stateKey))explanationStates.set(stateKey,createExplanationState());
-    const explanation=renderRecommendationExplanation({root:c,item:e,plan:slotIndex>=0||candidateIndex>=0?plan:{snapshot_id:e.snapshot_id,date:e.date},index:candidateIndex>=0?candidateIndex:slotIndex,collection:candidateIndex>=0?'/progression/recommendation_candidates':'/slots',state:explanationStates.get(stateKey),translate:uiText,records:data(),onSource:entry=>{details(entry);const body=document.querySelector('.problem-inspector .inspector-body');body?.prepend(btn('추천 문제로 돌아가기',()=>recommendation(e),'rec-text-button'));}});
-    if(e.semantic_only)c.append(el('p','notice','의미 유사 후보 · 알고리즘 동등성 미검증'));
-    const savedAI=AI_EXPLANATION&&(e.explanation?.results??[]).some(r=>['success','failed','in_progress','unknown'].includes(r.status));
-    if(savedAI){const ai=explanationContent(e),anchor=c.querySelector('.rec-relations');if(anchor)anchor.before(ai);else c.append(ai);}
-    const evidence=disclosure('선정 기준 · 원래 추천 근거 보기',el('p','meta recommendation-basis',recommendationBasis(e)),el('p','inspector-note',e.reason||'근거 미제공'));evidence.classList.add('original-evidence');
-    if(AI_EXPLANATION&&e.explanation&&!savedAI)evidence.append(disclosure('AI 공급자 상태 · 기본 설명',explanationContent(e,{showUnavailable:true})));
-    if(e.scope)evidence.append(companyBadge(e),el('p','meta',uiFormat("목록 #{value1} · {value2} · {value3}", {value1: e.company_rank??'해당 0건', value2: e.scope.layer_version, value3: e.scope.upstream_commit_date})),el('p','meta',uiFormat("기업 개념 비율 {value1} · 가중치 0.3 (잠정값)", {value1: e.components?.company_share??'자료 0건'})));
-    if(e.versions?.length){const versions=disclosure(uiFormat("이 날짜의 추천 근거 변경 기록 · {value1}개", {value1: e.versions.length}));versions.classList.add('recommendation-versions');for(const version of e.versions){const item=el('section','attempt-audit');item.append(el('strong','',version.current?'현재 추천':version.archived?'보관된 추천':'이전 추천'),el('p','meta',[version.occurred_at?fmt(version.occurred_at):'시각 미기록',version.snapshot_id||version.id].join(' · ')),el('p','inspector-note',version.reason||'근거 미기록'));versions.append(item);}evidence.append(versions);}{const basis=el('section','rec-basis');basis.append(el('p','inspector-note readable-reason',koreanReason(e)),evidence);const summary=c.querySelector('.rec-why-body .recommendation-summary');if(summary)summary.after(basis);else c.append(basis);}
-    const basic=el('div','recommendation-basic'),visual=el('div','recommendation-visual');
-    basic.append(...c.childNodes);visual.hidden=true;
-    const graph=basic.querySelector('.rec-graph-host'),chart=basic.querySelector('.rec-chart-host'),descriptions=basic.querySelector('.rec-factor-descriptions');
-    visual.append(el('h3','','추천 점수의 구성'));if(graph)visual.append(graph);
-    if(chart){visual.append(el('h3','','기준별 기여도'),chart);}if(descriptions){descriptions.open=true;visual.append(descriptions);}
-    const relations=basic.querySelector('.rec-relations');for(const extra of relations?.querySelectorAll(':scope > .rec-factor-list,:scope > .rec-secondary')??[])visual.append(extra);
-    relations?.remove();explanationStates.get(stateKey).graphOpen=false;
-    const tabs=el('div','recommendation-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',uiText('문제 상세 보기'));
-    const id='problem-'+crypto.randomUUID();
-    for(const [index,label]of ['문제 정보','시각화'].entries()){
-      const tab=btn(label,()=>activate(index),'recommendation-tab');tab.id=id+'-tab-'+index;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',id+'-panel-'+index);tab.setAttribute('aria-selected',String(index===0));tab.tabIndex=index===0?0:-1;
-      tab.addEventListener('keydown',event=>{const next=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?0:event.key==='Home'?0:event.key==='End'?1:null;if(next!==null){event.preventDefault();activate(next);tabs.children[next].focus();}});tabs.append(tab);
+    const strip=el('dl','rec-facts');
+    for(const[label,value]of [['학습 상태',[status(e),e.platform_submissions?'제출 확인':null].filter(Boolean).join(' · ')],['계획 날짜',e.date],['복습 기한',e.due_date||e.review_date||null],
+      ['학습 단계',learningStageLabel(e)],['예상 시간',e.estimated_minutes==null?null:uiFormat("{value1}분",{value1:e.estimated_minutes})]]){
+      if(value==null||value==='')continue;
+      const item=el('div','rec-fact');item.append(el('dt','',label),el('dd','',value));strip.append(item);
     }
-    for(const [index,panel]of [basic,visual].entries()){panel.id=id+'-panel-'+index;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',id+'-tab-'+index);}
-    function activate(index){basic.hidden=index!==0;visual.hidden=index!==1;for(const [i,tab]of [...tabs.children].entries()){tab.setAttribute('aria-selected',String(index===i));tab.tabIndex=index===i?0:-1;}if(index===1)explanation?.showVisualizations();}
-    c.append(tabs,basic,visual);
-    const pane=openInspector(title(e),c,{...inspectorOptions,sourceUrl:e.url,metadata:[PLATFORM_NAMES[e.platform]??e.platform,e.platform==='leetcode'?LEVELS[e.difficulty]||e.difficulty:e.difficulty].filter(Boolean).join(' · '),actions:problemActions(e),onClose:()=>{explanation?.dispose();if(!inspectorOptions.container&&selectedDashboardProblem===e.problem_key)selectedDashboardProblem=null;markDashboardSelection();}});
-    if(pane){pane.dataset.problemKey=e.problem_key;selectedDashboardProblem=e.problem_key;markDashboardSelection();explanation?.mount();}else explanation?.dispose();
+    basic.append(strip);
+    const plan=getJournal()?.plan,same=plan&&e.snapshot_id===plan.snapshot_id;
+    const slotIndex=same?(e.snapshot_slot_index??plan.slots.findIndex(s=>s.problem_key===e.problem_key&&s.kind===e.kind)):-1;
+    const candidateIndex=same&&Number.isInteger(e.snapshot_candidate_index)&&plan.progression?.recommendation_candidates?.[e.snapshot_candidate_index]?.problem_key===e.problem_key?e.snapshot_candidate_index:-1;
+    const back=()=>document.querySelector('.problem-inspector .inspector-body')?.prepend(btn('추천 문제로 돌아가기',()=>recommendation(e),'rec-text-button'));
+    const explanation=renderRecommendationExplanation({root:basic,item:e,plan:slotIndex>=0||candidateIndex>=0?plan:{snapshot_id:e.snapshot_id,date:e.date},
+      index:candidateIndex>=0?candidateIndex:slotIndex,collection:candidateIndex>=0?'/progression/recommendation_candidates':'/slots',
+      translate:uiText,records:data(),onSource:entry=>{details(entry);back();}});
+    if(e.scope)basic.append(companyBadge(e));
+    if(AI_EXPLANATION&&(e.explanation?.results??[]).some(r=>['success','failed','in_progress','unknown'].includes(r.status)))basic.append(explanationContent(e));
+    if(explanation.showFlow){
+      const visual=el('div','recommendation-visual');visual.hidden=true;
+      const tabs=el('div','recommendation-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',uiText('문제 상세 보기'));
+      const id='problem-'+crypto.randomUUID(),panels=[basic,visual];
+      const activate=index=>{
+        for(const [i,tab]of [...tabs.children].entries()){tab.setAttribute('aria-selected',String(index===i));tab.tabIndex=index===i?0:-1;panels[i].hidden=index!==i;}
+        if(index===1)explanation.showFlow(visual);
+      };
+      for(const [index,label]of ['문제 정보','시각화'].entries()){
+        const tab=btn(label,()=>activate(index),'recommendation-tab'),panel=panels[index];
+        tab.id=id+'-tab-'+index;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',id+'-panel-'+index);
+        panel.id=id+'-panel-'+index;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);
+        tab.addEventListener('keydown',event=>{
+          const next=event.key==='ArrowRight'||event.key==='End'?1:event.key==='ArrowLeft'||event.key==='Home'?0:null;
+          if(next!==null){event.preventDefault();activate(next);tabs.children[next].focus();}
+        });
+        tabs.append(tab);
+      }
+      c.append(tabs,basic,visual);activate(0);
+    }else c.append(basic);
+    const pane=openInspector(title(e),c,{...inspectorOptions,sourceUrl:e.url,metadata:e.platform&&aboutProblem(e),actions:problemActions(e),
+      onClose:()=>{explanation.dispose();if(!inspectorOptions.container&&selectedDashboardProblem===e.problem_key)selectedDashboardProblem=null;markDashboardSelection();}});
+    if(pane){pane.dataset.problemKey=e.problem_key;selectedDashboardProblem=e.problem_key;markDashboardSelection();}else explanation.dispose();
   }
   function explanationContent(e,{showUnavailable=false}={}){
     const c=section('AI 설명');c.classList.add('comparison-content');
@@ -252,36 +296,20 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     source.append(sourceFacts,el('p','meta',e.stale?'최근 동기화에 실패해 이전에 받아 둔 일정이에요. 시작 시각은 대회 페이지에서 한 번 더 확인해 주세요.':'시작 시각과 참가 조건은 대회 페이지에서 확인해 주세요.'));c.append(section('출처',source));
     openInspector(title(e),c);
   }
-  const inspectorOpen=()=>Boolean(document.querySelector('.problem-inspector'));
   // Selecting a date shows it in the Inspector; while the Inspector is already open it follows the selection.
+  // open: a click (or Enter) on a day also shows everything on it in a dialog; arrow keys only move the selection.
   function selectDay(date,{open=false}={}) {
     selected=date;
     // Same month on screen: patch selection in place (no rebuild, scroll and focus stay); otherwise full render.
     const cell=root.querySelector(`.calendar-cell[data-date="${date}"]`),detail=root.querySelector('.calendar-selected');
-    if(view==='calendar'&&cell&&detail&&renderedCalendar===cursor.slice(0,7)+'|'+mode){
+    if(view==='calendar'&&cell&&detail&&renderedCalendar===cursor.slice(0,7)){
       for(const c of root.querySelectorAll('.calendar-cell[data-date]')){const on=c.dataset.date===date,b=c.querySelector('.calendar-date');c.classList.toggle('selected',on);if(b){b.setAttribute('aria-pressed',String(on));b.tabIndex=on?0:-1;}}
-      for(const m of root.querySelectorAll('.mini-date[data-date]'))m.classList.toggle('selected',m.dataset.date===date);
       detail.replaceWith(calendarDetail(calendarEvents()));
     }else render();
-    if(inspectorOpen())daily(date);
     root.querySelector(`[data-date="${date}"] .calendar-date`)?.focus({preventScroll:true});
+    if(open)daily(date);
   }
   function markDashboardSelection(){for(const row of root.querySelectorAll('.dashboard-work-row,.recommendation-alternative'))row.classList.toggle('selected',row.dataset.problemKey===selectedDashboardProblem);}
-  /** Platform name + difficulty, the difficulty in a .difficulty-value span (blurred while 난이도 가리기 is on). */
-  function platformWithDifficulty(platformKey,difficultyText){
-    if(platformKey==='baekjoon'&&Number.isInteger(difficultyText))return nativeDifficulty({platform:platformKey,difficulty_value:difficultyText});
-    const wrap=el('span','platform-difficulty');wrap.append(PLATFORM_NAMES[platformKey]??platformKey??'');
-    if(difficultyText!==undefined&&difficultyText!==null&&difficultyText!==''){wrap.append(' · ');const d=document.createElement('span');d.className='difficulty-value';d.textContent=String(difficultyText);wrap.append(d);}
-    return wrap;
-  }
-  /** List cell: platform + its own difficulty. 백준 → solved.ac tier icon; CF/AtCoder → number and rank/colour band name with that colour's dot. */
-  function nativeDifficulty(p){
-    if(p.platform==='baekjoon'){const wrap=el('span','platform-difficulty');wrap.append(uiText('백준')+' · ');const tier=tierBadge(Number.isInteger(p.difficulty_value)?p.difficulty_value:null);tier.classList.add('difficulty-value');wrap.append(tier);return wrap;}
-    if(p.platform==='leetcode')return platformWithDifficulty(p.platform,LEVELS[p.difficulty_value]||uiText('미기록'));
-    const level=levelOf(p.platform,p.difficulty_value),wrap=platformWithDifficulty(p.platform,level?`${p.difficulty_value} · ${level.label}`:uiText('미기록'));
-    if(level){const dot=el('i','level-dot');dot.style.setProperty('--level',level.color);dot.setAttribute('aria-hidden','true');wrap.querySelector('.difficulty-value')?.prepend(dot);}
-    return wrap;
-  }
   let sideHeight=null; // the dashboard's one size observer, replaced on each redraw
   let stepperOpen=false; // the daily target stepper stays open across redraws until closed
   let justDrawn=null;    // the item the last draw opened, for her line until the next redraw
@@ -294,7 +322,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     window.parent.postMessage({type:'algorithm-companion',mood,line,todo:todo?.title??null},window.location.origin);
   }
   function dashboard(){
-    const events=data(),model=dashboardQueues(events,getJournal()),bojRequest=()=>adapters.request?adapters.request('/local/boj'):fetch('/api/local/boj',{cache:'no-store'}).then(r=>r.ok?r.json():null);let bojPromise=null;const bojOnce=()=>bojPromise??=bojRequest();const overview=el('article','dashboard-overview'),head=heading('대시보드',labelDate(model.today)),actions=el('div','page-actions');
+    const events=data(),model=dashboardQueues(events,getJournal());let bojPromise=null;const bojOnce=()=>bojPromise??=bojRequest().then(keepPicks);const overview=el('article','dashboard-overview'),head=heading('대시보드',labelDate(model.today)),actions=el('div','page-actions');
     actions.append(difficultyToggle(),btn('학습 기록 보기',()=>{adapters.navigate?adapters.navigate('analytics'):render('analytics');},'rec-text-button'),btn('문제 탐색',()=>adapters.navigate?adapters.navigate('explorer'):render('explorer'),'rec-primary'));
     head.append(actions);overview.append(head);
     // Goal-oriented strip (process over volume): 목표 · 오늘의 과제 · 추첨. No solve/attempt counts.
@@ -304,12 +332,14 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const goalRow=item('goal-target',icon('flag'),'목표');
     const goalName=btn(goal.label?uiText(goal.label)+(goal.tier?' · '+goal.tier:''):'목표 정하기',openGoals,'goal-value');goalName.title=uiText('목표 · 설문 · 배치 테스트 열기');goalRow.append(goalName,el('span','meta goal-note',goal.dday===null?(goal.label?'목표일 미정':'설문에 답하면 추천이 목표에 맞춰져요'):goal.dday>0?'D-'+goal.dday+' ('+goal.target_date+')':goal.dday===0?'D-day':'D+'+(-goal.dday)+' ('+goal.target_date+')'));
     const stepLine=el('span','meta goal-note');stepLine.hidden=true;goalRow.append(stepLine);
-    bojOnce().then(lane=>{const entry=lane?.entry?.title,level=lane?.level?.name;if(!entry&&!level)return;stepLine.textContent='· '+[entry?uiText('백준 단계')+' '+entry:null,level?uiText('현재 추정')+' '+level:null].filter(Boolean).join(' · ');stepLine.hidden=false;}).catch(()=>{});
+    bojOnce().then(lane=>{const entry=lane?.entry?.title,level=lane?.level?.name,exam=lane?.exam;if(!entry&&!level)return;
+      const plan=exam?uiFormat('푼 유형 {value1}/{value2}개',{value1:exam.rounds[0].done,value2:exam.types}):entry?uiText('백준 단계')+' '+uiText(entry):null;
+      stepLine.textContent='· '+[plan,level?uiText('현재 추정')+' '+level:null].filter(Boolean).join(' · ');stepLine.hidden=false;}).catch(()=>{});
     const pair=el('div','goal-pair');summary.append(pair);const pairItem=(cls,glyph,label)=>{const row=el('p','goal-item '+cls);if(glyph)row.append(glyph);row.append(el('span','goal-label',label));pair.append(row);return row;};
     const taskRow=pairItem('goal-task',icon('check'),'오늘의 과제');
     // one square per problem of the target, filled by today's records (titles of what was recorded on hover)
     const pips=el('span','goal-pips');pips.setAttribute('aria-hidden','true');const doneItems=task.items.filter(i=>i.done);
-    for(let n=0;n<Math.min(task.total,10);n++){const pip=el('i','goal-pip'+(n<task.done?' is-done':''));if(doneItems[n])pip.title=doneItems[n].title;pips.append(pip);}
+    for(let n=0;n<Math.min(task.total,10);n++){const pip=el('i','goal-pip'+(n<task.done?' is-done':''));if(doneItems[n])pip.title=problemName(doneItems[n].title,doneItems[n].problem_key);pips.append(pip);}
     taskRow.append(el('strong','goal-value',task.total?task.done+' / '+task.total:'—'),pips,el('span','meta goal-note',task.total?(task.done>=task.total?'완료':'오늘 기록한 문제가 채워져요'):'오늘 추천 0건'));
     // the daily target: how many problems a day; without one, today's plan decides
     const goalButton=btn(task.target?uiFormat('하루 {value1}문제',{value1:task.target}):uiText('하루 목표 정하기'),()=>{stepper.hidden=!stepper.hidden;stepperOpen=!stepper.hidden;},'goal-target-button');
@@ -356,38 +386,76 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     }).catch(()=>{drawNote.textContent=uiText('추첨 정보를 불러오지 못했어요');});
     overview.append(summary);
     const layout=el('div','dashboard-layout'),primary=el('div','dashboard-primary'),aside=el('aside','dashboard-secondary');
-    const issue=el('section','dashboard-issues'),issueHead=el('div','section-heading'),issueTitle=el('h2','','오늘 할 문제'),issueCount=el('span','meta'),issueList=el('div','daily-issue-list');
-    issueHead.append(issueTitle,issueCount);issue.append(issueHead,issueList);
-    function showIssues(region,items){
-      const names={overdue:'밀린 문제',reviews:'오늘 복습',sources:'기반 문제 · 추천 근거',today:'추천 후보'};
-      issueTitle.textContent=uiText('오늘 할 문제')+' · '+uiText(names[region]);issue.dataset.lane=region;issueCount.textContent=String(items.length);issueList.replaceChildren();
-      if(!items.length){issueList.append(el('p','dashboard-empty',region==='sources'?'개별 기반 문제 연결이 저장된 추천 0건':'이 구역의 문제 0건'));return;}
-      for(const item of items){
-        const wrap=el('div','dashboard-work-row daily-issue-row');wrap.dataset.problemKey=item.problem_key;
-        const main=row(item,()=>disposeCanvas.show?disposeCanvas.show(item):details(item));main.dataset.focus='dashboard-problem:'+item.problem_key;
-        // One title line and one metadata line; long text ends with an ellipsis (full text in the native title).
-        const meta=main.querySelector('.row-text>.meta'),titleNode=main.querySelector('.row-text>strong');
-        meta.replaceChildren(platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),' · '+[item.carried_from?uiText('추천한 날')+' '+item.carried_from:item.due_date?uiText('복습 기한')+' '+item.due_date:item.date,uiText(learningStageLabel(item))].filter(Boolean).join(' · '));
-        meta.classList.add('dashboard-due');titleNode.title=titleNode.textContent;
-        const statusNode=main.querySelector('.row-status');statusNode.textContent=uiText(region==='overdue'?(item.carried_from?'이월':'기한 지남'):region==='reviews'?'오늘 복습':'추천 후보');
-        const action=el('div','daily-issue-actions'),url=recommendationUrl(item.url);
-        // in the app: 풀기 opens it in the workspace and records it in today's log (solved later = a new line on that day)
-        const editor=adapters.canOpenEditor?.()?editorProblem(item):null;
-        if(editor){const solve=btn('풀기',()=>adapters.openEditor(editor),'dashboard-open');solve.title=uiText('코드 워크스페이스에서 열고 오늘 기록에 추가해요');action.append(solve);}
-        else if(url){const open=el('a','dashboard-open','문제 열기 ↗');open.href=url;open.target='_blank';open.rel='noopener noreferrer';action.append(open);}
-        wrap.append(main,action);issueList.append(wrap);
+    // 오늘 할 문제: what is to be done today — carried-over problems, today's reviews and the problems today's plan chose. The other
+    // candidates open from their region of 오늘의 학습, in the side panel, with the same rows.
+    const issue=el('section','dashboard-issues'),issueHead=el('div','section-heading'),issueCount=el('span','meta');
+    issueHead.append(el('h2','','오늘 할 문제'),issueCount);issue.append(issueHead);
+    const LANE_NAMES={overdue:'밀린 문제',reviews:'오늘 복습',today:'오늘 추천'};
+    function laneNote(region){
+      if(region!=='reviews')return null;
+      const note=el('span','issue-lane-note'),waiting=getJournal()?.review_load?.waiting??0;
+      if(waiting)note.append(el('span','meta',uiFormat('대기 {value1}개',{value1:waiting})));
+      note.append(btn('복습 설정',()=>adapters.navigate?.('settings'),'text-button review-settings-link'));return note;
+    }
+    function issueRow(item,region,reason=''){
+      const wrap=el('div','dashboard-work-row daily-issue-row');wrap.dataset.problemKey=item.problem_key;
+      const main=row(item,()=>disposeCanvas.show?disposeCanvas.show(item):details(item));main.dataset.focus='dashboard-problem:'+item.problem_key;
+      // The name has its own line, so a long one never hides what follows: judge and level, then why this problem is here
+      // (a plain recommendation only names its kind of practice).
+      const why=main.querySelector('.row-text>.meta'),titleNode=main.querySelector('.row-text>strong'),review=reviewCopy(item),origin=el('span','row-origin');
+      origin.append(aboutProblem(item));titleNode.title=titleNode.textContent;titleNode.after(origin);
+      why.textContent=reason||(review?uiFormat(review.line,{value1:review.short}):[item.carried_from?uiText('추천한 날')+' '+item.carried_from:item.due_date?uiText('복습 기한')+' '+item.due_date:null,
+        uiText(learningStageLabel(item))].filter(Boolean).join(' · '));
+      why.title=why.textContent;why.classList.add('dashboard-due');
+      if(!reason&&!review&&!item.carried_from&&!item.due_date){why.classList.add('is-kind');origin.append(why);}
+      // The first icon is the badge: a review's also shows its step.
+      main.querySelector(':scope>.row-status')?.remove();
+      const mark=markOf(item.problem_key)??{kind:'planned',state:'later',label:region==='overdue'?'밀린 문제':'추천',step:null};
+      planSymbol(main.querySelector('.event-symbol'),mark,{steps:true});
+      const action=el('div','daily-issue-actions'),url=recommendationUrl(item.url);
+      // in the app: 풀기 opens it in the workspace and records it in today's log (solved later = a new line on that day)
+      const editor=adapters.canOpenEditor?.()?editorProblem(item):null;
+      if(editor)action.append(solveButton('풀기',editor,'코드 워크스페이스에서 열고 오늘 기록에 추가해요'));
+      else if(url){const open=el('a','dashboard-open','문제 열기 ↗');open.href=url;open.target='_blank';open.rel='noopener noreferrer';action.append(open);}
+      // A marked problem can also be reviewed with a similar one (R47): solving either alone moves the review on.
+      const other=item.similar,otherUrl=other?recommendationUrl(other.url):null,otherEditor=other&&editor?editorProblem(other):null;
+      if(otherEditor||otherUrl){
+        const open=otherEditor?solveButton('비슷한 문제',otherEditor):el('a','dashboard-open','비슷한 문제 ↗');
+        if(!otherEditor){open.href=otherUrl;open.target='_blank';open.rel='noopener noreferrer';}
+        open.title=uiFormat('‘{value1}’ 문제를 열어요. 혼자 풀면 이 복습이 끝나요.',{value1:other.title});action.append(open);
       }
+      wrap.append(main,action);return wrap;
+    }
+    const issueRows=(region,items,reasons=[])=>{const list=el('div','daily-issue-list');list.append(...items.map((item,i)=>issueRow(item,region,reasons[i])));return list;};
+    /** The side panel's list for a region (Base · 추천 근거: the recommended problems with what counted most). */
+    function regionList(region,items,reasons=[]){
+      const box=document.createDocumentFragment(),note=laneNote(region);if(note)box.append(note);
+      if(!items.length)box.append(el('p','dashboard-empty',region==='sources'?'저장된 추천 0건':'이 구역의 문제 0건'));
+      else box.append(issueRows(region,items,reasons));
+      return box;
+    }
+    function showIssues({today,...rest},colors){
+      const regions={...rest,today:today.filter(item=>{const mark=markOf(item.problem_key);return mark?.kind==='planned'&&mark.state==='today';})};
+      const lanes=Object.keys(LANE_NAMES).filter(region=>regions[region].length);
+      issueCount.textContent=uiFormat('{value1}개',{value1:lanes.reduce((n,region)=>n+regions[region].length,0)});
+      for(const region of lanes){
+        const head=el('div','issue-lane-head'),name=el('h3','',uiText(LANE_NAMES[region])+' '+regions[region].length),note=laneNote(region);
+        head.dataset.region=region;head.style.setProperty('--region-color',colors[region]);
+        head.append(name);if(note)head.append(note);issue.append(head,issueRows(region,regions[region]));
+      }
+      if(!lanes.length)issue.append(el('p','dashboard-empty','오늘 계획을 모두 마쳤어요.'));
       markDashboardSelection();
     }
     const pipelineExplanation=el('section','pipeline-explanation');pipelineExplanation.hidden=true;aside.append(pipelineExplanation);
-    disposeCanvas=renderDashboardPipeline({conceptLabel:topicLabel,openProblem:adapters.canOpenEditor?.()?problem=>adapters.openEditor(problem):undefined,refreshBoj:()=>(adapters.request?adapters.request('/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}):fetch('/api/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()))
+    const conceptMastery=document.createDocumentFragment(); // 개념별 숙련도, the side panel's last block
+    disposeCanvas=renderDashboardPipeline({conceptRoot:conceptMastery,conceptLabel:topicLabel,openProblem:adapters.canOpenEditor?.()?problem=>adapters.openEditor(problem):undefined,refreshBoj:()=>(adapters.request?adapters.request('/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}):fetch('/api/local/boj/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()))
       // new Baekjoon picks can change today's plan (R38 보충): reload it, after the list has shown them
       .then(result=>{setTimeout(()=>adapters.reloadJournal?.(),1200);return result;}),
       loadBoj:bojOnce,root:primary,explanationRoot:pipelineExplanation,plan:getJournal()?.plan,records:events,
       overdue:model.lanes.overdue,reviews:model.lanes.reviews,excluded:[...model.lanes.overdue,...model.lanes.reviews,...activeAttempts(events).filter(a=>a.date===model.today)].map(a=>a.problem_key),
-      translate:uiText,onSelect:showIssues,
+      translate:uiText,regionList,onRegion:region=>{dashboardRegion=region;},
       // Layered detail in the existing selection panel (specs/hci-usability/problem-detail.md); the drawer is "전체 상세 보기".
-      detailMeta:item=>platformWithDifficulty(item.platform,item.platform==='leetcode'?LEVELS[item.difficulty]??item.difficulty:item.difficulty),
+      detailMeta:aboutProblem,
       detailActions:item=>{const actions=el('div','pipeline-detail-buttons'),url=recommendationUrl(item.url),editor=editorProblem(item);if(url){const a=el('a','button secondary','문제 원문 ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';actions.append(a);}if(editor&&adapters.canOpenEditor?.())actions.append(btn('편집기에서 열기',()=>adapters.openEditor(editor),'button primary'));return actions.childElementCount?actions:null;},
       aiSection:item=>(item.explanation?.results??[]).some(r=>r.status==='success'&&typeof r.text==='string'&&r.text.trim())?explanationContent(item):null,
       openFull:item=>details(item,{modal:true}),
@@ -395,7 +463,9 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       onDetailSelect:item=>{selectedDashboardProblem=item.problem_key;dashboardDetailKey=item.problem_key;markDashboardSelection();},
       onDetailClose:()=>{selectedDashboardProblem=null;dashboardDetailKey=null;markDashboardSelection();}});
     // Local evidence polling re-renders the dashboard (a feedback write bumps the revision): keep the open selection.
-    if(dashboardDetailKey&&!disposeCanvas.showKey?.(dashboardDetailKey))dashboardDetailKey=null;
+    showIssues(disposeCanvas.regions,disposeCanvas.colors);
+    if(dashboardDetailKey&&!disposeCanvas.showKey(dashboardDetailKey))dashboardDetailKey=null;
+    else if(dashboardRegion)disposeCanvas.openRegion(dashboardRegion);
     primary.append(issue);
     // Each block of the side panel: a heading with its link at the end of the line, then compact rows.
     const asideBlock=(cls,name,link=null)=>{const panel=el('section',cls),head=el('div','section-heading');head.append(el('h2','',name));if(link)head.append(link);panel.append(head);return panel;};
@@ -405,8 +475,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(!model.recent.length)recent.append(asideEmpty('첫 시도를 기록하면 여기에 표시됩니다.'));
     for(const event of model.recent.slice(0,5)){
       const line=btn('',()=>details(event),'aside-row');line.title=title(event);
-      line.append(el('strong','',raw(title(event))),el('span','aside-row-end',status(event)),
-        el('span','meta',[monthDay(event.date),PLATFORM_NAMES[event.platform]??event.platform].filter(Boolean).join(' · ')));
+      line.append(markName(el('strong','',raw(title(event))),markOf(event.problem_key,{solved:true})),el('span','aside-row-end',status(event)),
+        el('span','meta',[monthDay(event.date),uiText(PLATFORM_NAMES[event.platform]??event.platform)].filter(Boolean).join(' · ')));
       recent.append(line);
     }
     // 최근 14일 시도/해결 막대는 데일리 스트릭(기록한 날 여부)으로 대체했습니다.
@@ -440,6 +510,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       panel.append(el('p','week-total',uiFormat('기록 {value1}건',{value1:week.activity.total??0})));
       const list=el('div','week-platforms');for(const [platform,n] of Object.entries(week.activity.by_platform??{}).sort((a,b)=>b[1]-a[1])){const r=el('div','week-platform');const bar=el('span','focus-bar');const fill=el('i','focus-fill');fill.style.width=Math.round(n/Math.max(1,week.activity.total)*100)+'%';bar.append(fill);r.append(el('span','',PLATFORM_NAMES[platform]??platform),bar,el('strong','',String(n)));list.append(r);}
       if(list.childElementCount)panel.append(list);aside.append(panel);}
+    aside.append(conceptMastery);
     // a comment marks her place (no wrapper, so the sidebar's sibling rules still apply)
     announceCompanion(streak,task);
     // A side column taller than the window sticks by its end, so its last block stays in view while the page scrolls.
@@ -449,14 +520,17 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     layout.append(primary,aside);overview.append(layout);root.append(overview);markDashboardSelection();
   }
   function calendarEvents(){
-    const events=filterCalendarEvents(data(),layers).filter(e=>!calendarPlatform||e.platform===calendarPlatform);
-    if(showQueue)for(const item of reviewQueue(getJournal()))if((!calendarPlatform||item.platform===calendarPlatform)&&!events.some(e=>e.problem_key===item.problem_key&&e.date===item.date&&e.kind==='review'))events.push(item);
+    // Reviews have their own switch in 필터, whether the plan of a day holds them or they wait for a later day.
+    const isReview=e=>e.layer==='plan'&&e.kind==='review',all=data();
+    const events=[...filterCalendarEvents(all.filter(e=>!isReview(e)),layers),...(showQueue?all.filter(e=>isReview(e)&&e.status!=='superseded'):[])]
+      .filter(e=>!calendarPlatform||e.platform===calendarPlatform);
+    if(showQueue)for(const item of [...reviewQueue(getJournal()),...plannedReviews(getJournal())])if((!calendarPlatform||item.platform===calendarPlatform)&&!events.some(e=>e.problem_key===item.problem_key&&e.date===item.date&&e.kind==='review'))events.push(item);
     return events;
   }
   // Calendar cells show one tag per category (icon + name + count, category colour); recorded = filled, scheduled = dashed.
   const DOT_KINDS=[['solved','해결'],['attempted','시도'],['review','복습'],['planned','예정'],['contest','대회']];
   const SCHEDULED=new Set(['planned','review','mock','contest']);
-  const LAYER_MENU=[['solved','해결'],['attempted','시도'],['planned','예정'],['review','복습 기한'],['mock','모의 대회'],['contest','대회']];
+  const LAYER_MENU=[['solved','해결'],['attempted','시도'],['planned','예정'],['review','복습'],['mock','모의 대회'],['contest','대회']];
   function dayDots(list) {
     const by=new Map(calendarMarks(list).groups.map(([k,,rows])=>[k,rows])),dots=[],parts={recorded:[],scheduled:[]};
     for(const [k,name] of DOT_KINDS){
@@ -468,7 +542,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     }
     return {dots,parts};
   }
-  let menuOpen=null,inspectorObserver=null;
+  let menuOpen=null;
   function dismissMenu({returnFocus=false}={}) {
     const key=menuOpen;menuOpen=null;root.querySelector('.cal-menu')?.remove();
     for(const b of root.querySelectorAll('[aria-haspopup]'))b.setAttribute('aria-expanded','false');
@@ -504,19 +578,18 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
   }
   let renderedCalendar='';
   function renderCalendar(){
-    renderedCalendar=cursor.slice(0,7)+'|'+mode;
-    const events=calendarEvents(),today=localDate(new Date()),dates=calendarDates(cursor,mode),focusDate=dates.includes(selected)?selected:dates[0];
+    renderedCalendar=cursor.slice(0,7);
+    const events=calendarEvents(),today=localDate(new Date()),dates=calendarDates(cursor),focusDate=dates.includes(selected)?selected:dates[0];
     const filtersActive=!showQueue||Object.values(layers).some(v=>!v)||Boolean(calendarPlatform);
     const tools=el('div','calendar-toolbar'),left=el('div','calendar-navigation');tools.setAttribute('role','toolbar');tools.setAttribute('aria-label',uiText('캘린더 도구 모음'));
     const iconButton=(glyph,name,action)=>{const b=btn('',action,'tb-button icon');b.append(icon(glyph));b.setAttribute('aria-label',name);b.title=name;b.dataset.focus=`tb:${glyph}`;return b;};
-    const prev=iconButton('chevronLeft',mode==='week'?'이전 주':'이전 달',()=>{cursor=navigateDate(cursor,-1,mode);render();}),next=iconButton('chevron',mode==='week'?'다음 주':'다음 달',()=>{cursor=navigateDate(cursor,1,mode);render();});
+    const prev=iconButton('chevronLeft','이전 달',()=>{cursor=navigateDate(cursor,-1);render();}),next=iconButton('chevron','다음 달',()=>{cursor=navigateDate(cursor,1);render();});
     prev.classList.remove('icon');prev.append(el('span','','이전'));next.classList.remove('icon');next.prepend(el('span','','다음'));next.append(next.querySelector('svg'));
     const pair=el('div','tb-group');pair.append(prev,next);
     // Title on the left; 오늘 + 이전/다음 at the right end, where calendar navigation usually sits.
     left.append(el('h2','month-title',new Intl.DateTimeFormat(getLocale(),{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(`${cursor}T12:00:00Z`))));
     const navigation=el('div','calendar-paging');navigation.append(btn('오늘',()=>{cursor=today;selectDay(today);},'tb-button calendar-today-button'),pair);
     const right=el('div','calendar-tools');
-    const switcher=el('div','segmented calendar-view-switch');switcher.setAttribute('role','group');switcher.setAttribute('aria-label',uiText('보기 방식'));for(const[v,t]of [['month','월간'],['week','주간']]){const b=btn(t,()=>{mode=v;cursor=selected;render();},'segment');b.setAttribute('aria-pressed',String(mode===v));switcher.append(b);}
     const filter=toolMenu('filter',{text:'필터',name:'캘린더 필터',glyph:'funnel',active:filtersActive,content:menu=>{
       menu.append(menuHeading('기록'));
       for(const [k,name] of LAYER_MENU){
@@ -528,14 +601,10 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       for(const[v,t]of [['','모든 플랫폼'],['leetcode','LeetCode'],['codeforces','Codeforces'],['atcoder','AtCoder']])menu.append(menuItem(t,`platform:${v||'all'}`,{kind:'menuitemradio',checked:calendarPlatform===v,onSelect:()=>{calendarPlatform=v;render();}}));
       menu.append(menuSeparator(),menuItem('필터 초기화','reset',{disabled:!filtersActive,onSelect:()=>{layers={solved:true,attempted:true,planned:true,mock:true,contest:true};showQueue=true;calendarPlatform='';render();}}));
     }});
-    const inspectorToggle=iconButton('panel','상세 패널',()=>{if(inspectorOpen())closeInspector();else daily(selected);});
-    inspectorToggle.classList.remove('icon');inspectorToggle.append(el('span','','표시'));inspectorToggle.setAttribute('aria-pressed',String(inspectorOpen()));
-    inspectorObserver?.disconnect();inspectorObserver=new MutationObserver(()=>inspectorToggle.setAttribute('aria-pressed',String(inspectorOpen())));inspectorObserver.observe(document.body,{attributes:true,attributeFilter:['class']});
-
-    right.append(switcher,filter,inspectorToggle,navigation);tools.append(left,right);root.append(tools);
+    right.append(filter,navigation);tools.append(left,right);root.append(tools);
     // Goal date, today's task and the daily streak (same values as the dashboard goal lines).
     const all=data(),journal=getJournal(),goal=goalSummary(journal?.plan,today),task=todayTask(journal,all,today,loadDailyTarget()),streak=dailyStreak(all,today),streakDates=new Set(streak.dates);
-    const layout=el('div','calendar-workspace'),calendar=el('section',`calendar-board ${mode}`);calendar.setAttribute('aria-label',mode==='month'?'월간 학습 캘린더':'주간 학습 캘린더');
+    const layout=el('div','calendar-workspace'),calendar=el('section','calendar-board month');calendar.setAttribute('aria-label',uiText('월간 학습 캘린더'));
     // Weekday headers carry the saved 요일별 학습 plan (학습 관리 › 학습 계획); nothing is shown before one is saved.
     const rhythm=getState()?.preferences?.weekly_rhythm,rhythmLabel={practice:'새 문제 연습',review:'복습',virtual:'모의 대회',upsolve:'대회 복기'};
     const headers=el('div','calendar-weekdays');['월','화','수','목','금','토','일'].forEach((day,index)=>{const head=el('span','calendar-weekday'+(index===5?' sat':index===6?' sun':''));head.append(el('span','calendar-weekday-name',day));const plan=Array.isArray(rhythm)?rhythmLabel[rhythm[index]]:null;if(plan){const tag=el('span',`calendar-weekday-plan plan-${rhythm[index]}`,plan);tag.title=uiText('요일별 학습 계획');head.append(tag);}headers.append(head);});calendar.append(headers);
@@ -547,7 +616,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       const dateButton=btn(String(Number(date.slice(-2))),()=>{},'calendar-date');dateButton.dataset.focus=`date:${date}`;dateButton.tabIndex=date===focusDate?0:-1;
       dateButton.setAttribute('aria-label',[labelDate(date),parts.recorded.length?uiFormat("기록 {value1}", {value1: parts.recorded.join(', ')}):null,parts.scheduled.length?uiFormat("일정 {value1}", {value1: parts.scheduled.join(', ')}):null,parts.recorded.length||parts.scheduled.length?null:uiText('활동 0건')].filter(Boolean).join(' · '));
       dateButton.setAttribute('aria-pressed',String(date===selected));if(date===today)dateButton.setAttribute('aria-current','date');
-      dateButton.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];if(delta){event.preventDefault();const target=shiftDate(date,delta);if(!calendarDates(cursor,mode).includes(target))cursor=target;selectDay(target);}});
+      dateButton.addEventListener('keydown',event=>{const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[event.key];if(delta){event.preventDefault();const target=shiftDate(date,delta);if(!calendarDates(cursor).includes(target))cursor=target;selectDay(target);}});
       cell.addEventListener('click',()=>selectDay(date,{open:true}));
       const head=el('div','cell-head');head.append(dateButton);
       if(streakDates.has(date)){cell.classList.add('in-streak');cell.title=uiText('데일리 스트릭');}
@@ -558,10 +627,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     calendar.append(grid);const aside=calendarSidebar(events,today);layout.append(aside,calendar);root.append(layout);
   }
   function calendarSidebar(events,today){
-    const aside=el('aside','calendar-sidebar'),month=el('h2','',cursor.slice(0,7).replace('-',' · ')),mini=el('div','calendar-mini');mini.setAttribute('aria-label',uiText('월간 날짜 탐색'));
-    ['월','화','수','목','금','토','일'].forEach((d,i)=>mini.append(el('span','mini-weekday'+(i===5?' sat':i===6?' sun':''),d)));
-    for(const date of calendarDates(cursor)){const b=btn(String(Number(date.slice(-2))),()=>{cursor=date;selectDay(date);},'mini-date');b.dataset.date=date;b.classList.toggle('selected',date===selected);b.classList.toggle('outside',date.slice(0,7)!==cursor.slice(0,7));b.setAttribute('aria-label',labelDate(date));b.setAttribute('aria-pressed',String(date===selected));if(date===today)b.setAttribute('aria-current','date');mini.append(b);}
-    aside.append(month,mini,calendarDetail(events),calendarSummary(today));return aside;
+    const aside=el('aside','calendar-sidebar');
+    aside.append(calendarDetail(events),calendarSummary(today));return aside;
   }
   function calendarDetail(events){
     const detail=el('section','calendar-selected');detail.dataset.selectedDate=selected;detail.tabIndex=0;detail.setAttribute('role','region');detail.setAttribute('aria-label',uiText('선택 날짜 기록'));detail.append(el('h3','',labelDate(selected)));
@@ -569,7 +636,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(!items.length)detail.append(emptyState('이 날짜의 활동 0건',null,null,{variant:'inline'}));
     // Same categories, icons and names as the calendar tags.
     const marks=new Map(calendarMarks(items).groups.map(([k,,rows])=>[k,rows]));
-    for(const [kind,label]of [['solved','해결'],['attempted','시도'],['review','복습'],['planned','예정'],['contest','대회'],['mock','모의 대회']]){const entries=marks.get(kind);if(!entries?.length)continue;const head=el('p',`calendar-list-label calendar-event ${kind}`);head.append(icon(kind),el('span','',uiText(label)),el('span','calendar-tag-count',String(entries.length)));detail.append(head);for(const e of entries){const b=btn('',()=>e.layer==='contest'?contestDetails(e):details(e),'calendar-record');b.append(el('span','',title(e)),el('span','meta',`${PLATFORM_NAMES[e.platform]??e.platform??'미기록'} · ${status(e)}`));detail.append(b);}}
+    for(const [kind,label]of [['solved','해결'],['attempted','시도'],['review','복습'],['planned','예정'],['contest','대회'],['mock','모의 대회']]){const entries=marks.get(kind);if(!entries?.length)continue;const head=el('p',`calendar-list-label calendar-event ${kind}`);head.append(icon(kind),el('span','',uiText(label)),el('span','calendar-tag-count',String(entries.length)));detail.append(head);for(const e of entries){const b=btn('',()=>e.layer==='contest'?contestDetails(e):details(e),'calendar-record');b.append(el('span','',title(e)),el('span','meta',`${uiText(PLATFORM_NAMES[e.platform]??e.platform??'미기록')} · ${status(e)}`));detail.append(b);}}
     detail.append(btn('전체 상세 보기',()=>daily(selected),'text-button'));
     const scroll=el('span','calendar-scroll-hint');scroll.setAttribute('role','group');scroll.setAttribute('aria-label',uiText('기록 스크롤'));
     const scrollBy=direction=>detail.scrollBy({top:direction*Math.max(80,detail.clientHeight*.7),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
@@ -710,7 +777,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     // Platform chips: each platform in its own colour, checked = its problems are listed; the level menu uses that platform's own scale.
     const chips=el('div','platform-chips'),chipCounts={};chips.setAttribute('role','group');chips.setAttribute('aria-label',uiText('플랫폼'));
     // Baekjoon only (R38): the list starts on Baekjoon until the learner picks platforms here.
-    if(!localStorage.getItem('aldy.explorer.list')&&getJournal()?.plan?.progression?.platform_scope==='baekjoon')listChoice.platforms=['baekjoon'];
+    if(!localStorage.getItem('aldy.explorer.list')&&bojOnly())listChoice.platforms=['baekjoon'];
     for(const key of PLATFORM_ORDER){
       const chip=el('div','platform-chip'),toggle=el('label','platform-chip-toggle'),box=el('input'),level=el('select','platform-chip-level');
       chip.dataset.platform=key;box.type='checkbox';box.checked=listChoice.platforms.includes(key);box.dataset.focus='platform-chip:'+key;level.dataset.focus='platform-level:'+key;
@@ -727,7 +794,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const searchField=el('span','explorer-search-field');searchField.append(query,submit);controls.append(searchField,chips);
     const fitQuery=()=>{const probe=document.createElement('span'),cs=getComputedStyle(query);probe.style.cssText=`position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;probe.textContent=query.placeholder;document.body.append(probe);const w=Math.ceil(probe.getBoundingClientRect().width)+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+22;probe.remove();if(w>40)query.style.width=w+'px';};
     requestAnimationFrame(fitQuery);
-    for(const[value,label]of [['network','개념 연결망'],['map','오늘의 추천'],['distribution','주제별 분포']]){
+    for(const[value,label]of [['map','오늘의 추천'],['network','개념 연결망'],['distribution','주제별 분포']]){
       const b=btn(label,()=>{explorerMode=explorerVisual=value;void load();},'segment');b.dataset.explorerMode=value;modes.append(b);
     }
     const results=el('section','explorer-results');root.append(results);
@@ -799,6 +866,21 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       box.append(note);if(boj.needs==='signin')box.append(signInButton());
       box.append(more);return box;
     }
+    /** A concept's problems for the network's side panel: today's recommendations first, then untried ones near the learner's level. */
+    async function conceptRows(id,picks){
+      if(bojPicks===null)await bojRequest().then(keepPicks).catch(()=>{bojPicks=[];});
+      const only=bojOnly(),today=picks.filter(p=>(p.concepts??[]).includes(id)).slice(0,5);
+      const params=new URLSearchParams({near_concept:id,level:String(bojLevel),limit:'10',...(only?{platforms:'baekjoon'}:{})});
+      const found=adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>r.json());
+      const rows=[...today.map(p=>({...p,key:p.problem_key,difficulty_value:p.difficulty})),...(found.items??[]).filter(p=>!today.some(t=>t.problem_key===p.key))].slice(0,5);
+      if(!rows.length&&only)return [el('p','meta','받아 둔 백준 문제 중 안 푼 문제 0개')];
+      return rows.map(p=>{
+        const line=el('div','net-problem'),open=btn('',()=>catalogDetails(p,activeAttempts(data()).filter(a=>a.problem_key===p.key)),'net-problem-name'),editor=editorProblem({...p,problem_key:p.key});
+        open.append(markName(el('strong','',raw(p.title)),markOf(p.key)),aboutProblem({platform:p.platform,difficulty:p.difficulty_value}));line.append(open);
+        if(editor&&adapters.canOpenEditor?.())line.append(solveButton('풀기',editor,'코드 워크스페이스에서 열고 오늘 기록에 추가해요'));
+        return line;
+      });
+    }
     async function load(){
       // Keep the concept board mounted through list paging; only the list changes.
       const serial=++explorerRequest,focusKey=document.activeElement?.dataset?.focus;
@@ -815,6 +897,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         for(const[key,id]of Object.entries(listChoice.levels))if(listChoice.platforms.includes(key))params.set('level_'+key,id);
         if(explorerMode==='distribution')params.set('facets','1');
         const response=['map','network'].includes(explorerMode)?{available:true,items:[],total:0}:adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json();});
+        // Which Baekjoon problems are recommended today, for the badges (the dashboard asks for the same).
+        if(explorerMode==='list'&&bojPicks===null)await bojRequest().then(keepPicks).catch(()=>{bojPicks=[];});
         if(serial!==explorerRequest||!results.isConnected)return;
         for(const key of PLATFORM_ORDER)chipCounts[key].textContent=response.platform_totals?uiFormat('{value1}문제',{value1:Number(response.platform_totals[key]??0).toLocaleString()}):'';
         let visual=null;
@@ -852,7 +936,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
           if(serial!==explorerRequest||!results.isConnected)return;
           disposeNetwork();const host=el('section','concept-network-host');content.append(host);
           const picks=getJournal()?.plan?.progression?.recommendation_candidates??[],recommended=[...new Set(picks.slice(0,MAP_MAX.recs).flatMap(r=>r.concepts??[]))];
-          if(visual&&network.nodes?.length)disposeNetwork=visual.renderNetwork({root:host,network,recommended,translate:uiText,topicLabel,
+          if(visual&&network.nodes?.length)disposeNetwork=visual.renderNetwork({root:host,network,recommended,translate:uiText,topicLabel,problemsOf:id=>conceptRows(id,picks),
             onOpen:id=>{explorerConcept=id;explorerTag='';explorerMode='list';explorerOffset=0;listChoice.platforms=PLATFORM_ORDER.filter(p=>p!=='leetcode');render('explorer');}});
           else host.append(empty('이 범위의 개념 0개'));
         }
@@ -882,7 +966,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         const table=el('div','explorer-table'),header=el('div','explorer-row explorer-table-head');for(const name of ['문제','플랫폼 · 난이도','주제','내 기록'])header.append(el('span','',name));table.append(header);
         for(const p of response.items??[]){
           const records=byProblem.get(p.key)??[],b=btn('',()=>catalogDetails(p,records),'explorer-row');const name=el('span','problem-name');
-          name.append(el('strong','',raw(p.title)),el('small','meta',p.platform==='baekjoon'?p.key.replace('baekjoon:','BOJ ')+(p.solved_count!=null?' · '+uiFormat('{value1}명 해결',{value1:Number(p.solved_count).toLocaleString()}):''):p.key));
+          name.append(markName(el('strong','',raw(p.title)),markOf(p.key,{solved:records.some(completion)})),el('small','meta',p.platform==='baekjoon'?p.key.replace('baekjoon:','BOJ ')+(p.solved_count!=null?' · '+uiFormat('{value1}명 해결',{value1:Number(p.solved_count).toLocaleString()}):''):p.key));
           b.dataset.platform=p.platform;if(boj.added.has(p.key))b.classList.add('is-new');b.append(name,nativeDifficulty(p),el('span','topic-label',(p.tags??[]).slice(0,3).map(topicLabel).join(' · ')||'주제 미기록'),el('span','row-status',records.some(completion)?'해결':records.length?uiFormat("{value1}회 시도", {value1: records.length}):'미시도'));table.append(b);
         }
         boj.added=new Set(); // highlight once
@@ -907,18 +991,29 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       if(explorerMode!=='map'&&listChoice.platforms.includes('baekjoon')&&(query.value.trim()||listChoice.levels.baekjoon))await fetchBoj({restart:true});void load();});void load();
   }
   function catalogDetails(problem,attempts){
-    const c=el('div','problem-details'),event={...problem,problem_key:problem.key},actions=problemActions(event);c.append(section('학습',facts([['기록',attempts.length?uiFormat("{value1}회 시도", {value1: attempts.length}):'미시도'],['주제',(problem.tags??[]).map(topicLabel).join(' · ')||'미기록'],['문제 키',problem.key]])));if(problem.tags?.length){const related=disclosure('같은 주제의 문제 찾기',el('p','meta','저장된 태그를 공유하는 문제를 찾습니다.'));const links=el('div','actions');for(const tag of [...new Set(problem.tags)])links.append(btn(topicLabel(tag),()=>{explorerMode='distribution';explorerDimension='topics';explorerTag=tag;explorerOffset=0;closeInspector({returnFocus:false});render('explorer');},'button secondary'));related.append(links);c.append(related);}const records=section('풀이 이력');if(!attempts.length)records.append(empty('풀이를 기록하면 여기에 표시됩니다.'));for(const attempt of attempts)records.append(row(attempt));c.append(records);openInspector(problem.title,c,{sourceUrl:problem.url,metadata:[problem.platform,problem.difficulty_value??problem.difficulty].filter(v=>v!==undefined&&v!==null).join(' · '),actions});
+    const c=el('div','problem-details'),event={...problem,problem_key:problem.key},tags=[...new Set(problem.tags??[])];
+    c.append(section('학습',facts([['기록',attempts.length?uiFormat("{value1}회 시도", {value1: attempts.length}):'미시도'],['문제 번호',problem.key.slice(problem.key.indexOf(':')+1)]])));
+    if(tags.length){
+      const links=el('div','actions');
+      for(const tag of tags)links.append(btn(topicLabel(tag),()=>{
+        explorerMode='list';explorerTag=tag;explorerOffset=0;closeInspector({returnFocus:false});render('explorer');
+      },'button secondary'));
+      c.append(section('같은 주제의 문제 찾기',links));
+    }
+    if(attempts.length){const records=section('풀이 이력');for(const attempt of attempts)records.append(row(attempt));c.append(records);}
+    openInspector(problem.title,c,{sourceUrl:problem.url,metadata:aboutProblem({platform:problem.platform,difficulty:problem.difficulty_value??problem.difficulty}),actions:problemActions(event)});
   }
   let explorerEvidence=null;
-  const explorationEvidence=()=>JSON.stringify({catalog:getJournal()?.plan?.catalog_version??getJournal()?.plan?.progression?.catalog_version??null,
+  // The language counts too: without it a language change left this screen in the old one.
+  const explorationEvidence=()=>JSON.stringify({locale:getLocale(),catalog:getJournal()?.plan?.catalog_version??getJournal()?.plan?.progression?.catalog_version??null,
     attempts:activeAttempts(data()).map(e=>[e.id,e.problem_key,e.pattern,e.outcome,e.date]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))});
   function refreshView(nextView){
     if(nextView==='explorer'&&view==='explorer'&&root.querySelector('.explorer-results')&&explorerEvidence===explorationEvidence())return;
     render(nextView);
   }
-  function render(nextView=view){disposeCalendar();disposeCalendar=()=>{};disposeExplorer();disposeExplorer=()=>{};if(root.querySelector('.inspector-inline'))closeInspector({returnFocus:false});disposeCanvas();disposeCanvas=()=>{};if(nextView!==view){closeInspector({returnFocus:false});menuOpen=null;}inspectorObserver?.disconnect();inspectorObserver=null;const focusKey=document.activeElement?.dataset?.focus;comparisonObserver?.disconnect();comparisonObserver=null;if(nextView==='library'||nextView==='similarity'){researchTab=nextView;nextView='research';}if(nextView==='history')nextView='analytics';const entering=nextView!==view;view=nextView;root.replaceChildren();if(entering){root.classList.remove('route-enter');void root.offsetWidth;root.classList.add('route-enter');}root.classList.toggle('analytics-view',view==='analytics');root.classList.toggle('analytics-reference-three',view==='analytics');root.classList.toggle('calendar-view',view==='calendar');if(view==='dashboard')dashboard();else if(view==='explorer'){explorerEvidence=explorationEvidence();explorer();}else if(view==='analytics')analytics();else if(view==='contests')renderContestList();else if(view==='research')research();else renderCalendar();if(focusKey)[...root.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===focusKey)?.focus({preventScroll:true});}
+  function render(nextView=view){disposeCalendar();disposeCalendar=()=>{};disposeExplorer();disposeExplorer=()=>{};if(root.querySelector('.inspector-inline'))closeInspector({returnFocus:false});disposeCanvas();disposeCanvas=()=>{};if(nextView!==view){closeInspector({returnFocus:false});menuOpen=null;}const focusKey=document.activeElement?.dataset?.focus;comparisonObserver?.disconnect();comparisonObserver=null;if(nextView==='library'||nextView==='similarity'){researchTab=nextView;nextView='research';}if(nextView==='history')nextView='analytics';const entering=nextView!==view;view=nextView;root.replaceChildren();if(entering){root.classList.remove('route-enter');void root.offsetWidth;root.classList.add('route-enter');}root.classList.toggle('analytics-view',view==='analytics');root.classList.toggle('analytics-reference-three',view==='analytics');root.classList.toggle('calendar-view',view==='calendar');if(view==='dashboard')dashboard();else if(view==='explorer'){explorerEvidence=explorationEvidence();explorer();}else if(view==='analytics')analytics();else if(view==='contests')renderContestList();else if(view==='research')research();else renderCalendar();if(focusKey)[...root.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===focusKey)?.focus({preventScroll:true});}
   document.addEventListener('pointerdown',event=>{if(menuOpen&&!event.target.closest?.('.cal-menu-wrap'))dismissMenu();});
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menuOpen){event.preventDefault();event.stopPropagation();dismissMenu({returnFocus:true});}},true);
-  document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||event.target.matches('input,textarea,select,[contenteditable=true]')||event.ctrlKey||event.altKey||event.metaKey)return;if(view!=='calendar')return;if(['j','k','t'].includes(event.key.toLowerCase())){event.preventDefault();if(event.key.toLowerCase()==='t'){cursor=localDate(new Date());selectDay(cursor);return;}cursor=navigateDate(cursor,event.key.toLowerCase()==='j'?1:-1,mode);render();}});
+  document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||event.target.matches('input,textarea,select,[contenteditable=true]')||event.ctrlKey||event.altKey||event.metaKey)return;if(view!=='calendar')return;if(['j','k','t'].includes(event.key.toLowerCase())){event.preventDefault();if(event.key.toLowerCase()==='t'){cursor=localDate(new Date());selectDay(cursor);return;}cursor=navigateDate(cursor,event.key.toLowerCase()==='j'?1:-1);render();}});
   return {render:refreshView,openDay:daily,openRecord:previous=>{if(previous)edit(previous);}};
 }

@@ -2,7 +2,7 @@
 import {activeEvents,identifier} from '../core/events.mjs';
 import {activeParticipation} from '../contest-history.mjs';
 import {canonicalJson} from '../contest-history.mjs';
-import {LEDGERS,activeEntries,listEntries} from './side-ledger.mjs';
+import {LEDGERS,activeEntries,activeGitObservations,listEntries} from './side-ledger.mjs';
 
 export const LEDGER_TABLES = ['events','contest_participation',...Object.keys(LEDGERS)];
 const RANK = {events:1,contest_participation:2,...Object.fromEntries(Object.entries(LEDGERS).map(([t,s])=>[t,s.rank]))};
@@ -31,6 +31,7 @@ export async function readLedger(db,learnerId,{cutoff=null,highWater=null}={}) {
     participation:activeParticipation(strip(raw.contest_participation),cutoff),
   };
   for (const table of Object.keys(LEDGERS)) ledger[table]=activeEntries(strip(raw[table]),cutoff);
+  ledger.git_observations=activeGitObservations(strip(raw.git_observations),cutoff);
   ledger.attempts=attemptStream(ledger);
   return ledger;
 }

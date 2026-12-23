@@ -22,12 +22,12 @@ const problems=[
 const cat=()=>catalogFromData({problems,concepts:[{id:'greedy'},{id:'binary-search'}],tagConceptMap:[{platform:'codeforces',native_tag:'greedy',concept_id:'greedy',evidence_status:'ai_reviewed'}]});
 const body=(date='2026-11-01',time='12000m',review='1',memo='tags: greedy; difficulty: Hard; ai_help: true')=>`# ${date}\n\n| Problem | Result | Time | Review | Memo |\n| --- | --- | --- | --- | --- |\n| [Own solution](https://leetcode.com/problems/not-in-catalog/) | 1 | ${time} | ${review} | ${memo} |\n\n## Own code\n\`\`\`python\nprint('correct')\n\`\`\`\n`;
 function attempt(key,concept='greedy',extra={}){return {id:key,problem_key:`leetcode:${key}`,outcome:'independent',recorded_outcome:'reported_completion',occurred_at:'2026-11-01T00:00:00Z',recorded_at:'2026-11-10T00:00:00Z',self_minutes:60,study:{title:key,url:`https://leetcode.com/problems/${key}/`,record_date:'2026-11-01',completed_on:null,concepts:[concept],difficulty:{kind:'lc_level',value:3},review_needed:false,ai_help:null},...extra};}
-test('success-only parser accepts catalog-independent URL, long active time and explicit-only metadata',()=>{
+test('the log parser accepts catalog-independent URL, long active time and explicit-only metadata',()=>{
  const result=parseDailyLog('leetcode/26-11-01.md',body(),cat(),{solvedOnly:true});
  const md=result.rows[0].metadata;assert.equal(md.outcome,'reported_completion');assert.equal(md.self_minutes,12000);assert.equal(md.study.ai_help,true);assert.equal(md.study.completed_on,null);assert.deepEqual(md.study.concepts,['greedy']);
  const empty=parseDailyLog('leetcode/26-11-01.md',body('2026-11-01','','',''),cat(),{solvedOnly:true}).rows[0].metadata;
  assert.equal(empty.self_minutes,null);assert.equal(empty.study.review_needed,null);assert.equal(empty.study.difficulty,null);assert.equal(empty.study.ai_help,null);
- assert.equal(parseDailyLog('leetcode/26-11-01.md',body().replace('| 1 | 12000','| X | 12000'),cat(),{solvedOnly:true}).rows.length,0);
+ assert.equal(parseDailyLog('leetcode/26-11-01.md',body().replace('| 1 | 12000','| X | 12000'),cat(),{solvedOnly:true}).rows[0].metadata.outcome,'failed','X is recorded, never as a solve');
 });
 test('real Git: no active catalog, delayed commit, multiple files and metadata correction yield one solved observation',async t=>{
  const dir=mkdtempSync(join(tmpdir(),'aldy-study-')),db=createDatabase();t.after(()=>{db.close();rmSync(dir,{recursive:true,force:true});});
@@ -127,6 +127,12 @@ test('goal: a target rating and date add the goal component; without them the pl
   assert.ok(Math.abs(sum-r.benefit_proxy)<1e-12);
   assert.match(r.reason,/목표 codeforces 1000 · D-56/);
  }
+ // A goal more than 26 weeks away keeps its weekly point after the 26th week.
+ const long={...profile,target_date:'2027-05-13',answered_at:'2026-05-10T00:00:00Z'};
+ const later=planEngine1({...base,preferences:{learner_profile:long}}).goal;assert.ok(later.weeks>26);assert.equal(typeof later.this_week_common,'number');
+ // Saved at 07:00 in Korea: the path starts that day, not the UTC day before.
+ const early={...profile,answered_at:'2026-11-12T22:00:00Z'};
+ assert.equal(planEngine1({...base,preferences:{learner_profile:early}}).goal.anchored_on,'2026-11-13');
  const past=planEngine1({...base,preferences:{learner_profile:{...profile,target_date:'2026-11-01'}}});
  assert.equal(past.goal,undefined);
  const noRating=planEngine1({...base,preferences:{learner_profile:{purpose:'contest',target_date:'2027-01-08'}}});

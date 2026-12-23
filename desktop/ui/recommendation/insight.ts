@@ -10,7 +10,7 @@
  */
 import {record,type Data} from './model.ts';
 import {infoTip} from './target-fit.ts';
-import {tierBadge} from '../../../hosted/public/ui.mjs';
+import {icon,tierBadge} from '../../../hosted/public/ui.mjs';
 
 type T=(s:string)=>string;
 const mk=(t:T)=>(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
@@ -70,17 +70,34 @@ export function createConceptView({translate:t,label,onFilter,onHover,countOf}:{
   clear(){filter=null;for(const n of list.querySelectorAll('.concept-item'))n.setAttribute('aria-pressed','false');syncClear();}};
 }
 
-export type BojLane={entry:string|null;level:{level:number;name:string;source:string}|null;window:{lo:number;hi:number;lo_name:string;hi_name:string}|null;candidates:{problem_key:string;title:string;url:string;level:number;level_name:string;step_title?:string}[]};
-export const BOJ_SOURCE_LABELS:Record<string,string>={recorded_solves:'기록한 풀이 기준',self_report:'설문 티어 기준',community_correspondence:'CF/AtCoder 레이팅 대응표 기준',default:'기본값'};
+/** Before a coding test with a date (R52): how many types are solved, and what the present round still needs. */
+export type BojExam={types:number;met:number;each:number;left:number;per_day:number};
+export type BojLane={entry:string|null;exam:BojExam|null;level:{level:number;name:string;source:string}|null;
+  window:{lo:number;hi:number;lo_name:string;hi_name:string}|null;
+  candidates:{problem_key:string;title:string;url:string;level:number;level_name:string;step_title?:string}[]};
+export const BOJ_SOURCE_LABELS:Record<string,string>={marked_records:'혼자 푼 기록과 못 푼 기록 기준',placement:'배치 테스트 기준',past_solves:'가져온 과거 기록 기준',
+ recorded_solves:'기록한 풀이 기준',self_report:'설문 티어 기준',community_correspondence:'CF/AtCoder 레이팅 대응표 기준',default:'기본값'};
+/** The level rests on the learner's own records, not on a start level. */
+const fromRecords=(source:string)=>source==='marked_records'||source==='recorded_solves';
 const TIERS=['Bronze','Silver','Gold','Platinum','Diamond','Ruby'];
 /** solved.ac level 1–30 on its own axis; never converted to probability or another platform's scale. */
 export const levelX=(level:number)=>(level-.5)/30;
+function bojExam(value:unknown):BojExam|null{
+ const v=record(value),types=v.types as number,rounds=Array.isArray(v.rounds)?v.rounds.map(record):[];if(!Number.isInteger(types)||!rounds.length)return null;
+ const now=rounds.find(r=>(r.done as number)<types)??rounds[rounds.length-1];
+ return {types,met:rounds[0].done as number,each:now.each as number,left:now.left as number,per_day:now.per_day as number};
+}
+/** "유형 12/27개 · 유형마다 1문제까지 15문제 남음 · 하루 1문제" */
+export const examLine=(e:BojExam,t:T)=>[t('유형')+` ${e.met}/${e.types}`,
+ e.left?t('유형마다 {value1}문제까지 {value2}문제 남음').replace('{value1}',String(e.each)).replace('{value2}',String(e.left)):null,
+ e.left?t('하루 {value1}문제').replace('{value1}',String(e.per_day)):null].filter(Boolean).join(' · ');
 export function bojLane(value:unknown):BojLane|null{
  const v=record(value),level=record(v.level),win=record(v.window),candidates=Array.isArray(v.candidates)?v.candidates.map(record):[];
  const valid=candidates.filter(c=>Number.isInteger(c.level)&&(c.level as number)>=1&&(c.level as number)<=30&&typeof c.url==='string');
  if(!valid.length&&!Number.isInteger(level.level))return null;
  const entry=record(v.entry);
- return {entry:typeof entry.title==='string'?entry.title:null,level:Number.isInteger(level.level)?{level:level.level as number,name:String(level.name??''),source:String(level.source??'default')}:null,
+ return {entry:typeof entry.title==='string'?entry.title:null,exam:bojExam(v.exam),
+  level:Number.isInteger(level.level)?{level:level.level as number,name:String(level.name??''),source:String(level.source??'default')}:null,
   window:Number.isInteger(win.lo)&&Number.isInteger(win.hi)?{lo:win.lo as number,hi:win.hi as number,lo_name:String(win.lo_name??''),hi_name:String(win.hi_name??'')}:null,
   candidates:valid.map(c=>({problem_key:String(c.problem_key),title:String(c.title??c.problem_key),url:String(c.url),level:c.level as number,level_name:String(c.level_name??''),step_title:typeof c.step_title==='string'?c.step_title:undefined}))};
 }
@@ -111,29 +128,29 @@ export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpe
   const status=el('p','meta boj-refresh-status');status.setAttribute('role','status');status.textContent=note;
   const failure=lastFailure.get(document);if(failure&&!note)showFailure(failure);
   const legend=el('div','target-fit-legend');
-  if(lane.level){const item=el('span','fit-legend-item'),line=el('i','boj-legend-level'+(lane.level.source==='recorded_solves'?'':' is-prior'));line.setAttribute('aria-hidden','true');item.append(line,document.createTextNode(t('현재 추정')+' '+lane.level.name+' · '+t(BOJ_SOURCE_LABELS[lane.level.source]??lane.level.source)));legend.append(item);}
-  if(lane.window){const item=el('span','fit-legend-item'),band=el('i','boj-legend-band');band.setAttribute('aria-hidden','true');item.append(band,document.createTextNode(t('추천 범위')+' '+lane.window.lo_name+' – '+lane.window.hi_name));legend.append(item);}
-  if(lane.entry){const item=el('span','fit-legend-item');item.textContent=t('시작 단계')+': '+lane.entry;legend.append(item);}
-  if(!lane.candidates.length){section.append(head,status,el('p','meta boj-empty','추천 새로 받기를 누르면 solved.ac에서 지금 단계에 맞는 문제를 받아 옵니다.'));if(lane.entry||lane.level)head.firstElementChild!.after(Object.assign(document.createElement('span'),{className:'meta boj-head-note',textContent:[lane.level?t('현재 추정')+' '+lane.level.name:null,lane.entry?t('시작 단계')+' '+lane.entry:null].filter(Boolean).join(' · ')}));return;}
+  if(lane.level){const item=el('span','fit-legend-item'),line=el('i','boj-legend-level'+(fromRecords(lane.level.source)?'':' is-prior'));line.setAttribute('aria-hidden','true');item.append(line,document.createTextNode(t('현재 추정')+' '+lane.level.name+' · '+t(BOJ_SOURCE_LABELS[lane.level.source]??lane.level.source)));legend.append(item);}
+  if(lane.window){const item=el('span','fit-legend-item is-track-key'),band=el('i','boj-legend-band');band.setAttribute('aria-hidden','true');item.append(band,document.createTextNode(t('추천 범위')+' '+lane.window.lo_name+' – '+lane.window.hi_name));legend.append(item);}
+  const plan=lane.exam?examLine(lane.exam,t):lane.entry?t('시작 단계')+': '+t(lane.entry):null;
+  if(plan){const item=el('span','fit-legend-item');item.textContent=plan;legend.append(item);}
+  if(!lane.candidates.length){section.append(head,status,el('p','meta boj-empty','추천 새로 받기를 누르면 solved.ac에서 지금 단계에 맞는 문제를 받아 옵니다.'));if(lane.entry||lane.level)head.firstElementChild!.after(Object.assign(document.createElement('span'),{className:'meta boj-head-note',textContent:[lane.level?t('현재 추정')+' '+lane.level.name:null,plan].filter(Boolean).join(' · ')}));return;}
   const grid=el('div','target-fit-grid');
   const axis=el('div','fit-row boj-row boj-axis');axis.setAttribute('aria-hidden','true');const scale=el('span','fit-a');
   TIERS.forEach((tier,i)=>{const tick=el('span','fit-tick boj-tier-tick');tick.dataset.tier=tier.toLowerCase();tick.style.left=pct((i*5+2.5)/30);tick.textContent=tier;scale.append(tick);});
-  axis.append(el('span','fit-name-head','문제'),scale,el('span','boj-level-head','레벨'));if(onOpen)axis.append(el('span',''));grid.append(axis);grid.classList.toggle('has-open',Boolean(onOpen));
+  axis.append(el('span','fit-name-head','문제'),el('span','boj-level-head','레벨'),scale);if(onOpen)axis.append(el('span',''));grid.append(axis);grid.classList.toggle('has-open',Boolean(onOpen));
   for(const c of lane.candidates){
    const a=el('div','fit-row fit-item boj-row');a.dataset.key=c.problem_key;a.setAttribute('role','listitem');
-   const name=el('span','fit-name'),title=el('a','boj-title') as HTMLAnchorElement;title.href=c.url;title.target='_blank';title.rel='noopener noreferrer';title.textContent=c.title;title.title=c.title+' · '+t('새 탭에서 열기');const meta=el('small','meta');meta.textContent=c.problem_key.replace('baekjoon:','BOJ ')+(c.step_title?' · '+c.step_title:'');name.append(title,meta);
+   const name=el('span','fit-name'),title=el('a','boj-title') as HTMLAnchorElement;title.href=c.url;title.target='_blank';title.rel='noopener noreferrer';title.textContent=c.title;title.title=c.title+' · '+t('새 탭에서 열기');const meta=el('small','meta');meta.textContent=c.problem_key.replace('baekjoon:','BOJ ')+(c.step_title?' · '+t(c.step_title):'');name.append(title,meta);
    const track=el('span','fit-a');
    if(lane.window){const band=el('i','fit-band');band.style.left=pct(levelX(lane.window.lo)-.5/30);band.style.width=pct((lane.window.hi-lane.window.lo+1)/30);track.append(band);}
-   if(lane.level){const line=el('i','fit-tau boj-level-line'+(lane.level.source==='recorded_solves'?'':' is-prior'));line.style.left=pct(levelX(lane.level.level));track.append(line);}
+   if(lane.level){const line=el('i','fit-tau boj-level-line'+(fromRecords(lane.level.source)?'':' is-prior'));line.style.left=pct(levelX(lane.level.level));track.append(line);}
    const dot=el('i','fit-dot boj-dot');dot.style.left=pct(levelX(c.level));dot.dataset.level=String(c.level);dot.dataset.tier=c.level_name.split(' ')[0].toLowerCase();track.append(dot);
-   const level=el('span','boj-level');const badge=tierBadge(c.level,c.level_name);badge.classList.add('difficulty-value');level.append(badge);track.classList.add('difficulty-value');
-   a.setAttribute('aria-label',[c.title,c.level_name,lane.level?t('현재 추정')+' '+lane.level.name:''].filter(Boolean).join(' · '));
-   a.append(name,track,level);
-   if(onOpen){const open=el('button','boj-open','편집기에서 열기') as HTMLButtonElement;open.type='button';const id=c.problem_key.replace('baekjoon:','');open.onclick=()=>onOpen({platform:'baekjoon',id,url:c.url,title:c.title});a.append(open);}
+   const level=el('span','boj-level');const badge=tierBadge(c.level,c.level_name);badge.classList.add('difficulty-value');level.append(badge);
+   a.append(name,level,track);
+   if(onOpen){const open=el('button','boj-open') as HTMLButtonElement;open.type='button';open.append(icon('code'),t('풀기'));open.title=t('코드 워크스페이스에서 열고 오늘 기록에 추가해요');const id=c.problem_key.replace('baekjoon:','');open.onclick=()=>onOpen({platform:'baekjoon',id,url:c.url,title:c.title});a.append(open);}
    grid.append(a);
   }
   const legendItem=(cls:string,text:string)=>Object.assign(document.createElement('span'),{className:cls,textContent:t(text)});
-  legend.append(legendItem('fit-legend-item meta','가로 위치 = solved.ac 레벨'));
+  legend.append(legendItem('fit-legend-item meta is-track-key','가로 위치 = solved.ac 레벨'));
   section.append(head,status,legend,grid);
  }};
 }

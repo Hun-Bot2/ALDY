@@ -1,5 +1,6 @@
 import {renderInsight} from './analytics-insight.mjs';
 import {uiFormat,uiText} from './locale.mjs';
+import {problemName} from './ui.mjs';
 import {activeAttempts,completion,localDate,shiftDate} from './workspace-data.mjs';
 import {calendarLearningSummary,dailyStreak} from './learning-data.mjs';
 import {aggregateAnalytics,confirmedTimerSummary,durationLabel,recordedSeconds} from './analytics-data.mjs';
@@ -90,12 +91,14 @@ export function renderAnalytics({root,events=[],state={},journal={},onDrill,onSe
   const split=el('div','analytics-learning-row'),weekly=section('주간 학습 추이','월요일 시작'),repeat=section('반복 기록 문제',null,'analytics-repeat-primary');
   weekly.append(weeklyView(aggregateAnalytics(events,{...filters,grain:'week'}).trend,onDrill));
   if(!data.repeated.length)repeat.append(el('p','empty-state compact','선택 범위의 반복 기록 0건'));
-  for(const g of data.repeated){const b=button('',()=>onDrill?.('반복 기록 · '+(g.rows[0].title??g.key),g.rows),'repeat-problem');const text=el('span','',g.rows[0].title??g.key);text.title=text.textContent;b.append(text,el('strong','',g.count+'회'));repeat.append(b);}
+  for(const g of data.repeated){
+    const name=problemName(g.rows[0].title,g.key),b=button('',()=>onDrill?.('반복 기록 · '+name,g.rows),'repeat-problem'),text=el('span','',name);
+    text.title=text.textContent;b.append(text,el('strong','',g.count+'회'));repeat.append(b);}
   split.append(weekly,repeat);panel.append(split);
   const recent=section('최근 풀이 기록',null,'analytics-recent-section'),head=el('div','analytics-record-head');head.append(el('span','','날짜'),el('span','','문제'),el('span','','플랫폼'),el('span','','풀이 시간'));recent.append(head);
   const sorted=[...data.rows].sort((a,b)=>b.date.localeCompare(a.date)||String(b.occurred_at??'').localeCompare(String(a.occurred_at??'')));
   if(!sorted.length)recent.append(el('p','analytics-period-empty empty-state compact','선택 범위의 풀이 기록 0건'));
-  for(const r of sorted.slice(0,6)){const b=button('',()=>onDrill?.(r.title??r.problem_key,[r]),'analytics-record-row'),title=el('span','record-title',r.title??r.problem_key);title.title=title.textContent;b.append(el('time','',r.date),title,el('span','',({leetcode:'LeetCode',codeforces:'Codeforces',atcoder:'AtCoder'})[r.platform]??r.platform),el('span','',durationLabel(recordedSeconds(r))));recent.append(b);}
+  for(const r of sorted.slice(0,6)){const b=button('',()=>onDrill?.(r.title??r.problem_key,[r]),'analytics-record-row'),title=el('span','record-title',problemName(r.title,r.problem_key));title.title=title.textContent;b.append(el('time','',r.date),title,el('span','',({leetcode:'LeetCode',codeforces:'Codeforces',atcoder:'AtCoder'})[r.platform]??r.platform),el('span','',durationLabel(recordedSeconds(r))));recent.append(b);}
   if(sorted.length)recent.append(button(uiFormat("전체 풀이 기록 {value1}회", {value1: sorted.length}),()=>onDrill?.('현재 필터 · 전체 풀이 기록',sorted),'analytics-all-records text-button'));panel.append(recent);
  };
  draw();

@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {searchProblems,exploreProblems,networkOfProblems} from '../local-problems.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {searchProblems,exploreProblems,networkOfProblems,conceptProblems} from '../local-problems.mjs';
 const catalog={version:'fixture',problems:new Map([
  ['leetcode:alpha',{key:'leetcode:alpha',title:'Alpha',platform:'leetcode',url:'https://leetcode.com/problems/alpha/',difficulty_value:1,tags:['array'],concepts:[{id:'arrays-hashing',status:'ai_reviewed'}],content:'must not escape',hidden_tests:'secret'}],
  ['codeforces:1A',{key:'codeforces:1A',title:'Beta',platform:'codeforces',difficulty_value:800,tags:['math']}],
@@ -97,4 +97,20 @@ test('the concept filter lists the problems counted in the network, and nothing 
  const network=networkOfProblems(input,new URLSearchParams(),{solvedByConcept:{greedy:1}});
  assert.equal(network.available,true);
  for(const node of network.nodes)assert.equal(searchProblems(input,new URLSearchParams('concept='+node.id)).total,node.problems);
+});
+
+test('a concept lists untried problems nearest the level, one judge after another',()=>{
+ const p=(key,difficulty_value,id='dynamic-programming')=>[key,{key,title:key,platform:key.split(':')[0],difficulty_value,
+  concepts:[{id,status:'ai_reviewed'}],content:'must not escape'}];
+ const input={problems:new Map([p('codeforces:near',1200),p('codeforces:far',3000),p('codeforces:done',1200),p('codeforces:other',1200,'geometry'),p('codeforces:unrated',null)])};
+ const boj=[8,9,25].map(level=>p('baekjoon:'+level,level)[1]);
+ const ask=(params,options={})=>conceptProblems(input,new URLSearchParams(params),{attemptedKeys:['codeforces:done'],extraProblems:boj,...options});
+ const all=ask('near_concept=dynamic-programming&level=9&platforms=baekjoon,codeforces&limit=10');
+ assert.deepEqual(all.items.filter(x=>x.platform==='baekjoon').map(x=>x.key),['baekjoon:9','baekjoon:8','baekjoon:25']);
+ assert.deepEqual(all.items.filter(x=>x.platform==='codeforces').map(x=>x.key),['codeforces:near','codeforces:far','codeforces:unrated'],'solved and other concepts are out, unknown level last');
+ assert.deepEqual(all.items.slice(0,2).map(x=>x.platform),['baekjoon','codeforces']);assert.equal(all.total,6);
+ assert.ok(!JSON.stringify(all).includes('must not escape'));
+ assert.deepEqual(ask('near_concept=dynamic-programming&platforms=baekjoon&limit=2').items.map(x=>x.key),['baekjoon:8','baekjoon:9'],'without a level the easiest come first');
+ assert.throws(()=>ask('near_concept='));
+ for(const bad of ['platforms=bad','level=31','limit=11'])assert.throws(()=>ask('near_concept=dynamic-programming&'+bad),bad);
 });

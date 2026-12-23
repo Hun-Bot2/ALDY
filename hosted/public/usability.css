@@ -14,8 +14,6 @@
 .recommendation-tab:focus-visible {outline:2px solid var(--interaction-primary);outline-offset:-2px;}
 /* The title takes the focus so a screen reader starts there; it is not a control, so it shows no ring. */
 .side-panel-title:focus {outline:none;}
-.recommendation-visual>h3 {font-size:14px;margin:16px 0 12px;}
-.recommendation-visual .rec-factor-descriptions {margin-top:18px;}
 .canvas-schedule {font-size:11px!important;line-height:1.6;}
 .recommendation-canvas {container-type:inline-size;padding:12px 0 4px;}
 .canvas-caption,.canvas-legend {font-size:12px;color:var(--text-secondary);line-height:1.7;}
@@ -49,27 +47,17 @@
 .rec-sankey-number {font-size:11px;fill:var(--text-secondary);font-variant-numeric:tabular-nums;}
 .rec-source-records {margin:12px 0 16px;}
 .rec-source-records h3 {font-size:13px;margin-bottom:6px;}
-.rec-source-record {border-left:3px solid var(--border);padding:6px 10px;margin-top:8px;}
-.rec-source-pointer {font-size:11px;line-height:1.6;color:var(--text-secondary);overflow-wrap:anywhere;}
 .dashboard-work-row {display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px 12px;padding:10px 0;}
 .dashboard-work-row .workspace-row {flex:0 0 100%;width:100%;min-height:44px;padding:4px 0;grid-template-columns:18px minmax(0,1fr);}
 .dashboard-work-row .row-text {max-width:66ch;min-width:0;}
 .dashboard-work-row .row-status {grid-column:2;justify-self:start;white-space:normal;color:var(--text-secondary);}
-.dashboard-work-row .dashboard-open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 10px;margin:0;justify-self:start;order:1;margin-left:26px;}
 .dashboard-work-row .dashboard-open:focus-visible{outline:2px solid var(--interaction-primary);outline-offset:2px;}
-@media(max-width:760px){.dashboard-work-row .workspace-row{flex-basis:100%;padding:4px 0;min-height:44px}.dashboard-work-row .dashboard-open{margin-left:26px}.dashboard-work-row{gap:0 4px}}
+@media(max-width:760px){.dashboard-work-row .workspace-row{flex-basis:100%;padding:4px 0;min-height:44px}.dashboard-work-row{gap:0 4px}}
 .recommendation-detail>.inspector-section:first-child {padding-top:0;margin-bottom:18px;}
 .recommendation-summary {font-size:var(--text-body);line-height:1.75;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:18px;}
 .recommendation-detail .rec-section-title {font-size:var(--text-card);margin-bottom:8px;}
-.recommendation-detail .rec-relations,.recommendation-detail>.inspector-disclosure {padding:12px 0;border-top:1px solid var(--border);}
-.recommendation-detail summary {cursor:pointer;line-height:1.65;font-size:var(--text-body);}
-.rec-relations>.rec-factor-list {margin-top:16px;}
-.rec-relations>.rec-graph-host {margin-top:12px;}
-.recommendation-detail .rec-calculation {margin-top:0;padding-top:12px;}
 .recommendation-detail>.inspector-section:last-child {border-bottom:0;}
-.recommendation-detail .original-evidence>p {margin-top:12px;overflow-wrap:anywhere;}
 .recommendation-detail .inspector-facts {margin-top:12px;}
-.recommendation-detail pre {padding:14px;background:var(--surface-secondary);font-size:var(--text-micro);line-height:1.65;}
 .recommendation-detail .comparison-content {margin:20px 0;padding-top:18px;border-top:1px solid var(--border);}
 .recommendation-detail .comparison-content>h3 {margin-bottom:4px;}
 .recommendation-detail .comparison-content>.ai-explanation-note {margin:0 0 16px;font-size:var(--text-micro);}
@@ -85,7 +73,6 @@
 .inspector-body .provider-diagnostic {padding:10px 0;}
 .provider-diagnostic>.ai-provider-heading::before {display:none;}
 .provider-diagnostic>.ai-provider-heading::after {content:'⌄';color:var(--text-secondary);}
-.recommendation-detail .rec-factor-list {grid-template-columns:1fr;gap:12px;}
 .analytics-period-label {font-size:var(--text-meta);color:var(--text-secondary);margin:-6px 0 10px;}
 .analytics-layout {align-items:start;}
 .analytics-layout>.analytic-section {border-bottom:0;}
@@ -117,7 +104,7 @@
 .explorer-distribution-count {text-align:right;font-variant-numeric:tabular-nums;}
 .explorer-distribution-empty {padding:16px 0;font-size:var(--text-meta);line-height:1.7;color:var(--text-secondary);}
 .explorer-result-count {padding-bottom:8px;}
-.explorer-distribution :focus-visible,.analytics-secondary>summary:focus-visible,.analytics-annual>summary:focus-visible,.recommendation-detail summary:focus-visible {outline:2px solid var(--interaction-primary);outline-offset:3px;}
+.explorer-distribution :focus-visible,.analytics-secondary>summary:focus-visible,.analytics-annual>summary:focus-visible {outline:2px solid var(--interaction-primary);outline-offset:3px;}
 @media(max-width:900px){.analytics-secondary-layout{grid-template-columns:1fr}.explorer-distribution-row{gap:10px;grid-template-columns:minmax(90px,1fr) minmax(65px,1.5fr) 40px}}
 @media(prefers-reduced-motion:no-preference){.explorer-distribution-row rect{transition:width 120ms ease-out}}
 
@@ -180,8 +167,7 @@
 .learning-pipeline .section-heading {flex-wrap:wrap;gap:8px;}
 .learning-pipeline :focus-visible {outline:2px solid var(--interaction-primary);outline-offset:2px;}
 .daily-issue-row .row-text>strong {white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.daily-issue-actions {flex:none;}
-.dashboard-overview .daily-issue-actions .dashboard-open {margin:0;white-space:nowrap;}
+.daily-issue-actions {flex:none;display:flex;gap:6px;}
 @media(max-width:760px){.pipeline-region{padding:10px 8px;font-size:12px}.pipeline-region strong{font-size:22px}}
 /* Region color represents task role; edge color continues to represent factors. */
 .pipeline-regions {border-radius:6px 6px 0 0;}
@@ -233,13 +219,19 @@
 .pipeline-explanation[hidden] {display:none!important;}
 .dashboard-overview .dashboard-secondary:has(.pipeline-explanation[data-open=true]) {position:sticky;top:14px;}
 .dashboard-overview .dashboard-secondary:has(.pipeline-explanation[data-open=true])>section:not(.pipeline-explanation) {display:none;}
-.dashboard-overview .dashboard-secondary>.pipeline-explanation {position:relative;max-height:calc(100vh - 110px);overflow:auto;padding:16px;background:#FFFFFF;}
+.dashboard-overview .dashboard-secondary>.pipeline-explanation {position:relative;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin;padding:14px;background:#FFFFFF;}
 .pipeline-explanation-close {float:right;min-height:44px;min-width:44px;margin:-10px -10px 0 6px;border:0;background:transparent;font:20px sans-serif;cursor:pointer;}
 .pipeline-score-components {display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;}
 .pipeline-score-chip {display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.7;}
 .pipeline-score-chip::before {content:'';width:8px;height:8px;background:var(--factor-color,#525252);border:1px solid #525252;}
-@media(min-width:761px) and (max-width:1100px){.dashboard-overview .dashboard-layout:has(.pipeline-explanation[data-open=true]){grid-template-columns:minmax(0,1fr) clamp(300px,24vw,360px);gap:16px}.dashboard-overview .dashboard-secondary:has(.pipeline-explanation[data-open=true]){display:block}}
-@media(max-width:760px){.dashboard-overview .dashboard-secondary>.pipeline-explanation:not([hidden]){position:fixed;inset:auto 12px 12px;z-index:29;max-height:34vh;min-height:100px;border:1px solid var(--border);box-shadow:0 -2px 8px var(--overlay);padding:12px 14px}.pipeline-explanation-title{font-size:12px}.pipeline-readable-reason{font-size:12px;margin-bottom:6px}.pipeline-explanation>.meta{font-size:11px;margin:3px 0}.daily-issue-actions{margin-left:0}}
+@media(min-width:901px) and (max-width:1100px){.dashboard-overview .dashboard-layout:has(.pipeline-explanation[data-open=true]){grid-template-columns:minmax(0,1fr) clamp(300px,24vw,360px);gap:16px}
+.dashboard-overview .dashboard-secondary:has(.pipeline-explanation[data-open=true]){display:block}}
+/* One column has no room beside the graph: the open panel is a sheet at the bottom of the window, so what was pressed is on screen. */
+@media(max-width:900px){.dashboard-overview .dashboard-secondary:has(.pipeline-explanation[data-open=true]){position:static}
+.dashboard-overview .dashboard-secondary>.pipeline-explanation:not([hidden]){position:fixed;inset:auto 12px 12px;z-index:31;max-height:42vh;min-height:100px;
+ border:1px solid var(--border);box-shadow:0 -2px 8px var(--overlay);padding:12px 14px}}
+@media(max-width:760px){.pipeline-explanation-title{font-size:12px}.pipeline-readable-reason{font-size:12px;margin-bottom:6px}
+.pipeline-explanation>.meta{font-size:11px;margin:3px 0}.daily-issue-actions{margin-left:0}}
 .pipeline-problem-name {line-height:16px;}
 .pipeline-score-chip {font-variant-numeric:tabular-nums;}
 .inspector-open .dashboard-secondary:has(.pipeline-explanation[data-open=true]) {display:none!important;}
@@ -250,20 +242,17 @@
 /* Compact daily list: two text lines (title, metadata) with ellipsis; status and action sit on the same row. */
 .dashboard-overview .daily-issue-row {display:flex;flex-wrap:nowrap;align-items:center;gap:16px;padding:2px 0;}
 .dashboard-overview .daily-issue-row .workspace-row {flex:1 1 auto;width:auto;min-width:0;min-height:44px;padding:6px 0;display:grid;grid-template-columns:18px minmax(0,max-content) auto;justify-content:start;align-items:center;}
-.dashboard-overview .daily-issue-row .row-text {display:grid;grid-template-columns:minmax(0,1fr);row-gap:1px;max-width:none;}
+.dashboard-overview .daily-issue-row .row-text {display:grid;grid-template-columns:minmax(0,1fr);row-gap:4px;max-width:none;}
 .dashboard-overview .daily-issue-row .row-text>strong {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;font-size:13px;line-height:1.45;}
-.dashboard-overview .daily-issue-row .row-text>.meta {display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.45;}
+.dashboard-overview .daily-issue-row .row-text .meta {display:block;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;line-height:1.45;}
 .dashboard-overview .daily-issue-row .row-text .dashboard-due::before {content:none;}
 .dashboard-overview .daily-issue-row .row-status {grid-column:3;justify-self:start;white-space:nowrap;font-size:11px;}
-.dashboard-overview .daily-issue-actions .dashboard-open {min-height:36px;font-size:13px;}
 @media(max-width:760px){.dashboard-overview .daily-issue-row{flex-wrap:nowrap}.dashboard-overview .daily-issue-row .workspace-row{flex-basis:auto}.dashboard-overview .daily-issue-actions{margin-left:0}}
 /* Rows are short, so a full-width row leaves most of the box empty: flow them into columns instead. */
 .dashboard-overview .daily-issue-list {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:28px;}
-.dashboard-overview .daily-issue-list>.dashboard-empty {grid-column:1/-1;}
 .dashboard-overview .daily-issue-list .dashboard-work-row+.dashboard-work-row {border-top:0;}
 .dashboard-overview .daily-issue-list .daily-issue-row {border-bottom:1px solid var(--border);gap:10px;}
 .dashboard-overview .daily-issue-row .workspace-row {column-gap:8px;}
-.dashboard-overview .daily-issue-actions .dashboard-open {padding:6px 4px;}
 /* Flat dashboard: one rule under the summary, no cards. Sections share the "학습 흐름" heading style and are
    separated by a single rule; the sidebar is divided from the graph by one vertical rule. The selection
    explanation panel keeps its own box because it is a transient overlay-like panel. */
@@ -277,7 +266,10 @@
 @media(max-width:1100px){.dashboard-overview .dashboard-secondary{column-gap:28px;margin-top:8px;padding-top:20px;border-top:1px solid var(--border)}.dashboard-overview .dashboard-secondary{row-gap:28px}.dashboard-overview .dashboard-secondary>section:not(.pipeline-explanation):not([hidden])~section:not(.pipeline-explanation){margin-top:0;padding-top:0;border-top:0}}
 
 /* Layered selection detail (specs/hci-usability/problem-detail.md). L1 is always visible; L2/L3 are disclosures. */
-.pipeline-detail-kind {margin:0 0 4px;font-size:11px;color:var(--text-secondary);}
+.pipeline-detail-kind {display:inline-flex;align-items:center;gap:2px;min-height:24px;margin:0 0 4px -4px;padding:0 6px 0 0;
+ border:0;background:transparent;font-size:12px;color:var(--text-secondary);cursor:pointer;}
+.pipeline-detail-kind:hover {color:var(--text-primary);text-decoration:underline;text-underline-offset:3px;}
+.pipeline-detail-kind .ui-icon {width:14px;height:14px;}
 .pipeline-explanation .pipeline-explanation-title {margin:0;font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .pipeline-detail-meta {margin:2px 0 10px!important;font-size:12px;}
 .pipeline-detail-buttons {display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:0 0 14px;}
@@ -356,7 +348,7 @@
 /* Compact route layout: navigation already names the current page. */
 [data-learning-white=true] .page-header-text,[data-learning-white=true] .page-header .page-heading,[data-learning-white=true] .page-header .page-kicker,[data-learning-white=true] .page-header>div:first-child:not(.page-toolbar){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [data-learning-white=true] .page-header{padding-top:0;margin:0 0 8px;min-height:0;gap:6px}[data-learning-white=true] .page-shell{padding-top:12px!important;padding-bottom:12px!important}.dashboard-overview{padding-top:0}.dashboard-overview .page-header{margin-bottom:8px}.dashboard-overview .dashboard-layout{gap:16px}.dashboard-overview .dashboard-secondary>section{padding-top:8px;margin-top:8px}.dashboard-overview .dashboard-secondary{font-size:12px}.dashboard-overview .section-heading h2{font-size:13px}.calendar-workspace{display:flex;flex-direction:column;gap:12px}.calendar-summary.learning-evidence{display:flex;gap:12px;border:0;padding:4px 0}.calendar-summary .calendar-range{font-size:11px;max-width:150px;margin:0}.solved-grass{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);grid-template-columns:repeat(8,10px);gap:3px}.grass-cell{width:10px;height:10px;min-height:10px!important;padding:0!important;border:0!important;background:#ebedf0;border-radius:2px}.grass-cell[data-level="1"]{background:#9be9a8}.grass-cell[data-level="2"]{background:#40c463}.grass-cell[data-level="3"]{background:#216e39}.calendar-board.month .calendar-cell{min-height:48px}.calendar-workspace .calendar-board{width:100%}.calendar-workspace .calendar-grid{grid-auto-rows:minmax(44px,1fr)}.calendar-toolbar{margin-bottom:8px!important}.calendar-summary .text-button{font-size:12px;white-space:nowrap;}.exploration-scope{display:flex;justify-content:space-between;align-items:center;font-size:12px}.concept-exploration{display:block;width:100%;overflow:visible}.concept-hub{fill:var(--border-strong)}.concept-problem{cursor:pointer}.concept-problem circle{fill:var(--background);stroke-width:1.6}.concept-problem .platform-cf{stroke:#4e79a7}.concept-problem .platform-ac{stroke:#59a14f}.concept-problem:focus circle,.concept-problem:hover circle{stroke:var(--interaction-primary);stroke-width:3}.discovery-catalog{padding:0!important;border:0!important;background:transparent!important;margin:0}.explorer-toolbar{margin:4px 0;gap:6px}.explorer-tabs,.explorer-modes{margin:0 0 6px}.chart-note{font-size:11px!important;line-height:1.4!important;margin:4px 0!important}.page-header:empty{display:none}
-@media(max-width:900px){.dashboard-overview .dashboard-layout{display:block}.dashboard-overview .dashboard-secondary{display:none}.calendar-summary.learning-evidence{flex-wrap:wrap}.calendar-workspace .calendar-cell{min-height:44px}.calendar-workspace{gap:6px}.calendar-summary .calendar-range{max-width:none}.page-shell{padding-inline:16px!important}}
+@media(max-width:900px){.dashboard-overview .dashboard-layout{display:block}.calendar-summary.learning-evidence{flex-wrap:wrap}.calendar-workspace .calendar-cell{min-height:44px}.calendar-workspace{gap:6px}.calendar-summary .calendar-range{max-width:none}.page-shell{padding-inline:16px!important}}
 .dashboard-overview>.page-header{display:none}.dashboard-overview .dashboard-summary{margin-bottom:8px;padding-bottom:8px}.dashboard-overview .learning-pipeline>.section-heading{margin:8px 0}.pipeline-move-help,.pipeline-provenance{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dashboard-overview .pipeline-region{min-height:58px;padding:8px;gap:4px}.dashboard-overview .pipeline-region strong{font-size:18px}.dashboard-overview .pipeline-hover{display:none}.dashboard-overview .pipeline-svg{margin-bottom:6px}.dashboard-overview .pipeline-more{margin:0;min-height:28px}.dashboard-overview .daily-issue-row{min-height:40px}.calendar-summary.learning-evidence{flex-direction:row;justify-content:flex-start;align-items:center;max-width:none;width:100%;margin:0}.calendar-summary.learning-evidence .calendar-range{width:auto;max-width:200px}.concept-exploration{height:auto;max-height:46vh;min-height:230px}.analytics-overview .compact-metric{flex-direction:row!important;padding:0!important;gap:5px;align-items:baseline}.analytics-overview .compact-metric .metric-value{font-size:14px!important}.analytics-secondary,.analytics-annual,.analytics-usage{padding-block:10px!important}
 .calendar-workspace .calendar-board{height:clamp(300px,calc(100vh - 240px),520px);min-height:0}
 
@@ -436,7 +428,7 @@
 .language-menu:not([hidden]){display:flex;flex-direction:column;gap:4px;min-width:180px}.language-menu>span{display:none}.language-menu>button{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:transparent}.language-menu>button:hover{background:var(--surface-subtle)}
 
 /* Settings: the same reference tabs, neutral rows and low-noise control chrome. */
-#settings-drawer{width:min(720px,calc(100vw - 32px));height:min(600px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);border:1px solid var(--border);border-radius:16px;background:var(--background);box-shadow:var(--ref-menu-shadow)}
+#settings-drawer{width:min(850px,calc(100vw - 32px));height:min(600px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);border:1px solid var(--border);border-radius:16px;background:var(--background);box-shadow:var(--ref-menu-shadow)}
 #settings-drawer .drawer-head{height:48px;min-height:48px;flex-wrap:nowrap}#settings-drawer #settings-title{font-size:15px;font-weight:500;line-height:24px}#settings-drawer .overlay-dismiss{display:flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;padding:0;border:0;background:transparent;font-size:20px;color:var(--text-secondary)}#settings-drawer .overlay-dismiss:hover{background:var(--surface-secondary)}
 #settings-drawer .settings-jump{display:flex;align-items:flex-end;flex-wrap:nowrap;min-height:48px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:thin;background:transparent}
 #settings-drawer .settings-jump button{display:inline-flex;align-items:center;flex:none;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:400;color:var(--text-secondary);white-space:nowrap;line-height:20px}#settings-drawer .settings-jump button[aria-selected=true]{font-weight:600;color:var(--text-primary)}#settings-drawer .settings-jump .ui-icon{width:14px;height:14px;flex:none;stroke-width:1.7}
@@ -631,3 +623,8 @@
 .graph-canvas .graph-legend .legend-tier-icon{display:inline-block;width:9px;height:12px;flex:none;margin-right:4px;vertical-align:-1px}
 .graph-canvas .graph-legend-tiers>strong{font-weight:600;color:var(--text-primary);font-size:11px}
 .graph-canvas .graph-legend .tier-credit{font-size:10px;color:var(--text-secondary)}
+/* A narrow window keeps the side panel's 개념별 숙련도 (and an open problem detail) under the main column. */
+@media(max-width:900px){
+.dashboard-overview .dashboard-secondary{display:block}
+.dashboard-overview .dashboard-secondary>section:not(.pipeline-explanation,.concept-view){display:none}
+}

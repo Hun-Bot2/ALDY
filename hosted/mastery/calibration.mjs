@@ -23,8 +23,13 @@ export const codeforcesSolveProbability = (rating,difficulty) => sigmoid(CF_SLOP
 // selfReported: the learner's own survey rating on the same platform scale (R29). It replaces only the default
 // prior, never an official rating, and keeps a wider sd than an official rating.
 // cross: a community_correspondence prior (R32) used only when there is neither an official nor a self-reported rating.
+// Codeforces shows a new account's rating from 0 and adds the missing 1400 over its first six rated contests
+// (https://codeforces.com/blog/entry/77890): before the sixth the number shown is far below the real one, so the survey
+// answer stands until then. Accounts older than that rule (May 2020) with fewer contests wait too: a rating cannot tell them apart.
+export const CF_SETTLED_CONTESTS=6;
+export const isSettledRating=({payload:p})=>p.platform!=='codeforces'||p.rated_participations==null||p.rated_participations>=CF_SETTLED_CONTESTS;
 export function priorFor(platform,ratings=[],selfReported=null,cross=null) {
-  const latest=ratings.filter(r=>r.payload.platform===platform).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at) || a.entry_id.localeCompare(b.entry_id)).at(-1);
+  const latest=ratings.filter(r=>r.payload.platform===platform&&isSettledRating(r)).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at) || a.entry_id.localeCompare(b.entry_id)).at(-1);
   const self=Number.isInteger(selfReported)?selfReported:null;
   if (platform==='codeforces') return latest ? {mean:latest.payload.rating,sd:250,source:'codeforces_rating',at:latest.occurred_at} : self!==null ? {mean:self,sd:350,source:'self_report',at:null} : cross ?? {mean:1000,sd:350,source:'default',at:null};
   if (platform==='atcoder') {

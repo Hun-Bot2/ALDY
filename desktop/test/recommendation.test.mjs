@@ -64,11 +64,12 @@ test('review scheduling has no fabricated practice score and unbound queue facts
   const item=decodeItem(raw,plan,1);assert.equal(item.review,true);assert.equal(item.scoreState,'missing');assert.equal(item.evidence[0].pointer,'/slots/1/due_date');
   assert.deepEqual(decodeItem(raw).evidence,[]);
 });
-test('alternative summaries and priors retain their limits; prose cannot create relationships',()=>{
+test('alternatives and prose cannot create relationships; only exceptions of the plan are told',()=>{
   const raw=slot();raw.alternatives=[{concept:'arrays',action:'transfer',benefit_proxy:0.8}];raw.estimate={prior:'authored'};
   raw.reason='You mastered graph traversal and similarity is 0.9';
-  const item=decodeItem(raw,plan,0);assert.equal(item.hasUnidentifiedAlternatives,true);assert.equal(item.evidence.length,0);
-  assert.ok(item.conditions.some(s=>s.includes('초기 기준값')));assert.ok(!item.summary.includes('0.9'));
+  const item=decodeItem(raw,plan,0);assert.equal(item.evidence.length,0);
+  assert.deepEqual(item.conditions,[]);assert.ok(!item.summary.includes('0.9'));
+  raw.readiness={waiver:'candidate_coverage_deadlock'};assert.equal(decodeItem(raw,plan,0).conditions.length,1);
 });
 test('problem actions only open canonical supported HTTPS origins without credentials or tracking parameters',()=>{
   assert.equal(problemUrl('https://leetcode.com/problems/two-sum/'),'https://leetcode.com/problems/two-sum/');

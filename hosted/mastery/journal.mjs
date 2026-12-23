@@ -1,6 +1,6 @@
 import {studyProblem} from './study-record.mjs';
+import {problemLabel} from './study-review.mjs';
 import {withPredictionTags} from './prediction-tags.mjs';
-import {studyReviewQueue} from './engine-1.mjs';
 // Local journal composes the existing planner, ledger, immutable snapshots and catalog.
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync} from 'node:fs';
@@ -20,14 +20,25 @@ import patternConfig from './progression-pattern.v1.json' with {type:'json'};
 import {planProgression} from './progression.mjs';
 import {defaultConfig,loadProgressionConfig} from './engine-config.mjs';
 import {canonicalConfigHash} from './progression-hash.mjs';
-import {journalPlanBaselineB,journalPlanEngine1,journalPlanEngine3,journalPlanEngine4,v2ReviewQueue,v2Transitions} from './journal-plan.mjs';
+import {journalPlanBaselineB,journalPlanEngine1,journalPlanEngine3,journalPlanEngine4,v2ReviewQueue,v2Transitions,studyReviews,reservedBy,
+  reviewLoad,lanePolicyOf} from './journal-plan.mjs';
 import {companyScope} from './company.mjs';
-import {isBojOnly,planBojDaily} from './boj-plan.mjs';
+import {ratingsOfAccounts} from './ratings.mjs';
+import {planBojDaily} from './boj-plan.mjs';
 import {mockExposurePlans,isMockSnapshotKind} from './mock-contest.mjs';
 
 const digest=value=>createHash('sha256').update(canonicalJson(value)).digest('hex');
-const BASELINE_B_POLICY_CODE_HASH=digest(Object.fromEntries(['./journal.mjs','./journal-plan.mjs','./baseline-b.mjs','./observations.mjs','./beta-math.mjs','./engine-config.mjs','./progression-hash.mjs','./reviews-v2.mjs','./related.mjs','./reviews.mjs','./interview-curriculum.v1.json','./calibration.mjs','../core/policy.mjs'].map(path=>[path,readFileSync(new URL(path,import.meta.url),'utf8')])));
-const ENGINE1_POLICY_CODE_HASH=digest({base:BASELINE_B_POLICY_CODE_HASH,files:Object.fromEntries(['./engine-1.mjs','./study-record.mjs','./prediction-tags.mjs','./observations.mjs','./journal-plan.mjs','./solvedac-tags.mjs','./solvedac-tag-map.v2.json','./correspondence.mjs','./platform-correspondence.v1.json','./boj-lane.mjs','./boj-plan.mjs','./boj-steps.v1.json'].map(p=>[p,readFileSync(new URL(p,import.meta.url),'utf8')]))});
+const sources=files=>Object.fromEntries(files.map(path=>[path,readFileSync(new URL(path,import.meta.url),'utf8')]));
+const BASELINE_B_FILES=['./journal.mjs','./journal-plan.mjs','./baseline-b.mjs','./observations.mjs','./beta-math.mjs','./engine-config.mjs',
+  './progression-hash.mjs','./reviews-v2.mjs','./related.mjs','./reviews.mjs','./interview-curriculum.v1.json','./calibration.mjs',
+  '../core/policy.mjs'];
+// Every file the engine runs, so that an update which changes one makes a new plan (hosted/test/engine-inputs.test.mjs checks the imports).
+const ENGINE1_FILES=['./engine-1.mjs','./study-record.mjs','./prediction-tags.mjs','./observations.mjs','./journal-plan.mjs','./solvedac-tags.mjs',
+  './solvedac-tag-map.v2.json','./correspondence.mjs','./platform-correspondence.v1.json','./boj-lane.mjs','./boj-lane-v4.mjs','./boj-plan.mjs','./boj-steps.v1.json','./exam-types.v1.json',
+  './study-review.mjs','./goal-plan.mjs','./placement.mjs','./engine.config.json','../core/seoul-date.mjs'];
+export const ENGINE_POLICY_FILES=Object.freeze([...new Set([...BASELINE_B_FILES,...ENGINE1_FILES])]);
+const BASELINE_B_POLICY_CODE_HASH=digest(sources(BASELINE_B_FILES));
+const ENGINE1_POLICY_CODE_HASH=digest({base:BASELINE_B_POLICY_CODE_HASH,files:sources(ENGINE1_FILES)});
 // Frozen at v2 integration so selecting v1 preserves its historical fingerprint.
 const POLICY_CODE_HASH='12f8632a5039d051bd87b685b892148a021d4364801568ec868325c3298f2669';
 export const JOURNAL_VERSION='journal-v1';
@@ -47,11 +58,11 @@ export const ENGINE_ALIASES=Object.freeze({v1:'baseline-a',v2:'baseline-b',v3:'e
 export const engineId=v=>ENGINE_ALIASES[v]??v;
 /** engine-1, engine-3 and engine-4 share the success-only study path; they differ only in the ability outcome (R35, R36). */
 export const isStudyEngine=v=>v==='engine-1'||v==='engine-3'||v==='engine-4';
-export function journalPlan({date,now,ledger,catalog,preferences,priorPlans=[],progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,learnerId='local-owner',scope=null,boj=null}) {
+export function journalPlan({date,now,ledger,catalog,preferences,priorPlans=[],progressionVersion:requested='baseline-b',progressionConfig=defaultConfig,learnerId='local-owner',scope=null,boj=null,keep=null}) {
   const progressionVersion=engineId(requested);
   if(progressionVersion==='engine-1')return journalPlanEngine1({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
   if(progressionVersion==='engine-3')return journalPlanEngine3({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
-  if(progressionVersion==='engine-4')return journalPlanEngine4({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
+  if(progressionVersion==='engine-4')return journalPlanEngine4({date,now,ledger,catalog,preferences,priorPlans,learnerId,boj,keep,config:progressionConfig,implementationHash:ENGINE1_POLICY_CODE_HASH});
   if(progressionVersion==='baseline-b')return journalPlanBaselineB({date,now,ledger,catalog,preferences,priorPlans,learnerId,scope,config:progressionConfig,implementationHash:BASELINE_B_POLICY_CODE_HASH});
   if(progressionVersion!=='baseline-a')throw new Error('unknown progression version');
   const rhythm=[...preferences.weekly_rhythm],day=weekInfo(date).weekday;
@@ -110,23 +121,33 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     // A plan made again on the same day keeps the pick not yet tried: only one tried today gives way to the next.
     const triedToday=new Set(ledger.attempts.filter(a=>seoulDate(new Date(a.occurred_at))===date).map(a=>canonicalKey(catalog,a.problem_key)));
     const shown=isStudyEngine(progressionVersion)?plans.map(p=>(p.date??p.local_date)!==date?p
-      :{...p,slots:(p.slots??[]).filter(s=>triedToday.has(canonicalKey(catalog,s.problem_key)))}):plans;
+      :{...p,slots:(p.slots??[]).filter(s=>[s.problem_key,s.similar?.problem_key].some(k=>k&&triedToday.has(canonicalKey(catalog,k))))}):plans;
     // What only the screen uses stays out of the key, or pressing 밀린 항목 초기화 would make another plan for today.
     const {backlog_reset_on,platform_accounts,...planning}=preferences;
+    ledger.rating_observations=ratingsOfAccounts(ledger.rating_observations,platform_accounts);
     // Fetched Baekjoon problems (R38 and its 2026-12-18 supplement): the plan changes when they change its picks,
     // not on every fetch.
     const boj=bojCache&&isStudyEngine(progressionVersion)?await bojCache():null;
-    const bojPicks=boj?planBojDaily({date,ledger,catalog,preferences,priorPlans:plans,cache:boj}).rows.map(r=>[r.problem_key,r.benefit_proxy]):null;
+    const picksOf=reserved=>planBojDaily({date,ledger,catalog,preferences,priorPlans:plans,cache:boj,reserved,lanePolicy:lanePolicyOf(progressionVersion)}).rows.map(r=>[r.problem_key,r.benefit_proxy]);
+    // Everything the new problems rest on. A plan of today made from the same keeps them when only the review settings
+    // changed (R49): saving how many reviews a day never swaps the problem the learner is about to solve.
+    const {review:reviewSettings,...newProblemSettings}=planning;
+    const inputsKey=progressionVersion==='engine-4'?digest({catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,
+      preferences:newProblemSettings,boj:boj?picksOf([]):null,implementation:ENGINE1_POLICY_CODE_HASH,config:canonicalConfigHash(progressionConfig)}):null;
+    const keep=inputsKey?plans.find(p=>(p.date??p.local_date)===date&&p.inputs_key===inputsKey)??null:null;
+    const reviews=isStudyEngine(progressionVersion)
+      ?studyReviews({date,ledger,catalog,preferences,priorPlans:plans,boj,policy:progressionVersion,config:progressionConfig,keep}):null;
+    const bojPicks=boj?[picksOf(reservedBy(reviews)),reservedBy(reviews)]:null;
     const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences:planning,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(progressionVersion==='baseline-b'||isStudyEngine(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
     let plan=await getSnapshot(db,learnerId,key,date);
-    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,progressionVersion,progressionConfig,priorPlans:[...shown,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;plan=await saveSnapshot(db,learnerId,key,date,plan);}
+    if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,keep,progressionVersion,progressionConfig,priorPlans:[...shown,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;if(inputsKey)plan.inputs_key=inputsKey;plan=await saveSnapshot(db,learnerId,key,date,plan);}
     const all=[...historyPlans.filter(p=>p.archived || p.snapshot_id!==key),plan];
-    const queue=isStudyEngine(progressionVersion)?studyReviewQueue(ledger,catalog).filter(r=>!(boj&&isBojOnly(preferences))||r.platform==='baekjoon'):progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date);
+    const queue=reviews??(progressionVersion==='baseline-b'?v2ReviewQueue(ledger,catalog,date,progressionConfig):reviewQueue(problemStates(ledger.attempts,catalog),catalog,date));
     const entries=[];
     for(const a of ledger.attempts){
       const pk=canonicalKey(catalog,a.problem_key),p=isStudyEngine(progressionVersion)?studyProblem({...a,problem_key:pk},catalog):catalog.problems.get(pk);
       const q=queue.find(r=>r.problem_key===pk);
-      entries.push({id:a.id,type:'attempt',occurred_at:a.occurred_at,recorded_at:a.recorded_at,...(a.study?{completed_on:a.study.completed_on,record_date:a.study.record_date,completion_date_source:a.study.completed_on?'user':'unknown',review_needed:a.study.review_needed}:{}),problem_key:pk,title:p?.title ?? pk,platform:p?.platform ?? pk.split(':')[0],difficulty:level(p),pattern:[...trustedConcepts(p)].join(', '),
+      entries.push({id:a.id,type:'attempt',occurred_at:a.occurred_at,recorded_at:a.recorded_at,...(a.study?{completed_on:a.study.completed_on,record_date:a.study.record_date,completion_date_source:a.study.completed_on?'user':'unknown',review_needed:a.study.review_needed}:{}),problem_key:pk,title:problemLabel(pk,p,boj).title,platform:p?.platform ?? pk.split(':')[0],difficulty:level(p),pattern:[...trustedConcepts(p)].join(', '),
         activity_type:a.activity_type ?? null,transfer_from:a.transfer_from ?? null,evidence_kind:a.activity_type==='review'?'known_problem_review':a.activity_type==='transfer'?'transfer_claim':'practice',outcome:a.outcome,display_outcome:a.outcome==='independent'&&a.hints===false?'O':a.outcome==='reported_completion'?'?':'X',hints:a.hints,self_minutes:a.self_minutes,...(a.self_seconds!=null?{self_seconds:a.self_seconds}:{}),time_basis:a.self_minutes===null&&a.self_seconds==null?'not_recorded':'self_reported',priority:['failed','assisted'].includes(a.outcome)?'priority':'normal',evidence_source:a.evidence_source,...(a.submissions!=null?{platform_submissions:{count:a.submissions,failed_before_accept:a.failed_before_accept,accepted_at:a.accepted_at}}:{})});
     }
     // Corrections remove evidence from active replay, not from the chronological audit trail.
@@ -136,7 +157,7 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
       for(const r of raw){
         if((table==='events'&&r.kind!=='attempt')||activeIds.has(r[idField])||r.occurred_at>at||r.recorded_at>at)continue;
         const p=catalog.problems.get(canonicalKey(catalog,r.payload.problem_key));
-        entries.push({id:r[idField],type:'attempt',occurred_at:r.occurred_at,recorded_at:r.recorded_at,problem_key:r.payload.problem_key,title:p?.title ?? r.payload.problem_key,platform:p?.platform ?? r.payload.problem_key.split(':')[0],difficulty:level(p),pattern:[...trustedConcepts(p)].join(', '),activity_type:r.payload.activity_type ?? null,transfer_from:r.payload.transfer_from ?? null,...solvedView(r.payload.outcome,r.payload.hints),display_outcome:SOLVED_OUTCOMES.has(r.payload.outcome)?'O':'X',self_minutes:r.payload.self_minutes ?? null,...(r.payload.self_seconds!=null?{self_seconds:r.payload.self_seconds}:{}),priority:['failed','assisted'].includes(r.payload.outcome)?'priority':'normal',status:'superseded',reason:'Historical record corrected by an append-only successor; excluded from active mastery evidence.',superseded_by:raw.find(x=>x.supersedes===r[idField])?.[idField] ?? null});
+        entries.push({id:r[idField],type:'attempt',occurred_at:r.occurred_at,recorded_at:r.recorded_at,problem_key:r.payload.problem_key,title:problemLabel(r.payload.problem_key,p,boj).title,platform:p?.platform ?? r.payload.problem_key.split(':')[0],difficulty:level(p),pattern:[...trustedConcepts(p)].join(', '),activity_type:r.payload.activity_type ?? null,transfer_from:r.payload.transfer_from ?? null,...solvedView(r.payload.outcome,r.payload.hints),display_outcome:SOLVED_OUTCOMES.has(r.payload.outcome)?'O':'X',self_minutes:r.payload.self_minutes ?? null,...(r.payload.self_seconds!=null?{self_seconds:r.payload.self_seconds}:{}),priority:['failed','assisted'].includes(r.payload.outcome)?'priority':'normal',status:'superseded',reason:'Historical record corrected by an append-only successor; excluded from active mastery evidence.',superseded_by:raw.find(x=>x.supersedes===r[idField])?.[idField] ?? null});
       }
     }
     for(const p of all.filter(x=>x.snapshot_id))for(const [i,s] of p.slots.entries())entries.push({...s,id:(p.archived?'archive-':'')+p.snapshot_id+'-'+i,type:'recommendation',archived:Boolean(p.archived),occurred_at:p.prepared_at ?? p.event_cutoff ?? null,local_date:p.date ?? p.local_date,snapshot_id:p.snapshot_id,priority:s.review_priority ?? 'normal',pattern:(s.concepts ?? []).join(', ')});
@@ -164,9 +185,11 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     const patterns=stageRows(plan.progression);
     return {available:true,date,mock_contests:mockContests,focus:plan.focus_override ?? {pattern:plan.progression.next?.concept ?? plan.progression.focus?.pattern ?? plan.progression.focus ?? patterns.find(p=>p.candidate)?.pattern ?? null,stage:plan.progression.next?.stage ?? plan.progression.next?.action ?? plan.progression.stage ?? patterns.find(p=>p.candidate)?.stage ?? null,status:plan.progression.next?.status ?? plan.progression.status ?? null,reason:plan.slots.find(s=>s.kind!=='review')?.reason ?? plan.notes.at(-1)},
       plan,days:[...byDate].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,entries])=>({date,entries:entries.sort((a,b)=>(b.occurred_at ?? '').localeCompare(a.occurred_at ?? '')||a.id.localeCompare(b.id))})),
-      review_selections:(preferences.review_targets ?? []).map(t=>{const p=catalog.problems.get(t.problem_key);return {...t,title:p?.title ?? t.problem_key,url:p?.url ?? null,platform:p?.platform ?? t.problem_key.split(':')[0],difficulty:level(p)};}),
+      review_selections:(preferences.review_targets ?? []).map(t=>{const p=catalog.problems.get(t.problem_key);return {...t,...problemLabel(t.problem_key,p,boj),platform:p?.platform ?? t.problem_key.split(':')[0],difficulty:level(p)};}),
       reviews:{priority:queue.filter(r=>r.review_priority==='priority'),normal:queue.filter(r=>r.review_priority!=='priority')},patterns,
-      weekly:buildWeeklyReport({ledger,catalog,plans:all.filter(p=>!p.archived),weekStart:weekInfo(date).weekStart,preferences}),upcoming:queue.filter(r=>!r.due).map(r=>({...r,date:r.due_date,kind:'review',reason:`Scheduled ${r.review_priority} review; stage ${r.review_stage}.`})),
+      // Only the engine that follows the review settings says what it applied: the settings card needs it.
+      ...(progressionVersion==='engine-4'?{review_load:reviewLoad(reviews,preferences)}:{}),
+      weekly:buildWeeklyReport({ledger,catalog,plans:all.filter(p=>!p.archived),weekStart:weekInfo(date).weekStart,preferences}),upcoming:queue.filter(r=>!r.due).map(r=>({...r,date:r.due_from??r.due_date,kind:'review',reason:r.due_from?r.reason:`Scheduled ${r.review_priority} review; stage ${r.review_stage}.`})),
       limitations:['Outcomes are user reported, not judge-verified.','AI-reviewed concepts are not verified algorithm equivalence.','Policy tests do not establish educational effectiveness.']};
   }
   async function attempt(learnerId,input,clock=new Date()){

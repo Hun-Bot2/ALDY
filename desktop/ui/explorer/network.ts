@@ -46,8 +46,9 @@ function separate(nodes:Placed[],width:number,height:number){
  for(const n of nodes){const half=Math.max(n.r,n.w/2);n.x=Math.max(half+8,Math.min(width-half-8,n.x));n.y=Math.max(n.r+8,Math.min(height-n.r-26,n.y));}
 }
 
-export function renderNetwork({root,network,recommended=[],translate:t,topicLabel,onOpen}:{root:HTMLElement;network:Network;recommended?:string[];
- translate:(s:string)=>string;topicLabel:(s:string)=>string;onOpen:(concept:string)=>void}){
+export function renderNetwork({root,network,recommended=[],translate:t,topicLabel,problemsOf,onOpen}:{root:HTMLElement;network:Network;recommended?:string[];
+ translate:(s:string)=>string;topicLabel:(s:string)=>string;
+ /** Problems to solve for a concept, as rows. */problemsOf?:(concept:string)=>Promise<HTMLElement[]>;onOpen:(concept:string)=>void}){
  const fmt=(text:string,values:Record<string,string|number>)=>Object.entries(values).reduce((s,[k,v])=>s.replace('{'+k+'}',String(v)),t(text));
  const el=(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const make=(tag:string,attrs:Record<string,string|number>,text?:string)=>{
@@ -77,19 +78,25 @@ export function renderNetwork({root,network,recommended=[],translate:t,topicLabe
   side.replaceChildren();
   if(!selected){
    side.append(el('h2','',t('개념 연결망')),el('p','meta',t('같은 문제에 자주 함께 나오는 개념을 선으로 이었어요. 개념을 누르면 연결과 문제를 볼 수 있어요.')));
+   if(today.size)side.append(group('오늘의 추천 개념',chips([...today].filter(id=>byId.has(id)).slice(0,6).map(id=>chip(id)))));
    side.append(group('함께 나오는 개념 묶음',chips(network.groups.map(g=>chip(g.lead,fmt('개념 {n}개',{n:g.size}))))));
    const bridges=[...network.nodes].filter(n=>n.bridge>0).sort((a,b)=>b.bridge-a.bridge).slice(0,3);
    if(bridges.length)side.append(group('여러 분야를 잇는 개념',chips(bridges.map(n=>chip(n.id)))));
-   if(today.size)side.append(group('오늘의 추천 개념',chips([...today].filter(id=>byId.has(id)).slice(0,6).map(id=>chip(id)))));
    return;
   }
   const n=byId.get(selected)!,head=el('div','net-side-head'),back=el('button','net-back',t('전체 보기')) as HTMLButtonElement;back.type='button';back.onclick=()=>select(null);
   const title=el('h2','');const dot=el('i','');dot.style.background=hueOf(n.group);title.append(dot,document.createTextNode(topicLabel(n.id)));head.append(title,back);
   const platforms=Object.entries(n.platforms).sort((a,b)=>b[1]-a[1]).map(([p,c])=>t(PLATFORM[p]??p)+' '+c.toLocaleString()).join(' · ');
   const open=el('button','net-open') as HTMLButtonElement;open.type='button';
-   open.append(icon('search'),document.createTextNode(fmt('이 개념 문제 {n}개 보기',{n:n.problems.toLocaleString()})));open.onclick=()=>onOpen(n.id);
-  side.append(head,el('p','meta',platforms),el('p','net-solved',n.solved?fmt('내가 푼 문제 {n}개',{n:n.solved}):t('아직 푼 기록 0개')),open);
-  side.append(group('자주 함께 나오는 개념',chips(linksOf(n.id).slice(0,6).map(e=>chip(other(e,n.id),fmt('{n}문제',{n:e.together.toLocaleString()}))))));
+   open.append(icon('search'),document.createTextNode(fmt('이 개념 문제 {n}개 모두 보기',{n:n.problems.toLocaleString()})));open.onclick=()=>onOpen(n.id);
+  side.append(head,el('p','meta',platforms),el('p','net-solved',n.solved?fmt('내가 푼 문제 {n}개',{n:n.solved}):t('아직 푼 기록 0개')));
+  if(problemsOf){
+   const list=el('div','net-problems'),chosen=n.id;list.append(el('p','meta',t('불러오는 중…')));side.append(group('풀어 볼 문제',list));
+   problemsOf(chosen).then(rows=>{if(selected===chosen)list.replaceChildren(...rows.length?rows:[el('p','meta',t('안 푼 문제 0개'))]);})
+    .catch(()=>{if(selected===chosen)list.replaceChildren(el('p','meta',t('문제를 불러오지 못했어요.')));});
+  }
+  side.append(open);
+  if(linksOf(n.id).length)side.append(group('자주 함께 나오는 개념',chips(linksOf(n.id).slice(0,6).map(e=>chip(other(e,n.id),fmt('{n}문제',{n:e.together.toLocaleString()}))))));
   // From the concept the learner has solved most to this one, along the strongest links.
   const from=[...network.nodes].filter(x=>x.solved>0&&x.id!==n.id).sort((a,b)=>b.solved-a.solved||a.id.localeCompare(b.id))[0];
   const route=from?strongestRoute(network.nodes,network.edges,from.id,n.id):[];

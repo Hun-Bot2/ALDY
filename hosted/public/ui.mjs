@@ -1,4 +1,7 @@
-import {uiText} from './locale.mjs';
+import {uiText,uiFormat} from './locale.mjs';
+import {reviewCopy} from './recommendation-copy.mjs';
+import {PLATFORM_NAMES} from './workspace-data.mjs';
+import {levelOf} from './platform-levels.mjs';
 /** Shared presentation primitives; no learner-state or filesystem writes. */
 export const NAVIGATION=Object.freeze([
  {id:'dashboard',label:'대시보드',icon:'dashboard'},{id:'workspace',label:'코드 워크스페이스',icon:'code'},{id:'calendar',label:'학습 캘린더',icon:'calendar'},
@@ -18,6 +21,8 @@ const ICONS={"dashboard":[["rect",{"width":"7","height":"9","x":"3","y":"3","rx"
 // Compact platform glyphs: initials for AtCoder, native bar motif for Codeforces.
 ICONS.codeforces=[['path',{d:'M4 20V10h4v10M10 20V4h4v16M16 20V7h4v13'}]];
 ICONS.atcoder=[['path',{d:'M3 19 9 5l6 14M6 14h6M18 5v14M15 8h6'}]];
+// The initial, as for AtCoder.
+ICONS.baekjoon=[['path',{d:'M7 4v16h6.5a4.25 4.25 0 0 0 0-8.5H7M7 4h5.5a3.75 3.75 0 0 1 0 7.5'}]];
 ICONS.leetcode=[['path',{d:'m15 3-9 9a4 4 0 0 0 0 6l3 3h7M9 12h12'}]];
 ICONS.github=[['path',{d:'M9 19c-4 1-4-2-6-2m12 5v-4c0-1 .1-2-.5-2.5 3-.3 6-1.5 6-6A5 5 0 0 0 19 6c.2-1 .2-2-.3-3-1.5 0-3 1-3.7 1.5a13 13 0 0 0-6 0C8 4 6.5 3 5 3c-.5 1-.5 2-.3 3A5 5 0 0 0 3 9.5c0 4.5 3 5.7 6 6-.6.5-.5 1.5-.5 2.5v4'}]];
 // Additional Lucide 0.468.0 shapes, same ISC license: github.com/lucide-icons/lucide/tree/0.468.0/icons
@@ -46,6 +51,57 @@ ICONS.gift=[["rect",{"x":"3","y":"8","width":"18","height":"4","rx":"1"}],["path
 ICONS.info=[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]];
 ICONS.book=[["path",{"d":"M12 7v14"}],["path",{"d":"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"}]];
 export function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);svg.classList.add("ui-icon");svg.dataset.icon=name;for(const [tag,attributes] of ICONS[name]??ICONS.unknown){const child=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attributes))child.setAttribute(k,v);svg.append(child);}return svg;}
+/** What a problem is now (R50), as an icon: shape = what it is, orange = for today. The words (name, step, reason) open on
+ *  hover, or when its row gets the keyboard focus, and are the icon's accessible name. */
+const MARKED=new WeakMap();
+const STEPS={1:'1단계 · 같은 문제',2:'2단계 · 비슷한 문제'};
+export function markLines(mark){
+  const copy=reviewCopy(mark.review);
+  return [uiFormat(mark.label,{value1:mark.value??''}),STEPS[mark.step]&&uiText(STEPS[mark.step]),
+    copy&&uiFormat(copy.reason,{value1:copy.value}),mark.state==='waiting'&&copy&&uiText('오늘 할 복습 수가 찼어요. 자리가 나면 나와요.')].filter(Boolean);
+}
+const nameMark=node=>node.setAttribute('aria-label',markLines(MARKED.get(node)).join('. '));
+/** Draws a mark into a node. steps: two dots under the icon say how far a review is. */
+export function setMark(node,mark,{steps=false}={}){
+  MARKED.set(node,mark);node.dataset.mark=mark.kind;node.dataset.state=mark.state;node.setAttribute('role','img');nameMark(node);
+  node.title='';node.replaceChildren(icon(mark.kind)); // an empty title keeps the row's own tooltip away
+  if(steps&&mark.step){const dots=el('span','review-steps');for(const n of [1,2])dots.append(el('i',n<=mark.step?'is-on':''));node.append(dots);}
+  return node;
+}
+export const problemBadge=mark=>mark?setMark(el('span','problem-badge'),mark):null;
+/** Puts the badge right after a problem's name; a long name is cut, never the badge. */
+export function markName(name,mark){
+  if(!mark)return name;
+  const text=el('span','marked-name-text');text.append(...name.childNodes);name.classList.add('marked-name');name.append(text,problemBadge(mark));return name;
+}
+let markTip=null,markWatch=null;
+function hideMark(){markWatch?.disconnect();markWatch=null;markTip?.remove();markTip=null;}
+function showMark(node){
+  hideMark();const mark=MARKED.get(node);if(!mark)return;
+  markTip=el('div','mark-tip');markTip.setAttribute('aria-hidden','true');
+  const [name,...rest]=markLines(mark);
+  for(const [tag,line] of [['strong',name],...rest.map(line=>['span',line])]){const row=document.createElement(tag);row.textContent=line;markTip.append(row);}
+  (node.closest('dialog[open]')??document.body).append(markTip);
+  // Under the icon, or above it when there is no room; always inside the window.
+  const at=node.getBoundingClientRect(),box=markTip.getBoundingClientRect(),room=8;
+  const top=at.bottom+6+box.height+room>innerHeight?at.top-6-box.height:at.bottom+6;
+  markTip.style.top=Math.max(room,top)+'px';markTip.style.left=Math.max(room,Math.min(at.left-10,document.documentElement.clientWidth-box.width-room))+'px';
+  markWatch=new MutationObserver(()=>{if(!node.isConnected)hideMark();}); // the list was drawn again under the pointer
+  markWatch.observe(document.body,{childList:true,subtree:true});
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('mouseover',event=>{const node=event.target.closest?.('[data-mark]');if(node)showMark(node);else if(markTip)hideMark();});
+  document.addEventListener('focusin',event=>{const node=event.target.matches?.(':focus-visible')&&event.target.querySelector('[data-mark]');if(node)showMark(node);else hideMark();});
+  for(const type of ['focusout','mousedown','scroll'])document.addEventListener(type,()=>{if(markTip)hideMark();},true);
+  document.documentElement?.addEventListener?.('mouseleave',()=>hideMark());
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')hideMark();});
+  globalThis.window?.addEventListener?.('aldy:locale',()=>{hideMark();document.querySelectorAll('[data-mark]').forEach(node=>{if(MARKED.has(node))nameMark(node);});});
+}
+/** A problem's name on screen: its title, or the site and the number when no title is known. Never the stored key. */
+export function problemName(title,key){
+  if(title&&title!==key)return title;if(!key)return '';
+  const cut=key.indexOf(':'),site=PLATFORM_NAMES[key.slice(0,cut)];return site?uiText(site)+' '+key.slice(cut+1):key;
+}
 // Simple Icons, CC0-1.0; pinned source: https://github.com/simple-icons/simple-icons/tree/cd796c98565fc466923fc1128b962e133fa3c612/icons
 const PROVIDER_ICONS={"gemini":"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81","nvidia":"M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"};
 export function providerIcon(provider){
@@ -88,6 +144,56 @@ export function tierBadge(level,name){
   const tier=TIER_NAMES[Math.floor((level-1)/5)];span.dataset.tier=tier.toLowerCase();
   const mark=document.createElement('img');mark.className='tier-badge-mark';mark.src='/solvedac-tier/'+level+'.svg';mark.alt='';mark.setAttribute('aria-hidden','true');mark.decoding='async';
   const label=document.createElement('span');label.className='tier-badge-name';label.textContent=name||tier+' '+TIER_STEPS[(level-1)%5];span.append(mark,label);return span;
+}
+const LEETCODE_LEVELS={1:'Easy',2:'Medium',3:'Hard'};
+/** Platform name + difficulty, the difficulty in a .difficulty-value span (hidden while 난이도 가리기 is on). */
+export function platformWithDifficulty(platformKey,difficultyText){
+  if(platformKey==='baekjoon'&&Number.isInteger(difficultyText))return nativeDifficulty({platform:platformKey,difficulty_value:difficultyText});
+  const wrap=el('span','platform-difficulty');wrap.append(uiText(PLATFORM_NAMES[platformKey]??platformKey??''));
+  if(difficultyText!==undefined&&difficultyText!==null&&difficultyText!==''){
+    const d=document.createElement('span');d.className='difficulty-value';d.textContent=String(difficultyText);wrap.append(' · ',d);
+  }
+  return wrap;
+}
+/** List cell: platform + its own difficulty. 백준 → solved.ac tier icon; CF/AtCoder → number and rank/colour band name with that colour's dot. */
+export function nativeDifficulty(p){
+  if(p.platform==='baekjoon'){
+    const wrap=el('span','platform-difficulty'),tier=tierBadge(Number.isInteger(p.difficulty_value)?p.difficulty_value:null);
+    tier.classList.add('difficulty-value');wrap.append(uiText('백준')+' · ',tier);return wrap;
+  }
+  if(p.platform==='leetcode')return platformWithDifficulty(p.platform,LEETCODE_LEVELS[p.difficulty_value]||uiText('미기록'));
+  const level=levelOf(p.platform,p.difficulty_value),wrap=platformWithDifficulty(p.platform,level?`${p.difficulty_value} · ${level.label}`:uiText('미기록'));
+  if(level)wrap.querySelector('.difficulty-value')?.prepend(levelDot(level));
+  return wrap;
+}
+const levelDot=level=>{const dot=el('i','level-dot');dot.style.setProperty('--level',level.color);dot.setAttribute('aria-hidden','true');return dot;};
+/** Only the difficulty, for a narrow line that names the platform another way; null when it is not known. */
+export function shortDifficulty(platformKey,value){
+  if(value===undefined||value===null||value==='')return null;
+  const wrap=el('span','platform-difficulty'),level=levelOf(platformKey,value);let shown;
+  if(platformKey==='baekjoon'&&level)shown=tierBadge(value);
+  else{shown=document.createElement('span');if(level)shown.append(levelDot(level));shown.append(String(value));}
+  shown.classList.add('difficulty-value');wrap.append(shown);return wrap;
+}
+// 난이도 가리기 (advisor's advice: hide levels so the problem, not its rating, sets expectations). On by default; each hidden
+// value reveals on click. Stored per device, for the window and the learning view inside it.
+const HIDE_KEY='aldy.hide-difficulty.v1';
+export const hidingDifficulty=()=>{try{return localStorage.getItem(HIDE_KEY)!=='false';}catch{return true;}};
+function applyDifficultyHiding(){
+  const root=document.documentElement;root.dataset.hideDifficulty=String(hidingDifficulty());
+  root.style?.setProperty?.('--difficulty-hidden-label',JSON.stringify(uiText('난이도 미표시')));
+}
+export function setDifficultyHiding(hide){try{localStorage.setItem(HIDE_KEY,String(hide));}catch{}applyDifficultyHiding();}
+export function installDifficultyHiding(){
+  applyDifficultyHiding();
+  // The label is CSS content, so a language switch has to set it again. The switch may be pressed in the other document.
+  window.addEventListener?.('aldy:locale',applyDifficultyHiding);
+  window.addEventListener?.('storage',event=>{if(event.key===HIDE_KEY)applyDifficultyHiding();});
+  document.addEventListener('click',event=>{
+    const n=event.target.closest?.('.difficulty-value');
+    if(!n||document.documentElement.dataset.hideDifficulty!=='true'||n.classList.contains('is-revealed'))return;
+    event.preventDefault();event.stopPropagation();n.classList.add('is-revealed');
+  },true);
 }
 /** Attribution solved.ac asked for wherever its tier icons are shown (reply of 2026-12-13, docs/legal/solved-ac.md). */
 export const TIER_ICON_CREDIT='티어 아이콘은 solved.ac의 자산입니다.';

@@ -14,8 +14,11 @@ try{
  let port;for(let i=0;i<100;i++){if(launchError)throw launchError;try{port=(await readFile(join(temp,'chrome/DevToolsActivePort'),'utf8')).split('\n')[0];break;}catch{await pause(100);}}assert.ok(port,'Chrome did not start');
  const token='0123456789abcdef0123456789abcdef',connection={url:'http://127.0.0.1:1',token};
  desktop=await startDesktop({appData:join(temp,'app-data'),catalogRoot:join(temp,'empty-catalogs'),engineConnection:connection});
- const catalog=catalogFromData({problems:[{key:'codeforces:1A',platform:'codeforces',title:'Core',url:'https://codeforces.com/problemset/problem/1/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]},{key:'codeforces:2A',platform:'codeforces',title:'FFT',url:'https://codeforces.com/problemset/problem/2/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'polynomials-fft',status:'ai_reviewed',via:'tag:fft'}]}],concepts:[{id:'greedy'},{id:'polynomials-fft'}]});
- engine=await startLocal({port:0,database:':memory:',curriculum:{schema_version:1,curriculum_version:'fixture',problems:[],relationships:[]},appToken:token,allowedOrigin:desktop.url,catalogProvider:()=>catalog,companyProvider:()=>({available:false}),autoGitSync:false,progressionVersion:'engine-3',solvedacGet:async(path,query)=>{solvedacCalls.push(path+' '+(query?.q??''));if(path==='/problems')return {total:2,problems:[{problemId:1874,titles:[{language:'ko',title:'스택 수열'}],level:9,tags:[{key:'ds'},{key:'stack'}],solvedUserCount:40000},{problemId:1000,titles:[{language:'ko',title:'A+B'}],level:1,tags:[{key:'impl'}],solvedUserCount:300000}]};return {problemId:Number(path.split('/').pop()),titles:[{language:'ko',title:'A+B'}],level:1,tags:[{key:'impl'},{key:'arithmetic'}],solvedUserCount:300000};}});connection.url=engine.url;
+ // Enough problems of one concept for 개념 연결망 to draw it; far above the learner's level, so today's plan never takes them.
+ const geometry=Array.from({length:12},(_,i)=>({key:`codeforces:${900+i}A`,platform:'codeforces',title:'Geo '+i,url:`https://codeforces.com/problemset/problem/${900+i}/A`,
+  difficulty_kind:'cf_rating',difficulty_value:3500,concepts:[{id:'geometry',status:'ai_reviewed',via:'tag:geometry'}]}));
+ const catalog=catalogFromData({problems:[...geometry,{key:'codeforces:1A',platform:'codeforces',title:'Core',url:'https://codeforces.com/problemset/problem/1/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]},{key:'codeforces:2A',platform:'codeforces',title:'FFT',url:'https://codeforces.com/problemset/problem/2/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'polynomials-fft',status:'ai_reviewed',via:'tag:fft'}]}],concepts:[{id:'greedy'},{id:'polynomials-fft'},{id:'geometry'}]});
+ engine=await startLocal({port:0,database:':memory:',curriculum:{schema_version:1,curriculum_version:'fixture',problems:[],relationships:[]},appToken:token,allowedOrigin:desktop.url,catalogProvider:()=>catalog,companyProvider:()=>({available:false}),autoGitSync:false,progressionVersion:'engine-4',solvedacGet:async(path,query)=>{solvedacCalls.push(path+' '+(query?.q??''));if(path==='/problems')return {total:2,problems:[{problemId:1874,titles:[{language:'ko',title:'스택 수열'}],level:9,tags:[{key:'ds'},{key:'stack'}],solvedUserCount:40000},{problemId:1000,titles:[{language:'ko',title:'A+B'}],level:8,tags:[{key:'impl'}],solvedUserCount:300000}]};return {problemId:Number(path.split('/').pop()),titles:[{language:'ko',title:'A+B'}],level:8,tags:[{key:'impl'},{key:'arithmetic'}],solvedUserCount:300000};}});connection.url=engine.url;
  const target=await(await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(desktop.launchUrl+'#dashboard')}`,{method:'PUT'})).json();socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((y,n)=>{socket.addEventListener('open',y,{once:true});socket.addEventListener('error',n,{once:true});});
  let seq=0;const pending=new Map();socket.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const job=pending.get(m.id);pending.delete(m.id);m.error?job.reject(Error(m.error.message)):job.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description??m.params.exceptionDetails.text);});
  const call=(method,params={})=>new Promise((y,n)=>{const id=++seq;pending.set(id,{resolve:y,reject:n});socket.send(JSON.stringify({id,method,params}));});
@@ -31,12 +34,38 @@ try{
  assert.equal(await evaluate("[...document.querySelectorAll('.rating-cards:not(.target-ratings) .rating-card')].map(c=>c.querySelector('.platform-mark').textContent+':'+c.querySelector('.platform-head').textContent.replace(c.querySelector('.platform-mark').textContent,'')).join('|')"),'CF:Codeforces|AC:AtCoder|S:solved.ac','each platform shows a mark and its name');checks.push('ratings: Codeforces, AtCoder, solved.ac in three labelled columns');
  await click('profile-tier-button');await wait("!document.querySelector('#profile-tier-picker').hidden");
  assert.equal(await evaluate("document.querySelectorAll('#profile-tier-picker .tier-row').length+'x'+document.querySelectorAll('#profile-tier-picker .tier-row:first-child .tier-cell').length"),'6x5','tier grid is family × division');
+ // Windows differ in size and ratio: every tier must be on top where the mouse lands, inside the dialog, in each of them.
+ const size=(width,height)=>call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+ const hiddenTiers=id=>evaluate(`(()=>{const p=document.getElementById('${id}'),d=p.closest('dialog').getBoundingClientRect();
+  return [...p.querySelectorAll('button:not(:disabled)')].filter(b=>{b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+   return !b.contains(document.elementFromPoint(x,y))||r.left<d.left||r.right>d.right;}).length;})()`);
+ const scope=value=>evaluate(`document.querySelector('[name=platform_scope][value=${value}]').click()`);
+ await click('profile-tier-button');
+ for(const [width,height] of [[1920,1080],[1280,800],[1024,768],[1000,560],[600,800]]){
+  await size(width,height);
+  for(const [where,ids] of [['all',['profile-tier']],['baekjoon',['profile-tier','profile-target-tier']]]){
+   await scope(where);
+   for(const id of ids){
+    await click(id+'-button');await wait(`!document.getElementById('${id}-picker').hidden`);await pause(300);
+    assert.equal(await hiddenTiers(id+'-picker'),0,`${id} at ${width}x${height}, ${where}: every tier can be clicked`);
+    await click(id+'-button');
+   }
+  }
+ }
+ await size(1280,800);await scope('all');await click('profile-tier-button');checks.push('tier pickers: every tier can be clicked in five window shapes, both scopes');
  await evaluate("document.querySelector('#profile-tier-picker [data-value=silver3]').click()");await wait("document.querySelector('#profile-tier-picker').hidden");
  assert.equal(await evaluate("document.querySelector('#profile-tier').value+'|'+document.querySelector('#profile-tier-text').textContent+'|'+document.querySelector('#profile-tier-badge img')?.getAttribute('src')"),'silver3|Silver III|/solvedac-tier/8.svg');checks.push('tier grid picks Silver III in two clicks; the badge shows the official solved.ac icon');
  await evaluate("document.querySelector('[data-months=\"3\"]').click()");assert.match(await evaluate("document.querySelector('#profile-date-dday').textContent"),/^D-\d+$/);assert.equal(await evaluate("document.querySelector('[data-months=\"3\"]').getAttribute('aria-pressed')"),'true');
- await click('profile-date-button');await wait("!document.querySelector('#profile-calendar').hidden");const month=await evaluate("document.querySelector('.cal-head strong').textContent");
+ await click('profile-date-button');await wait("!document.querySelector('#profile-date-calendar').hidden");const month=await evaluate("document.querySelector('.cal-head strong').textContent");
  await evaluate("document.querySelector('.cal-nav[data-nav=\"1\"]').click()");assert.notEqual(await evaluate("document.querySelector('.cal-head strong').textContent"),month);
- await evaluate("document.querySelector('.cal-day:not(:disabled)').click()");await wait("document.querySelector('#profile-calendar').hidden && /^\\d{4}-\\d{2}-\\d{2}$/.test(document.querySelector('#profile-date').value)");checks.push('calendar: presets, D-day, month navigation, day pick');
+ await evaluate("document.querySelector('.cal-day:not(:disabled)').click()");await wait("document.querySelector('#profile-date-calendar').hidden && /^\\d{4}-\\d{2}-\\d{2}$/.test(document.querySelector('#profile-date').value)");checks.push('calendar: presets, D-day, month navigation, day pick');
+ // the last solve without AI help uses the same calendar, up to today
+ await click('profile-last-unaided-button');await wait("!document.querySelector('#profile-last-unaided-calendar').hidden");
+ assert.equal(await evaluate("document.querySelector('#profile-last-unaided-calendar [data-nav=\"1\"]').disabled"),true,'no month after this one');
+ await evaluate("document.querySelector('#profile-last-unaided-calendar .cal-day.today').click()");
+ assert.match(await evaluate("document.querySelector('#profile-last-unaided').value"),/^\d{4}-\d{2}-\d{2}$/);
+ assert.equal(await evaluate("document.querySelectorAll('#profile-dialog legend .optional-badge').length"),6,'every question says 필수 or 선택');
+ checks.push('survey: each question is marked; both dates share one calendar');
  await evaluate("document.querySelector('[data-minutes=\"90\"]').click()");assert.equal(await evaluate("document.querySelector('#profile-minutes').value"),'90');
  assert.equal(await evaluate("(d=>d.scrollWidth<=d.clientWidth)(document.querySelector('#profile-dialog'))"),true,'survey has no horizontal overflow');
  assert.equal(await evaluate("[...document.querySelectorAll('.confidence-option')].slice(0,5).map(l=>l.textContent.replace(/\\s+/g,' ').trim()).join('|')"),'1하나도 기억이 안 나요|2조금 기억나요|3적당한 걸로 주세요|4꽤 자신 있어요|5자신 있어요','every scale value shows its meaning');
@@ -55,6 +84,20 @@ try{
  await wait("!document.querySelector('#capture-bar').hidden");assert.match(await evaluate("document.querySelector('#capture-title').textContent"),/백준 1000/);checks.push('bare Baekjoon number adds a row and shows the capture bar');
  await evaluate("window.open=()=>null;HTMLAnchorElement.prototype.click=function(){window.__opened=this.href;}");await click('capture-open');await wait("window.__opened==='https://www.acmicpc.net/problem/1000'");await wait("/^0:00:0\\d$/.test(document.querySelector('#capture-timer').textContent)");checks.push('문제 열기 opens the official page and starts the timer');
  await shot('capture.png');
+ // R52: at 40 minutes one line asks whether to go on, without taking the focus or saving anything; once more later on.
+ // The clock of the page is moved, not the timer.
+ const after=async minutes=>{await evaluate(`Date.now=()=>window.__now()+${minutes}*60000`);await pause(1300);
+  return evaluate("document.querySelector('#capture-check').hidden?'':document.querySelector('#capture-check-text').textContent");};
+ await wait("Array.isArray(JSON.parse(localStorage.getItem('aldy.capture.v1')).checks)");await evaluate("window.__now=Date.now.bind(Date)");
+ assert.equal(await after(39),'');assert.match(await after(41),/^40분이 지났어요/);
+ assert.equal(await evaluate("Boolean(document.activeElement?.closest('#capture-check'))"),false,'the line takes no focus');await shot('time-check.png');
+ await click('capture-check-go');assert.equal(await evaluate("document.querySelector('#capture-check').hidden"),true);assert.equal(await after(42),'','asked once');
+ assert.match(await after(71),/^70분이 지났어요/);await shot('time-check-second.png');
+ await click('capture-check-stop');await wait("!document.querySelector('#capture-review').hidden");
+ assert.equal(await evaluate("document.querySelector('#capture-stuck').hidden+'|'+document.querySelector('#capture-minutes').value"),'false|72');await shot('time-check-stop.png');
+ await evaluate("Date.now=window.__now");await click('capture-cancel');await evaluate("document.querySelector('#open-problem')?.click()");await wait("document.querySelector('#problem-dialog').open");
+ await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");await click('capture-open');
+ await wait("/^0:00:0\\d$/.test(document.querySelector('#capture-timer').textContent)");checks.push('the timer asks at 40 and 70 minutes, once each, and opens 못 풀었어요');
  await click('capture-solved');await wait("!document.querySelector('#capture-review').hidden");assert.equal(await evaluate("document.querySelector('#capture-minutes').value"),'1');await shot('review.png');
  assert.equal(await evaluate("document.querySelectorAll('#capture-concept-chips .capture-chip input[type=checkbox]').length"),37,'every concept is a checkbox');
  await evaluate("(i=>{i.value='두 수를 더하는 구현, 그리디는 필요 없음';i.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#capture-note'))");
@@ -81,7 +124,7 @@ try{
  const bx=e=>evaluate(`(()=>{const d=document.getElementById('learning-frame').contentDocument;return ${e}})()`);
  // The section can render before the survey estimate arrives; wait for the text instead of checking once.
  const surveyShown="(()=>{const t=d.querySelector('.boj-group:not([hidden])')?.textContent??'';"
-  +"return t.includes('Silver III')&&t.includes('시작 단계')&&t.includes('연습 1');})()";
+  +"return t.includes('Silver III')&&t.includes('유형 0/27')&&t.includes('유형마다 1문제까지 27문제 남음');})()";
  for(let i=0;i<120&&!await bx(surveyShown);i++)await pause(80);
  assert.ok(await bx(surveyShown),'dashboard BOJ section shows the survey tier estimate from cache');
  // Redraw with the Baekjoon reply held back: the section must stay on screen, not vanish until the reply comes.
@@ -94,11 +137,36 @@ try{
  checks.push('dashboard BOJ section reads the cache with the survey tier estimate');
  // 알디: on the status bar (shell), not in the dashboard; drawn, a click makes her talk, and her shirt button opens settings.
  assert.equal(await bx("d.querySelectorAll('.companion,.companion-canvas').length"),0,'the dashboard has no 알디 panel');
+ // Study calendar: a click on a day opens its dialog; there is no week view and no second small calendar.
+ await evaluate("document.querySelector('[data-dashboard-route=calendar]').click()");
+ for(let i=0;i<60&&!await bx("d.querySelector('.calendar-cell')");i++)await pause(50);
+ await bx("d.querySelector('.calendar-cell:not(.is-today)').click()");
+ assert.ok(await bx("Boolean(d.querySelector('dialog.inspector-dialog[open] .daily-content'))"),'a day opens a dialog');
+ assert.equal(await bx("d.querySelectorAll('.calendar-mini,.calendar-view-switch').length"),0);
+ await bx("d.querySelector('.inspector-dialog .inspector-close').click()");
+ assert.equal(await bx("d.querySelectorAll('dialog[open]').length"),0,'and closes');
+ await evaluate("document.querySelector('[data-dashboard-route=dashboard]').click()");
+ for(let i=0;i<60&&!await bx("d.querySelector('.concept-view')");i++)await pause(50);
+ // Every settings tab is in view in each language.
+ for(const lang of ['en','ja','ko']){
+  await evaluate(`document.querySelector('[data-locale=${lang}]').click();document.getElementById('open-dashboard-settings').click()`);await pause(150);
+  assert.equal(await evaluate("(()=>{const n=document.querySelector('.settings-jump'),r=n.getBoundingClientRect();"
+   +"return [...n.children].filter(b=>b.getBoundingClientRect().right>r.right+1).length;})()"),0,`${lang}: settings tabs in view`);
+  await evaluate("document.getElementById('settings-drawer').close()");
+ }
+ checks.push('study calendar: a day opens its dialog; settings tabs fit in ko, en, ja');
  const drawn="(()=>{const c=document.querySelector('#aldy-dock .aldy-canvas');if(!c||!c.width)return false;return c.getContext('2d').getImageData(c.width/2,c.height/3,1,1).data[3]>0;})()";
  for(let i=0;i<150&&!await evaluate(drawn);i++)await pause(80);
  assert.ok(await evaluate(drawn),'the character is drawn on the status bar');
  await evaluate("document.querySelector('#aldy-dock .aldy-canvas').click()");await pause(100);
  assert.ok(await evaluate("!document.querySelector('#aldy-dock .aldy-bubble').hidden"),'clicking her opens a bubble');
+ // A notice is her speech: at her side, in place of her small talk; 개념별 숙련도 closes the dashboard's side panel.
+ await bx("d.defaultView.dispatchEvent(new Event('offline'))");await wait("document.getElementById('notice').textContent.startsWith('오프라인이에요.')");
+ assert.ok(await evaluate("(()=>{const n=document.getElementById('notice').getBoundingClientRect(),f=document.querySelector('.aldy-figure').getBoundingClientRect();"
+  +"return n.right<=f.left+4&&f.left-n.right<30&&n.bottom<=innerHeight&&n.bottom>f.top;})()"),'the notice opens at her side');
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.aldy-bubble')).display"),'none','one bubble at a time');
+ await evaluate("document.querySelector('#notice .notice-dismiss').click()");
+ assert.ok(await bx("d.querySelector('.dashboard-secondary>section:last-of-type')?.classList.contains('concept-view')"),'the mastery is the last block of the side panel');
  const dockBox="(()=>{const a=document.getElementById('aldy-dock').getBoundingClientRect(),"
   +"f=document.querySelector('.desktop-status-footer').getBoundingClientRect(),v=document.getElementById('app-version').getBoundingClientRect();"
   +"return [Math.round(a.bottom-f.bottom),a.top<f.top,v.right<=a.left]})()";
@@ -151,19 +219,73 @@ try{
  const inToday="(d.querySelector('.dashboard-issues')?.textContent??'').includes('스택 수열')";
  for(let i=0;i<100&&!await bx(inToday);i++)await pause(80);
  assert.ok(await bx(inToday),'today\'s plan takes the Baekjoon pick');checks.push('Baekjoon picks join today\'s plan for every-site learners');
- const solveButtons="[...d.querySelectorAll('.daily-issue-row')].every(r=>r.querySelector('button.dashboard-open')?.textContent==='풀기')";
+ const solveButtons="[...d.querySelectorAll('.daily-issue-row')].every(r=>r.querySelector('button.dashboard-open')?.textContent.trim()==='풀기'"
+  +"&&r.querySelector('button.dashboard-open .ui-icon'))";
  assert.ok(await bx(solveButtons),'오늘 할 문제 opens in the workspace (today\'s log), not the browser');
  // Pressing it again the same day asks solved.ac nothing and says so.
  const sent=solvedacCalls.length;await bx("d.querySelector('.boj-refresh').click()");
  const reusedShown="d.querySelector('.boj-refresh-status')?.textContent.startsWith('오늘 받은 추천이에요')";
  for(let i=0;i<100&&!await bx(reusedShown);i++)await pause(50);
  assert.ok(await bx(reusedShown),'a second press says the picks are from today');assert.equal(solvedacCalls.length,sent,'and sends no request');await shot('boj-again.png');
- assert.ok(solvedacCalls.some(c=>c.startsWith('/problems/1000')),'metadata for the recorded solve');for(const band of ['*4..5','*6..8','*9..10'])assert.ok(solvedacCalls.some(c=>c.startsWith('/problems ')&&c.includes(band)),'Silver III window Bronze II – Silver I, band '+band);
- assert.equal(await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1000'))"),false,'solved and out-of-window problems are not offered');
+ assert.ok(solvedacCalls.some(c=>c.startsWith('/problems/1000')),'metadata for the recorded solve');
+ // R52: helped on a Silver III problem, so the level is one below the survey's Silver III.
+ for(const band of ['*3..4','*5..7','*8..9'])assert.ok(solvedacCalls.some(c=>c.startsWith('/problems ')&&c.includes(band)),'Silver IV window Bronze III – Silver II, band '+band);
+ assert.equal(await bx("[...d.querySelectorAll('.boj-group .boj-title')].some(a=>a.href.endsWith('/1000'))"),false,'a solved problem is not offered');
+ // Hidden levels: one mark per row and no level axis (it would only repeat the hidden value); shown levels bring the axis back.
+ const visibleIn=sel=>"[...d.querySelectorAll('.boj-group .boj-row.fit-item')].map(r=>[...r.querySelectorAll('"+sel+"')].filter(n=>n.getClientRects().length).length)";
+ assert.equal(await bx("d.documentElement.dataset.hideDifficulty"),'true','levels start hidden');
+ assert.ok((await bx(visibleIn('.difficulty-value'))).every(n=>n===1),'one hidden-level mark per row');
+ assert.ok((await bx(visibleIn('.fit-a'))).every(n=>n===0),'and no axis while hidden');
+ await bx("d.documentElement.dataset.hideDifficulty='false'");
  assert.ok(await bx("(()=>{const r=d.querySelector('.boj-group .boj-row.fit-item'),a=r.querySelector('.fit-a').getBoundingClientRect(),n=r.querySelector('.boj-dot'),dot=n.getBoundingClientRect();return Math.abs((dot.x+dot.width/2-a.x)/a.width-(Number(n.dataset.level)-.5)/30)<.01;})()"),'pick sits at its solved.ac level');checks.push('refresh calls solved.ac only and places an unsolved in-window problem on the level axis');
+ await bx("d.documentElement.dataset.hideDifficulty='true'");
+ // 오늘 할 문제 keeps to today: the plan's own picks, not every candidate.
+ const picks="[...d.querySelectorAll('.issue-lane-head[data-region=today]+.daily-issue-list .event-symbol')]";
+ assert.ok(await bx(picks+'.length>0&&'+picks+".every(n=>n.classList.contains('is-today'))"),'the lower list holds no plain candidates');
+ // A region of 오늘의 학습 opens its problems beside it; a problem there opens its detail, with a way back to the list.
+ await bx("d.querySelector('.pipeline-region[data-region=today]').click()");await pause(200);
+ const panelRows="d.querySelectorAll('.pipeline-explanation .daily-issue-row').length";
+ assert.ok(await bx("!d.querySelector('.pipeline-explanation').hidden")&&await bx(panelRows)>0,'the region lists its problems in the side panel');
+ assert.equal(await bx("d.querySelector('.pipeline-region[data-region=today]').getAttribute('aria-pressed')"),'true');
+ for(const width of [820,1000,1280]){
+  await call('Emulation.setDeviceMetricsOverride',{width,height:800,deviceScaleFactor:1,mobile:false});await pause(300);await bx("d.scrollingElement.scrollTo(0,0)");
+  const onScreen="(()=>{const v=d.defaultView,r=d.querySelector('.pipeline-explanation').getBoundingClientRect();"
+   +"return r.height>80&&r.top>=0&&r.top<v.innerHeight-80&&r.left>=0&&r.right<=v.innerWidth})()";
+  assert.ok(await bx(onScreen),'and the panel is on screen in a window '+width+' wide');
+ }
+ await shot('region-panel.png');
+ await bx("d.querySelector('.pipeline-explanation .daily-issue-row .workspace-row').click()");await pause(200);
+ assert.ok(await bx("!!d.querySelector('.pipeline-detail-kind')"),'a problem opens its detail in the same panel');
+ await bx("d.querySelector('.pipeline-detail-full').click()");await pause(400);
+ assert.equal(await bx("d.querySelectorAll('dialog[open] details').length"),0,'the problem window has nothing to unfold');
+ assert.ok(await bx("!!d.querySelector('dialog[open] .evidence-calc tr.is-total')"),'and shows the score table at once');await shot('problem-window.png');
+ await bx("d.querySelector('dialog[open]').close()");await pause(200);
+ await bx("d.querySelector('.pipeline-detail-kind').click()");await pause(200);assert.ok(await bx(panelRows)>0,'back to the list');
+ await bx("d.querySelector('.pipeline-region[data-region=today]').click()");await pause(200);
+ assert.equal(await bx("d.querySelector('.pipeline-region[data-region=today]').getAttribute('aria-pressed')"),'false','pressing the region again closes the panel');
+ checks.push('a region opens its problems beside it; the problem window has no folds');
  await bx("d.querySelector('.boj-group .boj-open').click()");await wait("!document.querySelector('#capture-bar').hidden && document.querySelector('#capture-title').textContent.includes('1874')");checks.push('a dashboard BOJ pick feeds the capture bar');
  await evaluate("document.querySelector('#desktop-navigation [data-view=explorer],#desktop-navigation [data-route=explorer]').click()");
  const fx=e=>evaluate(`(()=>{const d=document.getElementById('learning-frame').contentDocument;return ${e}})()`);
+ // 문제 탐색 opens on 오늘의 추천; a concept in 개념 연결망 lists problems to solve.
+ for(let i=0;i<150&&!await fx("!!d.querySelector('[data-explorer-mode]')");i++)await pause(80);
+ const modes="[...d.querySelectorAll('[data-explorer-mode]')].map(b=>b.dataset.explorerMode+(b.getAttribute('aria-pressed')==='true'?'*':'')).join(',')";
+ assert.equal(await fx(modes),'map*,network,distribution');
+ await fx("d.querySelector('[data-explorer-mode=network]').click()");
+ const node="d.querySelector('.net-node')";for(let i=0;i<150&&!await fx('!!'+node);i++)await pause(80);
+ await fx(node+".dispatchEvent(new MouseEvent('click',{bubbles:true}))");
+ for(let i=0;i<150&&!await fx("!!d.querySelector('.net-problem .dashboard-open')");i++)await pause(80);
+ assert.ok(await fx("!!d.querySelector('.net-problem .dashboard-open')"),'the concept lists problems with 풀기: '+await fx("d.querySelector('.net-side')?.innerText"));
+ await shot('concept-problems.png');
+ // A language change reaches this screen while it is open; only problem titles stay as they are.
+ for(const [lang,label] of [['en','Concept network'],['ko','개념 연결망']]){
+  await evaluate("document.querySelector('[data-locale="+lang+"]').click()");
+  const tab="d.querySelector('[data-explorer-mode=network]')?.textContent.trim()";for(let i=0;i<150&&await fx(tab)!==label;i++)await pause(80);
+  assert.equal(await fx(tab),label,'문제 탐색 is drawn again in '+lang);
+ }
+ for(let i=0;i<150&&!await fx("!!d.querySelector('.net-node')");i++)await pause(80);
+ checks.push('문제 탐색 follows a language change while it is open');
+ checks.push('문제 탐색 starts with 오늘의 추천; a concept lists problems to solve');
  // List tab: the 백준 chip (checkbox + its own solved.ac tier select); submitting with a tier asks solved.ac once.
 await fx("d.querySelector('[data-explorer-tab=list]').click()");
 const chip="const c=d.querySelector('.platform-chip[data-platform=baekjoon]'),box=c&&c.querySelector('input'),q=c&&c.querySelector('select');";
@@ -182,7 +304,7 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
 
  await fx("[...d.querySelectorAll('.explorer-row')].find(n=>n.textContent.includes('스택 수열')).click()");
  for(let i=0;i<60&&!await fx("!!d.querySelector('.problem-details')");i++)await pause(80);
- assert.ok(await fx("d.querySelector('.problem-details')?.textContent.includes('baekjoon:1874')"),'row opens the problem panel');
+ assert.ok(await fx("d.querySelector('.problem-details')?.textContent.includes('1874')&&!d.querySelector('.problem-details').textContent.includes('baekjoon:')"),'row opens the problem panel');
  assert.ok(await fx("[...d.querySelectorAll('a[href]')].some(a=>a.href==='https://www.acmicpc.net/problem/1874')"),'panel links the official BOJ page');checks.push('a Baekjoon row opens the panel with the official page link');
  // Map mode with 백준 selected: problems already in the local solved.ac cache join the concept map (no new request).
  const mapCalls=solvedacCalls.length;await fx("d.querySelector('[data-explorer-tab=visual]').click()");await pause(300);
@@ -240,6 +362,92 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  assert.ok(await evaluate("(()=>{const b=document.getElementById('import-today').getBoundingClientRect(),s=document.getElementById('save').getBoundingClientRect();return Math.abs(b.top-s.top)<4})()"),
   'the import button sits on the toolbar line');
  checks.push('오늘 푼 문제 가져오기 answers with what it found');checks.push('code typing (Python, C++, Java): Enter indents after : and {, brackets close themselves, } steps back');
+ // 못 풀었어요 (R48): a wrong try asks whether to go on; stopping records X, commits it and brings the problem back.
+ await evaluate("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
+ await value('problem-url','1001');await evaluate("document.querySelector('#problem-form').requestSubmit()");
+ await wait("/1001/.test(document.querySelector('#capture-title').textContent)&&!document.querySelector('#capture-bar').hidden");await click('capture-open');
+ const asked=()=>evaluate("[...document.querySelectorAll('#capture-review [data-capture-when]')].filter(n=>!n.hidden).map(n=>n.id||n.textContent.replace(/\\s+/g,' ').trim())");
+ await pause(30);await click('capture-wrong');await wait("!document.querySelector('#capture-review').hidden");
+ assert.deepEqual(await asked(),['계속 풀까요, 여기서 마칠까요? 못 푼 문제는 복습으로 다시 나와요','capture-stuck','capture-resume']);
+ assert.equal(await evaluate("document.querySelector('#capture-note-label').textContent"),'어디서 막혔나요?');await shot('stuck.png');
+ for(const lang of ['en','ja','ko']){
+  await evaluate(`document.querySelector('#language-menu [data-locale=${lang}]').click()`);await pause(120);await shot('stuck-'+lang+'.png');
+  const [fits,level]=await evaluate("(()=>{const b=document.getElementById('capture-bar'),y=id=>document.getElementById(id).getBoundingClientRect().top;"
+   +"return [b.scrollWidth<=b.clientWidth+1,Math.abs(y('capture-stuck')-y('capture-resume'))<2]})()");
+  assert.ok(fits&&level,lang+': the two answers stand side by side');
+ }
+ await click('capture-resume');assert.equal(await evaluate("document.querySelector('#capture-review').hidden"),true,'going on closes the question');
+ await click('capture-solved');assert.deepEqual((await asked()).slice(1),['capture-review-yes','capture-review-no'],'solved asks about help only');
+ await click('capture-wrong');await click('capture-stuck');await wait("document.querySelector('#capture-bar').hidden");
+ const stuckLog=await readFile(join(repo,'baekjoon',today.slice(2)+'.md'),'utf8');
+ assert.match(stuckLog,new RegExp(`\\| https://www\\.acmicpc\\.net/problem/1001 \\| X \\| 1m \\| \\| .*tried_at: ${today}; date_source: app`),stuckLog);
+ assert.equal(execFileSync('git',['-C',repo,'log','-1','--format=%s'],{encoding:'utf8'}).trim(),'study: try baekjoon:1001');
+ const engineJournal=async()=>(await fetch(engine.url+'/api/journal',{headers:{Origin:desktop.url,'X-App-Token':token}})).json();
+ const retry=(await engineJournal()).upcoming.find(r=>r.review_of==='baekjoon:1001');assert.equal(retry?.review_cause,'failed');
+ checks.push('틀렸어요 asks 계속 풀기 / 못 풀었어요; 못 풀었어요 writes X, commits and the engine plans the review');
+ // R50: the badge of a problem is an icon right after its name; its words open under the pointer and close when it leaves.
+ await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#dashboard'");
+ for(let i=0;i<120&&!await bx("Boolean(d.querySelector('.recent-activity .problem-badge'))");i++)await pause(80);
+ const badge=await bx("(()=>{const b=d.querySelector('.recent-activity .problem-badge'),said=()=>[...d.querySelectorAll('.mark-tip>*')].map(n=>n.textContent),"
+  +"over=n=>{n.dispatchEvent(new d.defaultView.MouseEvent('mouseover',{bubbles:true}));return said()};"
+  +"return {words:b.textContent,name:b.getAttribute('aria-label'),kind:b.dataset.mark,open:over(b),left:over(d.body),"
+  +"titles:[...d.querySelectorAll('.recent-activity .aside-row>strong')].map(n=>n.textContent)}})()");
+ assert.equal(badge.words,'');assert.equal(badge.kind,'review');assert.match(badge.open[0],/^\d+\/\d+ 복습 예정$/);assert.equal(badge.open[1],'1단계 · 같은 문제');
+ assert.equal(badge.name,badge.open.join('. '));assert.deepEqual(badge.left,[]);assert.ok(badge.titles.length&&badge.titles.every(t=>t&&!t.includes('baekjoon:')),badge.titles.join());
+ checks.push('a problem badge is an icon whose words open on hover; no list shows a stored key as a name');
+ // The workspace list follows the learning view's 난이도 표시하기: hidden there means hidden here, in the tooltip and icon too.
+ await click('study-recommendations-tab');await wait("document.querySelectorAll('.remote-candidate .difficulty-value').length>0");
+ const levels=()=>evaluate("(()=>{const row=document.querySelector('.remote-candidate:has(.difficulty-value)'),v=row.querySelector('.difficulty-value');"
+  +"return {shown:getComputedStyle(v).fontSize!=='0px',drawn:[...v.children].some(n=>getComputedStyle(n).display!=='none'),paint:getComputedStyle(v).backgroundColor,"
+  +"tip:row.title,name:row.querySelector('.remote-candidate-title').textContent,icon:row.querySelector('.remote-platform').dataset.icon}})()");
+ assert.equal((await levels()).shown,true,'turned on in the problem explorer above');
+ const toggle=async on=>{await bx("d.querySelector('.difficulty-toggle').click()");await wait(`document.documentElement.dataset.hideDifficulty==='${!on}'`);};
+ await toggle(false);const hidden=await levels();
+ assert.deepEqual([hidden.shown,hidden.drawn,hidden.paint],[false,false,'rgba(0, 0, 0, 0)']);assert.match(hidden.icon,/^(baekjoon|codeforces|atcoder)$/);
+ assert.ok(hidden.tip.endsWith(' · '+hidden.name),hidden.tip);
+ // A press on a hidden level shows that one and nothing else: the row does not open its problem, the others stay hidden.
+ const pressed=await evaluate("(()=>{const all=[...document.querySelectorAll('.remote-candidate .difficulty-value')],url=document.querySelector('#problem-url').value;all[0].click();"
+  +"return {shown:all.map(n=>getComputedStyle(n).fontSize!=='0px'),same:document.querySelector('#problem-url').value===url}})()");
+ assert.equal(pressed.shown[0],true);assert.ok(pressed.shown.slice(1).every(on=>!on));assert.ok(pressed.same,'the problem did not open');
+ await toggle(true);
+ checks.push('난이도 표시하기 in the learning view also hides and shows the levels of the workspace list; a press shows one of them');
+ // 학습 관리 › 학습 계획 › 복습 (R49): saving shows it is working and says it is applied once the engine's plan carries it.
+ await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");
+ for(let i=0;i<120&&!await bx("Boolean(d.querySelector('#review-per-day'))");i++)await pause(80);
+ // The shell can ask for a redraw at any moment (a record just saved): before the press, with it, or while the engine works.
+ // The choice, "반영 중" and the result must all outlive it.
+ const inCard="const f=document.getElementById('learning-frame'),d=f.contentDocument,"
+  +"redraw=()=>f.contentWindow.postMessage({type:'algorithm-data-changed',reason:'data'},location.origin),"
+  +"choose=v=>{const s=d.querySelector('#review-per-day');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))},"
+  +"goals=v=>{const m=d.querySelector('#weekday-minutes');m.value=v;m.dispatchEvent(new Event('input',{bubbles:true}))},"
+  +"button=()=>d.querySelector('.review-card button[type=submit]'),press=()=>d.querySelector('.review-card form').requestSubmit();";
+ const result=()=>bx("d.querySelector('.review-card-result')?.textContent??''");
+ const redrawn=()=>evaluate("window.__card!==document.getElementById('learning-frame').contentDocument.querySelector('.review-card')");
+ const remember="window.__card=d.querySelector('.review-card');";
+ await evaluate(`(()=>{${inCard}choose('3');goals('77');${remember}redraw()})()`);for(let i=0;i<120&&!await redrawn();i++)await pause(50);
+ assert.deepEqual([await redrawn(),await bx("[d.querySelector('#review-per-day').value,d.querySelector('#weekday-minutes').value]")],[true,['3','77']],
+  'a redraw keeps what is not saved yet');
+ for(const [value,order] of [['4','redraw();press();'],['5','press();redraw();'],['4','press();setTimeout(redraw,20);'],['5','press();setTimeout(redraw,60);'],['4','press();']]){
+  // Read in the same call as the press: the engine can answer before a second call arrives.
+  const pressed=await evaluate(`(()=>{${inCard}choose('${value}');${order}const b=button();return [b.getAttribute('aria-busy'),b.disabled,b.textContent]})()`);
+  assert.deepEqual(pressed,['true',true,'엔진에 반영하는 중…'],order);
+  for(let i=0;i<120&&!/엔진에 반영되었습니다/.test(await result());i++)await pause(80);
+  await pause(400);assert.match(await result(),/엔진에 반영되었습니다/,order);
+  assert.deepEqual(await bx("[d.querySelector('#review-per-day').value,d.querySelector('.review-card button[type=submit]').getAttribute('aria-busy')]"),[value,null],order);
+  assert.deepEqual(await bx("['.review-card','#review-per-day','.rhythm-type','.rhythm-cell'].map(q=>d.querySelectorAll(q).length)"),[1,1,4,28],
+   order+' only the review card is drawn again');
+ }
+ // A redraw that read the plan before the save and ends after it must not bring the old value back.
+ await evaluate(`(()=>{${inCard}const w=f.contentWindow,real=w.fetch;w.__held=0;w.fetch=async(...a)=>{const r=await real.apply(w,a);
+  if(!w.__held&&String(a[0]).includes('/journal')){w.__held=1;await new Promise(y=>{w.__release=y});w.__held=2;w.fetch=real;}return r;};redraw()})()`);
+ const held=()=>evaluate("document.getElementById('learning-frame').contentWindow.__held");
+ for(let i=0;i<120&&await held()!==1;i++)await pause(20);
+ await evaluate(`(()=>{${inCard}choose('6');press()})()`);for(let i=0;i<120&&!/엔진에 반영되었습니다/.test(await result());i++)await pause(80);
+ assert.equal(await held(),1,'saved while the older answer is still on its way');
+ await evaluate("document.getElementById('learning-frame').contentWindow.__release()");await pause(900);
+ assert.deepEqual([await bx("d.querySelector('#review-per-day').value"),/엔진에 반영되었습니다/.test(await result())],['6',true],'the older answer does not replace the saved value');
+ const applied=(await engineJournal()).review_load;assert.deepEqual([applied.settings.per_day,applied.per_day,applied.open],[6,6,2]);
+ checks.push('review settings: busy while saving, then 엔진에 반영되었습니다 with the engine using them');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({ok:true,checks},null,2));
 }finally{socket?.close();chrome.kill();await desktop?.close();await engine?.close?.();await rm(temp,{recursive:true,force:true}).catch(()=>{});}

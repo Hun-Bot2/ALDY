@@ -1,6 +1,26 @@
 # ALDY architecture (current, implemented)
 
-Pipeline: user-authored committed Markdown → success-only study ledger → mastery metrics → aldy-engine-4 (default since 2026-12-15) → CF/AtCoder recommendations.
+Pipeline: user-authored committed Markdown → study ledger (solved alone, solved with help, not solved `X`) → two engines, one per kind of judge → the day's plan.
+
+## Which engine picks what
+
+The judge decides the engine, because the difficulty scales differ. The survey's purpose decides whose problems come out. The two ability values are never mixed.
+
+| Engine | Judges | Scale | Code |
+|---|---|---|---|
+| `aldy-engine-4` | Codeforces, AtCoder | rating | `hosted/mastery/engine-1.mjs` |
+| `boj-lane-v4` (R52) | Baekjoon | solved.ac level 1–30 | `hosted/mastery/boj-lane-v4.mjs` |
+
+| Purpose (every site) | New problems of the day | What else changes |
+|---|---|---|
+| Coding test | Baekjoon only | With a test date, 27 types counted back from it; at most Platinum 5 |
+| Contest | one Baekjoon problem, then Codeforces/AtCoder | official Codeforces rating (R46); the timer asks at the second time only |
+| Fundamentals | one Baekjoon problem, then Codeforces/AtCoder | concepts of the interview curriculum |
+
+- "백준만" (R38): Baekjoon only, whatever the purpose.
+- No Baekjoon problem fetched on this computer: `aldy-engine-4` picks, whatever the purpose. With "백준만" the plan is empty until problems are fetched.
+- `boj-lane-v3` only stores its level next to v4's in each plan for a later comparison. It picks for `engine-1` and `engine-3`.
+- Joined in `journal-plan.mjs::journalPlanBaselineB`; tested in `hosted/test/boj-only.test.mjs` and `engine-inputs.test.mjs`.
 
 Default `engine-4` (R35, R36; `--progression engine-3` and `engine-1` keep the older paths): the same policy as engine-1, except the ability estimate (`calibration-v1`) takes Review 0 as an independent solve (y=1), Review 1 or `ai_help` as a helped solve (y=0), and leaves unmarked solves out (they stay solved and count as concept records). Policy id `aldy-engine-4`. `engine-3` counts unmarked solves as independent; engine-1 output is unchanged.
 Research studies: [research/README.md](../research/README.md).
@@ -24,11 +44,11 @@ Reuse: git-ingest/ledger append-only correction, dedupe and high-water replay; b
 
 ## Input format
 
-Keep the `Problem | Result | Time | Review | Memo` table. Daily files live in `daily|leetcode|codeforces|atcoder|baekjoon/YY-MM-DD.md`; Baekjoon rows use `https://www.acmicpc.net/problem/<id>` (key `baekjoon:<id>`, solvedOnly ingest, no catalog entry needed). Result=1/O is success. Time is real cumulative time (`12000m` across days is fine). Review=1/O needs review, 0 does not, blank is unknown. Memo may contain `tags: greedy, binary-search; difficulty: Hard; solved_at: 2026-11-01; ai_help: true`. Never paste problem statements, examples or test data (BOJ answer 2026-12-15, `docs/legal/boj-terms-2026-12-09.md`). Missing tags/time are never estimated. R21 source labels in Memo: `time_source: timer|manual|submissions`, `date_source: app|manual|submission|solvedac_feed`, `tag_source: suggestion_confirmed` (tags the learner picked from suggestion chips); absent means unknown.
+Keep the `Problem | Result | Time | Review | Memo` table. Daily files live in `daily|leetcode|codeforces|atcoder|baekjoon/YY-MM-DD.md`; Baekjoon rows use `https://www.acmicpc.net/problem/<id>` (key `baekjoon:<id>`, solvedOnly ingest, no catalog entry needed). Result=1/O is success, X is the learner's own "could not solve it alone" (R48, `tried_at` in Memo), 0 is not solved yet and blank is unknown; the last two are not evidence. Time is real cumulative time (`12000m` across days is fine). Review=1/O needs review, 0 does not, blank is unknown. Memo may contain `tags: greedy, binary-search; difficulty: Hard; solved_at: 2026-11-01; ai_help: true`. Never paste problem statements, examples or test data (BOJ answer 2026-12-15, `docs/legal/boj-terms-2026-12-09.md`). Missing tags/time are never estimated. R21 source labels in Memo: `time_source: timer|manual|submissions`, `date_source: app|manual|submission|solvedac_feed`, `tag_source: suggestion_confirmed` (tags the learner picked from suggestion chips); absent means unknown.
 
 Desktop capture (B10): paste a URL or a Baekjoon number → today's row + code block → "문제 열기" opens the official page and starts the timer → "맞았어요" → [복습할래요/괜찮아요] fills that row (never overwriting typed values; `solved_at` + `date_source: app`, timer minutes + `time_source: timer`, or `manual` if edited), validates it with the solvedOnly parser, commits only that daily file (`study: solve <key>`) and requests ingest. The same panel asks "어떻게 풀었나요?" (one optional line) and shows up to five concept chips from `hosted/mastery/concept-suggest.mjs` (concept-suggest-v1: memo keywords, else keywords in this problem's code block, else frequent non-generic concepts; no model, under 1 ms). Each chip names its evidence (the memo sentence or code line that matched). Only pressed chips are written, as `tags:` + `tag_source: suggestion_confirmed`; the line goes into Memo with `; : =` replaced so it never reads as a key. An unsaved draft of the same file blocks capture.
 
-Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
+Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37), the start of `boj-lane-v4.mjs::levelReader` (R52). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
 
 ## 최소 변경과 재사용
 
@@ -97,9 +117,20 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
 - 동시성: 기기 내 추론은 기기당 사용자 1명이라 큐가 없다. 서버 추론도 500명 기준 λ≈1 req/s, W≈0.05–0.5 s → L=λW<1 이므로 큐 없이 처리된다.
 - 클라우드(무료 범위, 단일 선택): GCP Cloud Run. 인증 중계와 CPU 추론을 같은 컨테이너 플랫폼에 두고, 리전 내 다중 영역·0까지 축소·관리형 HTTPS를 쓴다. 장애 대비: 클라이언트 재시도(지수 백오프)와 서킷 브레이커 → v3 대체, 헬스 체크, max-instances 상한과 예산 알림으로 비용 상한, 비밀은 Secret Manager, 로그에 토큰·개인 데이터 없음. 같은 컨테이너 이미지(multi-arch)를 Oracle Always Free ARM에 대기 서버로 둘 수 있다. Cloudflare relay 코드(`deploy/solvedac-relay`)는 표준 Request/Response라 Cloud Run용 Node 어댑터로 옮긴다.
 
-## Baekjoon lane (B8, 2026-12-09)
+## Baekjoon lane (B8; boj-lane-v4 since 2026-12-23, R52)
 
-`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (direct-mode solved.ac v4 fetch, ≤20 metadata lookups + one search per next step, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane.mjs::planBojLane` (pure). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
+`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (direct-mode solved.ac v4 fetch, ≤20 metadata lookups + one search per next step, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane-v4.mjs::planBojLaneV4` (pure; v3's `boj-lane.mjs::planBojLane` for engine-1 and engine-3). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
+
+What reaches the level and the types, all from the study ledger, with no schema change:
+
+| Input | Made by | Used for |
+|---|---|---|
+| First result of each Baekjoon problem: alone 1, helped or `X` 0, unmarked null | `boj-plan.mjs::firstRecords`, `bojRecords` | `levelReader`: marked results move the level, unmarked ones only set the start |
+| Solves per concept, any platform | `boj-plan.mjs::bojInputs` | `examPlan`: which of the 27 types still lack 1, 3 or 6 problems |
+| New problems a day over the last 14 days | `boj-plan.mjs::recentPace` | whether the days left allow every type once |
+| Test date, purpose, survey tier, placement test, past solves | `preferences` | start level and the days left |
+
+The plan snapshot carries `forecast_log` (what v4 and v3 said that day) and each pick `forecast`; neither is shown. `GET /api/local/boj/check-minutes?id=` answers the timer's two times from the cached level and the learner's level. Draw tickets read v3's level up to the first day a v4 plan was saved, v4's afterwards (`draw-tickets.mjs`).
 
 ## 목표 역산 계획 (goal-plan-v1, 2026-12-11, product R34)
 
@@ -123,8 +154,19 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
    - 선수 관계는 `interview-curriculum-v1` prerequisites다.
 5. **요일 모드**: `weekly_rhythm`(월–일)에서 practice → 학습일, review → 복습일, virtual/upsolve → 모의 대회일로 바꾼다.
    - 학습일: frontier는 현재 수준 −100(새 개념), learning은 도달 +300(±100, H9의 +200–+400 구간), 정체 개념은 같은 수준(추가 학습). 최근 14일 안에 이전 수준 +200 이상인 문제를 3개 이상 해결했으면 잘 해결하는 흐름으로 보고 +450(H9의 +400 이상 구간)을 낸다. 흐름 판정 기준값은 작성자 값이다.
-   - 복습일: 복습할래요 표시 문제와 3–30일 전에 푼 문제를 출처로 삼는다. 개념이 겹치는 **다른** 문제를 개념 Jaccard와 난이도 근접도로 고른다. 백준 풀이도 출처가 될 수 있다.
+   - 복습일: 복습할래요 표시 문제와 3–30일 전에 푼 문제를 출처로 삼는다. 개념이 겹치는 **다른** 문제를 개념 Jaccard와 난이도 근접도로 고른다. 백준 풀이도 출처가 될 수 있다. 매일 계획의 복습은 이 규칙이 아니라 `study-review-v1`이 정한다(아래 "복습 순서").
    - 모의 대회일: 풀지 않은 최근 대회 중 목표 구간 문제가 가장 많은 대회.
 6. **중간 목표**: 목표 날짜까지 주 단위로 직선 계단을 만든다.
 
 기준값은 `PARAMS`에 있다. 추천 난이도 폭은 H9(관찰 연관)에 근거하고, 나머지는 작성자 값이다. 후보는 카탈로그(CF/AtCoder)이며, 백준 후보는 B8 백준 추천 경로가 맡는다.
+
+## 복습 순서 (study-review-v1, 2026-12-22, product R47)
+
+`hosted/mastery/study-review.mjs`는 순수 함수이고 네트워크를 쓰지 않는다. `openReviews`가 풀이 기록에서 열린 복습을 만들고, `planReviews`가 오늘 낼 것을 고른다.
+
+- 시작: Review `1` 또는 Result `X`(R48). 상태: 표시함(`same`) → 다음 날부터 같은 문제 → 혼자 풂(`similar`) → 3일 뒤 비슷한 문제 → 혼자 풂 → 끝. 상태는 저장하지 않고 매번 기록에서 다시 계산한다.
+- 하루에 표시가 여러 번이면 마지막 표시를 쓴다. Review가 빈 풀이는 상태를 바꾸지 않는다. 같은 문제를 다른 날에 풀면 `git-ingest.mjs`가 날마다 기록 하나를 남긴다.
+- 설정(R49): `preferences.review` → `reviewsPerDay`(하루 수, 오늘 끝낸 복습 포함)와 `planReviews`의 `settings`(날짜, 순서). 저널의 `review_load`가 엔진이 쓴 값과 열린·오늘·대기 수를 돌려주고, 설정 카드는 이 값으로 반영을 확인한다.
+- 복습 설정만 바뀌면 `journal.mjs`가 같은 `inputs_key`의 오늘 계획에서 새 문제를 그대로 가져온다.
+- 계획 순서: 복습을 먼저 정하고, 새 문제는 복습이 내는 문제를 피한다. 오늘 만든 계획의 칸은 하루 동안 유지된다.
+- engine-4와 백준만 계획이 쓴다. engine-1과 engine-3은 예전 복습 목록을 그대로 쓴다.

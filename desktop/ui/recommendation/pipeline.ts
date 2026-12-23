@@ -1,13 +1,14 @@
-import {sidePanelHeading} from '../../../hosted/public/ui.mjs';
+import {icon,sidePanelHeading} from '../../../hosted/public/ui.mjs';
 import {candidateAllocation,topContributions,pipelineGeometry,contributionBands,nodeFootprint} from './presentation.ts';
 import {reasonGlyph,reasonSymbols,REASON_SYMBOLS} from './symbols.ts';
 import {NodeMotion} from './motion.ts';
 import {countChange,REGION_COLORS,type CountComparison,type Point} from './swarm.ts';
 import {linkHorizontal} from 'd3-shape';
-import {koreanReason} from '../../../hosted/public/recommendation-copy.mjs';
+import {koreanReason,reviewCopy} from '../../../hosted/public/recommendation-copy.mjs';
 import {canvasCandidates} from './canvas.ts';
 import {decodeItem,sourceRecords,record,type Item,type Data} from './model.ts';
-import {createTargetFit,rowConcepts,estimateOf,targetOf,fitBand,PRIOR_LABELS} from './target-fit.ts';
+import {createTargetFit,rowConcepts} from './target-fit.ts';
+import {factorGlyph,scoreSentence,topCriteria} from './evidence.ts';
 import {createConceptView,conceptRows,createBojGroup,bojLane} from './insight.ts';
 export type Region='overdue'|'reviews'|'sources'|'today';
 export function pipelineEvidence(plan:unknown,records:unknown[]=[],excluded:string[]=[]){
@@ -38,13 +39,13 @@ export function conciseReason(item:Item){
 // The last Baekjoon lane per dashboard. A redraw paints it at once, so the section does not vanish until the reply comes.
 const lastBojLane=new WeakMap<Document,ReturnType<typeof bojLane>>();
 
-export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,onSelect,detailMeta,detailActions,aiSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
+export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,conceptRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,regionList,onRegion,detailMeta,detailActions,aiSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
  conceptLabel?:(id:string)=>string;loadBoj?:()=>Promise<unknown>;refreshBoj?:()=>Promise<unknown>;openProblem?:(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
- root:HTMLElement;legendRoot?:HTMLElement;explanationRoot?:HTMLElement;comparisons?:Partial<Record<Region,CountComparison>>;plan:unknown;records:unknown[];overdue:Data[];reviews:Data[];excluded?:string[];
- translate:(s:string)=>string;onSelect:(region:Region,items:Data[])=>void;
+ root:HTMLElement;legendRoot?:HTMLElement;explanationRoot?:HTMLElement;conceptRoot:Node;comparisons?:Partial<Record<Region,CountComparison>>;plan:unknown;records:unknown[];overdue:Data[];reviews:Data[];excluded?:string[];
+ translate:(s:string)=>string;/** The problems of a region as list rows, for the side panel. */regionList:(region:Region,items:Data[],reasons:string[])=>Node;onRegion?:(region:Region|null)=>void;
  detailMeta?:(raw:Data)=>string|Node;detailActions?:(raw:Data)=>HTMLElement|null;aiSection?:(raw:Data)=>HTMLElement|null;openFull?:(raw:Data)=>void;onDetailSelect?:(raw:Data)=>void;onDetailClose?:()=>void;onBeforeDetailChange?:()=>void;
 }){
- const rows=pipelineEvidence(plan,records,excluded);let contextFrame:number|null=null;let region:Region=overdue.length?'overdue':reviews.length?'reviews':'today',expanded=false,explanationOpen=false;
+ const rows=pipelineEvidence(plan,records,excluded);let contextFrame:number|null=null;let expanded=false,explanationOpen=false;
  const el=(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
  const legend=el('div','canvas-legend-items pipeline-legend');
  const lineItem=(label:string,dashed:boolean)=>{const item=el('span','canvas-legend-item'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 18 8');svg.classList.add('pipeline-legend-line');svg.setAttribute('aria-hidden','true');const line=document.createElementNS(svg.namespaceURI,'line');for(const [k,v]of Object.entries({x1:'1',x2:'17',y1:'4',y2:'4',stroke:dashed?'#525252':'#8D8D8D','stroke-width':dashed?'1':'3','stroke-dasharray':dashed?'3 3':'','stroke-linecap':'round'}))if(v)line.setAttribute(k,v);svg.append(line);item.append(svg,document.createTextNode(t(label)));legend.append(item);};
@@ -61,8 +62,8 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  const usedSymbols=[...new Set(rows.flatMap(row=>reasonSymbols(row.item)))].filter(id=>!factorKeys.has(id));
  for(const id of usedSymbols)symbolItem(id,REASON_SYMBOLS[id].label);legendRoot?.replaceChildren(legend);
  // Same glyphs as the graph nodes and legend, reused in the detail panel (one encoding everywhere).
- const glyph=(id:string,cls='pipeline-inline-symbol')=>{if(!(id in REASON_SYMBOLS))return null;const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','-12 -12 24 24');icon.classList.add(cls);icon.setAttribute('aria-hidden','true');icon.append(reasonGlyph(root.ownerDocument,id as keyof typeof REASON_SYMBOLS));return icon;};
- const section=el('section','learning-pipeline'),head=el('div','section-heading');head.append(el('h2','','오늘의 학습'),el('span','meta','구역을 선택하면 아래 문제 목록이 바뀝니다.'));section.append(head);
+ const glyph=(id:string)=>factorGlyph(root.ownerDocument,id);
+ const section=el('section','learning-pipeline'),head=el('div','section-heading');head.append(el('h2','','오늘의 학습'),el('span','meta','구역을 누르면 그 구역의 문제 목록이 열립니다.'));section.append(head);
  const reset=el('button','pipeline-reset rec-text-button','배치 초기화') as HTMLButtonElement;reset.type='button';reset.disabled=true;
  // The legend is one line of its own under the title unless a host is given.
  if(!legendRoot){legend.classList.add('pipeline-legend-inline');}head.append(reset);if(!legendRoot)head.append(legend);
@@ -74,59 +75,58 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
  reset.onclick=()=>motion.reset();
  const hint=el('p','pipeline-hover');hint.setAttribute('role','status');hint.setAttribute('aria-live','polite');section.append(hint);
  const note=el('p','meta pipeline-provenance','흐름은 관계만 보여 줍니다. 선 색은 추천 이유, 점선은 Base Problem 참조입니다. 점수 크기는 아래 목표 적합도와 점수 구성에서 비교합니다.');section.append(note);
- const more=el('button','pipeline-more','추천 후보 더 보기') as HTMLButtonElement;more.type='button';more.onclick=()=>{expanded=!expanded;more.textContent=t(expanded?'추천 후보 접기':'추천 후보 더 보기');more.setAttribute('aria-expanded',String(expanded));draw();select(region);};more.setAttribute('aria-expanded','false');more.hidden=rows.length<=candidateAllocation(rows.map(r=>r.raw),880,root.ownerDocument.defaultView!.innerHeight).count;
+ const more=el('button','pipeline-more','추천 후보 더 보기') as HTMLButtonElement;more.type='button';more.onclick=()=>{expanded=!expanded;more.textContent=t(expanded?'추천 후보 접기':'추천 후보 더 보기');more.setAttribute('aria-expanded',String(expanded));draw();};more.setAttribute('aria-expanded','false');more.hidden=rows.length<=candidateAllocation(rows.map(r=>r.raw),880,root.ownerDocument.defaultView!.innerHeight).count;
  // Inside the graph box (footer bar), so the box ends cleanly above 목표 적합도와 점수 구성.
  more.classList.add('pipeline-more-inline');frame.append(more);root.append(section);
  const byRegion=()=>({overdue,reviews,sources:rows.map(r=>r.raw),today:rows.map(r=>r.raw)});
- function select(next:Region){region=next;for(const b of groups.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(b.dataset.region===region));onSelect(region,byRegion()[region]);showExplanation(byRegion()[region][0]);}
+ const regionOf=(raw:Data):Region|null=>(['overdue','reviews','today'] as const).find(key=>byRegion()[key].some(x=>x.problem_key===raw.problem_key))??null;
+ /** Marks the region the side panel shows; none while it is closed. */
+ function select(next:Region|null){for(const b of groups.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(b.dataset.region===next));}
+ /** Base · 추천 근거 counts source problems in the graph but lists recommendations here, so its title has no number. */
+ const regionTitle=(region:Region,name:string,count:number)=>region==='sources'?name:name+' · '+count;
+ /** A region opens its problems in the side panel, next to where it was pressed; pressing it again closes them. */
+ function pressRegion(next:Region){if(explanationOpen&&explanationRoot?.dataset.region===next)closePanel();else openRegion(next);}
+ function openRegion(next:Region){
+  select(next);if(!explanationRoot)return;onBeforeDetailChange?.();
+  const [,label]=labels.find(([key])=>key===next)!,items=byRegion()[next];
+  openPanel(next,'');const head=sidePanelHeading(regionTitle(next,t(label),items.length),{level:'h3',onClose:closePanel});
+  head.classList.add('pipeline-panel-header');head.querySelector('.side-panel-title')!.classList.add('pipeline-explanation-title');head.querySelector('button')!.className='pipeline-explanation-close';
+  explanationRoot.append(head,regionList(next,items,next==='sources'?rows.map(r=>topCriteria(r.item,t)):[]));fit.select(null);onRegion?.(next);fitPanel();
+ }
+ function openPanel(list:Region|'',key:string){
+  if(!explanationRoot)return;explanationOpen=true;explanationRoot.hidden=false;explanationRoot.dataset.open='true';
+  explanationRoot.dataset.region=list;if(list)explanationRoot.style.setProperty('--region-color',REGION_COLORS[list]);explanationRoot.dataset.problemKey=key;explanationRoot.replaceChildren();explanationRoot.scrollTop=0;
+ }
+ function closePanel(){
+  if(!explanationRoot)return;const key=explanationRoot.dataset.problemKey??'',list=explanationRoot.dataset.region;
+  explanationOpen=false;explanationRoot.hidden=true;explanationRoot.dataset.open='false';explanationRoot.dataset.region='';select(null);onRegion?.(null);onDetailClose?.();
+  const from=list?groups.querySelector<HTMLElement>('[data-region="'+list+'"]'):svg.querySelector<SVGGElement>('[data-node-id="candidate:'+CSS.escape(key)+'"]');from?.focus({preventScroll:true});
+ }
+ /** The panel ends at the bottom of the window and scrolls inside. */
+ function fitPanel(){
+  const win=root.ownerDocument.defaultView!;if(!explanationRoot||win.innerWidth<=900){if(explanationRoot)explanationRoot.style.maxHeight='';return;}
+  const top=explanationRoot.getBoundingClientRect().top;explanationRoot.style.maxHeight=Math.max(160,win.innerHeight-Math.max(14,top)-16)+'px';
+ }
  const labels: [Region,string][]=[['overdue','밀린 문제'],['reviews','오늘 복습'],['sources','Base · 추천 근거'],['today','추천 후보']];
- for(const [key,label]of labels){const b=el('button','pipeline-region') as HTMLButtonElement;b.type='button';b.dataset.region=key;b.style.setProperty('--region-color',REGION_COLORS[key]);const name=el('span','pipeline-region-name'),dot=el('i','pipeline-region-dot');dot.setAttribute('aria-hidden','true');name.append(dot,document.createTextNode(t(label)));b.append(name);const count=key==='sources'?new Set(rows.flatMap(r=>baseProblemEvidence(r.sources).map(s=>s.id))).size:byRegion()[key].length;b.append(el('strong','',String(count)));
+ for(const [key,label]of labels){const b=el('button','pipeline-region') as HTMLButtonElement;b.type='button';b.dataset.region=key;b.style.setProperty('--region-color',REGION_COLORS[key]);const name=el('span','pipeline-region-name'),dot=el('i','pipeline-region-dot');dot.setAttribute('aria-hidden','true');name.append(dot,document.createTextNode(t(label)));b.append(name);const count=key==='sources'?new Set(rows.flatMap(r=>baseProblemEvidence(r.sources).map(s=>s.id))).size:byRegion()[key].length;b.toggleAttribute('data-empty',!count);b.append(el('strong','',String(count)));
   const change=countChange(count,comparisons[key]),trend=el('span','pipeline-trend');
   const value=el('span','pipeline-trend-value',change.state==='missing'?'—':change.state==='new'?'+'+change.delta+'개':(change.percent>0?'+':'')+new Intl.NumberFormat(undefined,{maximumFractionDigits:1}).format(change.percent)+'%');
   trend.append(value,el('span','pipeline-trend-label',change.state==='missing'?'비교 기록 0건':'이전 기록 대비'));
   if(change.state!=='missing')trend.title=change.date+' · '+change.source;
-  b.append(trend);b.onclick=()=>select(key);groups.append(b);}
- // Layered selection detail (specs/hci-usability/problem-detail.md): L1 answers "why now?" from stored fields only;
- // L2 (근거 자세히) and L3 (AI 설명) open on request; the full inspector stays one click away.
- function openEvidence(raw:Data,item:Item|undefined,refs:ReturnType<typeof baseProblemEvidence>,origin:HTMLElement){
-  const doc=root.ownerDocument,dialog=doc.createElement('dialog');dialog.className='evidence-dialog';dialog.setAttribute('aria-labelledby','evidence-dialog-title');
-  const head=el('header','evidence-dialog-head'),title=el('h2','');title.id='evidence-dialog-title';title.textContent=t('근거 자세히')+' · '+String(raw.title??raw.problem_key);
-  const close=el('button','evidence-dialog-close','×') as HTMLButtonElement;close.setAttribute('aria-label',t('근거 자세히 닫기'));close.type='button';close.onclick=()=>dialog.close();head.append(title,close);dialog.append(head);
-  const body=el('div','evidence-dialog-body');dialog.append(body);
-  const copy=el('p','meta');copy.textContent=koreanReason(raw);body.append(copy);
-  const table=(caption:string,columns:string[],rowsData:(string|Node)[][],cls='')=>{const tb=el('table','evidence-table '+cls),cap=el('caption','',caption),thead=el('thead',''),tr=el('tr','');for(const c of columns){const th=el('th','',c);th.setAttribute('scope','col');tr.append(th);}thead.append(tr);const tbody=el('tbody','');
-   for(const cells of rowsData){const row=el('tr','');cells.forEach((c,i)=>{const cell=el(i===0?'th':'td','');if(i===0)cell.setAttribute('scope','row');if(typeof c==='string')cell.textContent=c;else cell.append(c);row.append(cell);});tbody.append(row);}
-   tb.append(cap,thead,tbody);return tb;};
-  if(item){
-   const est=estimateOf(raw),goal=targetOf(plan),band=fitBand(goal.tau),inside=est.p!==null&&est.p>=band.lo&&est.p<=band.hi;
-   body.append(table(t('목표 적합도'),[t('항목'),t('값'),t('뜻')],[
-    [t('예상 풀이 확률'),est.p===null?t('확률 추정 없음'):est.p.toFixed(2),est.lo!==null&&est.hi!==null?t('범위')+' '+est.lo.toFixed(2)+'–'+est.hi.toFixed(2)+' · '+t(PRIOR_LABELS[est.prior]??est.prior):t(PRIOR_LABELS[est.prior]??est.prior)],
-    [t('목표 풀이 확률')+' τ',goal.tau.toFixed(2),t('적합 범위')+' '+band.lo.toFixed(2)+'–'+band.hi.toFixed(2)],
-    [t('판정'),est.p===null?'—':t(inside?'적합 범위 안':'적합 범위 밖'),t('0 = 못 풂 · 1 = 반드시 풂')]],'evidence-fit'));
-   if(item.scoreState==='available'&&item.score!==null){
-    const fmt=(v:number)=>new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionDigits:3}).format(v);
-    const weightSum=item.factors.reduce((n,f)=>n+(Number.isFinite(f.coefficient)?f.coefficient:0),0)||1;
-    const rowsData=item.factors.map(f=>{const name=doc.createElement('span');name.className='evidence-factor';name.style.setProperty('--factor-color',f.color);const g=glyph(f.id);if(g)name.append(g);else{const sw=el('i','fit-swatch');name.append(sw);}name.append(doc.createTextNode(t(f.label)));name.title=f.description;
-     const bar=doc.createElement('span');bar.className='evidence-share';const fill=doc.createElement('i');fill.style.width=(Math.max(0,f.value)/weightSum*100)+'%';fill.style.backgroundColor=f.color;bar.append(fill);const lab=doc.createElement('span');lab.textContent=fmt(f.value);bar.append(lab);
-     return [name,fmt(f.raw),'× '+fmt(f.coefficient),bar] as (string|Node)[];});
-    const total=doc.createElement('strong');total.textContent=fmt(item.score)+' / '+fmt(weightSum);
-    rowsData.push([t('정책 점수'),'','',total]);
-    const calc=table(t('기준별 계산 · 값(0–1) × 가중치 = 기여도'),[t('기준'),t('값'),t('가중치'),t('기여도 (만점 대비)')],rowsData,'evidence-calc');calc.querySelector('tbody tr:last-child')?.classList.add('is-total');body.append(calc);
-   }
-   if(refs.length)body.append(table(t('기반 문제'),[t('문제'),t('기록 날짜')],refs.map(ref=>[ref.title,ref.references.map(x=>x.date).filter(Boolean).join(' · ')||'—']),'evidence-refs'));
-   else{const none=el('p','meta');none.textContent=t('기반 문제 0건 · 기록이 연결되면 여기에 보여요.');body.append(none);}
-  }
-  doc.body.append(dialog);dialog.addEventListener('close',()=>{dialog.remove();origin.focus({preventScroll:true});});
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.showModal();close.focus();
- }
- function showExplanation(raw?:Data,open=false){
-  if(!explanationRoot)return;onBeforeDetailChange?.();if(open)explanationOpen=true;explanationRoot.hidden=!explanationOpen;explanationRoot.dataset.open=String(explanationOpen);explanationRoot.replaceChildren();explanationRoot.dataset.problemKey=String(raw?.problem_key??'');
-  const closeSelection=()=>{explanationOpen=false;explanationRoot.hidden=true;explanationRoot.dataset.open='false';onDetailClose?.();const target=svg.querySelector<SVGGElement>('[data-node-id="candidate:'+CSS.escape(String(raw?.problem_key??''))+'"]');target?.focus({preventScroll:true});};
-  if(!raw){explanationRoot.append(el('h2','','추천 설명'),el('p','meta','설명할 문제를 선택해 주세요.'));return;}
+  b.append(trend);b.onclick=()=>pressRegion(key);groups.append(b);}
+ // Layered selection detail: the panel answers "why now?" from stored fields only;
+ // the score table and the source records are in the full window, one click away.
+ function showExplanation(raw:Data){
+  if(!explanationRoot)return;onBeforeDetailChange?.();const from=regionOf(raw);select(from);
+  openPanel('',String(raw.problem_key??''));onRegion?.(null);
   const selected=rows.find(r=>r.raw.problem_key===raw.problem_key),item=selected?.item,review=!item&&(raw.kind==='review'||raw.due_date!==undefined);
-  const kind=item?'추천 후보':raw.priority==='overdue'||overdue.includes(raw)?'밀린 문제':review?'오늘 복습':'계획된 문제';
-  explanationRoot.append(el('p','pipeline-detail-kind',kind));fit.select(item?String(raw.problem_key??''):null);
-  const panelHead=sidePanelHeading(String(raw.title??raw.problem_key),{level:'h3',onClose:closeSelection});panelHead.classList.add('pipeline-panel-header');const titleNode=(panelHead.querySelector('.side-panel-title') as HTMLElement);titleNode.classList.add('pipeline-explanation-title');titleNode.title=titleNode.textContent??'';const panelClose=panelHead.querySelector('button');if(panelClose)panelClose.className='pipeline-explanation-close';explanationRoot.append(panelHead);
+  // Where this problem belongs, and the way back to that list.
+  if(from){
+   const [,label]=labels.find(([key])=>key===from)!,back=el('button','pipeline-detail-kind') as HTMLButtonElement;back.type='button';
+   back.append(icon('chevronLeft'),regionTitle(from,t(label),byRegion()[from].length));back.setAttribute('aria-label',t('{value1} 목록으로').replace('{value1}',t(label)));back.onclick=()=>openRegion(from);explanationRoot.append(back);
+  }
+  fit.select(item?String(raw.problem_key??''):null);
+  const panelHead=sidePanelHeading(String(raw.title??raw.problem_key),{level:'h3',onClose:closePanel});panelHead.classList.add('pipeline-panel-header');const titleNode=(panelHead.querySelector('.side-panel-title') as HTMLElement);titleNode.classList.add('pipeline-explanation-title');titleNode.title=titleNode.textContent??'';const panelClose=panelHead.querySelector('button');if(panelClose)panelClose.className='pipeline-explanation-close';explanationRoot.append(panelHead);
   const meta=detailMeta?detailMeta(raw):[raw.platform,raw.difficulty].filter(v=>v!==undefined&&v!==null&&v!=='').join(' · ');if(meta){const m=el('p','meta pipeline-detail-meta');m.append(meta);explanationRoot.append(m);}
   const actions=detailActions?.(raw);if(actions){actions.classList.add('pipeline-detail-actions');explanationRoot.append(actions);}
   // L1: why now
@@ -135,8 +135,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   if(item){
    const strongest=item.factors.filter(f=>f.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,2);
    const sentence=el('p','pipeline-readable-reason');
-   sentence.textContent=item.scoreState!=='available'?t('검증할 수 있는 계산값이 저장되지 않았습니다.'):!strongest.length?t('저장된 기여값이 모두 0입니다.'):
-    (refs.length?refs.map(r=>r.title).join(' · ')+' '+t('기록을 바탕으로')+', ':'')+strongest.map(f=>t(f.label)).join(' · ')+' '+t('기준이 가장 크게 반영됐어요.');
+   sentence.textContent=scoreSentence(item,t,refs.map(r=>r.title))||t(koreanReason(raw));
    const icons=el('div','pipeline-detail-symbols');for(const f of strongest){const g=glyph(f.id);if(g)icons.append(g);}if(icons.childElementCount)why.append(icons);
    why.append(sentence);
    if(item.scoreState==='available'&&item.score!==null){
@@ -154,37 +153,33 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
    const due=typeof raw.due_date==='string'?raw.due_date:null,today=typeof (plan as Data|undefined)?.date==='string'?String((plan as Data).date):null;
    const late=due&&today?Math.round((Date.parse(today)-Date.parse(due))/864e5):null;
    const last=(records as Data[]).filter(r=>r?.layer==='actual'&&r.problem_key===raw.problem_key&&r.status!=='superseded').map(r=>String(r.date??'')).filter(Boolean).sort().at(-1);
-   const sentence=el('p','pipeline-readable-reason');
-   sentence.textContent=review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):raw.carried_from?t('추천한 날')+' '+raw.carried_from+' · '+t('아직 풀이 기록이 없어 오늘로 옮겼어요.'):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
+   const sentence=el('p','pipeline-readable-reason'),stepCopy=reviewCopy(raw);
+   sentence.textContent=stepCopy?t(stepCopy.reason).replace('{value1}',String(stepCopy.value)):review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):raw.carried_from?t('추천한 날')+' '+raw.carried_from+' · '+t('아직 풀이 기록이 없어 오늘로 옮겼어요.'):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
    why.append(sentence);
-   if(review)why.append(el('p','meta','복습은 저장된 기한과 우선순위로 정해집니다.'));
+   if(review)why.append(el('p','meta',stepCopy?.next??'복습은 저장된 기한과 우선순위로 정해집니다.'));
   }
   // Feedback sits in L1, right after the reason it rates (specs/recommendation-feedback).
-  // L2: evidence on request, in a modal (the side panel scrolls; a dialog keeps the whole table in view).
-  // Actions in one row of equal buttons: 근거 자세히 and 전체 상세 보기 both open a modal.
+  // Everything behind the reason is one press away: 전체 상세 보기 has the score table.
   const actionRow=el('div','pipeline-detail-more');explanationRoot.append(actionRow);
-  const evidenceButton=el('button','pipeline-detail-action pipeline-evidence-open','근거 자세히') as HTMLButtonElement;evidenceButton.type='button';
-  evidenceButton.onclick=()=>openEvidence(raw,item,refs,evidenceButton);actionRow.append(evidenceButton);
   // L3: saved AI prose, never evidence
   const ai=AI_EXPLANATION?aiSection?.(raw):null;if(ai){const layer=el('details','pipeline-detail-layer pipeline-detail-ai');layer.append(el('summary','','AI 설명'),ai);explanationRoot.append(layer);}
   if(openFull){const full=el('button','pipeline-detail-action pipeline-detail-full','전체 상세 보기') as HTMLButtonElement;full.type='button';full.onclick=()=>{full.focus({preventScroll:true});openFull(raw);};actionRow.append(full);}
-  explanationRoot.dataset.problemKey=String(raw.problem_key??'');if(explanationOpen)onDetailSelect?.(raw);
-  const win=root.ownerDocument.defaultView!;if(explanationOpen&&win.innerWidth>760){const top=explanationRoot.getBoundingClientRect().top;explanationRoot.style.maxHeight=Math.max(160,win.innerHeight-Math.max(14,top)-16)+'px';}
+  onDetailSelect?.(raw);fitPanel();
  }
  const s=(tag:string,attrs:Record<string,string>={},text?:string)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;};
- // Views D (overview band), A+B with C beside, then the Baekjoon level group (own axis, no conversion).
+ // Views D (overview band), A+B (C is in the side panel), then the Baekjoon level group (own axis, no conversion).
  const fit=createTargetFit({plan,translate:t,detailMeta,conceptLabel,onClearConcept:()=>concepts.clear(),
-  onPick:row=>{select('today');onSelect('today',[row.raw]);showExplanation(row.raw,true);},
+  onPick:row=>showExplanation(row.raw),
   onHover:key=>{for(const n of svg.querySelectorAll<SVGGElement>('[data-node-id^="candidate:"]'))n.classList.toggle('is-linked',key!==null&&n.dataset.nodeId==='candidate:'+key);concepts.highlight(new Set(key?fit.conceptsOf(key):[]));}});
  const concepts=createConceptView({translate:t,label:conceptLabel,onFilter:id=>fit.filter(id),countOf:()=>fit.visibleCount(),onHover:id=>fit.highlightConcept(id)});
  const boj=createBojGroup({translate:t,onOpen:openProblem,onRefresh:refreshBoj?async()=>{const result=await refreshBoj() as {error?:unknown}|null;if(result&&typeof result.error==='string')throw new Error(result.error);
   // Nothing new was asked: the same step and level were searched less than a day ago.
   const calls=record(record(result).calls);showBoj(result,calls.search===0&&Number(calls.reused)>0?t('오늘 받은 추천이에요. 단계나 레벨이 바뀌거나 하루가 지나면 새로 받아요.'):'');}:undefined});
  const showBoj=(value:unknown,note='')=>{const lane=bojLane(value);lastBojLane.set(root.ownerDocument,lane);boj.update(lane,note);};
- // Candidates (A+B) beside the all-platform concept mastery (C); the Baekjoon lane follows as its own block.
+ // Candidates (A+B), then the Baekjoon lane as its own block; the all-platform concept mastery (C) closes the side panel.
  const insight=el('div','insight-grid'),main=el('div','insight-main');// Baekjoon picks have a solved.ac level and no solve probability: their chart is the level chart, not the probability chart.
  const bojOnly=record(record(plan).progression).platform_scope==='baekjoon';
- if(bojOnly)insight.classList.add('is-boj');main.append(bojOnly?boj.element:fit.element);insight.append(main,concepts.element);
+ if(bojOnly)insight.classList.add('is-boj');main.append(bojOnly?boj.element:fit.element);insight.append(main);conceptRoot.appendChild(concepts.element);
  section.append(insight);if(!bojOnly)section.append(boj.element);
  concepts.update(conceptRows(plan,rows.map(r=>rowConcepts(r.raw))));
  const drawn=lastBojLane.get(root.ownerDocument);if(loadBoj&&drawn)boj.update(drawn);
@@ -204,7 +199,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   const {cell,height,positions}=pipelineGeometry(viewportWidth,counts,sources.length);
   svg.setAttribute('viewBox',`0 0 ${viewportWidth} ${height}`);svg.style.height=height+'px';
   motion.begin(viewportWidth,height);const edgeUpdates:(()=>void)[]=[];
-  for(let i=0;i<4;i++){const rect=s('rect',{x:String(i*cell),y:'0',width:String(cell),height:String(height),fill:'#FFFFFF',class:'pipeline-cell','data-region':labels[i][0]});rect.addEventListener('click',()=>select(labels[i][0]));svg.append(rect);}
+  for(let i=0;i<4;i++){const rect=s('rect',{x:String(i*cell),y:'0',width:String(cell),height:String(height),fill:'#FFFFFF',class:'pipeline-cell','data-region':labels[i][0]});rect.addEventListener('click',()=>pressRegion(labels[i][0]));svg.append(rect);}
   for(let i=1;i<4;i++)svg.append(s('line',{x1:String(i*cell),x2:String(i*cell),y1:'0',y2:String(height),class:'pipeline-divider','aria-hidden':'true'}));
   svg.append(edges,nodes);
   const followEdge=(originId:string,targetId:string,edge:Element,label:Element,originRadius:number,labelOffset:number)=>{
@@ -233,12 +228,12 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
    g.append(s('title',{},description));
    g.addEventListener('mouseenter',()=>{hint.textContent=description;if(id.startsWith('candidate:')){fit.highlight(id.slice(10));concepts.highlight(new Set(fit.conceptsOf(id.slice(10))));}});g.addEventListener('mouseleave',()=>{if(id.startsWith('candidate:')){fit.highlight(null);concepts.highlight(new Set());}});g.addEventListener('focus',()=>{hint.textContent=description;});const activate=()=>{action();if(root.ownerDocument.defaultView!.innerWidth<=760&&explanationOpen)g.scrollIntoView({block:'center',behavior:'instant'});};g.addEventListener('click',activate);g.addEventListener('keydown',event=>{const e=event as KeyboardEvent;if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});nodes.append(g);motion.bind(id,g as SVGGElement,point);
   };
-  for(const [index,items,key]of [[0,overdue,'overdue'],[1,reviews,'reviews']] as const){items.slice(0,6).forEach((item,i)=>node(positions[index][i],String(i+1),`${t(key==='overdue'?'밀린 문제':'오늘 복습')} · ${item.title??item.problem_key} · ${item.due_date??t('기한 미기록')}`,()=>select(key),key,key+':'+item.problem_key));if(!items.length)nodes.append(s('text',{x:String((index+.5)*cell),y:String(height/2),'text-anchor':'middle',class:'pipeline-empty'},t('해당 문제 0건')));}
+  for(const [index,items,key]of [[0,overdue,'overdue'],[1,reviews,'reviews']] as const){items.slice(0,6).forEach((item,i)=>node(positions[index][i],String(i+1),`${t(key==='overdue'?'밀린 문제':'오늘 복습')} · ${item.title??item.problem_key} · ${item.due_date??t('기한 미기록')}`,()=>showExplanation(item),key,key+':'+item.problem_key));if(!items.length)nodes.append(s('text',{x:String((index+.5)*cell),y:String(height/2),'text-anchor':'middle',class:'pipeline-empty'},t('해당 문제 0건')));}
   const sourcePosition=new Map(sources.map((source,i)=>[source.id,positions[2][i]]));
-  sources.forEach(source=>node(sourcePosition.get(source.id)!,source.title,`${t('Base Problem')} · ${source.title} · ${source.references.map(ref=>ref.field).join(' · ')} · ${t('문제별 가중치 미제공')}`,()=>{select('sources');const linked=rows.filter(r=>baseProblemEvidence(r.sources).some(s=>s.id===source.id));onSelect('sources',linked.map(r=>r.raw));showExplanation(linked[0]?.raw,true);},'sources','source:'+source.id));
+  sources.forEach(source=>node(sourcePosition.get(source.id)!,source.title,`${t('Base Problem')} · ${source.title} · ${source.references.map(ref=>ref.field).join(' · ')} · ${t('문제별 가중치 미제공')}`,()=>{const linked=rows.find(r=>baseProblemEvidence(r.sources).some(s=>s.id===source.id));if(linked)showExplanation(linked.raw);},'sources','source:'+source.id));
   const reasonPosition=new Map(visible.map((row,i)=>[row.item.problemKey,positions[2][sources.length+i]]));
-  visible.forEach(row=>node(reasonPosition.get(row.item.problemKey)!,conciseReason(row.item),`${row.item.title} · ${conciseReason(row.item)} · ${row.item.summary}`,()=>{select('today');onSelect('today',[row.raw]);showExplanation(row.raw,true);},'sources','reason:'+row.item.problemKey,reasonSymbols(row.item)));
-  visible.forEach((row,i)=>{const target=positions[3][i];node(target,row.item.title,`${row.item.title} · ${row.item.score===null?t('계산 근거 미제공'):t('정책 점수')+' '+row.item.score.toFixed(3)}`,()=>{select('today');onSelect('today',[row.raw]);showExplanation(row.raw,true);},'today','candidate:'+row.item.problemKey);
+  visible.forEach(row=>node(reasonPosition.get(row.item.problemKey)!,conciseReason(row.item),`${row.item.title} · ${conciseReason(row.item)} · ${row.item.summary}`,()=>showExplanation(row.raw),'sources','reason:'+row.item.problemKey,reasonSymbols(row.item)));
+  visible.forEach((row,i)=>{const target=positions[3][i];node(target,row.item.title,`${row.item.title} · ${row.item.score===null?t('계산 근거 미제공'):t('정책 점수')+' '+row.item.score.toFixed(3)}`,()=>showExplanation(row.raw),'today','candidate:'+row.item.problemKey);
    if(row.item.scoreState==='available'&&row.item.score!>0){
     const port=reasonSymbols(row.item).length>1?22:10,k=row.item.factors.length;
     // One ribbon per candidate: each criterion is a strand in its factor colour (same hue as its bar segment),
@@ -274,22 +269,19 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   fit.update(visible);
   if(explanationOpen&&explanationRoot){
    const key=explanationRoot.dataset.problemKey;
-   if(key&&!visible.some(row=>row.item.problemKey===key)){explanationOpen=false;explanationRoot.hidden=true;explanationRoot.dataset.open='false';}
-   else{
     if(contextFrame!==null)root.ownerDocument.defaultView!.cancelAnimationFrame(contextFrame);
     contextFrame=root.ownerDocument.defaultView!.requestAnimationFrame(()=>{contextFrame=null;const win=root.ownerDocument.defaultView!;
-     if(win.innerWidth<=760){explanationRoot!.style.maxHeight='';const selected=key?nodes.querySelector<SVGGElement>('[data-node-id="candidate:'+CSS.escape(key)+'"]'):null;if(selected){const box=selected.getBoundingClientRect();win.scrollBy({top:box.top+box.height/2-win.innerHeight*.35,behavior:'instant'});}}
-     else{const top=explanationRoot!.getBoundingClientRect().top;explanationRoot!.style.maxHeight=Math.max(160,win.innerHeight-Math.max(14,top)-16)+'px';}
+     if(win.innerWidth<=900){explanationRoot!.style.maxHeight='';const selected=key?nodes.querySelector<SVGGElement>('[data-node-id="candidate:'+CSS.escape(key)+'"]'):null;if(selected){const box=selected.getBoundingClientRect();win.scrollBy({top:box.top+box.height/2-win.innerHeight*.35,behavior:'instant'});}}
+     else fitPanel();
     });
-   }
   }
 
  }
- draw();select(region);let lastWidth=svg.getBoundingClientRect().width,lastHeight=root.ownerDocument.defaultView!.innerHeight;
+ draw();select(null);let lastWidth=svg.getBoundingClientRect().width,lastHeight=root.ownerDocument.defaultView!.innerHeight;
  const observer=new ResizeObserver(()=>{const next=svg.getBoundingClientRect().width,h=root.ownerDocument.defaultView!.innerHeight;if(next>0&&(Math.abs(next-lastWidth)>1||h!==lastHeight)){lastWidth=next;lastHeight=h;draw();}});observer.observe(svg);const resized=()=>{const h=root.ownerDocument.defaultView!.innerHeight;if(h!==lastHeight){lastHeight=h;draw();}};root.ownerDocument.defaultView!.addEventListener('resize',resized);
  const dispose=()=>{if(contextFrame!==null)root.ownerDocument.defaultView!.cancelAnimationFrame(contextFrame);observer.disconnect();root.ownerDocument.defaultView!.removeEventListener('resize',resized);motion.dispose();section.remove();};
  /** List rows select through the same panel as graph nodes (one selection, one detail location). */
- return Object.assign(dispose,{show:(raw:Data)=>showExplanation(raw,true),
+ return Object.assign(dispose,{show:showExplanation,openRegion,/** The problems behind each region, for the list below. */regions:byRegion(),colors:REGION_COLORS,
   /** Re-open a selection after a data refresh re-rendered the dashboard; false when the problem is gone. */
-  showKey:(key:string)=>{const raw=[...rows.map(r=>r.raw),...overdue,...reviews].find(x=>x.problem_key===key);if(raw)showExplanation(raw,true);return !!raw;}});
+  showKey:(key:string)=>{const raw=[...rows.map(r=>r.raw),...overdue,...reviews].find(x=>x.problem_key===key);if(raw)showExplanation(raw);return !!raw;}});
 }

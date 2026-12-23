@@ -1,10 +1,11 @@
 // R38: a learner who chose "백준만" gets new problems and reviews from Baekjoon only; everyone else gets the fetched
-// Baekjoon pick first and the engine's own after it (R38 보충, 2026-12-18).
+// Baekjoon pick first and the engine's own after it, except for a coding test (R38 보충).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogFromData} from '../mastery/catalog.mjs';
 import {journalPlan} from '../mastery/journal.mjs';
-import {planBojLane,laneGoal,LANE_POLICY} from '../mastery/boj-lane.mjs';
+import {laneGoal} from '../mastery/boj-lane.mjs';
+import {planBojLaneV4 as planBojLane,LANE_POLICY} from '../mastery/boj-lane-v4.mjs';
 import {normalizeProfile} from '../core/preferences.mjs';
 import {bojRecommendations,loadBojCache,saveBojCache,skipMonth} from '../solvedac-boj.mjs';
 
@@ -28,7 +29,7 @@ test('new problems and reviews are all Baekjoon, from problems already fetched',
   assert.deepEqual(only.slots.filter(s=>s.kind==='review').map(s=>s.problem_key),['baekjoon:2000']);
   assert.equal(only.progression.policy,LANE_POLICY);assert.ok(only.progression.recommendation_candidates.length>5);
   assert.ok(only.progression.recommendation_candidates.every(r=>r.problem_key!=='baekjoon:2000'),'a solved problem is not new');
-  const all=plan(profile({}),{attempts});
+  const all=plan(profile({purpose:'contest'}),{attempts});
   assert.ok(all.slots.some(s=>s.problem_key==='codeforces:1A'));assert.equal(all.progression.policy,'aldy-engine-4');
   assert.ok(all.progression.recommendation_candidates.every(r=>r.platform==='codeforces'));
 });
@@ -70,15 +71,26 @@ test('the month offer: a fetched month feeds the lane, and "later" is remembered
   const saved=loadBojCache(null);assert.equal(saved.month_skipped_at,'2026-12-16T00:00:00.000Z');assert.equal(Object.keys(saved.problems).length,21);
   assert.equal(bojRecommendations({cache:saved,solves:[],profile:profile({}),conceptCounts:{}}).candidates.length,5);
 });
-test('every site (R38 보충): the fetched Baekjoon pick comes first, the engine pick and all reviews stay',()=>{
+test('every site, contests (R38 보충): the fetched Baekjoon pick comes first, the engine pick and all reviews stay',()=>{
   const attempts=[solved('r1','baekjoon:2000',{review_needed:true,title:'P0',url:'https://www.acmicpc.net/problem/2000'}),solved('r2','codeforces:1A',{review_needed:true})];
-  const p=profile({}),mixed=journalPlan({date,now:date+'T03:00:00Z',ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],progressionVersion:'engine-4',
+  const p=profile({purpose:'contest'}),mixed=journalPlan({date,now:date+'T03:00:00Z',ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],progressionVersion:'engine-4',
     preferences:{weekday_minutes:120,learner_profile:p},boj:cache});
   const fresh=plan=>plan.slots.filter(s=>s.kind!=='review').map(s=>s.problem_key);
-  const engineOnly=fresh(journalPlan({date,now:date+'T03:00:00Z',ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],progressionVersion:'engine-4',
-    preferences:{weekday_minutes:120,learner_profile:p},boj:null}));
   assert.ok(fresh(mixed)[0].startsWith('baekjoon:'),JSON.stringify(mixed.slots.map(s=>s.problem_key)));
-  assert.deepEqual(fresh(mixed).slice(1),engineOnly,'the engine pick (if any) follows unchanged');
+  assert.equal(fresh(mixed)[1],mixed.progression.next.problem_key,'the engine pick follows');
   assert.deepEqual(mixed.slots.filter(s=>s.kind==='review').map(s=>s.problem_key).sort(),['baekjoon:2000','codeforces:1A']);
   assert.equal(mixed.progression.policy,'aldy-engine-4','the engine keeps its own candidates');
+});
+test('coding test on every site: Codeforces and AtCoder only fill in while no Baekjoon problem is on this computer',()=>{
+  const attempts=[solved('r2','codeforces:1A',{review_needed:true})],greedy=catalogFromData({version:'fx',concepts:[{id:'greedy',label:'greedy'}],
+    problems:cf.map(p=>({...p,concepts:[{id:'greedy',status:'approved'}]}))});
+  const of=(purpose,boj)=>journalPlan({date,now:date+'T03:00:00Z',ledger:{attempts,rating_observations:[]},catalog:greedy,priorPlans:[],progressionVersion:'engine-4',
+    preferences:{weekday_minutes:120,learner_profile:profile({purpose})},boj});
+  const fresh=p=>p.slots.filter(s=>s.kind!=='review').map(s=>s.problem_key.split(':')[0]);
+  const test=of('coding_test',cache);
+  assert.deepEqual(fresh(test),['baekjoon']);assert.deepEqual(test.slots.filter(s=>s.kind==='review').map(s=>s.problem_key),['codeforces:1A'],'reviews stay on every site');
+  assert.ok(test.progression.recommendation_candidates.every(r=>r.platform==='baekjoon'));
+  assert.deepEqual([test.progression.platform_scope,test.progression.profile.platform_scope],['baekjoon','all']);
+  assert.deepEqual(fresh(of('coding_test',{problems:{},searches:{}})),['codeforces']);assert.deepEqual(fresh(of('coding_test',null)),['codeforces']);
+  assert.deepEqual(fresh(of('contest',cache)),['baekjoon','codeforces']);
 });

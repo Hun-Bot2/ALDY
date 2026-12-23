@@ -9,6 +9,7 @@ import {renderCompany,renderContestSchedule} from './company.mjs';
 import {syncDiagnostic,editorProblem,contestDuration} from './workspace-data.mjs';
 import {createWorkspace} from './workspace.mjs';
 import {topicLabel} from './analytics-data.mjs';
+import {infoTip} from './recommendation.mjs';
 const PENDING_KEY = "adaptive-learning.pending-events.v1";
 const PENDING_JOURNAL_KEY = "adaptive-learning.pending-journal-attempts.v1";
 const PENDING_PARTICIPATION_KEY = "adaptive-learning.pending-participation.v1";
@@ -21,6 +22,9 @@ let state = null;
 let journalState = null;
 let currentView = "dashboard";
 let researchView='research',planPage='plan';
+// What the learner is doing on 학습 계획 (goals typed, reviews chosen, saving, applied) lives here and not in the page: the
+// shell can ask for a redraw at any moment. `saves` counts saved settings, see refresh().
+let planInput={},saves=0;
 if(window.location?.hash){currentView=normalizeRoute(window.location.hash);if(['#similarity','#library'].includes(window.location.hash))researchView=window.location.hash.slice(1);}
 const embedded=Boolean(window.parent&&window.parent!==window);
 if(embedded)document.body?.classList?.add('embedded');
@@ -36,6 +40,7 @@ function navigate(view,{notify=true}={}){
  if(['similarity','library'].includes(view))researchView=view;
  // 학습 관리 › 학습 카탈로그 is a page of the settings route.
  if(view==='catalog'){planPage='catalog';view='settings';}else if(view==='settings')planPage='plan';
+ if(normalizeRoute(view)!==currentView&&!planInput.saving)planInput={};
  currentView=normalizeRoute(view);applyLearningShell(document.documentElement,currentView);if(currentView==='research'&&!['similarity','library'].includes(view))researchView='research';
  if(window.history?.replaceState)window.history.replaceState(null,'','#'+currentView);
  if(state)render();
@@ -169,6 +174,8 @@ async function request(path, options = {}) {
 }
 
 function showNotice(message, isError = false) {
+  // In the app 알디 says it (the shell shows its own bubble), over any dialog of this page.
+  if (embedded) { window.parent.postMessage({ type: "algorithm-notice", message: uiText(message), error: isError }, window.location.origin); return; }
   clearTimeout(noticeTimer);
   noticeTimer = null;
   notice.textContent = uiText(message);
@@ -178,6 +185,7 @@ function showNotice(message, isError = false) {
 }
 
 function clearNotice() {
+  if (embedded) window.parent.postMessage({ type: "algorithm-notice", message: "", error: false }, window.location.origin);
   clearTimeout(noticeTimer);
   noticeTimer = null;
   notice.hidden = true;
@@ -187,15 +195,17 @@ function clearNotice() {
 async function refresh() {
   app.setAttribute("aria-busy", "true");
   try {
-    const nextState = await request("/state");
+    const started = saves, nextState = await request("/state");
+    let nextJournal;
+    try { nextJournal = await request("/journal"); }
+    catch (error) { nextJournal = { available: false, reason: error.message }; }
+    if (started !== saves) return await refresh(); // saved meanwhile: this answer may still hold the setting before it
     if (state?.learner_id !== nextState.learner_id) {
       pendingWrites = loadPending(nextState.learner_id).filter(item => item.learner_id === nextState.learner_id);
       pendingJournalWrites = loadPendingJournal(nextState.learner_id);
       pendingParticipation = loadPendingParticipation(nextState.learner_id);
     }
-    state = nextState;
-    try { journalState = await request("/journal"); }
-    catch (error) { journalState = { available: false, reason: error.message }; }
+    state = nextState; journalState = nextJournal;
     $("#learner-label").textContent = uiText(state.learner_id ? "내 학습 기록" : "학습 기록");
     clearNotice();
     render();
@@ -681,7 +691,8 @@ function renderSettings(){
  app.classList.add('plan-view');app.append(managementTabs(planPage==='catalog'?'catalog':'settings',view=>navigate(view)));
  if(planPage==='catalog'){void renderCatalog();return;}
  // One page: goals on the left; time-record check and backup on the right. 주간 보고 lives in 학습 분석.
- const layout=node('div','plan-layout'),side=node('div','plan-side');side.append(timerCard(),dataCard());layout.append(preferencesCard(),side);app.append(layout);
+ const layout=node('div','plan-layout'),side=node('div','plan-side'),main=node('div','plan-main');side.append(timerCard(),dataCard());
+ main.append(preferencesCard(),...(journalState?.review_load?[reviewSettingsCard()]:[]));layout.append(main,side);app.append(layout);
 }
 // 학습 카탈로그: what the problem catalog holds — totals, concepts × platform (shaded counts) and native difficulty bands per platform.
 async function renderCatalog(){
@@ -928,16 +939,16 @@ function preferencesCard() {
   const preferences = state?.preferences || {};
   const form = document.createElement("form");
   const grid = node("div", "plan-goal-fields");
-  const minutes = input("weekday-minutes", "text", preferences.weekday_minutes ?? 60);
+  const minutes = input("weekday-minutes", "text", planInput.goals?.minutes ?? preferences.weekday_minutes ?? 60);
   // Typed only (no spinner arrows); validated on save.
   minutes.inputMode = "numeric"; minutes.pattern = "[0-9]*"; minutes.maxLength = 3; minutes.required = true; minutes.classList.add("minutes-input");
-  const minutesRow=node("label","plan-minutes");minutesRow.append(node("span","plan-field-label","평일 목표 시간"),minutes,node("span","plan-minutes-unit","분"),node("span","meta","1–480분"));minutes.addEventListener("input",()=>drawSummary?.());
-  const rhythm=preferences.weekly_rhythm ?? ["practice","review","practice","review","practice","virtual","upsolve"];
+  const minutesRow=node("label","plan-minutes");minutesRow.append(node("span","plan-field-label","평일 목표 시간"),minutes,node("span","plan-minutes-unit","분"),node("span","meta","1–480분"));minutes.addEventListener("input",()=>{remember();drawSummary?.();});
+  const rhythm=planInput.goals?.rhythm ?? preferences.weekly_rhythm ?? ["practice","review","practice","review","practice","virtual","upsolve"];
   const rhythmOptions=[["practice","새 문제 연습"],["review","복습"],["virtual","모의 대회"],["upsolve","대회 복기"]];
   // Weekly rhythm as a connected dot plot: four plan rows × seven days; one dot per day, joined across the week.
   // Click a cell (or use ↑/↓ on a day) to move that day's dot; the line shows the week's alternation at a glance.
   const week=node("fieldset","weekly-rhythm");week.append(node("legend","plan-field-label","요일별 학습"));
-  const current=[...rhythm],dayNames=["월","화","수","목","금","토","일"],chart=node("div","rhythm-chart"),hidden=node("div","");hidden.hidden=true;
+  const current=[...rhythm],remember=()=>{planInput.goals={minutes:minutes.value,rhythm:[...current]};},dayNames=["월","화","수","목","금","토","일"],chart=node("div","rhythm-chart"),hidden=node("div","");hidden.hidden=true;
   // Beside the chart: how the week adds up (days per plan type, weekday minutes in total).
   const summary=node("div","rhythm-summary");drawSummary=()=>{summary.replaceChildren(node("p","rhythm-summary-title","이번 주 구성"));for(const[type,label]of rhythmOptions){const n=current.filter(v=>v===type).length,row=node("div",`rhythm-summary-row plan-${type}`);const bar=node("i","");bar.style.setProperty("--share",String(n/7));row.append(node("span","",label),bar,node("strong","",uiFormat("{value1}일",{value1:n})));summary.append(row);}const m=Number(minutes.value);summary.append(node("p","meta rhythm-summary-total",Number.isInteger(m)&&m>0?uiFormat("평일 5일 × {value1}분 = 주 {value2}분",{value1:m,value2:m*5}):"평일 목표 시간을 숫자로 적어 주세요"));};
   const fields=current.map((value,index)=>{const f=document.createElement("input");f.type="hidden";f.id="rhythm-"+index;f.value=value;hidden.append(f);return f;});
@@ -949,7 +960,7 @@ function preferencesCard() {
     for(let r=0;r<rhythmOptions.length;r++){const g=document.createElementNS(ns,"line");const y=String((r+.5)/rhythmOptions.length*100);g.setAttribute("x1","0");g.setAttribute("x2","100");g.setAttribute("y1",y);g.setAttribute("y2",y);g.setAttribute("class","rhythm-guide");svg.append(g);}
     const line=document.createElementNS(ns,"polyline");line.setAttribute("points",current.map((v,i)=>`${(i+.5)/7*100},${(Math.max(0,rhythmOptions.findIndex(o=>o[0]===v))+.5)/rhythmOptions.length*100}`).join(" "));line.setAttribute("class","rhythm-path");svg.append(line);chart.append(svg);
     dayNames.forEach((d,i)=>rhythmOptions.forEach(([type,label],r)=>{const on=current[i]===type,b=node("button",`rhythm-cell plan-${type}${on?" on":""}`);b.type="button";b.style.gridColumn=String(i+2);b.style.gridRow=String(r+2);b.setAttribute("role","radio");b.setAttribute("aria-checked",String(on));b.setAttribute("aria-label",`${uiText(d)} · ${uiText(label)}`);b.tabIndex=on?0:-1;b.append(node("span","rhythm-dot"));
-      const pick=t=>{current[i]=t;fields[i].value=t;draw(i);drawSummary();};b.addEventListener("click",()=>pick(type));
+      const pick=t=>{current[i]=t;fields[i].value=t;remember();draw(i);drawSummary();};b.addEventListener("click",()=>pick(type));
       b.addEventListener("keydown",e=>{const k=e.key;if(k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();pick(rhythmOptions[(r+(k==="ArrowDown"?1:rhythmOptions.length-1))%rhythmOptions.length][0]);}else if(k==="ArrowLeft"||k==="ArrowRight"){e.preventDefault();chart.querySelector(`.rhythm-cell.on[data-day="${(i+(k==="ArrowRight"?1:6))%7}"]`)?.focus();}});b.dataset.day=String(i);chart.append(b);}));
     if(focusDay!==null)chart.querySelector(`.rhythm-cell.on[data-day="${focusDay}"]`)?.focus();
   };
@@ -962,15 +973,70 @@ function preferencesCard() {
     event.preventDefault();
     const value = Number(minutes.value);
     if (!Number.isInteger(value) || value < 1 || value > 480) return showNotice("평일 목표는 1분에서 480분 사이로 설정해 주세요.", true);
-    const targetKeys = preferences.target_keys || [];
+    // Only what this form shows: the server keeps the rest, so an older value of another setting never comes back.
     const weeklyRhythm=Array.from({length:7},(_,index)=>$("#rhythm-"+index,form).value);
     try {
-      await request("/preferences", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...preferences,weekday_minutes: value, target_keys: targetKeys,weekly_rhythm:weeklyRhythm }) });
+      await request("/preferences", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ weekday_minutes: value,weekly_rhythm:weeklyRhythm }) });
+      planInput.goals=null;saves++;
       if (await refresh()) showNotice("학습 목표를 저장했어요.");
     } catch (error) { showNotice(uiFormat("목표 저장이 실패했어요. {value1}", {value1: error.message}), true); }
   });
   card.append(form);
   return card;
+}
+
+/** 복습 (R49): how many reviews a day, when they come back and which first. Saving asks the engine for today's plan again and
+ *  says so only when the answer carries the saved settings. Only this card is drawn again, from `planInput`. */
+function reviewSettingsCard(){
+ const load=journalState.review_load,saved=load.settings,now=planInput.review??saved,automatic=Math.floor((state?.preferences?.weekday_minutes??60)/30);
+ const card=node('section','card review-card'),head=node('div','review-card-head'),form=document.createElement('form');
+ head.append(node('h2','','복습'),infoTip(document,['AI나 검색의 도움으로 풀었거나 못 푼 문제는 복습으로 다시 나와요.','1단계는 같은 문제를 혼자 다시 풀기, 2단계는 비슷한 문제를 혼자 풀기예요.',
+   '여기서 바꾸면 앞으로 나올 복습에 적용되고, 이미 끝난 복습은 그대로예요.'].map(uiText),uiText('복습이란')));
+ const select=(id,label,options,value)=>{
+   const s=document.createElement('select');s.id='review-'+id;
+   for(const[v,text]of options){const o=document.createElement('option');o.value=String(v);o.textContent=text;s.append(o);}
+   s.value=String(value);const row=node('div','review-card-row'),l=node('label','plan-field-label',label);l.htmlFor=s.id;row.append(l,s);form.append(row);return s;
+ };
+ const days=(list,value)=>[...new Set([...list,value])].sort((a,b)=>a-b).map(n=>[n,n===1?uiText('다음 날'):uiFormat('{value1}일 뒤',{value1:n})]);
+ const perDay=select('per-day','하루 복습 수',[['auto',uiFormat('자동 ({value1}개)',{value1:automatic})],[0,uiText('쉬기')],
+   ...Array.from({length:10},(_,i)=>[i+1,uiFormat('하루 {value1}개',{value1:i+1})])],now.per_day??'auto');
+ const same=select('same-after','같은 문제 다시 풀기',days([1,2,3,5,7,14],now.same_after),now.same_after);
+ const similar=select('similar-after','비슷한 문제 풀기',days([3,5,7,14,21,30],now.similar_after),now.similar_after);
+ const order=select('order','먼저 나올 복습',[['recent',uiText('최근에 푼 문제')],['waiting',uiText('오래 기다린 문제')]],now.order);
+ const chosen=()=>({per_day:perDay.value==='auto'?null:Number(perDay.value),same_after:Number(same.value),similar_after:Number(similar.value),order:order.value});
+ const equal=(a,b)=>Object.keys(b).every(k=>a[k]===b[k]);
+ // How the pile fits the chosen number: the open reviews are the bar, one day's share is filled.
+ const pace=node('div','review-card-pace'),bar=node('i','review-card-bar'),words=node('p','meta');pace.append(bar,words);
+ const save=node('button','button','저장하고 엔진에 반영'),result=node('span','meta review-card-result'),actions=node('div','actions');
+ save.type='submit';result.setAttribute('role','status');actions.append(save,result);form.append(pace,actions);
+ const draw=()=>{
+   const n=chosen().per_day??automatic,open=load.open;
+   bar.hidden=!open;bar.style.setProperty('--share',String(open?Math.min(1,n/open):0));
+   words.textContent=!open?uiText('도움을 받았거나 못 푼 문제를 기록하면 여기에 쌓여요.')
+     :n===0?uiFormat('복습할 문제 {value1}개 · 쉬는 동안 그대로 남아 있어요',{value1:open})
+     :uiFormat('복습할 문제 {value1}개 · 하루 {value2}개면 {value3}일',{value1:open,value2:n,value3:Math.ceil(open/n)});
+   const saving=Boolean(planInput.saving);for(const control of form.elements)control.disabled=saving;
+   save.disabled=saving||equal(chosen(),saved);if(saving)save.setAttribute('aria-busy','true');else save.removeAttribute('aria-busy');
+   save.textContent=uiText(saving?'엔진에 반영하는 중…':'저장하고 엔진에 반영');
+   result.textContent=planInput.applied==null?'':uiFormat('엔진에 반영되었습니다 · 오늘 복습 {value1}개',{value1:planInput.applied});
+ };
+ form.addEventListener('change',()=>{planInput.review=chosen();planInput.applied=null;draw();});draw();
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();if(planInput.saving)return;
+   const review=chosen();Object.assign(planInput,{review,saving:true,applied:null});draw();
+   const again=()=>document.querySelector('.review-card')?.replaceWith(reviewSettingsCard()); // the card on screen may be a later one
+   try{
+     await request('/preferences',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({review})});saves++;
+     const [nextState,nextJournal]=await Promise.all([request('/state'),request('/journal')]);state=nextState;journalState=nextJournal;
+     if(!nextJournal.review_load||!equal(nextJournal.review_load.settings,review))throw Error(uiText('엔진이 새 설정으로 계획을 만들지 못했어요.'));
+     Object.assign(planInput,{review:null,saving:false,applied:nextJournal.review_load.today});again();
+     showNotice(uiFormat('엔진에 반영되었습니다 · 오늘 복습 {value1}개',{value1:planInput.applied}));
+     if(embedded)window.parent.postMessage({type:'algorithm-plan-changed'},window.location.origin);
+   }catch(error){
+     planInput.saving=false;again();showNotice(uiFormat('복습 설정을 반영하지 못했어요. {value1}',{value1:error.message}),true);
+   }
+ });
+ card.append(head,form);return card;
 }
 
 function dataCard() {

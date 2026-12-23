@@ -5,7 +5,6 @@ import {localDate,calendarDates,navigateDate,workspaceEvents,activeAttempts,filt
 test('calendar covers leap February and navigates months without rollover',()=>{
  const dates=calendarDates('2024-02-29');assert.equal(dates[0],'2024-01-29');assert.equal(dates.at(-1),'2024-03-03');assert.ok(dates.includes('2024-02-29'));
  assert.equal(navigateDate('2024-01-31',1),'2024-02-01');assert.equal(navigateDate('2024-12-31',1),'2025-01-01');
- assert.deepEqual(calendarDates('2026-10-18','week'),['2026-10-12','2026-10-13','2026-10-14','2026-10-15','2026-10-16','2026-10-17','2026-10-18']);
 });
 test('local dates respect midnight and explicit timezone including DST',()=>{
  assert.equal(localDate('2026-10-19T15:00:00Z'),'2026-10-20');assert.equal(localDate('2026-10-19T14:59:59Z'),'2026-10-19');assert.equal(localDate('bad'),null);
@@ -130,14 +129,6 @@ test('recommendation badges follow system provenance without marking manual revi
  assert.deepEqual(byId('after').recommended_dates,['2026-10-23']);
  assert.equal(byId('manual-only').recommended,false);assert.equal(byId('same-day-before').recommended,false);
  assert.equal(events.find(e=>e.explicit_review).recommended,false);
-});
-test('recommendation basis distinguishes policy, rank, semantic fallback and missing scores',async()=>{
- const {recommendationBasis}=await import('../public/workspace-data.mjs');
- assert.match(recommendationBasis({stage:'leetcode_easy'}),/학습 단계·복습 정책에 따른 선정이에요/);
- assert.match(recommendationBasis({components:{channel_rank:1.9}}),/순위 가중 점수와 코사인/);
- assert.match(recommendationBasis({semantic_only:true}),/제목 벡터 이웃을 이용한 후보예요/);
- assert.match(recommendationBasis({explicit_review:true}),/직접 지정/);
- assert.match(recommendationBasis({}),/기록된 정책 근거를 표시해요/);
 });
 
 test('mock contests project as their own hidden-by-default layer with display-only result matching',()=>{

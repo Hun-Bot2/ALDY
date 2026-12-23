@@ -1,4 +1,5 @@
 /** Loopback-only development service. Never bundled into the production Worker. */
+import {publicError} from './public-error.mjs';
 import {comparisonResponse} from './local-comparison.mjs';
 import {libraryResponse} from './local-library.mjs';
 import {createServer} from 'node:http';
@@ -93,11 +94,11 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
       const researchHeaders=new Headers(incoming.headers);if(appToken&&researchHeaders.has('origin'))researchHeaders.set('origin',base);
       if(url.pathname==='/api/local/library'||url.pathname.startsWith('/library/')){
         const library=await libraryResponse(new Request(url,{method:incoming.method,headers:researchHeaders}),{root:ROOT});
-        outgoing.writeHead(library.status,Object.fromEntries(library.headers));outgoing.end(Buffer.from(await library.arrayBuffer()));return;
+        const content=Buffer.from(await library.arrayBuffer());outgoing.writeHead(library.status,Object.fromEntries(library.headers));outgoing.end(content);return;
       }
       if(url.pathname==='/api/local/comparison'||url.pathname.startsWith('/comparison/')){
         const proxy=await comparisonResponse(new Request(url,{method:incoming.method,headers:researchHeaders}),{fetcher:comparisonFetcher});
-        outgoing.writeHead(proxy.status,Object.fromEntries(proxy.headers));outgoing.end(Buffer.from(await proxy.arrayBuffer()));return;
+        const content=Buffer.from(await proxy.arrayBuffer());outgoing.writeHead(proxy.status,Object.fromEntries(proxy.headers));outgoing.end(content);return;
       }
       if(incoming.method==='GET' && url.pathname==='/api/local/sync'){
         const marks=await highWaterMarks(db,learnerId);
@@ -121,9 +122,9 @@ export async function startLocal({port=8787,database=resolve(ROOT,'private-learn
       }
       const request=new Request(url,{method:incoming.method,headers,...(body?{body}:{})});
       const response = await startPointResponse(request.clone(),{db,learnerId,service:startPoint}) ?? await contributionResponse(request.clone(),contribution) ?? await desktopResponse(request.clone(),{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,...(submissionFetcher?{submissionFetcher}:{}),submissionSleep,bojCachePath,solvedacSearch:startPoint.search,...(solvedacGet!==undefined?{solvedacGet}:{})}) ?? await app.fetch(request);
-      outgoing.writeHead(response.status,Object.fromEntries(response.headers));
-      outgoing.end(Buffer.from(await response.arrayBuffer()));
-    } catch(error) { outgoing.writeHead(400,{'content-type':'application/json'});outgoing.end(JSON.stringify({error:error.message??'Local service error'})); }
+      const content=Buffer.from(await response.arrayBuffer());
+      outgoing.writeHead(response.status,Object.fromEntries(response.headers));outgoing.end(content);
+    } catch(error) { if(outgoing.headersSent){outgoing.destroy();return;}outgoing.writeHead(400,{'content-type':'application/json'});outgoing.end(JSON.stringify({error:publicError(error)})); }
   });
   await new Promise((resolve,reject)=>server.once('error',reject).listen(port,'127.0.0.1',resolve));
   if(autoGitSync)gitSync.start();

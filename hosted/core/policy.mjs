@@ -1,11 +1,12 @@
 import {relationshipProviders as defaultProviders,fuseCandidates} from './relationships.mjs';
 import {normalizePreferences} from './preferences.mjs';
+import {seoulDate} from './seoul-date.mjs';
 import {activeEvents, timestamp} from './events.mjs';
 import {getMission, learnerSnapshot, saveMission} from './store.mjs';
 
 export const POLICY_VERSION = 'deterministic-v3';
 export const REVIEW_DAYS = [1,3,7,14,30,60];
-export const seoulDate = date => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+export {seoulDate};
 const plusDays = (date,days) => new Date(Date.parse(date.slice(0,10)+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
 const approved = item => item?.review?.status === 'approved';
 const eligible = item => approved(item) && item.access_state === 'free';

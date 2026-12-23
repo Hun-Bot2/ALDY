@@ -194,21 +194,28 @@
           <section id="capture-bar" class="capture-bar" aria-label="풀이 기록" data-ui-aria-label="풀이 기록" hidden>
             <div class="capture-head"><strong id="capture-title"></strong><span id="capture-timer" class="capture-timer"
                 role="timer" aria-live="off"></span></div>
+            <div id="capture-check" class="capture-check" role="status" hidden><span id="capture-check-text"></span><button
+                id="capture-check-stop" type="button" class="danger-outline"><span data-ui-phrase="못 풀었어요">못 풀었어요</span></button><button
+                id="capture-check-go" type="button"><span data-ui-phrase="계속 풀기">계속 풀기</span></button></div>
             <div class="button-row"><button id="capture-open" type="button"><span data-ui-phrase="문제 열기">문제 열기</span></button><button
                 id="capture-solved" type="button" class="primary"><span data-ui-phrase="맞았어요">맞았어요</span></button><button
                 id="capture-wrong" type="button" class="danger-outline"><span data-ui-phrase="틀렸어요">틀렸어요</span></button><button
                 id="capture-cancel" type="button"><span data-ui-phrase="기록 취소">기록 취소</span></button></div>
             <div id="capture-review" class="capture-review" hidden><label><span data-ui-phrase="풀이 시간(분)">풀이 시간(분)</span><input
-                  id="capture-minutes" type="number" min="1" max="525600" step="1" inputmode="numeric"></label><label class="capture-note"><span data-ui-phrase="어떻게 풀었나요?">어떻게 풀었나요?</span><input id="capture-note" type="text"
+                  id="capture-minutes" type="number" min="1" max="525600" step="1" inputmode="numeric"></label><label class="capture-note"><span id="capture-note-label" data-ui-phrase="어떻게 풀었나요?">어떻게 풀었나요?</span><input id="capture-note" type="text"
                   maxlength="200" autocomplete="off" placeholder="예: 답을 이분 탐색으로 좁혀 찾음" data-ui-placeholder="예: 답을 이분 탐색으로 좁혀 찾음"></label>
               <div class="capture-concepts" role="group" aria-labelledby="capture-concepts-label"><span id="capture-concepts-label"
                   data-ui-phrase="개념 고르기">개념 고르기</span><span class="capture-star-legend"><span aria-hidden="true">★</span> <span data-ui-phrase="풀이에서 찾은 개념">풀이에서 찾은 개념</span></span><span class="concept-tools"><input id="capture-concept-search" type="search" placeholder="개념 검색" data-ui-placeholder="개념 검색" aria-label="개념 검색" data-ui-aria-label="개념 검색"><span
                   id="capture-concept-groups" class="concept-groups" role="radiogroup" aria-label="개념 묶음" data-ui-aria-label="개념 묶음"></span><button id="capture-concept-sort" type="button" class="concept-sort" aria-pressed="false">A–Z</button></span><span id="capture-concept-chips" class="capture-chips"></span><span
                   id="capture-concept-evidence" class="capture-evidence" aria-live="polite"></span></div>
-              <span class="capture-review-question"><span data-ui-phrase="AI나 검색의 도움을 받았나요?">AI나 검색의 도움을 받았나요?</span> <small class="capture-review-hint"
-                  data-ui-phrase="공식 레퍼런스만 봤다면 혼자 푼 거예요">공식 레퍼런스만 봤다면 혼자 푼 거예요</small></span><button id="capture-review-yes"
+              <span class="capture-review-question" data-capture-when="solved"><span data-ui-phrase="AI나 검색의 도움을 받았나요?">AI나 검색의 도움을 받았나요?</span> <small class="capture-review-hint"
+                  data-ui-phrase="공식 레퍼런스만 봤다면 혼자 푼 거예요">공식 레퍼런스만 봤다면 혼자 푼 거예요</small></span><button id="capture-review-yes" data-capture-when="solved"
                 type="button"><span data-ui-phrase="도움 받았어요">도움 받았어요</span></button><button id="capture-review-no"
-                type="button" class="primary"><span data-ui-phrase="혼자 풀었어요">혼자 풀었어요</span></button></div>
+                data-capture-when="solved" type="button" class="primary"><span data-ui-phrase="혼자 풀었어요">혼자 풀었어요</span></button><span
+                class="capture-review-question" data-capture-when="stuck" hidden><span data-ui-phrase="계속 풀까요, 여기서 마칠까요?">계속 풀까요, 여기서 마칠까요?</span> <small
+                  class="capture-review-hint" data-ui-phrase="못 푼 문제는 복습으로 다시 나와요">못 푼 문제는 복습으로 다시 나와요</small></span><button id="capture-stuck"
+                data-capture-when="stuck" type="button" class="danger-outline" hidden><span data-ui-phrase="못 풀었어요">못 풀었어요</span></button><button id="capture-resume"
+                data-capture-when="stuck" type="button" class="primary" hidden><span data-ui-phrase="계속 풀기">계속 풀기</span></button></div>
           </section>
           <div id="editor" aria-label="코드 편집기" data-ui-aria-label="코드 편집기"></div>
           <div id="panel-resizer" class="workspace-resizer horizontal" role="separator" tabindex="0"
@@ -306,11 +313,12 @@
             id="placement-resume" type="button" hidden><span data-ui-phrase="배치 테스트 이어서">배치 테스트 이어서</span></button><button id="placement-clear" type="button" hidden><span data-ui-phrase="배치 결과 지우기">배치 결과 지우기</span></button></span></section>
       <section id="submission-sync" tabindex="-1">
         <h3><span data-ui-phrase="아이디 연결">아이디 연결</span></h3>
-        <p class="panel-note sync-intro" data-ui-phrase="가져오기를 누르면 그날 제출 결과(정답·오답)를 기록 파일에 한 행씩 추가해요. 코드는 기록 파일에 직접 붙여 넣어요.">가져오기를 누르면 그날 제출 결과(정답·오답)를 기록 파일에 한 행씩 추가해요. 코드는 기록 파일에 직접 붙여 넣어요.</p>
+        <p class="panel-note sync-intro" data-ui-phrase="가져오기를 누르면 그날 제출 결과를 기록 파일에 한 행씩 추가해요. Review 칸(도움받음 1 · 혼자 풂 0)과 코드는 기록 파일에 직접 적어요.">가져오기를 누르면 그날 제출 결과를 기록 파일에 한 행씩 추가해요. Review 칸(도움받음 1 · 혼자 풂 0)과 코드는 기록 파일에 직접 적어요.</p>
         <div class="submission-account"><label>Codeforces<input id="handle-codeforces" autocomplete="off"
               spellcheck="false" placeholder="tourist" aria-label="Codeforces 핸들" data-ui-aria-label="Codeforces 핸들"></label><button type="button" class="sync-action"
             data-sync-platform="codeforces"><span data-ui-phrase="가져오기">가져오기</span></button>
           <p class="panel-note" data-sync-status="codeforces"></p>
+          <p class="sync-rating" id="codeforces-rating" hidden></p>
         </div>
         <div class="submission-account"><label>AtCoder<input id="handle-atcoder" autocomplete="off"
               spellcheck="false" placeholder="chokudai" aria-label="AtCoder ID"></label><button type="button" class="sync-action" data-sync-platform="atcoder"><span
@@ -422,7 +430,7 @@
         <label class="choice-card"><input type="radio" name="purpose" value="fundamentals"><span class="choice-icon" data-icon="building"></span><span class="choice-text"><strong data-ui-phrase="알고리즘 기초 다지기">알고리즘 기초 다지기</strong><small data-ui-phrase="기본 개념을 쉬운 문제부터">기본 개념을 쉬운 문제부터</small></span><span class="choice-check" data-icon="check"></span></label>
         </div>
       </fieldset>
-      <fieldset class="survey-step" style="--step:1"><legend><span class="step-num">2</span><span data-ui-phrase="어디서 풀까요?">어디서 풀까요?</span></legend>
+      <fieldset class="survey-step" style="--step:1"><legend><span class="step-num">2</span><span data-ui-phrase="어디서 풀까요?">어디서 풀까요?</span><span class="optional-badge" data-ui-phrase="선택">선택</span></legend>
         <div class="choice-cards choice-pair">
         <label class="choice-card"><input type="radio" name="platform_scope" value="all" checked><span class="choice-icon" data-icon="chart"></span><span
           class="choice-text"><strong data-ui-phrase="여러 사이트 함께">여러 사이트 함께</strong><small data-ui-phrase="백준 · Codeforces · AtCoder">백준 · Codeforces · AtCoder</small></span><span class="choice-check" data-icon="check"></span></label>
@@ -430,7 +438,7 @@
           class="choice-text"><strong data-ui-phrase="백준만">백준만</strong><small data-ui-phrase="추천과 복습을 모두 백준 문제로">추천과 복습을 모두 백준 문제로</small></span><span class="choice-check" data-icon="check"></span></label>
         </div>
       </fieldset>
-      <fieldset class="survey-step profile-confidence" style="--step:2"><legend><span class="step-num">3</span><span data-ui-phrase="설문 시작 레벨">설문 시작 레벨</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="시작 레벨 안내" data-ui-aria-label="시작 레벨 안내" aria-describedby="profile-level-tip">i</button><span class="info-tip-panel" id="profile-level-tip" role="tooltip"><span data-ui-phrase="문제 풀이 기록이 쌓이기 전까지는 이 답을 기반으로 문제를 추천해 드립니다. 오래 쉬었다면 1~2를 고르세요.">문제 풀이 기록이 쌓이기 전까지는 이 답을 기반으로 문제를 추천해 드립니다. 오래 쉬었다면 1~2를 고르세요.</span></span></span></legend>
+      <fieldset class="survey-step profile-confidence" style="--step:2"><legend><span class="step-num">3</span><span data-ui-phrase="설문 시작 레벨">설문 시작 레벨</span><span class="optional-badge" data-ui-phrase="선택">선택</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="시작 레벨 안내" data-ui-aria-label="시작 레벨 안내" aria-describedby="profile-level-tip">i</button><span class="info-tip-panel" id="profile-level-tip" role="tooltip"><span data-ui-phrase="문제 풀이 기록이 쌓이기 전까지는 이 답을 기반으로 문제를 추천해 드립니다. 오래 쉬었다면 1~2를 고르세요.">문제 풀이 기록이 쌓이기 전까지는 이 답을 기반으로 문제를 추천해 드립니다. 오래 쉬었다면 1~2를 고르세요.</span></span></span></legend>
                 <div class="level-scale">
         <label class="checkbox-label confidence-option"><input type="radio" name="self_level" value="1"><span class="confidence-num">1</span><span data-ui-phrase="하나도 기억이 안 나요">하나도 기억이 안 나요</span></label>
         <label class="checkbox-label confidence-option"><input type="radio" name="self_level" value="2"><span class="confidence-num">2</span><span data-ui-phrase="조금 기억나요">조금 기억나요</span></label>
@@ -440,7 +448,7 @@
         <label class="checkbox-label confidence-option level-skip"><input type="radio" name="self_level" value=""><span class="confidence-num" aria-hidden="true">–</span><span data-ui-phrase="건너뛰기">건너뛰기</span></label>
         </div>
       </fieldset>
-      <fieldset class="survey-step" style="--step:3"><legend><span class="step-num">4</span><span data-ui-phrase="지금 레이팅">지금 레이팅</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="레이팅 안내" data-ui-aria-label="레이팅 안내" aria-describedby="profile-rating-tip">i</button><span class="info-tip-panel" id="profile-rating-tip" role="tooltip"><span data-ui-phrase="비워 두면 레이팅 없음">비워 두면 레이팅 없음</span><span data-ui-phrase="레이팅은 플랫폼마다 따로 둡니다. 풀이 기록이 쌓이기 전인 플랫폼은 인터넷 자료 조사로 만든 대응표로 시작값을 대략 잡고, 공식 레이팅이나 풀이 기록이 생기면 그 값을 씁니다.">레이팅은 플랫폼마다 따로 둡니다. 풀이 기록이 쌓이기 전인 플랫폼은 인터넷 자료 조사로 만든 대응표로 시작값을 대략 잡고, 공식 레이팅이나 풀이 기록이 생기면 그 값을 씁니다.</span></span></span></legend>
+      <fieldset class="survey-step" style="--step:3"><legend><span class="step-num">4</span><span data-ui-phrase="지금 레이팅">지금 레이팅</span><span class="optional-badge" data-ui-phrase="선택">선택</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="레이팅 안내" data-ui-aria-label="레이팅 안내" aria-describedby="profile-rating-tip">i</button><span class="info-tip-panel" id="profile-rating-tip" role="tooltip"><span data-ui-phrase="비워 두면 레이팅 없음">비워 두면 레이팅 없음</span><span data-ui-phrase="레이팅은 플랫폼마다 따로 둡니다. 풀이 기록이 쌓이기 전인 플랫폼은 인터넷 자료 조사로 만든 대응표로 시작값을 대략 잡고, 공식 레이팅이나 풀이 기록이 생기면 그 값을 씁니다.">레이팅은 플랫폼마다 따로 둡니다. 풀이 기록이 쌓이기 전인 플랫폼은 인터넷 자료 조사로 만든 대응표로 시작값을 대략 잡고, 공식 레이팅이나 풀이 기록이 생기면 그 값을 씁니다.</span></span></span></legend>
         <div class="rating-cards">
           <label class="rating-card" data-platform="codeforces"><span class="platform-head"><span class="platform-mark" aria-hidden="true">CF</span><span>Codeforces</span></span><input id="profile-cf" type="number" min="0" max="4000" step="1" inputmode="numeric" placeholder="없음" data-ui-placeholder="없음"></label>
           <label class="rating-card" data-platform="atcoder"><span class="platform-head"><span class="platform-mark" aria-hidden="true">AC</span><span>AtCoder</span></span><input id="profile-ac" type="number" min="0" max="4000" step="1" inputmode="numeric" placeholder="없음" data-ui-placeholder="없음"></label>
@@ -448,7 +456,7 @@
             <div id="profile-tier-picker" class="tier-picker" role="dialog" aria-label="solved.ac 티어" data-ui-aria-label="solved.ac 티어" hidden></div></div>
         </div>
       </fieldset>
-      <fieldset class="survey-step" style="--step:4"><legend><span class="step-num">5</span><span data-ui-phrase="목표">목표</span></legend>
+      <fieldset class="survey-step" style="--step:4"><legend><span class="step-num">5</span><span data-ui-phrase="목표">목표</span><span class="optional-badge" data-ui-phrase="선택">선택</span></legend>
         <label><span data-ui-phrase="목표 (예: 하반기 공채 코딩 테스트)">목표 (예: 하반기 공채 코딩 테스트)</span><input id="profile-goal" maxlength="200" autocomplete="off"></label>
         <div class="field-label" data-ui-phrase="목표 (선택 · 목표 날짜와 함께 정하면 매일 추천이 목표에서 거꾸로 계산돼요)">목표 (선택 · 목표 날짜와 함께 정하면 매일 추천이 목표에서 거꾸로 계산돼요)</div>
         <div class="rating-cards target-ratings">
@@ -461,8 +469,9 @@
         </div>
         <div class="goal-grid">
           <div class="date-field"><span class="field-label" id="profile-date-label" data-ui-phrase="목표 날짜">목표 날짜</span><input id="profile-date" type="hidden"><button id="profile-date-button" class="date-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="profile-date-label profile-date-button"><span data-icon="calendar"></span><span id="profile-date-text"></span><span id="profile-date-dday" class="dday"></span></button>
-            <div class="date-presets" role="group" aria-labelledby="profile-date-label"><button type="button" data-months="1"><span data-ui-phrase="1개월 후">1개월 후</span></button><button type="button" data-months="3"><span data-ui-phrase="3개월 후">3개월 후</span></button><button type="button" data-months="6"><span data-ui-phrase="6개월 후">6개월 후</span></button><button type="button" data-months="12"><span data-ui-phrase="1년 후">1년 후</span></button></div>
-            <div id="profile-calendar" class="mini-calendar" role="dialog" aria-label="목표 날짜" data-ui-aria-label="목표 날짜" hidden></div></div>
+            <div class="date-presets" role="group" aria-labelledby="profile-date-label"><button type="button" data-months="1"><span data-ui-phrase="1개월 후">1개월 후</span></button><button type="button" data-months="3"><span data-ui-phrase="3개월 후">3개월 후</span></button><button type="button" data-months="6"><span data-ui-phrase="6개월 후">6개월 후</span></button><button type="button" data-months="9"><span data-ui-phrase="9개월 후">9개월 후</span></button>
+              <button type="button" data-months="12"><span data-ui-phrase="1년 후">1년 후</span></button></div>
+            <div id="profile-date-calendar" class="mini-calendar" role="dialog" aria-label="목표 날짜" data-ui-aria-label="목표 날짜" hidden></div></div>
           <div class="minutes-field"><label for="profile-minutes" class="field-label" data-ui-phrase="하루 공부 시간(분)">하루 공부 시간(분)</label><div class="minutes-stepper"><button type="button" data-step="-15" aria-label="15분 줄이기" data-ui-aria-label="15분 줄이기">−</button><input id="profile-minutes" type="number" min="1" max="480" step="1" inputmode="numeric"><button type="button" data-step="15" aria-label="15분 늘리기" data-ui-aria-label="15분 늘리기">+</button></div>
             <div class="date-presets" role="group" aria-label="하루 공부 시간" data-ui-aria-label="하루 공부 시간"><button type="button" data-minutes="30"><span data-ui-phrase="30분">30분</span></button><button type="button" data-minutes="60"><span data-ui-phrase="1시간">1시간</span></button><button type="button" data-minutes="90"><span data-ui-phrase="1시간 30분">1시간 30분</span></button><button type="button" data-minutes="120"><span data-ui-phrase="2시간">2시간</span></button></div></div>
         </div>
@@ -477,7 +486,16 @@
           <label class="checkbox-label"><input type="radio" name="break_length" value="6to12m"><span data-ui-phrase="6–12개월">6–12개월</span></label>
           <label class="checkbox-label"><input type="radio" name="break_length" value="gt1y"><span data-ui-phrase="1년 이상">1년 이상</span></label>
         </div>
-        <label><span><span data-ui-phrase="AI 도움 없이 마지막으로 문제를 푼 날">AI 도움 없이 마지막으로 문제를 푼 날</span></span><input id="profile-last-unaided" type="date"></label>
+        <div class="date-field"><span class="field-label" id="profile-last-unaided-label" data-ui-phrase="AI 도움 없이 마지막으로 문제를 푼 날">AI 도움 없이 마지막으로 문제를 푼 날</span>
+          <input id="profile-last-unaided" type="hidden"><button id="profile-last-unaided-button" class="date-button" type="button" aria-haspopup="dialog" aria-expanded="false"
+            aria-labelledby="profile-last-unaided-label profile-last-unaided-button"><span data-icon="calendar"></span><span id="profile-last-unaided-text"></span></button>
+          <div class="date-presets" role="group" aria-labelledby="profile-last-unaided-label">
+            <button type="button" data-months="-1"><span data-ui-phrase="1개월 전">1개월 전</span></button>
+            <button type="button" data-months="-3"><span data-ui-phrase="3개월 전">3개월 전</span></button>
+            <button type="button" data-months="-6"><span data-ui-phrase="6개월 전">6개월 전</span></button>
+            <button type="button" data-months="-12"><span data-ui-phrase="1년 전">1년 전</span></button>
+          </div>
+          <div id="profile-last-unaided-calendar" class="mini-calendar" role="dialog" aria-label="AI 도움 없이 마지막으로 문제를 푼 날" data-ui-aria-label="AI 도움 없이 마지막으로 문제를 푼 날" hidden></div></div>
       </fieldset>
       <div class="button-row survey-actions"><button id="profile-later" type="button"><span data-ui-phrase="나중에">나중에</span></button><button class="primary" type="submit"><span data-ui-phrase="저장">저장</span></button></div>
     </form>

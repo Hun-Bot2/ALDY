@@ -41,7 +41,7 @@ test('sync from the settings commands, append only missing problem-days to the d
     const data=await r.json();assert.equal(r.status,200,JSON.stringify(data));return data;};
 
   const before=await command('submissions-status');
-  assert.deepEqual(before.platforms.codeforces,{handle:null,counts:{submissions:0,accepted:0},last:null});
+  assert.deepEqual(before.platforms.codeforces,{handle:null,rating:null,counts:{submissions:0,accepted:0},last:null});
   assert.equal(urls.length,0,'reading the status never touches the network');
 
   const repo=await command('create',{path:join(root,'solutions')});
@@ -60,11 +60,12 @@ test('sync from the settings commands, append only missing problem-days to the d
   const written=await command('submissions-log',{repoId:repo.id});
   assert.equal(written.written,true);assert.equal(written.rows,2);assert.deepEqual(written.paths.sort(),['codeforces/26-11-01.md','codeforces/26-11-02.md']);
   const day1=readFileSync(join(repo.path,'codeforces/26-11-01.md'),'utf8');
-  assert.ok(day1.startsWith(existing.split('\n\n## ')[0].trimEnd()+'\n| https://codeforces.com/problemset/problem/1/B | 1 | | 0 | |\n'),'existing row untouched; new row appended inside the table');
+  assert.ok(day1.startsWith(existing.split('\n\n## ')[0].trimEnd()
+    +'\n| https://codeforces.com/problemset/problem/1/B | 1 | | | |\n'),'existing row untouched, Review blank; new row appended inside the table');
   assert.ok(day1.endsWith('## Watermelon\n'));
   assert.equal((day1.match(/problem\/4\/A/g)??[]).length,1,'a problem already named in the table gets no second row');
   const day2=readFileSync(join(repo.path,'codeforces/26-11-02.md'),'utf8');
-  assert.match(day2,/^# 2026-11-02\n/);assert.match(day2,/\| https:\/\/codeforces\.com\/problemset\/problem\/2\/C \| 0 \| \| 0 \| \|/);
+  assert.match(day2,/^# 2026-11-02\n/);assert.match(day2,/\| https:\/\/codeforces\.com\/problemset\/problem\/2\/C \| 0 \| \| \| \|/);
   assert.ok(!existsSync(join(repo.path,'codeforces/26-11-00.md')));
   assert.equal(execFileSync('git',['-C',repo.path,'status','--porcelain']).toString().includes('codeforces/'),true,'files are written but not committed');
 

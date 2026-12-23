@@ -9,10 +9,16 @@ export function bojProblem(url) {
   try { const problem = problemFromUrl(url); return problem.platform === 'baekjoon' ? problem : null; } catch { return null; }
 }
 
-/** The pane rectangle in CSS pixels, or null when the view must be hidden. */
-export function paneBounds({ rect, shown, covered }) {
+/**
+ * The pane rectangle in CSS pixels, or null when the view must be hidden. bubble: what 알디 is saying; the native view is
+ * drawn over the page, so where they meet it ends just above her bubble.
+ */
+export function paneBounds({ rect, shown, covered, bubble = null }) {
   if (!shown || covered || !rect || rect.width < 40 || rect.height < 40) return null;
-  return { x: Math.round(rect.left), y: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height) };
+  const meets = bubble && bubble.left < rect.left + rect.width && bubble.right > rect.left && bubble.top < rect.top + rect.height && bubble.bottom > rect.top;
+  const height = meets ? bubble.top - 8 - rect.top : rect.height;
+  if (height < 40) return null;
+  return { x: Math.round(rect.left), y: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(height) };
 }
 
 /** Which side the pane sits on: 'left' unless the learner chose 'right'. */
@@ -27,7 +33,8 @@ export function installProblemPane({ $, native, navigate, uiText, report, storag
   const available = typeof native?.problemViewShow === 'function';
   const open_ = selector => { try { return Boolean(document.querySelector(selector)); } catch { return false; } };
   const covered = () => open_('dialog[open]') || open_(':popover-open');
-  const bounds = () => paneBounds({ rect: slot.getBoundingClientRect(), shown: Boolean(current) && !pane.hidden && !$('tools').hidden && !document.hidden, covered: covered() });
+  const bubble = () => document.querySelector('#notice:not([hidden]),#solve-ask:not([hidden])')?.getBoundingClientRect() ?? null;
+  const bounds = () => paneBounds({ rect: slot.getBoundingClientRect(), shown: Boolean(current) && !pane.hidden && !$('tools').hidden && !document.hidden, covered: covered(), bubble: bubble() });
   const sync = () => {
     if (!current || frame) return;
     frame = requestAnimationFrame(() => {

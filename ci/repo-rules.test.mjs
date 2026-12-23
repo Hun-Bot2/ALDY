@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {dirname, join, relative, resolve, sep} from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const tracked = execFileSync('git', ['ls-files'], {cwd: ROOT, encoding: 'utf8'}).split('\n').filter(Boolean);
@@ -84,4 +84,27 @@ test('modules form no import cycle', () => {
   for (const v of graph.keys()) if (!idx.has(v)) visit(v);
   assert.ok(graph.size > 100, `import graph looks empty (${graph.size} modules)`);
   assert.deepEqual(cycles, []);
+});
+
+// ---- agent instructions (private repository only; the public tree has none of these files) --------
+test('Claude Code and Codex both find the folder rules and the skills', () => {
+  const missing = tracked.filter(f => /(^|\/)AGENTS\.md$/.test(f)).filter(f => {
+    const claude = f.replace(/AGENTS\.md$/, 'CLAUDE.md');
+    return !existsSync(join(ROOT, claude)) || !readFileSync(join(ROOT, claude), 'utf8').includes('@AGENTS.md');
+  });
+  assert.deepEqual(missing, [], 'add a CLAUDE.md with "@AGENTS.md" beside each');
+  const skills = root => tracked.filter(f => f.startsWith(root)).map(f => f.slice(root.length).split('/')[0]).sort();
+  assert.deepEqual([...new Set(skills('.agents/skills/'))], [...new Set(skills('.claude/skills/'))], 'link each skill folder in .agents/skills');
+});
+
+test('the push hook asks before anything reaches GitHub and stays out of the way otherwise', async t => {
+  const hook = join(ROOT, '.claude/hooks/ask-before-push.mjs');
+  if (!existsSync(hook)) return t.skip('no agent files in this tree');
+  const {askReason} = await import(pathToFileURL(hook).href);
+  const asks = ['git push', 'git push --force origin main', 'cd /x && git push origin v1', 'git -C /a/b push', 'git -C "/a b" push', 'git -c user.name=x push',
+    'npm test; git push', 'GIT_SSH=x git push', '(git push)', 'bash -c "git push"', 'git add -A\ngit push', 'if true; then git push; fi', 'gh release create v1', 'gh release delete v1 -y'];
+  const passes = ['git status', 'git commit -m "fix: git push hook"', 'git log --grep push', 'echo git pushed', 'git stash push', 'gh release list', 'gh release view v1',
+    'grep -rn "git push" docs', 'git config push.default simple', 'git fetch origin'];
+  assert.deepEqual(asks.filter(c => !askReason(c)), [], 'must ask');
+  assert.deepEqual(passes.filter(c => askReason(c)), [], 'must not ask');
 });

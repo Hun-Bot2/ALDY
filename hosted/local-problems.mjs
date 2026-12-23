@@ -102,14 +102,31 @@ export function exploreProblems(catalog,params=new URLSearchParams(),{attemptedK
 // NEAR_BAND = 200: the width of the Codeforces Pupil and Specialist ranks, i.e. "about the same rank".
 export const NEAR_BAND=200;
 const TRUSTED_CONCEPTS=['approved','ai_reviewed','predicted'];
+const conceptsOf=p=>new Set((p.concepts??[]).filter(c=>TRUSTED_CONCEPTS.includes(c.status)).map(c=>c.id).filter(Boolean));
+/** A problem's difficulty on the common scale; null when its judge gives none. */
+const commonOf=p=>{const raw=p.difficulty_value??p.difficulty;if(raw===null||raw===undefined||raw==='')return null;const v=Number(raw);
+ if(!Number.isFinite(v)||p.platform==='atcoder'&&v===-10000||p.platform==='baekjoon'&&!(Number.isInteger(v)&&v>=1))return null;return toCommonScale(p.platform,v)?.value??null;};
+
+/** Untried problems of one concept, nearest to the learner's level first (개념 연결망's side panel). `level` is the
+ * learner's solved.ac level; without one the easiest come first. Judges take turns, so every chosen one appears. */
+export function conceptProblems(catalog,params,{attemptedKeys=[],extraProblems=[]}={}){
+ const concept=params.get('near_concept')??'',platforms=(params.get('platforms')??EXPLORE_PLATFORMS.join(',')).split(',').filter(Boolean);
+ const level=integer(params.get('level'),0,30),limit=integer(params.get('limit'),5,10);
+ if(!concept||concept.length>80||!platforms.length||platforms.some(p=>!EXPLORE_PLATFORMS.includes(p)))throw Error('invalid exploration filter');
+ const seen=new Set(attemptedKeys),target=level?toCommonScale('baekjoon',level).value:-Infinity;
+ const far=p=>{const c=commonOf(p);return c===null?Infinity:target===-Infinity?c:Math.abs(c-target);};
+ const open=[...catalog.problems.values(),...extraProblems.filter(p=>!catalog.problems.has(p.key))].filter(p=>!seen.has(p.key)&&conceptsOf(p).has(concept));
+ const lanes=platforms.map(x=>open.filter(p=>p.platform===x).map(p=>[far(p),p])
+  .sort(([a,p],[b,q])=>(a===b?0:a-b)||(q.solved_count??0)-(p.solved_count??0)||p.key.localeCompare(q.key)).map(([,p])=>p)).filter(l=>l.length);
+ const items=[];for(let i=0;items.length<limit&&lanes.some(l=>i<l.length);i++)for(const lane of lanes)if(i<lane.length&&items.length<limit)items.push(lane[i]);
+ return {available:true,total:open.length,items:items.map(p=>({key:p.key,title:p.title,platform:p.platform,url:p.url,difficulty_kind:p.difficulty_kind??null,
+  difficulty_value:p.difficulty_value??null,tags:[...(p.tags??[])]}))};
+}
 export function nearRecommended(catalog,around,seen,extraProblems,perSource=2,platforms=EXPLORE_PLATFORMS){
  if(!around)return null;
  const keys=around.split(',').filter(Boolean).slice(0,16),pool=[...catalog.problems.values(),...extraProblems],used=new Set(keys),out=[];
- const conceptsOf=p=>new Set((p.concepts??[]).filter(c=>TRUSTED_CONCEPTS.includes(c.status)).map(c=>c.id).filter(Boolean));
- const common=p=>{const raw=p.difficulty_value??p.difficulty;if(raw===null||raw===undefined||raw==='')return null;const v=Number(raw);
-  if(!Number.isFinite(v)||p.platform==='atcoder'&&v===-10000||p.platform==='baekjoon'&&!(Number.isInteger(v)&&v>=1))return null;return toCommonScale(p.platform,v)?.value??null;};
- const scored=(source,list)=>{const c=conceptsOf(source),d=common(source);
-  return list.map(p=>{const pc=conceptsOf(p),shared=[...pc].filter(x=>c.has(x)),jaccard=shared.length/new Set([...c,...pc]).size,e=common(p),gap=d!==null&&e!==null?Math.abs(e-d):Infinity;
+ const scored=(source,list)=>{const c=conceptsOf(source),d=commonOf(source);
+  return list.map(p=>{const pc=conceptsOf(p),shared=[...pc].filter(x=>c.has(x)),jaccard=shared.length/new Set([...c,...pc]).size,e=commonOf(p),gap=d!==null&&e!==null?Math.abs(e-d):Infinity;
    return {p,shared,jaccard,gap,inBand:gap<=NEAR_BAND};})
    .sort((a,b)=>Number(b.inBand)-Number(a.inBand)||b.jaccard-a.jaccard||a.gap-b.gap||(b.p.solved_count??0)-(a.p.solved_count??0)||a.p.key.localeCompare(b.p.key));};
  for(const key of keys){

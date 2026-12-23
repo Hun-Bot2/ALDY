@@ -19,7 +19,7 @@ import { markdownLanguage, editorHighlighting } from './editor-theme.mjs';
 import { codeIndent, codeIndentFile } from './code-indent.mjs';
 import { configureDialog, markDialogSaved, requestDialogClose } from '../../hosted/public/overlays.mjs';
 import { installSurvey } from './profile-survey.mjs';
-import { applyLearningShell, createNavigation, NAVIGATION, icon } from '../../hosted/public/ui.mjs';
+import { applyLearningShell, createNavigation, NAVIGATION, icon, installDifficultyHiding, shortDifficulty } from '../../hosted/public/ui.mjs';
 import { workspaceEvents, activeAttempts, outcomeText } from '../../hosted/public/workspace-data.mjs';
 import { topicLabel } from '../../hosted/public/analytics-data.mjs';
 import { suggestConcepts, problemCodeBlock, problemNotes, CONCEPT_KEYWORDS } from '../../hosted/mastery/concept-suggest.mjs';
@@ -78,7 +78,8 @@ function report(error) {
     if (/OS credential|Keychain/i.test(message)) notify(accountErrorMessage(error), true, 'account');
     else notify(message, true);
 }
-function clearAccountNotice() { if ($('notice').dataset.source === 'account') { clearTimeout(noticeTimer); $('notice').hidden = true; $('notice').replaceChildren(); } }
+function clearNoticeFrom(source) { if ($('notice').dataset.source === source) { clearTimeout(noticeTimer); $('notice').hidden = true; $('notice').replaceChildren(); } }
+const clearAccountNotice = () => clearNoticeFrom('account');
 async function request(url, options = {}) { const r = await fetch(url, { ...options, headers: { 'Content-Type': 'application/json', 'X-Desktop-Token': token, ...options.headers } }); const data = await r.json(); if (!r.ok) throw Error(data.error || '요청 처리가 실패했습니다.'); return data; }
 function command(command, input = {}) { return request('/desktop/api/command', { method: 'POST', body: JSON.stringify({ command, ...input }) }); }
 function selected() { if (!repo) throw Error('저장소를 먼저 연결하세요.'); return repo.id; }
@@ -130,7 +131,8 @@ $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepen
 // Code Workspace: one button style (primary only for the main action), every action with an icon + its label.
 {
   const glyphs={'toggle-explorer':'panel','open-today':'file','import-today':'download','open-problem':'plus','save':'save','refresh-files':'refresh','connect-repository':'link',
-    'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review','capture-review-no':'check',
+    'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review',
+    'capture-review-no':'check','capture-stuck':'close','capture-resume':'external',
     'open-all-records':'search','preview':'eye','commit':'commit','sync':'download','push':'upload'};
   const decorate=(b,name)=>{if(!b||b.querySelector(':scope>.ui-icon'))return;
     if(b.dataset.uiPhrase){const label=document.createElement('span');label.dataset.uiPhrase=b.dataset.uiPhrase;label.textContent=b.textContent;delete b.dataset.uiPhrase;b.replaceChildren(label);}
@@ -139,6 +141,7 @@ $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepen
   for(const b of document.querySelectorAll('#workspace-start [data-pick]'))decorate(b,'folder');
   for(const [start,name] of [['register','link'],['clone','download'],['create','plus']])decorate(document.querySelector(`#workspace-start [data-start=${start}] button[type=submit]`),name);
 }
+installDifficultyHiding();
 // Recommended problems open right here: solving one after another never goes back through the dashboard.
 const recommendationRemote = mountRecommendationRemote($('recommendation-remote'), {load:()=>request('/api/journal'), loadBoj:()=>request('/api/local/boj'),
     open:row=>openInWorkspace({platform:row.platform,id:row.id,url:row.url,title:row.title}), translate:uiText});
@@ -151,7 +154,7 @@ let nextRow = null;
 function hideNext() { nextRow = null; $('next-problem').hidden = true; }
 function offerNext(except) {
     nextRow = recommendationRemote.next(except); if (!nextRow) { hideNext(); return; }
-    $('next-problem-title').textContent = nextRow.title; $('next-problem-meta').textContent = nextRow.difficulty ? String(nextRow.difficulty) : '';
+    $('next-problem-title').textContent = nextRow.title; $('next-problem-meta').replaceChildren(shortDifficulty(nextRow.platform, nextRow.difficulty) ?? '');
     $('next-problem').hidden = false;
 }
 $('next-problem-open').addEventListener('click', () => { if (nextRow) openInWorkspace({ platform: nextRow.platform, id: nextRow.id, url: nextRow.url, title: nextRow.title }); });
@@ -176,6 +179,7 @@ const companionDock = installCompanionDock({ footer: shellFooter, uiText, uiForm
 const catalogLabel = document.createElement('span'); catalogLabel.id = 'app-catalog'; catalogLabel.className = 'app-version app-catalog'; catalogLabel.hidden = true; versionLabel.before(catalogLabel);
 // Footer: the catalog the engine recommends from, next to the app version.
 async function loadFooterCatalog() { try { const info = await request('/api/local/catalog-info'); catalogLabel.hidden = false; catalogLabel.textContent = info.available ? uiFormat('카탈로그 {value1}', { value1: info.version }) : uiText('카탈로그 없음 · 풀이 기록으로 추천'); catalogLabel.title = info.available ? uiFormat('학습 카탈로그 {value1} · 문제 {value2}개 · 개념 {value3}개', { value1: info.version, value2: Number(info.problems).toLocaleString(), value3: Number(info.concepts).toLocaleString() }) : ''; } catch { catalogLabel.hidden = true; } }
+addEventListener('aldy:locale', () => { if (!catalogLabel.hidden) void loadFooterCatalog(); if (capture) renderCapture(); recommendationRemote.repaint(); });
 // Connected platform accounts in the top bar (same status-text style as 엔진 연결됨). Unset → "입력" opens the settings row.
 const accountStrip = document.createElement('div'); accountStrip.id = 'platform-accounts'; accountStrip.className = 'platform-accounts'; accountStrip.setAttribute('role', 'group'); accountStrip.setAttribute('aria-label', uiText('연결된 플랫폼 계정')); accountStrip.hidden = true;
 // macOS app window uses an overlay title bar (main.rs main_window_chrome): the accounts sit in the title bar next to the
@@ -438,7 +442,10 @@ async function loadProblemHistory() {
 action('open-all-records', () => navigate('explorer'));
 function commitInput() { return { repoId: selected(), paths: $('commit-paths').value.split('\n').map(value => value.trim()).filter(Boolean), message: $('commit-message').value }; }
 action('preview', async () => { const result = await command('preview', commitInput()); $('diff').textContent = [result.tracked, ...result.untracked.map(file => '--- /dev/null\n+++ ' + file.path + '\n' + file.content.split('\n').map(line => '+' + line).join('\n'))].filter(Boolean).join('\n'); setPanel('git'); });
-action('commit', async () => { const result = await busy($('commit'), () => command('commit', commitInput())); $('diff').textContent = uiText('커밋: ' + result.commit + (result.ingestion?.status === 'error' ? '\n학습 기록 수집 실패: ' + result.ingestion.error : '\n학습 기록 수집 요청 완료')); notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '선택한 파일을 커밋했습니다.', result.ingestion?.status === 'error'); if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged(); await refreshFiles(); });
+action('commit', async () => { const result = await busy($('commit'), () => command('commit', commitInput())); const failed = result.ingestion?.status === 'error';
+    $('diff').textContent = uiText('커밋: ') + result.commit + (failed ? uiText('\n학습 기록 수집 실패: ') + result.ingestion.error : uiText('\n학습 기록 수집 요청 완료'));
+    notify(failed ? uiText('커밋 완료 · 학습 기록 수집 실패: ') + result.ingestion.error : '선택한 파일을 커밋했습니다.', failed);
+    if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged(); await refreshFiles(); });
 $('sync-enabled').addEventListener('change', () => { if (repo) command('sync-setting', { repoId: selected(), enabled: $('sync-enabled').checked }).catch(report); else { $('sync-enabled').checked = false; notify('저장소를 먼저 연결하세요.', true); } });
 /** The button turns its icon and cannot be pressed again until the work ends. */
 async function busy(button, work) {
@@ -657,6 +664,12 @@ window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
     if (event.data?.type === 'algorithm-route-changed') { const value = normalizeRoute(event.data.view); if (value === 'settings' && route !== 'workspace') navigate('today', { notifyFrame: false, legacy: true }); else if (value !== 'workspace' && route !== 'workspace') navigate(value, { notifyFrame: false }); return; }
     if (event.data?.type === 'algorithm-open-goals') { openGoals(); return; }
+    // The review settings made another plan (R49): the 추천 문제 list here follows it.
+    if (event.data?.type === 'algorithm-plan-changed') { void recommendationRemote.refresh(); return; }
+    if (event.data?.type === 'algorithm-notice') {
+        const text = String(event.data.message ?? ''); if (text) notify(text, event.data.error === true, 'learning'); else clearNoticeFrom('learning');
+        return;
+    }
     if (event.data?.type === 'algorithm-companion') { companionDock.update({ mood: String(event.data.mood), line: String(event.data.line ?? ''), todo: event.data.todo ?? null }); return; }
     if (event.data?.type === 'algorithm-open-settings') {
       if (typeof event.data.section === 'string' && $(event.data.section)) { openSettingsAt(event.data.section); renderCharacterSettings(); }
@@ -690,8 +703,12 @@ function syncLine(info) {
     const at = new Date(info.last.recorded_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'short', timeStyle: 'short' });
     return uiFormat("{value1} {value2} · 새 제출 {value3}개 · {value4}{value5}", {value1: at, value2: SYNC_STATE[info.last.status] ?? info.last.status, value3: info.last.fetched, value4: counts, value5: info.last.status === 'ok' ? '' : ' · ' + (info.last.detail ?? '')});
 }
+// Which Codeforces rating the plans use (R46): the official one from the sixth rated contest on, the survey answer before.
+const ratingLine = r => !r ? '' : r.used ? uiFormat('추천은 공식 레이팅 {value1} 기준이에요', { value1: r.rating })
+    : uiFormat('공식 레이팅은 대회 6번부터 추천에 써요 (지금 {value1}번)', { value1: r.contests });
 async function loadSubmissionStatus() {
-    try { const status = await command('submissions-status'); if (preferencesCache) preferencesCache.platform_accounts = { ...(preferencesCache.platform_accounts ?? {}), ...status.accounts }; renderAccountStrip(preferencesCache?.platform_accounts ?? status.accounts ?? {}); if (preferencesCache?.platform_accounts?.solvedac && !$('handle-solvedac').value) $('handle-solvedac').value = preferencesCache.platform_accounts.solvedac; for (const [platform, info] of Object.entries(status.platforms)) { const input = $('handle-' + platform); if (input && !input.value && info.handle) input.value = info.handle; const line = document.querySelector(`[data-sync-status="${platform}"]`); if (line) { line.textContent = syncLine(info); line.title = line.textContent; } } }
+    try { const status = await command('submissions-status'); if (preferencesCache) preferencesCache.platform_accounts = { ...(preferencesCache.platform_accounts ?? {}), ...status.accounts }; renderAccountStrip(preferencesCache?.platform_accounts ?? status.accounts ?? {}); if (preferencesCache?.platform_accounts?.solvedac && !$('handle-solvedac').value) $('handle-solvedac').value = preferencesCache.platform_accounts.solvedac; for (const [platform, info] of Object.entries(status.platforms)) { const input = $('handle-' + platform); if (input && !input.value && info.handle) input.value = info.handle; const line = document.querySelector(`[data-sync-status="${platform}"]`); if (line) { line.textContent = syncLine(info); line.title = line.textContent; } }
+        const rating = ratingLine(status.platforms.codeforces?.rating); $('codeforces-rating').textContent = rating; $('codeforces-rating').hidden = !rating; }
     catch (error) { $('submission-result').textContent = uiText('제출 상태 읽기 실패: ' + error.message); }
 }
 let pendingSubmissionLog = false;
@@ -701,14 +718,15 @@ async function writeSubmissionLog(confirmed) {
     const skipped = result.skipped_drafts?.length ? uiFormat(" · 편집 중이라 건너뜀: {value1}", {value1: result.skipped_drafts.join(', ')}) : '';
     if (result.needsConfirmation) { pendingSubmissionLog = true; $('submission-confirm-text').textContent = uiText(uiFormat("기록 파일 {value1}개에 {value2}행을 추가합니다. 기존 행은 그대로 두고, 커밋은 Git 패널에서 직접 합니다.{value3}", {value1: result.files, value2: result.rows, value3: skipped})); $('submission-confirm').hidden = false; return; }
     pendingSubmissionLog = false; $('submission-confirm').hidden = true;
-    $('submission-result').textContent = uiText((result.rows ? uiFormat("기록 파일 {value1}개에 {value2}행을 추가했습니다. Git 패널에서 커밋하세요.", {value1: result.files, value2: result.rows}) : '기록 파일이 최신입니다.') + skipped);
+    $('submission-result').textContent = uiText((result.rows ? uiFormat("기록 파일 {value1}개에 {value2}행을 추가했습니다. Git 패널에서 커밋하세요.", {value1: result.files, value2: result.rows}) : uiText('기록 파일이 최신입니다.')) + skipped);
     if (result.rows) { await refreshFiles(); if (repo && path && result.paths.includes(path)) { const r = await command('read', { repoId: repo.id, path }); const content = r.draft?.content ?? r.content; buffers.set(bufferKey(repo.id, path), { repoId: repo.id, path, content }); setText(content, path); } }
 }
 document.querySelectorAll('[data-sync-platform]').forEach(button => button.addEventListener('click', async () => {
     const platform = button.dataset.syncPlatform, handle = $('handle-' + platform).value.trim();
     if (!handle) { $('submission-result').textContent = uiText('핸들을 먼저 입력하세요.'); return; }
     button.disabled = true; button.setAttribute('aria-busy', 'true'); $('submission-result').textContent = uiText(uiFormat("{value1} 제출을 가져오는 중…", {value1: platform === 'codeforces' ? 'Codeforces' : 'AtCoder'}));
-    try { const result = await command('submissions-sync', { platform, handle }); $('submission-result').textContent = uiText(uiFormat("{value1} · 새 제출 {value2}개{value3}", {value1: SYNC_STATE[result.status] ?? result.status, value2: result.fetched, value3: result.status === 'ok' ? '' : ' · ' + (result.detail ?? '')})); await loadSubmissionStatus(); if (result.status !== 'error') { markDialogSaved($('settings-drawer'), $('handle-' + platform)); await writeSubmissionLog(false); learningChanged(); } }
+    try { const result = await command('submissions-sync', { platform, handle }); $('submission-result').textContent = uiText(uiFormat("{value1} · 새 제출 {value2}개{value3}", {value1: SYNC_STATE[result.status] ?? result.status, value2: result.fetched, value3: result.status === 'ok' ? '' : ' · ' + (result.detail ?? '')})) + (result.rating_error ? ' · ' + uiText('레이팅은 다음에 가져오기를 누를 때 다시 받아요') : '');
+        await loadSubmissionStatus(); if (result.status !== 'error') { markDialogSaved($('settings-drawer'), $('handle-' + platform)); await writeSubmissionLog(false); learningChanged(); } }
     catch (error) { $('submission-result').textContent = uiText('동기화 실패: ' + error.message); }
     finally { button.disabled = false; button.removeAttribute('aria-busy'); }
 }));
@@ -722,8 +740,8 @@ action('submission-confirm-write', async () => { if (pendingSubmissionLog) await
 action('submission-confirm-cancel', async () => { pendingSubmissionLog = false; $('submission-confirm').hidden = true; $('submission-result').textContent = uiText('다음 동기화 때 다시 물어봅니다.'); });
 
 // B10 capture: "문제 열기" starts the timer, "맞았어요" fills today's row and commits that file (R19, R21).
-// "틀렸어요" pauses the timer and counts an attempt; the row keeps an empty result (unfinished, never a failure) until
-// a later "맞았어요" records the accumulated time.
+// "틀렸어요" pauses the timer, counts an attempt and asks whether to go on. Going on keeps the row empty until a later
+// answer records the accumulated time; "못 풀었어요" records that the learner could not solve it alone (R48).
 const CAPTURE_KEY = 'aldy.capture.v1';
 let capture = null, captureTick = null;
 try { const saved = JSON.parse(localStorage.getItem(CAPTURE_KEY) || 'null'); if (saved && validatedProblem(saved) && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) capture = saved; } catch { }
@@ -731,21 +749,51 @@ const elapsedMs = () => (capture?.spentMs ?? 0) + (capture?.startedAt ? Date.now
 const elapsedMinutes = () => capture?.startedAt || capture?.spentMs ? Math.max(1, Math.ceil(elapsedMs() / 60000)) : null;
 function persistCapture() { try { if (capture) localStorage.setItem(CAPTURE_KEY, JSON.stringify(capture)); else localStorage.removeItem(CAPTURE_KEY); } catch { } }
 function renderCapture() {
-    $('capture-bar').hidden = !capture; clearInterval(captureTick); if (!capture) { $('capture-review').hidden = true; return; }
-    const names = { leetcode: 'LeetCode', codeforces: 'Codeforces', atcoder: 'AtCoder', baekjoon: '백준' };
+    $('capture-bar').hidden = !capture; clearInterval(captureTick); renderCheck(); if (!capture) { $('capture-review').hidden = true; return; }
+    const names = { leetcode: 'LeetCode', codeforces: 'Codeforces', atcoder: 'AtCoder', baekjoon: uiText('백준') };
     $('capture-title').textContent = names[capture.platform] + ' ' + (capture.title && capture.title !== capture.id ? capture.id + ' · ' + capture.title : capture.id);
     const clock = () => { const s = Math.floor(elapsedMs() / 1000); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
     const tick = () => {
+        renderCheck();
         if (capture?.startedAt) { $('capture-timer').textContent = clock() + (capture.attempts ? ' · ' + uiFormat('시도 {value1}회', { value1: capture.attempts }) : ''); return; }
-        $('capture-timer').textContent = capture?.attempts ? uiFormat('시도 {value1}회 · 누적 {value2} · 문제 열기로 이어서 풀어요', { value1: capture.attempts, value2: clock() }) : uiText('문제 열기를 누르면 타이머가 시작됩니다');
+        $('capture-timer').textContent = capture?.attempts ? uiFormat('시도 {value1}회 · 누적 {value2} · 문제 열기로 이어서 풀어요', { value1: capture.attempts, value2: clock() })
+            : capture?.spentMs ? uiFormat('누적 {value1} · 문제 열기로 이어서 풀어요', { value1: clock() }) : uiText('문제 열기를 누르면 타이머가 시작됩니다');
     };
     $('capture-bar').dataset.state = capture.startedAt ? 'running' : capture.attempts ? 'paused' : 'ready';
     tick(); if (capture.startedAt) captureTick = setInterval(tick, 1000);
 }
+// R52: while the timer runs, one line asks at 40 minutes and once more whether to go on. It takes no focus, writes nothing
+// by itself and shows no level: the server returns minutes only (GET /api/local/boj/check-minutes).
+function renderCheck() {
+    const minute = elapsedMs() / 60000, due = capture?.startedAt ? (capture.checks ?? []).filter(m => m <= minute) : [], at = due.at(-1);
+    const show = due.length > (capture?.checksSeen ?? 0) && $('capture-review').hidden, line = $('capture-check-text');
+    if ($('capture-check').hidden === show) $('capture-check').hidden = !show;
+    if (!show) return;
+    const phrase = at === 40 ? '{value1}분이 지났어요 · 회사 시험의 한 문제 시간이에요' : '{value1}분이 지났어요 · 못 풀었어요로 남기면 복습에 다시 나와요';
+    const text = uiFormat(phrase, { value1: at }); if (line.textContent !== text) line.textContent = text;
+}
+async function loadChecks() {
+    const target = capture; if (!target || target.checks) return;
+    const id = target.platform === 'baekjoon' ? '?id=' + encodeURIComponent(target.id) : '';
+    try { target.checks = (await request('/api/local/boj/check-minutes' + id)).minutes; } catch { return; }
+    if (capture === target) persistCapture();
+}
+const checkSeen = () => { capture.checksSeen = capture.checks.filter(m => m <= elapsedMs() / 60000).length; persistCapture(); renderCheck(); };
+action('capture-check-go', () => { if (capture?.checks) checkSeen(); });
+action('capture-check-stop', () => {
+    if (!capture?.checks) return;
+    checkSeen(); capture.spentMs = elapsedMs(); capture.startedAt = null; persistCapture(); renderCapture(); askResult('stuck');
+});
 function startCapture(problem) { if (capture && capture.url === problem.url) return renderCapture(); capture = { platform: problem.platform, id: problem.id, url: problem.url, title: problem.title, folder: problem.folder, date: problem.date, repoId: problem.repoId, startedAt: null }; persistCapture(); renderCapture(); }
 function openExternal(url) { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; document.body.append(link); link.click(); link.remove(); }
-action('capture-open', () => { if (!capture) return; if (!capture.startedAt) { capture.startedAt = Date.now(); persistCapture(); renderCapture(); } if (!problemPane.open(capture.url, capture.title)) openExternal(capture.url); });
-action('capture-wrong', () => { if (!capture) return; if (!capture.startedAt) { notify('문제 열기를 누르면 타이머가 시작됩니다'); return; } capture.spentMs = elapsedMs(); capture.startedAt = null; capture.attempts = (capture.attempts ?? 0) + 1; persistCapture(); renderCapture(); notify(uiFormat('시도 {value1}회를 남겼어요. 다시 풀 때 문제 열기를 누르면 시간이 이어서 쌓여요.', { value1: capture.attempts })); });
+const openCaptured = () => { if (!capture) return; if (!capture.startedAt) { capture.startedAt = Date.now(); persistCapture(); renderCapture(); } void loadChecks(); $('capture-review').hidden = true; if (!problemPane.open(capture.url, capture.title)) openExternal(capture.url); };
+action('capture-open', openCaptured);
+action('capture-resume', openCaptured);
+action('capture-wrong', () => {
+    if (!capture) return;
+    if (capture.startedAt) { capture.spentMs = elapsedMs(); capture.startedAt = null; capture.attempts = (capture.attempts ?? 0) + 1; persistCapture(); renderCapture(); }
+    askResult('stuck');
+});
 action('capture-cancel', () => { capture = null; persistCapture(); renderCapture(); notify('기록을 취소했습니다. 표의 빈 행은 편집기에서 지울 수 있습니다.'); });
 // concept-suggest: every concept is a checkbox. The suggester's top five come first: the ones the body explanation or
 // code names are marked ★, the rest are the concepts most often tagged on this platform. Nothing is tagged unless the
@@ -796,32 +844,42 @@ $('capture-concept-chips').addEventListener('change', event => {
     const shown = shownSuggestions.find(s => s.concept === box.value && s.source !== 'list'); if (shown) $('capture-concept-evidence').textContent = conceptEvidence(shown);
 });
 for (const type of ['mouseover', 'focusin']) $('capture-concept-chips').addEventListener(type, event => { const id = event.target.closest('.capture-chip')?.dataset.concept; if (id) $('capture-concept-evidence').textContent = conceptEvidence(shownSuggestions.find(s => s.concept === id && s.source !== 'list')); });
-action('capture-solved', () => {
-    if (!capture) return; const minutes = elapsedMinutes(); $('capture-minutes').value = minutes ?? ''; $('capture-minutes').dataset.timer = minutes ?? '';
+// The same panel asks for time, note and concepts; only the question and its answers differ (solved: with help or alone).
+function askResult(when) {
+    if (!capture) return; const minutes = elapsedMinutes(), solved = when === 'solved';
+    for (const n of $('capture-review').querySelectorAll('[data-capture-when]')) n.hidden = n.dataset.captureWhen !== when;
+    const label = $('capture-note-label'), hint = solved ? '예: 답을 이분 탐색으로 좁혀 찾음' : '예: 시간 초과를 줄이지 못함';
+    label.dataset.uiPhrase = solved ? '어떻게 풀었나요?' : '어디서 막혔나요?'; label.textContent = uiText(label.dataset.uiPhrase);
+    $('capture-note').dataset.uiPlaceholder = hint; $('capture-note').placeholder = uiText(hint); $('capture-minutes').value = minutes ?? ''; $('capture-minutes').dataset.timer = minutes ?? '';
     const relative = capture.folder + '/' + capture.date.slice(2) + '.md';
     const markdown = path === relative ? editor.state.doc.toString() : '';
     conceptCode = markdown ? problemCodeBlock(markdown, capture.url) : ''; conceptBody = markdown ? problemNotes(markdown, capture.url) : '';
     $('capture-note').value = ''; pickedConcepts = []; renderConceptChips();
     $('capture-review').hidden = false; $('capture-note').focus();
-});
-async function finishCapture(review) {
+}
+action('capture-solved', () => askResult('solved'));
+/** solved false: could not solve it alone. review: help used (true) or not (false); a problem not solved has none. */
+async function finishCapture({ solved = true, review = null }) {
     if (!capture) return; if (!repo || repo.id !== capture.repoId) throw Error('기록을 시작한 저장소를 선택하세요.');
     const raw = $('capture-minutes').value.trim(), minutes = raw === '' ? null : Number(raw);
     if (minutes !== null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 525600)) throw Error('풀이 시간은 1 이상의 정수(분)로 입력하세요.');
     const timeSource = minutes === null ? null : String(minutes) === $('capture-minutes').dataset.timer ? 'timer' : 'manual';
     const relative = capture.folder + '/' + capture.date.slice(2) + '.md';
     if (path === relative) { await flushDraft(); await command('save', { repoId: repo.id, path, content: editor.state.doc.toString() }); }
-    const result = await command('capture', { repoId: repo.id, folder: capture.folder, date: capture.date, solvedOn: todayKst(), url: capture.url, minutes, review, timeSource, note: $('capture-note').value, concepts: pickedConcepts });
+    const result = await command('capture', { repoId: repo.id, folder: capture.folder, date: capture.date, solvedOn: todayKst(), url: capture.url, solved, minutes, review, timeSource, note: $('capture-note').value, concepts: pickedConcepts });
     capture = null; persistCapture(); renderCapture();
     if (path === result.relative) { buffers.set(bufferKey(repo.id, path), { repoId: repo.id, path, content: result.content }); setText(result.content, path); }
     await refreshFiles();
-    notify(result.ingestion?.status === 'error' ? '커밋 완료 · 학습 기록 수집 실패: ' + result.ingestion.error : '기록하고 커밋했습니다: ' + result.problem_key, result.ingestion?.status === 'error');
-    void contribution.solved(result.problem_key);
+    const failed = result.ingestion?.status === 'error', name = result.problem_key;
+    notify(failed ? uiFormat('커밋했어요. 학습 기록은 아직 읽지 못했어요: {value1}', { value1: result.ingestion.error })
+        : uiFormat(solved ? '{value1} 풀이를 기록하고 커밋했어요.' : '{value1}을 못 푼 문제로 기록했어요. 복습 예정에 올라가요.', { value1: name }), failed);
+    if (solved) void contribution.solved(result.problem_key);
     if (ingestionConfirmed(result.ingestion, repo?.id)) await recommendationRemote.refresh(); else recommendationRemote.stale(); learningChanged();
     offerNext(result.problem_key);
 }
-action('capture-review-yes', () => finishCapture(true));
-action('capture-review-no', () => finishCapture(false));
+action('capture-review-yes', () => finishCapture({ review: true }));
+action('capture-review-no', () => finishCapture({ review: false }));
+action('capture-stuck', () => finishCapture({ solved: false }));
 renderCapture();
 
 // R29 first-run survey. Answers are self-reports kept in local preferences; only `purpose` is required.
@@ -846,7 +904,7 @@ function fillProfileForm() {
     $('profile-target-tier').value = p.target_tier ?? '';
     $('profile-truthful').checked = p.truthful_consent === true;
     document.querySelectorAll('input[name="break_length"]').forEach(r => { r.checked = r.value === p.break_length; });
-    $('profile-last-unaided').value = p.last_unaided_solve ?? ''; $('profile-last-unaided').max = todayKst();
+    $('profile-last-unaided').value = p.last_unaided_solve ?? '';
     $('profile-target-cf').value = p.target_ratings?.codeforces ?? ''; $('profile-target-ac').value = p.target_ratings?.atcoder ?? '';
     $('profile-tier').value = p.solvedac_tier ?? ''; $('profile-goal').value = p.goal_text ?? ''; $('profile-date').value = p.target_date ?? ''; $('profile-minutes').value = preferencesCache?.weekday_minutes ?? 60; survey.sync();
 }
@@ -900,7 +958,7 @@ void loadProfile({ prompt: true }).then(() => startPoint.offer()).then(() => con
 installLocale(document, { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) });
 if(!path)$('filename').textContent=uiText('왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요');
 
-window.addEventListener("aldy:locale", () => { const item = NAVIGATION.find(item => item.id === normalizeRoute(location.hash.slice(1))); $("route-label").textContent = uiText(item?.label ?? "학습 설정"); applyLayout(); if(!path)$('filename').textContent=uiText('왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요'); renderAccountControl(); connectionText({engine:$("connection").dataset.connected==="true"?"running":"stopped"}); });
+window.addEventListener("aldy:locale", () => { const item = NAVIGATION.find(item => item.id === normalizeRoute(location.hash.slice(1))); $("route-label").textContent = uiText(item?.label ?? "학습 설정"); applyLayout(); renderFiles(); if(!path)$('filename').textContent=uiText('왼쪽에서 파일을 고르거나 문제 추가(⌘P)로 새 풀이를 시작하세요'); renderAccountControl(); connectionText({engine:$("connection").dataset.connected==="true"?"running":"stopped"}); });
 
 // Settings → 캐릭터: which character the dashboard shows, and the robot's colours. Kept in this origin's storage, where
 // the dashboard (character-unlocks.mjs) reads it; a change there redraws the dashboard through the storage event.

@@ -12,16 +12,15 @@ export function localDate(value, timeZone = TIME_ZONE) {
 export function shiftDate(date, days) {
   const d = new Date(`${date}T12:00:00Z`); d.setUTCDate(d.getUTCDate()+days); return d.toISOString().slice(0,10);
 }
-export function calendarDates(date, mode='month') {
-  const first = mode==='week' ? date : `${date.slice(0,7)}-01`;
+export function calendarDates(date) {
+  const first = `${date.slice(0,7)}-01`;
   const offset = (new Date(`${first}T12:00:00Z`).getUTCDay()+6)%7;
   const start=shiftDate(first,-offset);
   const last = new Date(`${first.slice(0,7)}-01T12:00:00Z`); last.setUTCMonth(last.getUTCMonth()+1); last.setUTCDate(0);
-  const count=mode==='week'?7:Math.ceil((offset+last.getUTCDate())/7)*7;
+  const count=Math.ceil((offset+last.getUTCDate())/7)*7;
   return Array.from({length:count},(_,i)=>shiftDate(start,i));
 }
-export function navigateDate(date, amount, mode='month') {
-  if(mode==='week')return shiftDate(date,amount*7);
+export function navigateDate(date, amount) {
   const d=new Date(`${date.slice(0,7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth()+amount);return d.toISOString().slice(0,10);
 }
 export function completion(entry) {
@@ -201,15 +200,6 @@ export function syncDiagnostic(status){
  if(conflicts.length)parts.push(`기존 시도와 원본 수정 내용이 달라요: ${conflicts.map(w=>`${w.repo} / ${w.flag.slice('markdown_attempt_conflict:'.length)}`).join(', ')}. 시간·결과 변경도 같은 시도 ID의 충돌로 남아요. 이전 풀이와 시각은 보존했어요. 원본 수정이 새 시도인지 정정인지 확인해 주세요.`);
  if(other.length)parts.push(`가져오기 확인 항목: ${other.map(w=>`${w.repo} / ${w.flag}`).join(', ')}. 해당 파일·행의 형식이나 결과를 확인해 주세요.`);
  return parts.join(' ');
-}
-
-/** Describe only the selection mechanism recorded on this slot; never invent a cosine score. */
-export function recommendationBasis(event){
-  if(event.explicit_review)return '직접 지정한 복습 대상 · 시스템 추천과 구분해요.';
-  if(event.semantic_only)return '제목 벡터 이웃을 이용한 후보예요.';
-  if(Number.isFinite(event.components?.channel_rank)&&event.components.channel_rank>0)return '유사 문제 후보 순위를 점수에 반영했어요. 순위 가중 점수와 코사인 유사도 값은 서로 달라요.';
-  if(event.stage||event.kind==='review')return '학습 단계·복습 정책에 따른 선정이에요.';
-  return '기록된 정책 근거를 표시해요.';
 }
 
 /** Exact native identity for the desktop editor; never derive IDs from titles. */

@@ -17,6 +17,11 @@ test('all sources preserve official identity, real instant, duration and source 
  const l=normalizeSchedule('leetcode',bodies.leetcode,{now}).items[0];assert.equal(l.duration_minutes,90);assert.equal(l.source_kind,'community_clist_mirror');assert.equal(l.source_updated_at,now.toISOString());assert.equal(localDate(l.start_at),'2026-10-25');
  assert.deepEqual(workspaceEvents({available:true},{contests:[c,a,l]}).map(x=>x.date),['2026-10-21','2026-10-23','2026-10-25']);
 });
+test('a contest title keeps no tag, not even one joined from two halves',()=>{
+ const titled=html=>normalizeSchedule('atcoder',atc.replace('ABC &amp; fixture',html),{now}).items[0].title;
+ assert.equal(titled('<b>ABC</b> 999'),'ABC 999');
+ for(const html of ['<scr<b>ipt>alert(1)','ABC <script','<<b>script>x'])assert.doesNotMatch(titled(html),/[<>]/,html);
+});
 test('strict official links, schema and conflicting duplicates fail closed',()=>{
  for(const url of ['http://leetcode.com/contest/a','https://leetcode.com.evil/contest/a','https://x@leetcode.com/contest/a','https://leetcode.com/problems/a','https://leetcode.com:8000/contest/a'])assert.equal(officialContestUrl('leetcode',url),null);
  assert.throws(()=>normalizeSchedule('atcoder','<html>challenge</html>',{now}),/invalid_calendar/);

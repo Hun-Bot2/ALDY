@@ -4,6 +4,31 @@ export function reviewQueue(journal,today=localDate(new Date())) {
   const rows=[...(journal?.reviews?.priority??[]),...(journal?.reviews?.normal??[])];
   return [...new Map(rows.filter(r=>r.problem_key&&r.due_date&&r.due_date<=today).map(r=>[r.problem_key,{...r,id:'queue:'+r.problem_key,date:r.due_date,layer:'plan',kind:'review',policy_due:true,progress:'pending',platform:r.platform??r.problem_key.split(':')[0],title:r.title??r.problem_key,priority:r.due_date<today?'overdue':'review'}])).values()];
 }
+const openReviewRows=journal=>[...(journal?.reviews?.priority??[]),...(journal?.reviews?.normal??[])].filter(r=>r.problem_key);
+/** Open reviews (R47) as calendar entries: today's on today, the others on the day they come back. One that waits for room
+ *  has no day yet and stays off the calendar. */
+export function plannedReviews(journal,today=localDate(new Date())){
+  const dayOf=r=>r.today?today:r.due_from>today?r.due_from:null;
+  return openReviewRows(journal).filter(r=>r.review_policy&&dayOf(r)).map(r=>({...r,id:'review:'+(r.review_of??r.problem_key),date:dayOf(r),layer:'plan',
+    policy_due:true,progress:'pending',priority:'review'}));
+}
+/** What a problem is to the learner now, one mark per problem for every list (R50). A review comes before a carried-over
+ *  problem, and that before a recommendation. kind chooses the icon, state the colour (today or not), step how far a
+ *  review is. label is translated by the caller, which fills {value1} with value. */
+export function problemMarks(journal,{overdue=[],picks=[],today=localDate(new Date())}={}){
+  const marks=new Map(),put=(key,mark)=>{if(key&&!marks.has(key))marks.set(key,mark);};
+  for(const r of openReviewRows(journal)){
+    const on=r.due_from??r.due_date??null,state=r.today??(on!==null&&on<=today)?'today':on>today?'later':'waiting';
+    const label={today:'오늘 복습',waiting:'복습 대기',later:'{value1} 복습 예정'}[state],value=state==='later'?`${Number(on.slice(5,7))}/${Number(on.slice(8))}`:null;
+    const mark={kind:'review',state,label,value,step:{same:1,similar:2}[r.review_step]??null,review:r};
+    put(r.problem_key,mark);put(r.review_of,mark);
+  }
+  for(const r of overdue)put(r.problem_key,{kind:'overdue',state:'waiting',label:'밀린 문제',value:null,step:null});
+  for(const s of journal?.plan?.slots??[])if(s.kind!=='review')put(s.problem_key,{kind:'planned',state:'today',label:'오늘 추천',value:null,step:null});
+  for(const r of [...(journal?.plan?.progression?.recommendation_candidates??[]),...picks])
+    put(r.problem_key,{kind:'planned',state:'later',label:'추천',value:null,step:null});
+  return marks;
+}
 export function dashboardModel(events,journal,today=localDate(new Date())) {
   const attempts=activeAttempts(events),todayAttempts=attempts.filter(e=>e.date===today),due=reviewQueue(journal,today);
   const pending=pendingPlans(events.filter(e=>e.date===today)).map(e=>({...e,priority:e.carried_from?'overdue':e.kind==='review'?'review':'practice'}));
@@ -48,7 +73,8 @@ export function filterContestPhase(events,{platform='',phase='upcoming',now=new 
 }
 export function calendarMarks(events) {
   const attempts=activeAttempts(events);
-  const groups=[['solved','해결',attempts.filter(completion)],['attempted','시도',attempts.filter(e=>!completion(e))],['planned','예정',pendingPlans(events).filter(e=>!e.policy_due)],['review','복습 기한',events.filter(e=>e.policy_due)],['mock','모의',events.filter(e=>e.layer==='mock')],['contest','대회',events.filter(e=>e.layer==='contest')]].filter(([, ,rows])=>rows.length);
+  const groups=[['solved','해결',attempts.filter(completion)],['attempted','시도',attempts.filter(e=>!completion(e))],['planned','예정',pendingPlans(events).filter(e=>!e.policy_due&&e.kind!=='review')],
+    ['review','복습',[...events.filter(e=>e.policy_due),...pendingPlans(events).filter(e=>!e.policy_due&&e.kind==='review')]],['mock','모의',events.filter(e=>e.layer==='mock')],['contest','대회',events.filter(e=>e.layer==='contest')]].filter(([, ,rows])=>rows.length);
   return {groups,visible:groups.slice(0,3),total:events.length,activityCount:attempts.length};
 }
 
@@ -90,9 +116,9 @@ export function goalSummary(plan,today){
  *  the Baekjoon picks, one opened by hand): a Baekjoon pick solved from the dashboard fills it like a plan slot. */
 export function todayTask(journal,events,today,target=null){
   const plan=journal?.plan,slots=(plan?.date===undefined||plan?.date===today)?(plan?.slots??[]).filter(s=>s?.problem_key):[];
-  const recorded=[...new Set(activeAttempts(events).filter(e=>e.date===today).map(e=>e.problem_key))];
+  const solvedToday=activeAttempts(events).filter(e=>e.date===today),recorded=[...new Set(solvedToday.map(e=>e.problem_key))];
   const items=[...slots.map(s=>({problem_key:s.problem_key,title:s.title??s.problem_key,done:recorded.includes(s.problem_key)})),
-    ...recorded.filter(k=>!slots.some(s=>s.problem_key===k)).map(k=>({problem_key:k,title:k,done:true}))];
+    ...recorded.filter(k=>!slots.some(s=>s.problem_key===k)).map(k=>({problem_key:k,title:solvedToday.find(e=>e.problem_key===k).title??k,done:true}))];
   const total=Number.isInteger(target)&&target>0?target:slots.length;
   return {total,done:recorded.length,items,target:Number.isInteger(target)&&target>0?target:null};
 }

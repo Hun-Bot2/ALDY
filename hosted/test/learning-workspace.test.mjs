@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {dashboardModel,dashboardQueues,reviewQueue,contestPhase,filterContestPhase,calendarMarks} from '../public/learning-data.mjs';
+import {dashboardModel,dashboardQueues,reviewQueue,plannedReviews,problemMarks,contestPhase,filterContestPhase,calendarMarks,todayTask} from '../public/learning-data.mjs';
+import {markLines,problemName} from '../public/ui.mjs';
 const today='2026-10-29';
 const actual=(id,key,outcome='independent')=>({id,problem_key:key,outcome,date:today,occurred_at:today+'T00:00:00Z',layer:'actual'});
 test('dashboard counts actual attempts, deduplicates solved problems and prioritizes overdue work without inventing activity',()=>{
@@ -31,6 +32,37 @@ test('overview keeps today, overdue and review work selectable once and retains 
  assert.equal(model.lanes.overdue[1].snapshot_slot_index,undefined,'carried records do not inherit a current slot');
  assert.equal(model.lanes.today[0].benefit_proxy,0.7);assert.equal(new Set(model.work.map(x=>x.problem_key)).size,model.work.length);
  assert.equal(JSON.stringify({journal,events}),before);
+});
+test('one mark per problem: review before carried over before recommended, today told apart from later (R50)',()=>{
+ const base={review_policy:'study-review-v1',review_step:'same',review_cause:'failed',stuck_on:'2026-10-28',due_date:null};
+ const now={...base,problem_key:'a:1',review_of:'a:1',due_from:today,today:true},waiting={...base,problem_key:'a:2',review_of:'a:2',due_from:'2026-10-20',today:false};
+ const later={...base,problem_key:'a:3',review_of:'a:3',review_step:'similar',due_from:'2026-11-02',today:false};
+ const similar={...base,problem_key:'a:5',review_of:'a:4',review_step:'similar',due_from:today,today:true};
+ const journal={reviews:{priority:[],normal:[now,waiting,later,similar]},plan:{slots:[{problem_key:'a:1',kind:'review'},{problem_key:'a:6',kind:'practice'}],
+  progression:{recommendation_candidates:[{problem_key:'a:6'},{problem_key:'a:7'},{problem_key:'a:2'}]}}};
+ const marks=problemMarks(journal,{overdue:[{problem_key:'a:7'},{problem_key:'a:3'}],picks:[{problem_key:'a:8'}],today});
+ const said=key=>{const m=marks.get(key);return m&&[m.kind,m.state,m.label,m.value,m.step];};
+ assert.deepEqual(said('a:1'),['review','today','오늘 복습',null,1]);assert.deepEqual(said('a:2'),['review','waiting','복습 대기',null,1]);
+ assert.deepEqual(said('a:3'),['review','later','{value1} 복습 예정','11/2',2]);
+ assert.deepEqual([said('a:5'),said('a:4')],[['review','today','오늘 복습',null,2],['review','today','오늘 복습',null,2]],'the similar problem and the one it checks');
+ assert.deepEqual(said('a:6'),['planned','today','오늘 추천',null,null]);
+ assert.deepEqual(said('a:7').slice(0,2),['overdue','waiting']);assert.deepEqual(said('a:8'),['planned','later','추천',null,null]);
+ // On the calendar: today's on today, later ones on their day; one that waits for room has no day yet.
+ const rows=plannedReviews(journal,today);assert.deepEqual(rows.map(r=>[r.review_of,r.date]),[['a:1',today],['a:3','2026-11-02'],['a:4',today]]);
+ const groups=new Map(calendarMarks([...rows,{id:'p',layer:'plan',date:today,problem_key:'a:6',progress:'pending'}]).groups.map(([k,,r])=>[k,r.length]));
+ assert.deepEqual([...groups],[['planned',1],['review',3]]);
+ assert.equal(problemMarks(null).size,0);assert.deepEqual(plannedReviews(null,today),[]);
+});
+test('the badge is an icon: its words are the name, the step and the reason; a problem without a title is said by site and number',()=>{
+ const review={review_policy:'study-review-v1',review_step:'same',review_cause:'failed',stuck_on:'2026-10-28',problem_key:'a:1',review_of:'a:1'};
+ assert.deepEqual(markLines({kind:'review',state:'later',label:'{value1} 복습 예정',value:'11/2',step:1,review}),
+  ['11/2 복습 예정','1단계 · 같은 문제','2026-10-28에 혼자 풀지 못했어요. 이번에는 혼자 풀어 보세요.']);
+ assert.equal(markLines({kind:'review',state:'waiting',label:'복습 대기',value:null,step:1,review}).at(-1),'오늘 할 복습 수가 찼어요. 자리가 나면 나와요.');
+ assert.deepEqual(markLines({kind:'planned',state:'today',label:'오늘 추천',value:null,step:null}),['오늘 추천']);
+ assert.deepEqual([['분수찾기','baekjoon:1193'],['baekjoon:1193','baekjoon:1193'],[null,'atcoder:abc481_a'],['x:1','x:1'],[null,null]].map(a=>problemName(...a)),
+  ['분수찾기','백준 1193','AtCoder abc481_a','x:1','']);
+ const solved={type:'attempt',layer:'actual',date:today,outcome:'independent',problem_key:'baekjoon:1193',title:'분수찾기',id:'s'};
+ assert.deepEqual(todayTask({plan:{date:today,slots:[]}},[solved],today).items,[{problem_key:'baekjoon:1193',title:'분수찾기',done:true}]);
 });
 test('today attempts settle dashboard rows and future scheduled reviews stay out of due lists',()=>{
  const model=dashboardQueues([actual('done','leetcode:done')],{plan:{snapshot_id:'p',date:today,slots:[{problem_key:'leetcode:done',kind:'practice'},{problem_key:'leetcode:future',kind:'review',due_date:'2026-11-01'}]}},today);

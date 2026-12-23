@@ -10,10 +10,10 @@ test('remote preserves ranked CF/AC candidates and separate explicit reviews, ex
 });
 test('the dashboard Baekjoon picks follow the engine rows, and the next one skips the problem just recorded',()=>{
  const a={problem_key:'codeforces:4A',url:'https://codeforces.com/problemset/problem/4/A',title:'Watermelon'};
- const boj={candidates:[{problem_key:'baekjoon:1874',url:'https://www.acmicpc.net/problem/1874',title:'스택 수열',level_name:'Silver II'},
+ const boj={candidates:[{problem_key:'baekjoon:1874',url:'https://www.acmicpc.net/problem/1874',title:'스택 수열',level:9,level_name:'Silver II'},
   {problem_key:'codeforces:4A',url:a.url,title:'dup'}]};
  const rows=remoteCandidates({available:true,plan:{progression:{recommendation_candidates:[a]}}},boj);
- assert.deepEqual(rows.map(r=>[r.key,r.id,r.difficulty]),[['codeforces:4A','4A',null],['baekjoon:1874','1874','Silver II']]);
+ assert.deepEqual(rows.map(r=>[r.key,r.id,r.difficulty]),[['codeforces:4A','4A',null],['baekjoon:1874','1874',9]]);
  assert.equal(nextCandidate(rows,'codeforces:4A').key,'baekjoon:1874');assert.equal(nextCandidate(rows.slice(0,1),'codeforces:4A'),null);
 });
 test('only confirmed current repository ingestion permits refresh',()=>{

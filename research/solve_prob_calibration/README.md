@@ -46,6 +46,7 @@ Solve rate by gap (pre-2023): −800 → 0.02, −400 → 0.15, −200 → 0.36,
 
 **Reading**
 - **Elo holds once exposure is controlled.** It is calibrated (ECE 0.028), and a fitted curve barely improves it. Study A's miscalibration came from attempt selection, not from the model. The fitted slope is slightly shallower (0.77–0.82 of Elo), and shallower still in div3/div4 (0.6–0.75).
+- **Correction (2026-12-23, `solve_target`).** The ECE and the +172 come from one line over all gaps. Between 50% and 85% Elo is 7–11 points too low; near the rating 70% is at about +82.
 - **What the current stretch means.** ALDY's +150 stretch (d = r + 150) corresponds to about a 0.37 contest-solve probability. An 85%-style target would be d ≈ r − 370. These are time-limited contest solves; practice without a clock should be higher. That gap is not measured here.
 - **Era shift.** 2023+ solve rates are higher at the same gap (0.65 → 0.71 at gap 0). This fits AI-assisted solving or rating drift, so pre-2023 stays the main window.
 - **Use in the simulator.** This curve is the S1 success model. It says nothing about learning, which is S2.

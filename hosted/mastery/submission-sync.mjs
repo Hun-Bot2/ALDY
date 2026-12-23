@@ -105,7 +105,7 @@ export async function syncSubmissions(db,learnerId,{platform,handle,fetcher=fetc
       }
       if (!headClosed) { status='partial'; detail=`more than ${pages} page(s) of new submissions; run sync again`; }
       else if (!st.done) { status='partial'; detail=`page limit reached after ${requests} request(s)`; }
-    } catch (error) { status='error'; detail=String(error.message ?? error).slice(0,500); }
+    } catch (error) { status='error'; detail=typeof error?.message==='string' ? error.message.slice(0,500) : 'unknown error'; }
     // A submission still being judged must be re-read: keep `high` below it so the next head reaches it.
     if (headClosed && pendingMin!==null && st.high!==null) st.high=Math.min(st.high,pendingMin-1);
     cursor=formatCodeforcesCursor(st);
@@ -127,7 +127,7 @@ export async function syncSubmissions(db,learnerId,{platform,handle,fetcher=fetc
         if (last===from) { status='partial'; detail='a full page shares one second; cannot advance'; break; }
         safe=Math.max(safe,last); from=last;   // `last` itself is re-read by the next page
       }
-    } catch (error) { status='error'; detail=String(error.message ?? error).slice(0,500); }
+    } catch (error) { status='error'; detail=typeof error?.message==='string' ? error.message.slice(0,500) : 'unknown error'; }
     // Never move the cursor past a submission still being judged.
     if (pendingMin!==null) safe=Math.min(safe,pendingMin);
     cursor=String(safe);

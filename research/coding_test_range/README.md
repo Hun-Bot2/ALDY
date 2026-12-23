@@ -43,3 +43,29 @@ problems, 558 with a zerotrac contest rating) against NeetCode (450, 151 rated).
 NeetCode = −39 rating points, 95% −124…+52, so no raise. Shares: NeetCode 150 Easy/Medium/Hard 19/67/14%, big tech
 about 30/52/15% (more Easy and slightly more Hard). Ratings cover contest problems only (about half of each list).
 Not adopted: the app has no coding-test band for AtCoder or LeetCode yet; the owner decides.
+
+## Official solve rates of Kakao's tests (2026-12-23)
+
+`kakao-official-rates.json`: 40 problems of 6 tests (2018–2022) with the share of correct answers Kakao published, and the
+2018 pass rule (4 of 7) with the share that passed by language. The base of the rates is not stated; the 2018 numbers
+suggest people who tried the problem. These problems have no solved.ac level yet. Not used in any result so far.
+
+## Two workbooks by people who sat company tests (2026-12-23, `workbooks.py`, description only)
+
+Pasted by the owner (`workbooks-pasted.json`); levels from solved.ac on 2026-12-23. The band is 9–16 (Silver 2 – Platinum 5).
+
+| list | problems | median | 10–90% | in the band | below | above |
+|---|---|---|---|---|---|---|
+| ses9928: like those met in company tests | 89 | Silver 1 | Silver 5 – Gold 3 | 70% | 30% | 0% |
+| danimartinwife: practice after failed tests | 94 | Gold 3 | Silver 3 – Platinum 5 | 78% | 15% | 7% |
+| Samsung workbook 1152 (now all 45) | 45 | Gold 3 | Gold 5 – Gold 1 | 96% | 4% | 0% |
+| tony9402, all | 1,049 | Gold 5 | Silver 4 – Gold 2 | 74% | 26% | 1% |
+
+- **The +2 of the band comes from Samsung and does not hold for other companies.** Against tony9402 the ses9928 list is
+  1 level lower (bootstrap 95% −2 to 0), Samsung 2 higher (1 to 2). One band for all companies sits too high for the first.
+- **Working backward (a calculation, not a test).** Level needed to solve 2 of 4 problems with a chance of 70%, by the contest
+  formula of `level_link`: 9.5 (Silver 1) for ses9928, 12.6 (Gold 3) for Samsung. If a whole test is easier or harder by what
+  `joi_link` saw between kinds of contest, 8.1–11.1 and 11.0–14.4. The level is (Codeforces rating − 202) / 116, not a solved.ac tier.
+  Newer tables that start from timed tests sat alone: `research/coding_test_plan`.
+- **Limits.** One person's memory of similar problems, without company or year. The second list is practice material, so it
+  says nothing about the level of tests. The share of accepted answers on Baekjoon is about answers sent, not people who tried.

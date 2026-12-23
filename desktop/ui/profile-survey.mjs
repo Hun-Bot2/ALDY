@@ -1,6 +1,6 @@
 // Survey widgets (R29): solved.ac tier grid, target-date calendar with presets, minutes stepper.
 // Values live in plain inputs (#profile-tier, #profile-date, #profile-minutes) so the form stays the single source.
-import {uiFormat,uiText} from '../../hosted/public/locale.mjs';
+import {getLocale,uiText} from '../../hosted/public/locale.mjs';
 import {icon} from '../../hosted/public/ui.mjs';
 
 export const TIER_FAMILIES=[['bronze','Bronze'],['silver','Silver'],['gold','Gold'],['platinum','Platinum'],['diamond','Diamond'],['ruby','Ruby']];
@@ -26,11 +26,81 @@ export function daysUntil(iso,today){return Math.round((Date.parse(iso+'T00:00:0
 
 function popover(trigger,panel,onOpen){
  const close=(focus=false)=>{if(panel.hidden)return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus();};
- const open=()=>{onOpen();panel.hidden=false;trigger.setAttribute('aria-expanded','true');panel.querySelector('[aria-selected="true"],[aria-current="date"],button')?.focus();};
+ // The panel hangs from its card's right edge; it starts at the left edge instead when it would leave the dialog.
+ const place=()=>{
+  const card=panel.offsetParent?.getBoundingClientRect(),box=trigger.closest('dialog')?.getBoundingClientRect();
+  if(card&&box)panel.classList.toggle('from-left',card.right-panel.offsetWidth<box.left+12);
+ };
+ const open=()=>{
+  onOpen();panel.hidden=false;trigger.setAttribute('aria-expanded','true');place();
+  const at=['[aria-selected="true"]','[aria-pressed="true"]:not(:disabled)','.cal-day[tabindex="0"]','button:not(:disabled)'];
+  at.map(q=>panel.querySelector(q)).find(Boolean)?.focus({preventScroll:true});
+  panel.scrollIntoView?.({block:'nearest'});
+ };
+ globalThis.addEventListener?.('resize',()=>{if(!panel.hidden)place();});
  trigger.addEventListener('click',()=>panel.hidden?open():close());
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close(true);}});
  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!trigger.contains(e.target))close();});
  return {close};
+}
+
+/** A month calendar on a hidden input (#id), its button (#id-button) and its presets ([data-months] in the same field).
+ * Same look and week as the study calendar: Monday first, Saturday blue, Sunday red, today orange.
+ * min, max: functions giving the first and the last day that can be picked. dday: show D-n on the button. */
+function dateField(id,{min=()=>'',max=()=>'9999-12-31',dday=false}){
+ const $=name=>document.getElementById(name),input=$(id),button=$(`${id}-button`),cal=$(`${id}-calendar`);
+ const presets=button.closest('.date-field').querySelectorAll('[data-months]'),today=()=>isoDate(new Date(`${min()||max()}T00:00:00`));
+ let view=null;
+ const sync=()=>{
+  const v=input.value,t=today();$(`${id}-text`).textContent=v||uiText('날짜 고르기');
+  if(dday){const days=v?daysUntil(v,t):null;$(`${id}-dday`).textContent=days===null?'':days>0?'D-'+days:days===0?'D-day':'D+'+(-days);}
+  for(const b of presets)b.setAttribute('aria-pressed',String(!!v&&v===addMonths(t,Number(b.dataset.months))));
+ };
+ const allowed=iso=>iso>=min()&&iso<=max();
+ const nav=(step,glyph,label)=>{
+  const b=document.createElement('button'),[y,m]=view;b.type='button';b.className='cal-nav';b.append(icon(glyph));b.setAttribute('aria-label',uiText(label));b.dataset.nav=String(step);
+  b.disabled=step<0?isoDate(new Date(y,m,0))<min():isoDate(new Date(y,m+1,1))>max();return b;
+ };
+ const render=()=>{
+  const t=today(),sel=input.value,[y,m]=view,start=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  const head=document.createElement('div');head.className='cal-head';
+  const title=document.createElement('strong');title.setAttribute('aria-live','polite');
+  title.textContent=new Intl.DateTimeFormat(getLocale(),{year:'numeric',month:'long'}).format(new Date(y,m,1));
+  head.append(nav(-1,'chevronLeft','이전 달'),title,nav(1,'chevron','다음 달'));
+  const grid=document.createElement('div');grid.className='cal-grid';grid.setAttribute('role','grid');
+  const weekend=i=>i%7===5?' sat':i%7===6?' sun':'';
+  ['월','화','수','목','금','토','일'].forEach((d,i)=>{const c=document.createElement('span');c.className='cal-dow'+weekend(i);c.textContent=uiText(d);grid.append(c);});
+  for(let i=0;i<start;i++)grid.append(document.createElement('span'));
+  const first=`${y}-${pad(m+1)}-`,tab=[sel,t].find(d=>d?.startsWith(first)&&allowed(d));
+  for(let d=1;d<=days;d++){
+   const iso=first+pad(d),b=document.createElement('button');b.type='button';b.className='cal-day'+weekend(start+d-1);b.textContent=String(d);b.dataset.date=iso;
+   b.disabled=!allowed(iso);b.setAttribute('aria-pressed',String(iso===sel));if(iso===t){b.classList.add('today');b.setAttribute('aria-current','date');}
+   b.setAttribute('aria-label',iso);b.tabIndex=iso===tab?0:-1;grid.append(b);
+  }
+  if(!tab){const open=grid.querySelector('.cal-day:not(:disabled)');if(open)open.tabIndex=0;}
+  const foot=document.createElement('div');foot.className='cal-foot';
+  const clear=document.createElement('button');clear.type='button';clear.dataset.clear='1';clear.textContent=uiText('날짜 지우기');foot.append(clear);
+  cal.replaceChildren(head,grid,foot);
+ };
+ const pop=popover(button,cal,()=>{const [y,m]=(input.value||today()).split('-').map(Number);view=[y,m-1];delete cal.dataset.dir;render();});
+ const set=v=>{input.value=v;sync();};
+ cal.addEventListener('click',e=>{
+  const step=e.target.closest('[data-nav]')?.dataset.nav;
+  if(step){
+   const d=new Date(view[0],view[1]+Number(step),1);view=[d.getFullYear(),d.getMonth()];cal.dataset.dir=step;render();
+   (cal.querySelector(`[data-nav="${step}"]:not(:disabled)`)??cal.querySelector('.cal-day[tabindex="0"]'))?.focus();return;
+  }
+  if(e.target.closest('[data-clear]')){set('');pop.close(true);return;}
+  const day=e.target.closest('.cal-day');if(day&&!day.disabled){set(day.dataset.date);pop.close(true);}
+ });
+ cal.addEventListener('keydown',e=>{
+  const day=document.activeElement?.closest?.('.cal-day'),step={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7}[e.key];if(!day||!step)return;e.preventDefault();
+  const [y,m,d]=day.dataset.date.split('-').map(Number),target=isoDate(new Date(y,m-1,d+step));if(!allowed(target))return;
+  if(!cal.querySelector(`[data-date="${target}"]`)){view=[Number(target.slice(0,4)),Number(target.slice(5,7))-1];render();}
+  cal.querySelector(`[data-date="${target}"]`)?.focus();
+ });
+ for(const b of presets)b.addEventListener('click',()=>set(addMonths(today(),Number(b.dataset.months))));
+ return {sync,close:()=>pop.close()};
 }
 
 export function installSurvey({today}){
@@ -66,47 +136,9 @@ export function installSurvey({today}){
  };
  const tiers=[tierField('profile-tier'),tierField('profile-target-tier')];
 
- // Target date: month calendar + quick presets + D-day.
- const dateInput=$('profile-date'),dateButton=$('profile-date-button'),cal=$('profile-calendar');let view=null;
- const syncDate=()=>{
-  const v=dateInput.value,t=today();$('profile-date-text').textContent=v||uiText('날짜 고르기');
-  const days=v?daysUntil(v,t):null;$('profile-date-dday').textContent=days===null?'':days>0?'D-'+days:days===0?'D-day':'D+'+(-days);
-  for(const b of document.querySelectorAll('#profile-dialog [data-months]'))b.setAttribute('aria-pressed',String(!!v&&v===addMonths(t,Number(b.dataset.months))));
- };
- const renderCalendar=()=>{
-  const t=today(),sel=dateInput.value,[y,m]=view;const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate();
-  const head=document.createElement('div');head.className='cal-head';
-  const prev=document.createElement('button');prev.type='button';prev.className='cal-nav';prev.append(icon('chevronLeft'));prev.setAttribute('aria-label',uiText('이전 달'));prev.dataset.nav='-1';
-  const next=document.createElement('button');next.type='button';next.className='cal-nav';next.append(icon('chevron'));next.setAttribute('aria-label',uiText('다음 달'));next.dataset.nav='1';
-  const title=document.createElement('strong');title.textContent=uiFormat('{value1}년 {value2}월',{value1:y,value2:m+1});title.setAttribute('aria-live','polite');
-  head.append(prev,title,next);
-  const grid=document.createElement('div');grid.className='cal-grid';grid.setAttribute('role','grid');
-  for(const d of ['일','월','화','수','목','금','토']){const c=document.createElement('span');c.className='cal-dow';c.textContent=uiText(d);grid.append(c);}
-  for(let i=0;i<start;i++)grid.append(document.createElement('span'));
-  for(let d=1;d<=days;d++){
-   const iso=`${y}-${pad(m+1)}-${pad(d)}`,b=document.createElement('button');b.type='button';b.className='cal-day';b.textContent=String(d);b.dataset.date=iso;
-   if(iso<t){b.disabled=true;}if(iso===t)b.classList.add('today');if(iso===sel)b.setAttribute('aria-current','date');b.setAttribute('aria-label',iso);
-   b.tabIndex=iso===(sel&&sel.startsWith(`${y}-${pad(m+1)}`)?sel:t)?0:-1;grid.append(b);
-  }
-  const foot=document.createElement('div');foot.className='cal-foot';
-  const clear=document.createElement('button');clear.type='button';clear.dataset.clear='1';clear.textContent=uiText('날짜 지우기');foot.append(clear);
-  cal.replaceChildren(head,grid,foot);
- };
- const openCalendar=()=>{const base=(dateInput.value||today()).split('-').map(Number);view=[base[0],base[1]-1];renderCalendar();};
- const calPop=popover(dateButton,cal,openCalendar);
- const setDate=v=>{dateInput.value=v;syncDate();};
- cal.addEventListener('click',e=>{
-  const nav=e.target.closest('[data-nav]');if(nav){const d=new Date(view[0],view[1]+Number(nav.dataset.nav),1);view=[d.getFullYear(),d.getMonth()];cal.dataset.dir=nav.dataset.nav;renderCalendar();cal.querySelector(`[data-nav="${nav.dataset.nav}"]`).focus();return;}
-  if(e.target.closest('[data-clear]')){setDate('');calPop.close(true);return;}
-  const day=e.target.closest('.cal-day');if(day&&!day.disabled){setDate(day.dataset.date);calPop.close(true);}
- });
- cal.addEventListener('keydown',e=>{
-  const day=document.activeElement?.closest?.('.cal-day');const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7}[e.key];if(!day||!step)return;e.preventDefault();
-  const [y,m,d]=day.dataset.date.split('-').map(Number),target=isoDate(new Date(y,m-1,d+step));
-  if(!cal.querySelector(`[data-date="${target}"]`)){view=[Number(target.slice(0,4)),Number(target.slice(5,7))-1];renderCalendar();}
-  cal.querySelector(`[data-date="${target}"]`)?.focus();
- });
- for(const b of document.querySelectorAll('#profile-dialog [data-months]'))b.addEventListener('click',()=>setDate(addMonths(today(),Number(b.dataset.months))));
+ // The two dates of the survey share one calendar: the target date counts forward from today, the last solve without AI
+ // help counts back from it.
+ const dates=[dateField('profile-date',{min:today,dday:true}),dateField('profile-last-unaided',{max:today})];
 
  // Minutes: stepper and presets around the number input.
  const minutes=$('profile-minutes');
@@ -116,9 +148,9 @@ export function installSurvey({today}){
  minutes.addEventListener('input',syncMinutes);
 
  // Selected cards animate their check; the dialog closes popovers on its own close.
- $('profile-dialog').addEventListener('close',()=>{tiers.forEach(x=>x.close());calPop.close();});
+ $('profile-dialog').addEventListener('close',()=>{for(const x of [...tiers,...dates])x.close();});
  const scope=()=>{$('profile-form').dataset.scope=document.querySelector('[name=platform_scope]:checked')?.value??'all';};
  for(const r of document.querySelectorAll('[name=platform_scope]'))r.addEventListener('change',scope);
- const sync=()=>{scope();tiers.forEach(x=>x.sync());syncDate();syncMinutes();};
+ const sync=()=>{scope();for(const x of [...tiers,...dates])x.sync();syncMinutes();};
  return {sync};
 }

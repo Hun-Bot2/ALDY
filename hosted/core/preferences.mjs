@@ -1,4 +1,5 @@
 import {problemKey} from './events.mjs';
+import {seoulDate} from './seoul-date.mjs';
 import {normalizeStartPoint} from '../mastery/placement.mjs';
 export const DEFAULT_RHYTHM = ['practice','review','practice','review','practice','virtual','upsolve'];
 export const defaultPreferences = () => ({weekday_minutes:60,target_keys:[],weekly_rhythm:[...DEFAULT_RHYTHM]});
@@ -22,6 +23,17 @@ export function normalizeMastery(input={}) {
   }
   return m;
 }
+// Reviews (product R49): the learner's own pace, set in 학습 관리 › 학습 계획. per_day null = as many as fit in the daily
+// minutes, 0 = none for now. same_after and similar_after are days; order says which come first when more are waiting.
+export const DEFAULT_REVIEW=Object.freeze({per_day:null,same_after:1,similar_after:3,order:'recent'});
+export const REVIEW_ORDERS=Object.freeze(['recent','waiting']);
+export function normalizeReview(input){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!(k in DEFAULT_REVIEW)))throw new Error('invalid review settings');
+  const r={...DEFAULT_REVIEW,...input},days=(v,lo,hi)=>Number.isInteger(v)&&v>=lo&&v<=hi;
+  if(r.per_day!==null&&!days(r.per_day,0,10)||!days(r.same_after,1,14)||!days(r.similar_after,3,30)||!REVIEW_ORDERS.includes(r.order))
+    throw new Error('invalid review settings');
+  return r;
+}
 // First-run survey (product R29). Every value is the learner's own answer, labelled self_report; none of it is
 // evidence of mastery, and platform scales stay separate (no CF/AtCoder/solved.ac conversion).
 export const PLATFORM_SCOPES=['all','baekjoon'];
@@ -35,10 +47,11 @@ export const SOLVEDAC_TIERS=['unrated',...['bronze','silver','gold','platinum','
 // algorithm practice, and the date of their last solve without AI help. Recorded only; they do not move the start.
 export const BREAK_LENGTHS=['none','lt1m','1to6m','6to12m','gt1y'];
 const isDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+/** Every answer of the survey. hosted/test/engine-inputs.test.mjs fails for a key without a declared effect. */
+export const PROFILE_KEYS=Object.freeze(['schema_version','purpose','self_level','self_ratings','target_ratings',
+  'solvedac_tier','platform_scope','target_tier','goal_text','target_date','answered_at','truthful_consent','break_length','last_unaided_solve']);
 export function normalizeProfile(input){
-  const keys=['schema_version','purpose','self_level','self_ratings','target_ratings',
-    'solvedac_tier','platform_scope','target_tier','goal_text','target_date','answered_at','truthful_consent','break_length','last_unaided_solve'];
-  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!keys.includes(k)))throw new Error('invalid learner profile');
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!PROFILE_KEYS.includes(k)))throw new Error('invalid learner profile');
   const p={schema_version:1,self_level:null,self_ratings:{},target_ratings:{},solvedac_tier:null,goal_text:null,target_date:null,...structuredClone(input)};
   if(p.schema_version!==1||!PROFILE_PURPOSES.includes(p.purpose))throw new Error('invalid profile purpose');
   if(LEGACY_LEVELS.includes(p.self_level))p.self_level=null;
@@ -62,11 +75,11 @@ export function normalizeProfile(input){
   for(const k of ['truthful_consent','break_length','last_unaided_solve'])if(p[k]===undefined||p[k]===null)delete p[k];
   if('truthful_consent' in p&&typeof p.truthful_consent!=='boolean')throw new Error('invalid truthful-answer consent');
   if('break_length' in p&&!BREAK_LENGTHS.includes(p.break_length))throw new Error('invalid break length');
-  if('last_unaided_solve' in p&&(!isDate(p.last_unaided_solve)||p.last_unaided_solve>p.answered_at.slice(0,10)))throw new Error('invalid last unaided solve date');
+  if('last_unaided_solve' in p&&(!isDate(p.last_unaided_solve)||p.last_unaided_solve>seoulDate(new Date(p.answered_at))))throw new Error('invalid last unaided solve date');
   return p;
 }
 export function normalizePreferences(input) {
-  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on','start_point'].includes(k))) throw new Error('invalid preferences');
+  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on','start_point','review'].includes(k))) throw new Error('invalid preferences');
   const next={...defaultPreferences(),...input};
   if(!Number.isInteger(next.weekday_minutes)||next.weekday_minutes<1||next.weekday_minutes>480||!Array.isArray(next.target_keys)||new Set(next.target_keys).size!==next.target_keys.length)throw new Error('invalid preferences');
   next.target_keys.forEach(problemKey);
@@ -92,5 +105,6 @@ export function normalizePreferences(input) {
   if ('backlog_reset_on' in next && next.backlog_reset_on!==null){const v=next.backlog_reset_on;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v)||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw new Error('invalid backlog reset date');}
   if ('learner_profile' in next && next.learner_profile!==null) next.learner_profile=normalizeProfile(next.learner_profile);
   if ('start_point' in next) next.start_point=normalizeStartPoint(next.start_point);
+  if ('review' in next) next.review=normalizeReview(next.review);
   return structuredClone(next);
 }

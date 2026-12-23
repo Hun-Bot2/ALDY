@@ -19,6 +19,12 @@ test('the native view follows the pane and hides when the pane is hidden or cove
   assert.equal(paneBounds({rect: {...rect, width: 0}, shown: true, covered: false}), null);
 });
 
+test('the pane ends above what 알디 is saying where the two meet', () => {
+  const rect = {left: 600, top: 97, width: 600, height: 700};
+  assert.equal(paneBounds({rect, shown: true, covered: false, bubble: {left: 900, right: 1180, top: 700, bottom: 780}}).height, 595);
+  assert.equal(paneBounds({rect, shown: true, covered: false, bubble: {left: 100, right: 400, top: 700, bottom: 780}}).height, 700, 'a bubble beside the pane changes nothing');
+});
+
 test('the pane sits left unless the learner chose right', () => {
   assert.equal(paneSide(null), 'left');
   assert.equal(paneSide('right'), 'right');

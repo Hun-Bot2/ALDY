@@ -55,6 +55,9 @@ test('R34 rhythm: Monday learn, Tuesday review, Saturday mock; milestones step t
   assert.equal(dayMode('2026-12-14'),'learn');assert.equal(dayMode('2026-12-15'),'review');assert.equal(dayMode('2026-12-19'),'mock');
   const m=milestones(1000,1400,'2026-12-14','2027-01-11');assert.equal(m.weeks,4);assert.equal(m.weekly_step,100);assert.equal(m.items.at(-1).level,1400);
   assert.equal(milestones(1000,1400,'2026-12-14',null).weeks,null);
+  // a one-year goal: the list stops at 26 weeks unless all are asked for, and then the last week is the target
+  assert.equal(milestones(1000,1400,'2026-12-14','2027-12-14').items.length,26);
+  const year=milestones(1000,1400,'2026-12-14','2027-12-14',Infinity);assert.equal(year.items.length,year.weeks);assert.equal(year.items.at(-1).level,1400);
 });
 
 test('R34 learn day: picks avoid solved problems, sit near reach + stretch, carry native and converted difficulty',()=>{

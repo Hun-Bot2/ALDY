@@ -28,13 +28,13 @@ test('today log opens from the repository template and adding a problem creates 
  const opened=openDailyLog(repo,{date:'2026-11-02',folder:'leetcode'});assert.equal(opened.relative,'leetcode/26-11-02.md');assert.equal(opened.created,true);assert.match(opened.content,/^# 2026-11-02\n/);
  assert.equal(openDailyLog(repo,{date:'2026-11-02',folder:'leetcode'}).created,false);
  const added=addProblemToDaily(repo,{date:'2026-11-02',folder:'leetcode',url:'https://leetcode.com/problems/authored/',title:'Authored'});
- const lines=added.content.split('\n');assert.equal(lines[4],'| https://leetcode.com/problems/authored/ | | | 0 | |');assert.ok(lines.includes('## Authored'));assert.equal(lines[added.line-2],'```python');assert.ok(added.content.includes('<!-- guide -->'));
+ const lines=added.content.split('\n');assert.equal(lines[4],'| https://leetcode.com/problems/authored/ | | | | |','the app does not mark Review');assert.ok(lines.includes('## Authored'));assert.equal(lines[added.line-2],'```python');assert.ok(added.content.includes('<!-- guide -->'));
  const parsed=parseDailyLog(added.relative,added.content,authoredCatalog);assert.deepEqual(parsed.flags,['daily_outcome_unrecorded:line_5']);assert.equal(parsed.rows.length,0);
  const again=addProblemToDaily(repo,{date:'2026-11-02',folder:'leetcode',url:'https://leetcode.com/problems/authored/',title:'Authored'});assert.equal(again.added,false);assert.equal(again.content,added.content);assert.equal(again.line,added.line);
  assert.throws(()=>addProblemToDaily(repo,{date:'2026-11-02',folder:'leetcode',url:'https://example.com/x'}));assert.throws(()=>openDailyLog(repo,{date:'2026-11-02',folder:'../x'}));});
 test('adding a problem keeps a four-column table shape',t=>{const {repo}=fixture(t);writeFileSync(join(repo,'leetcode/26-10-19.md'),'# 2026-10-19\n\n| 문제 | 결과 | 복습 | 메모 |\n| --- | --- | --- | --- |\n| Set Mismatch | 1 | 0 | note |\n');
  const added=addProblemToDaily(repo,{date:'2026-10-19',folder:'leetcode',url:'https://leetcode.com/problems/authored/',language:'cpp'});const lines=added.content.split('\n');
- assert.equal(lines[5],'| https://leetcode.com/problems/authored/ | | 0 | |');assert.ok(lines.includes('## authored'));assert.ok(lines.includes('```cpp'));});
+ assert.equal(lines[5],'| https://leetcode.com/problems/authored/ | | | |');assert.ok(lines.includes('## authored'));assert.ok(lines.includes('```cpp'));});
 test('markdown runs execute the fenced block at or above the cursor',async t=>{
  const md='# day\n\n```python\nprint("first")\n```\n\ntext\n\n```cpp\nint main(){}\n```\n';
  assert.equal(extractCodeBlock(md,4).code,'print("first")\n');assert.equal(extractCodeBlock(md,7).extension,'.py');assert.equal(extractCodeBlock(md,10).extension,'.cpp');assert.equal(extractCodeBlock(md,1).extension,'.py');
@@ -48,9 +48,9 @@ test('a new repository can point origin at a GitHub repository without pushing',
 test('English daily logs: new repositories use the English template and added rows keep its columns',t=>{const {repo}=fixture(t);
  assert.match(readFileSync(join(repo,'templates/daily.md'),'utf8'),/\| Problem \| Result \| Time \| Review \| Memo \|/);
  const added=addProblemToDaily(repo,{date:'2026-11-03',folder:'leetcode',url:'https://leetcode.com/problems/authored/',title:'Authored'});
- const lines=added.content.split('\n');assert.equal(lines[2],'| Problem | Result | Time | Review | Memo |');assert.equal(lines[4],'| https://leetcode.com/problems/authored/ | | | 0 | |');
+ const lines=added.content.split('\n');assert.equal(lines[2],'| Problem | Result | Time | Review | Memo |');assert.equal(lines[4],'| https://leetcode.com/problems/authored/ | | | | |');
  assert.deepEqual(parseDailyLog(added.relative,added.content,authoredCatalog).flags,['daily_outcome_unrecorded:line_5']);
- const recorded=appendDailyLog(repo,{date:'2026-11-03',url:'https://leetcode.com/problems/authored/',solved:true,minutes:10});assert.ok(recorded.content.includes('| https://leetcode.com/problems/authored/ | 1 | 10m | 0 |  |'));});
+ const recorded=appendDailyLog(repo,{date:'2026-11-03',url:'https://leetcode.com/problems/authored/',solved:true,minutes:10});assert.ok(recorded.content.includes('| https://leetcode.com/problems/authored/ | 1 | 10m |  |  |'));});
 test('the first push of a repository started in the app sets its upstream, and a missing one says what to do',async t=>{
  const {root,repo}=fixture(t),bare=join(root,'new.git');
  git(root,['init','--bare','-q',bare]);git(repo,['remote','add','origin',bare]);

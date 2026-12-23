@@ -12,6 +12,8 @@
   engine-3 − official rating +0.030 [0.020, 0.048]; mean predicted − actual engine-1 +0.371 [0.362, 0.378],
   engine-3 −0.018 [−0.019, −0.017]; mean error at record 80 engine-3 − engine-1 −245 [−262, −227], engine-3 − rating
   +90 [81, 100]. Helped share 0.384 is the proxy's, not the app's.
+  Each solve was applied at its first submission, before it was solved. Replayed at the time of the solve
+  (`research/ability_estimate`, 2026-12-23), AUC engine-3 is 0.7048 instead of 0.7052 and the conclusion stands.
 
 **Provenance.** Byte-identical copies of the session scratch files that produced the results (moved from the public
 repo's working session on 2026-12-13). The scripts still name their scratch input paths; inputs and outputs now live in

@@ -75,7 +75,7 @@ The dashboard, settings, recording a Baekjoon problem in the code workspace, the
 
 <p align="center"><img src="docs/assets/evidence/mechanism-en-light.svg" alt="Six steps from solve records to concepts, ability, filter, score and rank, with the weight of each criterion" width="100%"></p>
 
-- Only solved records are used. When you save a solve you mark whether you used AI or a web search; ability rises with solves on your own, and helped solves become review items.
+- You record problems solved alone, solved with help from AI or a web search, and not solved. Ability rises with the first and falls with the other two, and those two come back as reviews.
 - The score is a weighted sum of the criteria. The weights are set by hand.
 - Solved problems and problems picked in the last 30 days are skipped. Baekjoon is picked separately on the solved.ac level scale.
 

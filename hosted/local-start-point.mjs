@@ -6,6 +6,8 @@
 // never fetched; a placement problem opens in the in-app Baekjoon view.
 import {getPreferences,putPreferences} from './core/store.mjs';
 import {createSolvedAcClient,waitForCallback,fileStore} from './solvedac.mjs';
+import {publicError} from './public-error.mjs';
+import {seoulDate} from './core/seoul-date.mjs';
 import {solvedAcKeyFromStores,createSolvedAcFetch,createRelayFetch,SOLVEDAC_ERRORS} from './solvedac-boj.mjs';
 import {USER_LIMIT,ACTION_COST,BLOCK,OWN_KEY_LIMIT} from './core/relay-limits.mjs';
 import {bojLevel,levelName} from './mastery/boj-lane.mjs';
@@ -130,7 +132,7 @@ export async function startPointResponse(request,{db,learnerId,service}){
       const {placement:_,...withoutPlacement}=start,account=await service.account();
       const prior=bojLevel({profile:prefs.learner_profile??null,startPoint:withoutPlacement});
       const current=await service.pickProblem(prior.level,account.handle,new Set());
-      const started=service.now().toISOString(),gap=gapAtStart(prefs.learner_profile??null,started.slice(0,10));
+      const started=service.now().toISOString(),gap=gapAtStart(prefs.learner_profile??null,seoulDate(service.now()));
       return json(await save({...withoutPlacement,placement:{started_at:started,finished_at:null,prior_level:prior.level,prior_source:prior.source,items:[],current,gap}}));
     }
     if(path==='/api/start-point/placement/answer'&&method==='POST'){
@@ -150,6 +152,6 @@ export async function startPointResponse(request,{db,learnerId,service}){
     }
     if(path==='/api/start-point/placement/skip'&&method==='POST')return json(await save({...start,placement_skipped_at:service.now().toISOString()}));
     if(path==='/api/start-point/placement'&&method==='DELETE'){const {placement:_,...rest}=start;return json(await save(rest));}
-  }catch(error){return json({error:error.message},error.status??502);}
+  }catch(error){return json({error:publicError(error)},error.status??502);}
   return json({error:'not found'},404);
 }

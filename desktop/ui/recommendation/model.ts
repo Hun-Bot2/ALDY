@@ -9,7 +9,8 @@ export type Item = { key: string; raw: Data; problemKey: string; title: string;
   snapshotId: string | null; factors: Factor[]; evidence: EvidenceNode[];
   score: number | null; scoreState: 'available' | 'missing' | 'invalid';
   policy: string | null; cutoff: string | null; config: string | null;
-  conditions: string[]; hasUnidentifiedAlternatives: boolean; url: string | null;
+  /** Exceptions the plan made for this pick, in words. */
+  conditions: string[]; url: string | null;
   /** Factors on which the pick leads the candidates ranked below it (engine-1); empty when the slot does not say. */
   leading: Factor[] };
 
@@ -44,10 +45,10 @@ export function sourceRecords(item: Item, values: unknown[] = []) {
 }
 // Snapshots saved before the public release name the engine progression-v3.
 const isEnginePolicy = (policy: unknown) => policy === 'aldy-engine-1' || policy === 'aldy-engine-3' || policy === 'aldy-engine-4' || policy === 'progression-v3';
-/** Baekjoon only (R38): step order, level and solver count; no probability. */
-const isLanePolicy = (policy: unknown) => policy === 'boj-lane-v3';
+/** Baekjoon only (R38, R52): the next step or type, level and solver count; no probability. */
+const isLanePolicy = (policy: unknown) => policy === 'boj-lane-v4' || policy === 'boj-lane-v3';
 const laneTerms = [
-  ['S', 'step', '학습 순서', '단계별로 풀어보기에서 다음에 배울 단계의 문제인지 나타내요.', '#4E79A7'],
+  ['S', 'step', '학습 순서', '다음에 배울 단계나 시험 전에 풀어 둘 유형의 문제인지 나타내요.', '#4E79A7'],
   ['L', 'level', '레벨 맞음', '지금 풀기 좋은 solved.ac 레벨에 얼마나 가까운지 나타내요. 목표 티어와 날짜가 있으면 이번 주 레벨이 기준이에요.', '#F28E2B'],
   ['P', 'solvers', '많이 푼 문제', 'solved.ac에서 많은 사람이 푼 문제일수록 커져요.', '#59A14F'],
 ] as const;
@@ -148,19 +149,15 @@ export function decodeItem(value: unknown, planValue: unknown = {}, index = -1,c
   const level = platform === 'leetcode' ? ({'1': 'Easy', '2': 'Medium', '3': 'Hard'}[String(difficulty)] ?? difficulty) : difficulty;
   const stages: Record<string, string> = {review: '복습', step_up: '난이도 확장', step_down: '기초 점검',
     consolidate: '개념 다지기', transfer: '다른 플랫폼 응용', stretch: '도전 연습', practice: '개념 연습', remediation: '보완 연습'};
-  const conditions: string[] = [], readiness = record(raw.readiness), estimate = record(raw.estimate);
-  if (estimate.prior === 'authored') conditions.push('초기 기준값을 함께 사용한 추정이에요.');
-  if (isEstimatePolicy(raw.policy)) conditions.push('해결 가능성 추정은 보정 검증 전 값이에요.');
+  const conditions: string[] = [], readiness = record(raw.readiness);
   if (readiness.waiver === 'candidate_coverage_deadlock') conditions.push('후보를 넓히려고 선수 조건 예외를 적용했어요.');
   if (Array.isArray(readiness.prerequisites) && readiness.prerequisites.some(p => record(p).state === 'bypassed')) conditions.push('목표 개념 설정에 따라 선수 조건을 건너뛰었어요.');
-  if (raw.scope) conditions.push('회사 목록 포함 여부는 공개 자료 기준이에요.');
   return {key: `${snapshotId ?? ''}|${problemKey}|${text(raw.concept) ?? ''}|${text(raw.action) ?? ''}`, raw, problemKey,
     title: text(raw.title) ?? problemKey, platform, difficulty: typeof level === 'number' || typeof level === 'string' ? String(level) : '난이도 미기록',
     activity: stages[String(raw.action ?? raw.kind)] ?? '연습', review, reason: text(raw.reason) ?? '', summary, dueDate,
     date: date(raw.date) ?? date(plan.date), snapshotId, factors: scoreState === 'available' ? factors : [], evidence,
     score, scoreState, policy: text(raw.policy) ?? text(plan.policy_bundle), cutoff: text(plan.event_cutoff),
     config: text(raw.config_sha256) ?? text(plan.progression_config_sha256), conditions,
-    hasUnidentifiedAlternatives: Array.isArray(raw.alternatives) && raw.alternatives.some(a => !text(record(a).problem_key)),
     url: problemUrl(raw.url),
     leading: scoreState === 'available' && Array.isArray(raw.reason_factors)
       ? raw.reason_factors.map(id => factors.find(f => f.id === id)).filter((f): f is Factor => Boolean(f)) : []};

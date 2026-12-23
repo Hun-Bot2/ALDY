@@ -8,6 +8,8 @@ import {candidateConcepts} from './prediction-tags.mjs';
 import curriculum from './interview-curriculum.v1.json' with {type:'json'};
 import {ratingPriorFromLevel} from './correspondence.mjs';
 import {tierLevel} from './boj-lane.mjs';
+import {seoulDate} from '../core/seoul-date.mjs';
+import {isSettledRating} from './calibration.mjs';
 import {targetProfile,learnerState,conceptPlan,milestones,solvesFromObservations,PARAMS as GOAL_PARAMS} from './goal-plan.mjs';
 import {toCommonScale} from './correspondence.mjs';
 // Survey purpose (R29) → declared policy scope. Authored choices, not validated learning effects:
@@ -57,6 +59,7 @@ export function studyMastery(observations,catalog=null){
   }
   return concepts;
 }
+/** Reviews as engine-1 and engine-3 have them: the marked problem itself, every day until its mark goes. engine-4: study-review.mjs. */
 export function studyReviewQueue(ledger,catalog){
   return deriveStudyObservations(ledger.attempts??[],catalog).observations.filter(o=>o.review_needed===true).map(o=>({problem_key:o.problem_key,title:o.title,url:o.url,platform:o.platform,kind:'review',concepts:o.concepts,review_priority:'explicit',selection_source:'manual',last_observation_id:o.id,due:true,due_date:null,estimated_minutes:30,reason:'사용자가 복습 필요로 표시한 해결 기록입니다.',completion_date:o.completed_on}));
 }
@@ -69,25 +72,40 @@ export function studyReviewQueue(ledger,catalog){
 // authored, not fitted. Without a goal nothing changes: no G component, the same weights and the same order.
 export const GOAL_WEIGHT=0.5,GOAL_PACE_BAND=300;
 const DAY_MS=86400000;
-export function goalContext(profile,abilities,catalog,date,observations){
+// The official rating on a day: the last one up to it, else the first one after it.
+function officialRating(ratings,platform,day){
+  const rows=ratings.filter(r=>r.payload?.platform===platform&&r.payload.rating>0&&isSettledRating(r))
+    .map(r=>({on:seoulDate(new Date(r.occurred_at)),at:r.occurred_at,rating:r.payload.rating}))
+    .sort((a,b)=>a.at.localeCompare(b.at));
+  return (rows.filter(r=>r.on<=day).at(-1)??rows[0])?.rating??null;
+}
+export function goalContext(profile,ratings,catalog,date,observations,bojCache=null){
   const platform=['codeforces','atcoder'].find(p=>Number.isInteger(profile.target_ratings?.[p])&&profile.target_ratings[p]>0);
   if(!platform||!profile.target_date||profile.target_date<=date)return null;
   const target_rating=profile.target_ratings[platform];
   let analysis;try{analysis=targetProfile({kind:'contest',platform,target_rating},catalog,date);}catch{return null;}
   if(!analysis.concepts.length)return null;
-  // The path is anchored on the day the goal was saved (answered_at): its start is the self-reported rating then, else
-  // the level of the records up to that day. Re-deriving the start every day would let each new success lift the
+  // The path is anchored on the day the goal was saved (answered_at): its start is the official rating of that day, else the
+  // self-reported rating, else the level of the records up to that day (R29: an official rating comes first). Re-deriving the start every day would let each new success lift the
   // whole path, and the plan would no longer be planned backward from the target.
-  const solves=solvesFromObservations(observations),anchor=String(profile.answered_at??date).slice(0,10)<=date?String(profile.answered_at??date).slice(0,10):date;
+  const solves=solvesFromObservations(observations,bojCache??undefined),saved=profile.answered_at?seoulDate(new Date(profile.answered_at)):date,anchor=saved<=date?saved:date;
   const own=profile.self_ratings?.[platform]??null,anchored=learnerState(solves,anchor).level;
-  const start=(own!=null?toCommonScale(platform,own)?.value:null)??anchored??GOAL_PARAMS.start_default;
+  // A survey tier says where the learner stands as the ability prior does (R32); without it a Gold learner with no
+  // rating would start the path at the default 800.
+  const prior=profile.cross_priors?.[platform]?.mean??null,common=v=>v==null?null:toCommonScale(platform,v)?.value??null;
+  const [start,start_source]=[[common(officialRating(ratings,platform,anchor)),'official_rating'],[common(own),'self_rating'],[anchored,'records'],
+    [prior==null?null:Math.max(GOAL_PARAMS.start_default,common(prior)),'survey_tier'],[GOAL_PARAMS.start_default,'default']].find(([v])=>v!=null);
   const state=learnerState(solves,date),plan=conceptPlan(analysis,state,state.level??start);
-  const path=milestones(start,analysis.target,anchor,profile.target_date),week=Math.floor((Date.parse(date)-Date.parse(anchor))/DAY_MS/7);
-  const top=Math.max(0,...plan.map(c=>c.priority)),pace={weeks:path.weeks,items:path.items.slice(week)};
+  // A target at or below the start keeps the current level: the path never leads to easier problems.
+  const path=milestones(start,Math.max(start,analysis.target),anchor,profile.target_date,Infinity),week=Math.floor((Date.parse(date)-Date.parse(anchor))/DAY_MS/7);
+  // What can be learned now comes first (R34, as in planGoal): a locked concept has lent its priority to the prerequisites
+  // it waits for, and a reached one needs nothing more for this goal.
+  const open=plan.map(c=>['locked','reached'].includes(c.status)?{...c,priority:0}:c).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
+  const top=Math.max(0,...open.map(c=>c.priority)),pace={weeks:path.weeks,items:path.items.slice(week)};
   return {platform,target_rating,target_date:profile.target_date,days_left:Math.round((Date.parse(profile.target_date)-Date.parse(date))/DAY_MS),
-    source:analysis.source,anchored_on:anchor,start_common:start,target_common:analysis.target,weeks:pace.weeks,this_week_common:pace.items[0]?.level??null,
-    priority:new Map(plan.map(c=>[c.id,top?c.priority/top:0])),
-    concepts:plan.slice(0,6).map(c=>({id:c.id,weight:c.weight,status:c.status,reach:c.reach,target_difficulty:c.target_difficulty,priority:top?+(c.priority/top).toFixed(3):0}))};
+    source:analysis.source,anchored_on:anchor,start_common:start,start_source,target_common:analysis.target,weeks:pace.weeks,this_week_common:pace.items[0]?.level??null,
+    priority:new Map(open.map(c=>[c.id,top?c.priority/top:0])),
+    concepts:open.slice(0,6).map(c=>({id:c.id,weight:c.weight,status:c.status,reach:c.reach,target_difficulty:c.target_difficulty,priority:top?+(c.priority/top).toFixed(3):0}))};
 }
 
 // Reasons say only what the score used. reason_factors are the weighted components on which the pick leads the
@@ -120,22 +138,27 @@ function explain(row,peers,mastery,goal){
 export const ABILITY_OUTCOMES=Object.freeze({'engine-1':'all-solves','engine-3':'independent-only','engine-4':'marked-only'});
 export const POLICY_IDS=Object.freeze({'engine-1':'aldy-engine-1','engine-3':'aldy-engine-3','engine-4':'aldy-engine-4'});
 export const independentOutcome=o=>o.review_needed===true||o.ai_help===true?0:1;
-/** engine-4: 0 helped, 1 marked independent, null unmarked (never invented). */
-export const markedOutcome=o=>o.review_needed===true||o.ai_help===true?0:o.review_needed===false||o.ai_help===false?1:null;
+/** engine-4: 0 helped or recorded as not solved alone (R48), 1 marked independent, null unmarked (never invented). */
+export const markedOutcome=o=>o.outcome==='failed'||o.review_needed===true||o.ai_help===true?0:o.review_needed===false||o.ai_help===false?1:null;
 export const planEngine3=input=>planEngine1({...input,engine:'engine-3'});
 export const planEngine4=input=>planEngine1({...input,engine:'engine-4'});
-export function planEngine1({date,ledger,catalog,preferences={},priorPlans=[],config=defaultConfig,learnerId='local-owner',includeCandidates=false,engine='engine-1'}){
+export function planEngine1({date,ledger,catalog,preferences={},priorPlans=[],config=defaultConfig,learnerId='local-owner',includeCandidates=false,engine='engine-1',boj=null,reserved=[]}){
   if(!POLICY_IDS[engine])throw new Error('unknown engine');
   const policyId=POLICY_IDS[engine],outcomeMode=ABILITY_OUTCOMES[engine],independentOnly=outcomeMode!=='all-solves';
   const cutoff=ledger.cutoff?Date.parse(ledger.cutoff):Date.parse(`${date}T23:59:59.999+09:00`);
   const attempts=(ledger.attempts??[]).filter(a=>Date.parse(a.recorded_at??a.occurred_at)<=cutoff&&(!a.study?.completed_on||a.study.completed_on<=date));
   const derived=deriveStudyObservations(attempts,catalog),obs=derived.observations,mastery=studyMastery(obs,catalog);
   const outcomeOf=outcomeMode==='marked-only'?markedOutcome:outcomeMode==='independent-only'?independentOutcome:()=>1;
-  const native=obs.filter(o=>o.rating!==null&&o.completed_on!==null).map(o=>({...o,kind:'ability',y:outcomeOf(o),occurred_at:`${o.completed_on}T00:00:00+09:00`})).filter(o=>o.y!==null).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)||a.id.localeCompare(b.id));
+  // A problem the learner could not solve alone (R48) lowers the ability as a helped solve does: y 0. It is no solve, so
+  // concept records and the list of solved problems leave it out. engine-1 and engine-3 keep the input they were studied with.
+  const tried=outcomeMode==='marked-only'?deriveStudyObservations(attempts,catalog,{failures:true}).observations:obs;
+  const native=tried.filter(o=>o.rating!==null&&o.completed_on!==null).map(o=>({...o,kind:'ability',y:outcomeOf(o),occurred_at:`${o.completed_on}T00:00:00+09:00`})).filter(o=>o.y!==null).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)||a.id.localeCompare(b.id));
   const profile=profilePolicy(preferences.learner_profile,config),policyConfig=profile.tau===config.tau?config:{...config,tau:profile.tau};
-  const abilities=platformAbilities(native,catalog,(ledger.rating_observations??[]).filter(r=>Date.parse(r.recorded_at??r.occurred_at)<=cutoff),profile.self_ratings,profile.cross_priors);
-  const goal=goalContext(profile,abilities,catalog,date,obs);
-  const solved=new Set(obs.map(o=>o.problem_key)),exposed=new Set();
+  const ratings=(ledger.rating_observations??[]).filter(r=>Date.parse(r.recorded_at??r.occurred_at)<=cutoff);
+  const abilities=platformAbilities(native,catalog,ratings,profile.self_ratings,profile.cross_priors);
+  // boj: the Baekjoon problems fetched on this computer; they give the goal the levels and concepts of Baekjoon solves (R33).
+  const goal=goalContext(profile,ratings,catalog,date,obs,boj);
+  const solved=new Set(obs.map(o=>o.problem_key)),exposed=new Set(reserved); // reserved: problems today's reviews use (R47)
   for(const p of priorPlans){const age=(Date.parse(date)-Date.parse(p.date??p.local_date))/86400000;if(age>=0&&age<(preferences.mastery?.cooldown_days??30))for(const s of p.slots??[])if(s.kind!=='review')exposed.add(canonicalKey(catalog,s.problem_key));}
   const rows=[];
   for(const p of catalog.problems.values()){

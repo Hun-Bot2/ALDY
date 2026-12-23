@@ -1,4 +1,4 @@
-import {validStudyDate,TIME_SOURCES,TAG_SOURCES,DATE_SOURCES} from './study-record.mjs';
+import {validStudyDate,studyDay,TIME_SOURCES,TAG_SOURCES,DATE_SOURCES} from './study-record.mjs';
 // Append-only side ledgers (specs/mastery-system/design.md section 2.2).
 // Same contract as contest_participation: idempotent IDs, same-table single-successor
 // corrections, ownership, and occurred_at <= recorded_at. Worker-safe (no Node APIs).
@@ -37,7 +37,7 @@ function gitObservation(p) {
     if(!Array.isArray(s.concepts)||s.concepts.length>50||s.concepts.some(c=>typeof c!=='string'||!c.trim()||c.length>100))throw new Error('invalid study concepts');
     for(const v of [s.review_needed,s.ai_help])if(v!==null&&typeof v!=='boolean')throw new Error('invalid study boolean');
     if(s.difficulty!==null&&(!exact(s.difficulty,['kind','value'])||s.difficulty.kind!=='lc_level'||![1,2,3].includes(s.difficulty.value)))throw new Error('invalid study difficulty');
-    if(p.outcome!=='reported_completion')throw new Error('study records are successful completions');
+    if(!['reported_completion','failed'].includes(p.outcome))throw new Error('a study record is a solve or a problem the learner could not solve');
   }
   return p;
 }
@@ -212,4 +212,19 @@ export function activeEntries(entries,cutoff=null) {
   const eligible=cutoff ? entries.filter(e=>e.occurred_at<=cutoff && e.recorded_at<=cutoff) : entries;
   const superseded=new Set(eligible.map(e=>e.supersedes).filter(Boolean));
   return eligible.filter(e=>!superseded.has(e.entry_id)).sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at) || a.entry_id.localeCompare(b.entry_id));
+}
+/** Active Git records. Until 2026-12-22 a problem solved again on another day replaced the earlier day's record, although
+ * nothing was corrected. The ledger still holds that record, so it counts again unless its own day was written anew. */
+export function activeGitObservations(entries,cutoff=null){
+  const active=activeEntries(entries,cutoff),eligible=cutoff?entries.filter(e=>e.occurred_at<=cutoff&&e.recorded_at<=cutoff):entries;
+  const successor=new Map(eligible.filter(e=>e.supersedes).map(e=>[e.supersedes,e]));
+  const otherDay=(a,b)=>a.payload.study.record_date!==b.payload.study.record_date&&studyDay(a.payload.study)!==studyDay(b.payload.study);
+  const back=[];
+  for(const e of [...eligible].reverse()){
+    const next=successor.get(e.entry_id);
+    if(!e.payload.study||next?.source!=='git'||!next.payload.study||!otherDay(e,next))continue;
+    const same=x=>x.payload.study&&x.payload.problem_key===e.payload.problem_key&&!otherDay(x,e);
+    if(!active.some(same)&&!back.some(same))back.push(e);
+  }
+  return back.length?[...active,...back].sort((a,b)=>a.occurred_at.localeCompare(b.occurred_at)||a.entry_id.localeCompare(b.entry_id)):active;
 }

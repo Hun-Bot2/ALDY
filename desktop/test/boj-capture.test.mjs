@@ -31,11 +31,24 @@ test('completeDailyRow never overwrites values the learner typed and keeps unkno
  assert.ok(typed.includes(`| ${url} | 1 | 40m | 0 | tags: implementation; solved_at: 2026-12-08 |`),typed);
  const noTimer=completeDailyRow(table([]),{url,minutes:null,review:null,date:'2026-12-09'});
  assert.ok(noTimer.includes(`| ${url} | 1 | | | solved_at: 2026-12-09; date_source: app |`),noTimer);
- assert.throws(()=>completeDailyRow(table([`| ${url} | X |  |  |  |`]),{url,date:'2026-12-09'}),/unsuccessful/);
  assert.throws(()=>completeDailyRow(table([`| ${url} |  |  |  |  |`,`| ${url} |  |  |  |  |`]),{url,date:'2026-12-09'}),/more than once/);
  assert.throws(()=>completeDailyRow(table([]),{url:'https://example.com/problem/1',date:'2026-12-09'}));
  const crlf=completeDailyRow(table([`| ${url} |  |  | 0 |  |`]).replaceAll('\n','\r\n'),{url,minutes:3,review:false,date:'2026-12-09',timeSource:'manual'});
  assert.ok(!/[^\r]\n/.test(crlf));assert.ok(crlf.includes('time_source: manual'));
+});
+
+test('not solved alone (R48): X with its day, no Review value; a solve on the same day replaces it and adds up the time',()=>{
+ const x=completeDailyRow(table([`| ${url} |  |  |  |  |`]),{url,solved:false,minutes:30,date:'2026-12-09',timeSource:'timer',note:'경계에서 막힘',concepts:['greedy']});
+ assert.ok(x.includes(`| ${url} | X | 30m | | 경계에서 막힘; tags: greedy; tag_source: suggestion_confirmed; tried_at: 2026-12-09; date_source: app; time_source: timer |`),x);
+ const md=parseDailyLog('baekjoon/26-12-09.md',x,null,{solvedOnly:true}).rows[0].metadata;
+ assert.deepEqual([md.outcome,md.study.completed_on,md.study.review_needed,md.study.concepts],['failed','2026-12-09',null,['greedy']]);
+ const solved=completeDailyRow(x,{url,minutes:12,review:true,date:'2026-12-09',timeSource:'timer'});
+ assert.ok(solved.includes(`| ${url} | 1 | 42m | 1 | 경계에서 막힘; tags: greedy; tag_source: suggestion_confirmed; solved_at: 2026-12-09; date_source: app; time_source: timer |`),solved);
+ assert.ok(completeDailyRow(x.replace('; time_source: timer',''),{url,minutes:12,review:false,date:'2026-12-09',timeSource:'timer'}).includes('42m | 0 |')
+  &&completeDailyRow(x.replace('; time_source: timer',''),{url,minutes:12,review:false,date:'2026-12-09',timeSource:'timer'}).includes('time_source: manual'),'a typed time stays the learner\'s');
+ assert.ok(completeDailyRow(table([`| ${url} | 0 |  |  |  |`]),{url,solved:false,date:'2026-12-09'}).includes('| X | | | tried_at'),'a rejected submission the app wrote down');
+ assert.throws(()=>completeDailyRow(solved,{url,solved:false,date:'2026-12-09'}),/이미 푼 문제/);
+ assert.throws(()=>completeDailyRow(x,{url,solved:false,review:true,date:'2026-12-09'}),/invalid result/);
 });
 
 test('completeDailyRow writes the one-line approach and the picked concepts as explicit, source-labelled tags',()=>{

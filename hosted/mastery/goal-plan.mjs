@@ -91,14 +91,17 @@ export function conceptPlan(profile,state,start,prerequisites=curriculum.prerequ
   const lend=(id,amount,depth)=>{for(const p of prerequisites[id]??[]){if(learned(p)||depth>5)continue;
     const e=out.get(p)??{id:p,role:'prerequisite',weight:0,target_difficulty:null,reach:state.concepts[p]?.reach??null,solves:state.concepts[p]?.n??0,status:null,missing:(prerequisites[p]??[]).filter(q=>!learned(q)),priority:0};
     e.priority+=amount/2;e.status=e.missing.length?'locked':'frontier';out.set(p,e);lend(p,amount/2,depth+1);}};
-  for(const e of [...out.values()])if(e.status==='locked')lend(e.id,e.priority,0);
+  // Each lends its own share only: what it borrowed has already gone up the chain, and counting it again would make the
+  // result depend on the order of the concepts.
+  for(const [id,own] of [...out.values()].filter(e=>e.status==='locked').map(e=>[e.id,e.priority]))lend(id,own,0);
   return [...out.values()].map(e=>({...e,priority:+e.priority.toFixed(4)})).sort((a,b)=>b.priority-a.priority||a.id.localeCompare(b.id));
 }
 
-export function milestones(start,target,date,targetDate){
+// limit: how many weekly points to list. A plan that looks up a later week (engine-1) asks for all of them.
+export function milestones(start,target,date,targetDate,limit=26){
   if(!targetDate||target==null||start==null||targetDate<=date)return {weeks:null,weekly_step:null,items:[]};
   const weeks=Math.max(1,Math.ceil(dayDiff(targetDate,date)/7)),step=(target-start)/weeks;
-  return {weeks,weekly_step:Math.round(step),items:Array.from({length:Math.min(weeks,26)},(_,i)=>({week:i+1,by:addDays(date,7*(i+1)),level:Math.round(start+step*(i+1))}))};
+  return {weeks,weekly_step:Math.round(step),items:Array.from({length:Math.min(weeks,limit)},(_,i)=>({week:i+1,by:addDays(date,7*(i+1)),level:Math.round(start+step*(i+1))}))};
 }
 
 const candidatesFor=(catalog,platforms,concept,want,band,taken,score=()=>0)=>{
@@ -167,13 +170,14 @@ export function planGoal({date,goal,solves=[],catalog,rhythm=DEFAULT_RHYTHM,prer
 }
 
 // Ledger observations (deriveStudyObservations) → solves. BOJ levels and, when the row has no tags, concepts come
-// from the local solved.ac cache (R31); the Markdown row itself never carries a converted value.
+// from the local solved.ac cache (R31); the Markdown row itself never carries a converted value. A synced solve has no log
+// date, so the day the judge accepted it is used: unmarked solves still count as solved and as concept records (R36).
 export function solvesFromObservations(observations,bojCache={problems:{}}){
   return observations.map(o=>{
     const boj=o.platform==='baekjoon'?bojCache.problems?.[o.problem_key.split(':')[1]]:null;
     const difficulty=o.platform==='baekjoon'?(boj?.level??null):['cf_rating','atc_irt'].includes(o.difficulty_kind)?o.difficulty:null;
     const concepts=o.concepts?.length?o.concepts:boj?problemConcepts(boj):[];
-    return {key:o.problem_key,platform:o.platform,difficulty,concepts,solved_on:o.completed_on??o.date??null,review:o.review_needed??null,ai_help:o.ai_help??null};
+    return {key:o.problem_key,platform:o.platform,difficulty,concepts,solved_on:o.completed_on??o.date??o.accepted_on??null,review:o.review_needed??null,ai_help:o.ai_help??null};
   }).filter(s=>s.solved_on);
 }
 

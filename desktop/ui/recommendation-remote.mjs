@@ -1,4 +1,5 @@
-import {icon} from '../../hosted/public/ui.mjs';
+import {icon,markName,shortDifficulty} from '../../hosted/public/ui.mjs';
+import {PLATFORM_NAMES} from '../../hosted/public/workspace-data.mjs';
 import {problemFromUrl} from './layout-state.mjs';
 
 /** Presentation only: preserve planner order and never infer completion. The dashboard's Baekjoon picks (solved.ac
@@ -6,7 +7,7 @@ import {problemFromUrl} from './layout-state.mjs';
 export function remoteCandidates(journal,boj=null){
   if(!journal?.available)return [];
   const plan=journal.plan??{},seen=new Set();
-  const picks=(boj?.candidates??[]).map(c=>({problem_key:c.problem_key,title:c.title,url:c.url,difficulty:c.level_name??null}));
+  const picks=(boj?.candidates??[]).map(c=>({problem_key:c.problem_key,title:c.title,url:c.url,difficulty:c.level??c.level_name??null}));
   return [...(plan.progression?.recommendation_candidates??[]),...(plan.slots??[]).filter(p=>p.kind==='review'),...picks].flatMap(p=>{
     if(!p?.problem_key||seen.has(p.problem_key))return [];
     let problem;try{problem=problemFromUrl(p.url);}catch{return [];}
@@ -28,7 +29,7 @@ export function mountRecommendationRemote(root,{load,loadBoj=null,open=null,tran
   const doc=root.ownerDocument,t=translate;
   let rows=[],sequence=0;
   const status=doc.createElement('span');status.className='remote-status';status.setAttribute('role','status');
-  const refresh=doc.createElement('button');refresh.type='button';refresh.className='text-control';refresh.textContent=t('새로고침');
+  const refresh=doc.createElement('button');refresh.type='button';refresh.className='text-control';refresh.dataset.uiPhrase='새로고침';refresh.textContent=t('새로고침');
   const toolbar=doc.createElement('div');toolbar.className='remote-list-toolbar';toolbar.append(status,refresh);
   const list=doc.createElement('div');list.className='remote-candidates';root.append(toolbar,list);
   function paint(){
@@ -37,10 +38,13 @@ export function mountRecommendationRemote(root,{load,loadBoj=null,open=null,tran
       // with `open`, a row opens the problem here in the workspace (no detour through the dashboard)
       let a=old.get(row.key);if(!a){if(open){a=doc.createElement('button');a.type='button';a.addEventListener('click',()=>open(rowOf(a.dataset.key)));}
         else{a=doc.createElement('a');a.target='_blank';a.rel='noopener noreferrer';}a.className='remote-candidate';a.dataset.key=row.key;}
-      if(!open)a.href=row.url;a.title=`${row.platform} · ${row.title} · ${row.difficulty??t('난이도 미확인')}${row.review?' · '+t('복습'):''}`;a.setAttribute('aria-label',a.title);
-      const mark=icon(row.platform);mark.classList.add('remote-platform');mark.setAttribute('aria-hidden','true');
+      // The difficulty is only in its own cell, where it can be hidden: not in the tooltip.
+      const site=t(PLATFORM_NAMES[row.platform]);if(!open)a.href=row.url;a.title=`${site} · ${row.title}`;
+      const mark=icon(row.platform);mark.classList.add('remote-platform');mark.removeAttribute('aria-hidden');mark.setAttribute('role','img');mark.setAttribute('aria-label',site);
       const title=doc.createElement('span');title.className='remote-candidate-title';title.textContent=row.title;
-      const difficulty=doc.createElement('small');difficulty.textContent=String(row.difficulty??'—');
+      const difficulty=doc.createElement('small');difficulty.append(shortDifficulty(row.platform,row.difficulty)??'—');
+      // The list is the day's recommendations already: only a review needs a badge here (R50).
+      if(row.review)markName(title,{kind:'review',state:'today',label:'오늘 복습',value:null,step:null});
       a.replaceChildren(mark,title,difficulty);return a;
     });
     if(!nodes.length){const empty=doc.createElement('p');empty.className='compact-empty';empty.textContent=t('추천 문제 0건');nodes.push(empty);}
@@ -54,6 +58,6 @@ export function mountRecommendationRemote(root,{load,loadBoj=null,open=null,tran
     finally{if(request===sequence){refresh.disabled=false;delete status.dataset.loading;}}
   }
   refresh.addEventListener('click',()=>void update());paint();
-  return {refresh:update,stale(){status.textContent=t('학습 기록 미반영 · 이전 추천');},ensure(){if(!rows.length)void update();},
+  return {refresh:update,repaint:paint,stale(){status.textContent=t('학습 기록 미반영 · 이전 추천');},ensure(){if(!rows.length)void update();},
     next:except=>nextCandidate(rows,except)};
 }

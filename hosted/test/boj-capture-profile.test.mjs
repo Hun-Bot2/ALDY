@@ -35,10 +35,10 @@ test('B4: only numeric problem pages on acmicpc.net are accepted',()=>{
  }
 });
 
-test('E2: user-recorded Baekjoon solves stay successes and X rows are excluded, never failures',()=>{
+test('E2: user-recorded Baekjoon solves stay successes; X is a problem not solved alone (R48) and no solve',()=>{
  const parsed=parseDailyLog('baekjoon/26-12-09.md',log(['| https://www.acmicpc.net/problem/1000 | X |  |  |  |','| https://www.acmicpc.net/problem/1001 | 1 |  | 1 | ai_help: true |']),empty(),{solvedOnly:true});
- assert.deepEqual(parsed.flags,['daily_non_success_excluded:line_5']);
- const attempts=parsed.rows.map(r=>({id:'a-'+r.metadata.problem_key,problem_key:r.metadata.problem_key,outcome:'reported_completion',occurred_at:'2026-12-09T00:00:00Z',self_minutes:r.metadata.self_minutes,study:r.metadata.study}));
+ assert.deepEqual(parsed.flags,[]);assert.deepEqual(parsed.rows.map(r=>r.metadata.outcome),['failed','reported_completion']);
+ const attempts=parsed.rows.map(r=>({id:'a-'+r.metadata.problem_key,problem_key:r.metadata.problem_key,outcome:r.metadata.outcome,occurred_at:'2026-12-09T00:00:00Z',self_minutes:r.metadata.self_minutes,study:r.metadata.study}));
  const {observations}=deriveStudyObservations(attempts,empty());
  assert.equal(observations.length,1);assert.equal(observations[0].y,1);assert.equal(observations[0].platform,'baekjoon');assert.equal(observations[0].ai_help,true);assert.equal(observations[0].review_needed,true);
  assert.equal(observations[0].completion_date_source,'unknown');
@@ -155,4 +155,9 @@ test('target ratings are optional per platform; 0 means none; bad values are ref
  assert.deepEqual(normalizeProfile(profile({target_ratings:{codeforces:1600,atcoder:0}})).target_ratings,{codeforces:1600});
  for(const bad of [{target_ratings:{baekjoon:1600}},{target_ratings:{codeforces:1600.5}},{target_ratings:{codeforces:5000}},{target_ratings:[]}])
   assert.throws(()=>normalizeProfile(profile(bad)),JSON.stringify(bad));
+});
+
+test('the last unaided solve may be today in Korea before 09:00, never tomorrow',()=>{
+ const at=day=>normalizeProfile(profile({answered_at:'2026-12-20T22:00:00.000Z',last_unaided_solve:day}));
+ assert.equal(at('2026-12-21').last_unaided_solve,'2026-12-21');assert.throws(()=>at('2026-12-22'),/last unaided/);
 });

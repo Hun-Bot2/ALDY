@@ -69,7 +69,7 @@ The file-list toggle only collapses or expands the left file panel.
 | Column | What to enter |
 | --- | --- |
 | Problem | Problem URL |
-| Result | `1` for solved, `0` for unsolved; leave blank while undecided |
+| Result | `1` if solved, `X` if you could not solve it on your own; `0` or blank while you are still working on it |
 | Time | Your reported duration, such as `12m`; blank if unknown |
 | Review | `1` if you solved it with AI or web-search help, `0` if on your own (official references only count as `0`). Left empty, the solve counts as "help unknown" and is not used for the skill estimate |
 | Memo | Approach, observations or what to revisit |
@@ -108,6 +108,12 @@ Without a catalog, recommendations and ingestion may be unavailable; you can sti
 Company lists do not guarantee interview questions. Catalog and company-data redistribution rights require separate review.
 
 **Aldy** sits at the right end of the status bar on every screen. Click her to talk; the shirt icon beside her opens Settings → **Character**, where you choose Live2D Aldy, robot Aldy or none.
+**Reviews.** A problem marked Review `1` (solved with help) or Result `X` (not solved) comes back from the next day under **Today’s reviews** on the dashboard. Solve it again, or choose **Similar problem**. Once you solve it on your own, one similar problem follows three days later; solve that one alone too and the review is over. Set how many a day and how far apart in **Learning › Plan › Review**; saving applies it to the engine at once.
+
+**When you could not solve it.** Press **Wrong** in the record bar and it asks whether to keep going. **Not solved** records `X` and schedules a review.
+**Time check.** 40 minutes after you open a problem, the record bar tells you once: that is about what a company test gives one problem. It asks once more at the time by which 80% of the people who solve it are done (50–120 minutes). If your purpose is contests, only the second one appears. Choose **Not solved** or **Keep going**.
+**Baekjoon level.** Record whether you solved a problem alone, with help or not at all, and the difficulty of the picks follows. Missing an easy problem lowers the level a lot, missing a hard one a little. Only the first result of a problem counts.
+**Types up to your test date.** Choose coding tests as your purpose and enter a target date in the survey: the picks then fill 27 problem types up to that date, one problem each, then three, then six. The goal row and the Baekjoon picks on the dashboard show how many types you have solved and how many problems are left.
 **Draw tickets.** Each problem you solve above your own level gives one ticket. Your own level is the engine's estimate from your records before that solve, on Baekjoon, Codeforces and AtCoder (LeetCode has no rating, so it gives none). A draw in the dashboard's **Draws** row opens one locked expression, hair colour, outfit or robot face. Help from AI or search is not checked; it is up to you.
 **Today's task.** Every problem recorded today counts, from any site. Set a daily count (1–10) on the task row; without one, today's recommendations decide.
 **Solving in a row in the workspace.** Open a problem from the workspace's **Recommended problems** list, record it, then **Solve next** opens the next one. **Import today's solves** in the toolbar puts today's placement problems and synced Codeforces/AtCoder submissions into today's log files (nothing is committed).
@@ -147,7 +153,7 @@ Steps to get a key (when you choose **My app key**):
 
 **Coming back after a break.** If you solved Baekjoon problems before and paused, press **Sign in with solved.ac** there, then **Import past Baekjoon solves** in Settings → **Goal · survey · placement test**. Only the levels of solved problems are imported, not dates or solutions. Imported solves set only the start level and are not added to your records. The start is the 75th percentile of your past levels: for people coming back after a break, it was the value closest to their skill now. If your level has dropped, the placement test corrects it.
 
-To check your level now, press **Start placement test**. Baekjoon problems open one at a time; answer with the buttons above the problem. A solve moves the level up, a miss moves it down. **Too easy** and **Too hard** skip a problem without solving it to the end. You can finish after 5 problems; the test ends at 8. The result sets only the start level and is not added to your records. Once you have 3 or more new records, they set the level.
+To check your level now, press **Start placement test**. Baekjoon problems open one at a time; answer with the buttons above the problem. A solve moves the level up, a miss moves it down. **Too easy** and **Too hard** skip a problem without solving it to the end. You can finish after 5 problems; the test ends at 8. The result sets only the start level and is not added to your records. From then on, problems you solve alone raise the level, and problems solved with help or not solved lower it.
 
 Survey question 5 (Coming back after a break) is optional. It asks you to agree to answer truthfully, how long you paused, and the last day you solved a problem without AI help. These answers are stored only; they do not change the start level.
 
@@ -156,7 +162,7 @@ The sign-in token, the imported summary and the placement result stay on this co
 **Recommendation feedback (optional).** In Settings → **About the app** → **Recommendation feedback**, press **Participate**; after you solve a picked problem, ALDY asks once whether it helped. When a month ends you see what would be sent, and nothing goes until you press **Send recommendation feedback**. The first send checks your account once, with your solved.ac sign-in or a GitHub code. Handles, code and notes are never sent, and **Stop participating** also deletes what you sent.
 
 In Settings, submission import (`플랫폼 제출 가져오기`) uses a Codeforces handle or AtCoder ID to fetch **results**.
-It does not fetch solution code or LeetCode submissions. Large additions may require confirmation; files with unsaved drafts may be skipped.
+It does not fetch solution code or LeetCode submissions. Imported rows leave Review blank: write `1` if you had help, `0` if you solved it alone. If your goal in the survey is contests and you chose every site, your official Codeforces rating comes with the import and recommendations use it; until your sixth rated contest they use the rating you entered in the survey. Large additions may require confirmation; files with unsaved drafts may be skipped.
 Inspect the generated rows, then commit them yourself.
 
 Open **Goals · Timer · Backup** (`목표 · 타이머 · 백업 열기`) and **Backup · Restore** (`백업 · 복원`) to export learner data.

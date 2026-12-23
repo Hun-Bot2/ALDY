@@ -8,6 +8,7 @@ import {CONVENTION_VERSION,classify,frontMatterKey,keyFromPath,parseTrailers} fr
 import {markdownAttemptSignature,markdownBlobHash,parseMarkdownAttempt} from './markdown-attempt.mjs';
 import {appendLedger,listEntries} from './side-ledger.mjs';
 import {readLedger} from './ledger.mjs';
+import {studyDay} from './study-record.mjs';
 import {getPreferences,putPreferences} from '../core/store.mjs';
 import {dailyPath,parseDailyLog} from './daily-log.mjs';
 import {attachCatalog,loadCatalog} from './catalog.mjs';
@@ -87,8 +88,15 @@ export async function ingestRepository(db,learnerId,repoId,{now=new Date(),ancho
     .split('\x1e').map(s=>s.replace(/^\n/,'')).filter(s=>s.trim()).map(s=>{ const [sha,parents,authored,trailerBlock]=s.split('\x1f'); return {sha,parents:parents.trim().split(' ').filter(Boolean),authored,trailerBlock}; });
   // Problems already observed without trailers in this repo: later trailer-less edits are not new attempts.
   const seenUntrailered=new Set(ledger.git_observations.filter(o=>o.payload.repo_id===repoId).map(o=>o.payload.problem_key));
-  const priorMarkdown=new Map(),studyEntries=new Map(ledger.git_observations.filter(g=>g.payload.study).map(g=>[g.payload.problem_key,g]));
-  const allGitRows=await listEntries(db,'git_observations',learnerId);
+  const priorMarkdown=new Map();
+  const allGitRows=await listEntries(db,'git_observations',learnerId),replaced=new Set(allGitRows.map(g=>g.supersedes).filter(Boolean));
+  // Study records in use, one per problem and day. A row for the same day corrects the record; another day is another try.
+  const studyRows=ledger.git_observations.filter(g=>g.payload.study||g.payload.trailers?.daily_date);
+  const priorRecord=(key,study,date)=>{
+    const of=studyRows.filter(g=>g.payload.problem_key===key),s=g=>g.payload.study;
+    return of.find(g=>s(g)&&s(g).record_date===study.record_date)??of.find(g=>s(g)&&studyDay(s(g))===studyDay(study))
+      ??of.find(g=>!s(g)&&g.payload.trailers.daily_date===date)??null;
+  };
   for (const row of allGitRows.filter(o=>o.payload.repo_id===repoId)) {
     const token=row.payload.trailers?.markdown_attempt, signature=row.payload.trailers?.markdown_semantic;
     if (token && signature) priorMarkdown.set(`${row.payload.problem_key}\0${token}`,signature);
@@ -117,9 +125,11 @@ export async function ingestRepository(db,learnerId,repoId,{now=new Date(),ancho
             const md=row.metadata,key=md.problem_key,semantic=markdownAttemptSignature(md),token=`${key}\0${md.attempt}`;
             let supersedes=null;
             if(md.study){
-              const priorStudy=studyEntries.get(key)??ledger.git_observations.find(g=>g.payload.problem_key===key&&g.payload.trailers?.daily_date);
-              if(priorStudy&&canonicalJson(priorStudy.payload.study)===canonicalJson(md.study)&&priorStudy.payload.self_minutes===md.self_minutes&&(priorStudy.payload.self_seconds??null)===(md.self_seconds??null))continue;
-              supersedes=priorStudy?.entry_id??null;
+              const last=priorRecord(key,md.study,row.date),p=last?.payload;
+              if(p&&p.outcome===md.outcome&&canonicalJson(p.study)===canonicalJson(md.study)&&p.self_minutes===md.self_minutes
+                &&(p.self_seconds??null)===(md.self_seconds??null))continue;
+              if(last)studyRows.splice(studyRows.indexOf(last),1);
+              supersedes=last&&!replaced.has(last.entry_id)?last.entry_id:null;
             }
             const prior=priorMarkdown.get(token);
             if(!md.study&&prior!==undefined){
@@ -135,10 +145,10 @@ export async function ingestRepository(db,learnerId,repoId,{now=new Date(),ancho
             const observedAt=utc(new Date(Math.min(Date.parse(`${row.date}T00:00:00+09:00`),now.getTime())).toISOString());
             const provenance={markdown_source:path.length<=500?path:`path_sha256:${hash(path)}`,markdown_sha256:markdownBlobHash(blob),markdown_attempt:md.attempt,markdown_semantic:semantic,
               daily_date:row.date,daily_line:String(row.line),daily_row:row.raw.length<=500?row.raw:`row_sha256:${hash(row.raw)}`,daily_catalog_version:catalog?.version??'user-records-v1'};
-            const studyId='git-'+hash(repoId,key,md.attempt,...(md.study?[c.sha]:[])).slice(0,40);
+            const studyId='git-'+hash(repoId,key,md.attempt,...(md.study?[c.sha,path]:[])).slice(0,40);
             const entry={schema_version:1,entry_id:studyId,learner_id:learnerId,occurred_at:observedAt,recorded_at:recordedAt,source:'git',supersedes,
               payload:{...(md.study?{study:md.study}:{}),repo_id:repoId,sha:c.sha,path,problem_key:key,outcome:md.outcome,hints:md.hints,self_minutes:md.self_minutes,...(md.self_seconds!=null?{self_seconds:md.self_seconds}:{}),activity_type:'practice',transfer_from:null,trailers:provenance}};
-            observations.push(entry);if(md.study)studyEntries.set(key,entry);
+            observations.push(entry);if(md.study)studyRows.push(entry);
           }
           continue;
         }

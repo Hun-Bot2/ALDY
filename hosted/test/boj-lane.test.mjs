@@ -85,6 +85,16 @@ test('refresh: only solved.ac (never acmicpc.net), capped lookups, local cache w
  await assert.rejects(refreshBojLane({get:null,cachePath:path,solves:[],profile:null}),/credentials/);
 });
 
+test('refresh: a problem recorded as not solved gets its level too, so it counts; an unknown one is asked for once a day',async t=>{
+ const dir=mkdtempSync(join(tmpdir(),'boj-cache-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+ const asked=[],now=new Date('2026-12-23T03:00:00Z'),get=async path=>{asked.push(path);if(path==='/problems/99999')throw new Error('solved.ac 404');
+  return path==='/problems'?{total:0,problems:[]}:{problemId:Number(path.split('/').pop()),titles:[],level:4,tags:[],solvedUserCount:1};};
+ const press=()=>refreshBojLane({get,cachePath:join(dir,'boj.json'),solves:[],records:[{id:'1001',date:'2026-12-22',y:0},{id:'99999',date:'2026-12-22',y:0}],
+  profile:{purpose:'coding_test',solvedac_tier:'silver3'},conceptCounts:{},now});
+ const first=await press();assert.equal(first.calls.metadata,2);assert.ok(first.level.level<8,'missing a Bronze 2 problem lowers a Silver 3 start');
+ assert.equal((await press()).calls.metadata,0);assert.equal(asked.filter(p=>p.startsWith('/problems/')).length,2);
+});
+
 test('R29: confidence 1–5 shifts only a self-reported start; recorded solves are not shifted',async()=>{
  const {CONFIDENCE_OFFSET,entryOrder}=await import('../mastery/boj-lane.mjs');
  assert.deepEqual(Object.keys(CONFIDENCE_OFFSET),['1','2','3','4','5']);

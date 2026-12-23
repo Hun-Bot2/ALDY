@@ -35,20 +35,28 @@ export function deriveObservations(attempts,catalog) {
     unknown_problems:unknown.sort(diagnosticOrder),invalid_attempts:invalid.sort(diagnosticOrder)};
 }
 
-// Success-only view for the current product; v2 projection above remains reproducible.
-export function deriveStudyObservations(attempts,catalog){
+/** The learner wrote that they could not solve it alone (Result X, R48); a verdict of the judge has no study record. */
+export const isRecordedFailure=a=>(a.recorded_outcome??a.outcome)==='failed'&&Boolean(a.study);
+// The day the judge accepted a synced solve. Kept apart from completed_on, which only the learner's log gives; the time of
+// a Git row is when it was synced, so it never counts as a solve day.
+const official=a=>{const at=a.accepted_at??(a.evidence_source==='platform_import'?a.occurred_at:null);return at?seoulDate(new Date(at)):null;};
+// One row per problem, its last study record. Solves only, unless the caller asks for the problems the learner recorded as
+// not solved alone too (R48: outcome 'failed', y 0). A rejected submission is not such a record and never comes back here.
+// The v2 projection above remains reproducible.
+export function deriveStudyObservations(attempts,catalog,{failures=false}={}){
   const byProblem=new Map(),invalid=[],unknown=[];
   for(const a of [...attempts].sort(compare)){
-    if(!['independent','assisted','reported_completion'].includes(a.recorded_outcome??a.outcome))continue;
+    const failed=isRecordedFailure(a);
+    if(!(failed&&failures)&&!['independent','assisted','reported_completion'].includes(a.recorded_outcome??a.outcome))continue;
     const key=canonicalKey(catalog,a.problem_key),p=studyProblem({...a,problem_key:key},catalog);
     if(!p){unknown.push({id:a.id,problem_key:key,reason:'unknown_problem'});continue;}
     const s=a.study??null,completed=s?.completed_on??null;
     const seconds=a.self_seconds??(a.self_minutes!=null?a.self_minutes*60:null);
-    byProblem.set(key,{id:a.id,problem_key:key,platform:p.platform,kind:'ability',y:1,outcome:'solved',
+    byProblem.set(key,{id:a.id,problem_key:key,platform:p.platform,kind:'ability',y:failed?0:1,outcome:failed?'failed':'solved',
       occurred_at:a.occurred_at,recorded_at:a.recorded_at??null,date:completed??s?.record_date??null,completed_on:completed,
       completion_date_source:completed?(s?.date_source??'user'):'unknown',...(s?.time_source?{time_source:s.time_source}:{}),concepts:[...trustedConcepts(p)].sort(),
       difficulty_kind:p.difficulty_kind??null,difficulty:p.difficulty_value??null,rating:['cf_rating','atc_irt'].includes(p.difficulty_kind)?p.difficulty_value:null,
-      self_seconds:seconds,self_minutes:seconds===null?null:seconds/60,review_needed:s?.review_needed??null,ai_help:s?.ai_help??null,
+      ...(official(a)?{accepted_on:official(a)}:{}),self_seconds:seconds,self_minutes:seconds===null?null:seconds/60,review_needed:s?.review_needed??null,ai_help:s?.ai_help??null,
       title:p.title,url:p.url,concept_sources:p.concepts??[],source:s?'user:markdown':'legacy:catalog'});
   }
   const observations=[...byProblem.values()];

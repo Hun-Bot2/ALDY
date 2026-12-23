@@ -3,8 +3,9 @@
 // never statements, never redistributed (terms 7.3). acmicpc.net itself is never contacted.
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {dirname} from 'node:path';
-import {planBojLane} from './mastery/boj-lane.mjs';
+import {planBojLaneV4} from './mastery/boj-lane-v4.mjs';
 import {COST} from './core/relay-limits.mjs';
+import {seoulDate} from './core/seoul-date.mjs';
 
 const API='https://solved.ac/api/v4';
 export const MAX_METADATA_LOOKUPS=20;
@@ -95,18 +96,25 @@ export function createSolvedAcFetch({env=process.env,fetcher=fetch,sleep=ms=>new
 // repeatedly costs solved.ac nothing (docs/product.md R42). A new step or level is a new search and goes out at once.
 export const REUSE_MS=864e5;
 const recent=(at,now)=>{const age=now-new Date(at??NaN);return age>=0&&age<REUSE_MS;};
-// One refresh: metadata for recorded BOJ solves still missing a level (capped), then one search per next step.
+// One refresh: metadata for recorded BOJ problems still missing a level (capped), then one search per next step. Problems
+// recorded as not solved (X) are looked up too: without a level they would not count (R52).
 export function refreshBojLane(options){return serialCache(()=>refreshBojLaneNow(options));}
-async function refreshBojLaneNow({get,cachePath,solves,profile,startPoint=null,conceptCounts,now=new Date()}){
+async function refreshBojLaneNow({get,cachePath,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),calls={metadata:0,search:0,reused:0};
-  for(const s of solves){
+  for(const id of new Set([...solves,...records].map(s=>String(s.id)))){
     if(calls.metadata>=MAX_METADATA_LOOKUPS)break;
-    if(cache.problems[s.id]?.level!=null)continue;
-    try{cache.problems[s.id]={...slim(await get(`/problems/${s.id}`)),fetched_at:now.toISOString()};}catch(error){if(/404/.test(error.message))cache.problems[s.id]={title:null,level:null,tags:[],solved_count:null,fetched_at:now.toISOString(),missing:true};else throw error;}
+    const known=cache.problems[id];if(known?.level!=null||known?.missing&&recent(known.fetched_at,now))continue;
+    try{cache.problems[id]={...slim(await get(`/problems/${id}`)),fetched_at:now.toISOString()};}
+    catch(error){
+      if(!/404/.test(error.message))throw error;
+      cache.problems[id]={title:null,level:null,tags:[],solved_count:null,fetched_at:now.toISOString(),missing:true};
+    }
     calls.metadata++;
   }
-  const plan=planBojLane({solves,cache:cache.problems,profile,startPoint,conceptCounts});
+  // A solve whose tags came just now counts for its types already, or the next press would search for other steps.
+  const counts=typeof conceptCounts==='function'?conceptCounts(cache):conceptCounts;
+  const learner={solves,records,profile,startPoint,conceptCounts:counts,pace,date:seoulDate(now)},plan=planBojLaneV4({...learner,cache:cache.problems});
   for(const q of plan.queries){
     if(recent(cache.searches[q.query]?.fetched_at,now)){calls.reused++;continue;}
     const data=await get('/problems',{q:q.query,sort:'solved',direction:'desc'});calls.search++;
@@ -114,11 +122,11 @@ async function refreshBojLaneNow({get,cachePath,solves,profile,startPoint=null,c
     cache.searches[q.query]={ids,total:data.total??null,fetched_at:now.toISOString()};
   }
   saveBojCache(cachePath,cache);
-  return {calls,...bojRecommendations({cache,solves,profile,startPoint,conceptCounts})};
+  return {calls,...bojRecommendations({...learner,cache})};
 }
-export function bojRecommendations({cache,solves,profile,startPoint=null,conceptCounts,date=null}){
+export function bojRecommendations({cache,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,date=null}){
   const results=Object.fromEntries(Object.entries(cache.searches).map(([q,v])=>[q,v.ids]));
-  const plan=planBojLane({solves,cache:cache.problems,profile,startPoint,conceptCounts,results,date});
+  const plan=planBojLaneV4({solves,records,cache:cache.problems,profile,startPoint,conceptCounts,results,pace,date});
   return {...plan,cached_queries:plan.queries.map(q=>({...q,fetched_at:cache.searches[q.query]?.fetched_at??null}))};
 }
 // Explorer search over Baekjoon problems through solved.ac (problems there are BOJ problems). Runs only when the

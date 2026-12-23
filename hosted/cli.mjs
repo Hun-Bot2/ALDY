@@ -25,7 +25,7 @@ import {liveProposals,virtualProposal} from './mastery/contests.mjs';
 import {mockContest,mockExposurePlans,snapshotExposures} from './mastery/mock-contest.mjs';
 import {buildWeeklyReport,renderMarkdown} from './mastery/weekly.mjs';
 import {registerRepository,ingestRepository} from './mastery/git-ingest.mjs';
-import {fetchCodeforcesRatings,ratingEntries} from './mastery/ratings.mjs';
+import {syncCodeforcesRatings} from './mastery/ratings.mjs';
 import {createViews,findProblems} from './mastery/views.mjs';
 import {normalizeMastery} from './core/preferences.mjs';
 import {syncSubmissions,summarizeSubmissions} from './mastery/submission-sync.mjs';
@@ -144,8 +144,7 @@ export async function run(argv,{print=console.log,fetcher=fetch,env=process.env,
         payload:{platform:o.platform,handle:null,rating:Number(o.rating),rated_participations:o.participations===undefined?null:Number(o.participations),contest_id:null,old_rating:null,rank:null}}]})); return 0;
     }
     if (command==='rating' && sub==='sync-cf') {
-      const changes=await fetchCodeforcesRatings(o.handle,{fetcher});
-      out(await appendLedger(db,learnerId,{rating_observations:ratingEntries(learnerId,o.handle,changes,nowIso)})); return 0;
+      out({rating_observations:(await syncCodeforcesRatings(db,learnerId,{handle:o.handle,fetcher,now:new Date(nowIso)})).added}); return 0;
     }
     if (command==='submissions' && sub==='sync') {
       if (!['codeforces','atcoder'].includes(o.platform)) throw new Error('--platform codeforces|atcoder required');

@@ -10,8 +10,9 @@ import {desktopResponse} from '../local-desktop.mjs';
 import {createDatabase} from './helpers/d1.mjs';
 import {ACTION_COST,COST,USER_LIMIT,BLOCK} from '../core/relay-limits.mjs';
 import {prefetchPlan} from '../mastery/boj-prefetch.mjs';
-import {planBojLane} from '../mastery/boj-lane.mjs';
+import {planBojLaneV4} from '../mastery/boj-lane-v4.mjs';
 import {PLACEMENT} from '../mastery/placement.mjs';
+import {getPreferences,putPreferences} from '../core/store.mjs';
 import {usageText,usageTable,usageNotes,shouldOfferMonth,usageMeter} from '../../desktop/ui/start-point.mjs';
 
 const RELAY='https://relay.example';
@@ -39,7 +40,9 @@ function setup({key=null,solved=4}={}) {
       ??await desktopResponse(request(),{db:app,learnerId:'owner',loadCatalog:async()=>{throw new Error('none');},solvedacSearch:service.search});
     return [r.status,await r.json()];
   };
-  const signIn=async()=>{const [,r]=await call('/api/start-point/signin','POST');state=new URL(r.authorizeUrl).searchParams.get('state');await new Promise(d=>setTimeout(d,40));return r;};
+  const signIn=async()=>{const [,r]=await call('/api/start-point/signin','POST');state=new URL(r.authorizeUrl).searchParams.get('state');
+    // the sign-in finishes in the background: wait for its last answer (what the account has left), not for a fixed time
+    for(let i=0;i<200&&!(await service.account()).usage;i++)await new Promise(d=>setTimeout(d,10));return r;};
   return {app,asked,call,signIn,ledger,service};
 }
 
@@ -52,6 +55,14 @@ test('before signing in every solved.ac feature says what it needs and sends not
   const [,v]=await s.call('/api/start-point');assert.deepEqual([v.account.configured,v.account.ready,v.account.mode],[true,false,'aldy']);
   assert.equal(shouldOfferMonth(v,{month:{fetched:null}}),false,'nothing is offered that cannot run');
   assert.equal(s.asked.length,0);
+});
+
+test('the timer asks at the time of a company test, then at the time most solvers need; contest learners get the second only',async t=>{
+  const s=setup();t.after(()=>s.app.close());
+  assert.deepEqual((await s.call('/api/local/boj/check-minutes?id=1000'))[1],{minutes:[40,70]},'a problem of unknown level counts as the own level');
+  const prefs=await getPreferences(s.app,'owner');
+  await putPreferences(s.app,'owner',{...prefs,learner_profile:{purpose:'contest',answered_at:'2026-12-23T00:00:00Z'}});
+  assert.deepEqual((await s.call('/api/local/boj/check-minutes'))[1],{minutes:[70]});assert.equal(s.asked.length,0);
 });
 
 test('signed in without a key: searches go out with the user token, and the app shows what is left',async t=>{
@@ -86,9 +97,12 @@ test('importing past solves costs at most 31 searches, however many there are',a
 test('the costs on the screen are the most the code can ask for, and one full account covers a first day',()=>{
   let month=0,refresh=0;
   for(const purpose of [null,'coding_test','contest'])for(let level=1;level<=30;level++){
-    const searches=prefetchPlan({level,purpose}).groups.reduce((n,g)=>n+1+g.bands.filter(b=>b.query!==g.query).length,0);month=Math.max(month,searches);
+    for(const everyType of [false,purpose==='coding_test']){
+      const searches=prefetchPlan({level,purpose,everyType}).groups.reduce((n,g)=>n+1+g.bands.filter(b=>b.query!==g.query).length,0);month=Math.max(month,searches);
+    }
     const startPoint={past_solves:{n:10,p25:level,median:level,p75:level,max:level}};
-    refresh=Math.max(refresh,planBojLane({profile:purpose?{purpose}:null,startPoint}).queries.length);
+    for(const target_date of [undefined,'2027-02-28'])
+      refresh=Math.max(refresh,planBojLaneV4({profile:purpose?{purpose,target_date}:null,startPoint,date:'2026-12-23'}).queries.length);
   }
   assert.equal(ACTION_COST.month,month*COST.search);assert.equal(ACTION_COST.refresh,refresh*COST.search);
   assert.equal(ACTION_COST.placement,PLACEMENT.max_items*COST.search);

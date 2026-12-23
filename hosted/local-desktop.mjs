@@ -1,7 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {deriveStudyObservations} from './mastery/observations.mjs';
-import {searchProblems,exploreProblems,networkOfProblems} from './local-problems.mjs';
+import {searchProblems,exploreProblems,networkOfProblems,conceptProblems} from './local-problems.mjs';
 // Local-only desktop bridge. The engine remains the sole learner-state writer.
+import {publicError} from './public-error.mjs';
 import {registerRepository} from './mastery/git-ingest.mjs';
 import {randomUUID,createHash} from 'node:crypto';
 import {join} from 'node:path';
@@ -11,6 +12,8 @@ import {appendLedger,listEntries,FEEDBACK_NOTICE_VERSION} from './mastery/side-l
 import {feedbackConsent,feedbackFor,consentEntry,feedbackEntry,answeredElsewhere} from './mastery/recommendation-feedback.mjs';
 import {parseDailyLog,dailyLogKeys} from './mastery/daily-log.mjs';
 import {syncSubmissions,lastMark} from './mastery/submission-sync.mjs';
+import {syncCodeforcesRatings,ratingStatus,ratingsOfAccounts} from './mastery/ratings.mjs';
+import {isContestLearner} from './mastery/boj-plan.mjs';
 import {getPreferences,putPreferences} from './core/store.mjs';
 import {companySummary,validateCompanyFocus,companyScope} from './mastery/company.mjs';
 import {companyMockContest,snapshotExposures} from './mastery/mock-contest.mjs';
@@ -20,13 +23,15 @@ import {saveSnapshot} from './mastery/ledger.mjs';
 import {normalizeMastery} from './core/preferences.mjs';
 import {seoulDate} from './core/policy.mjs';
 import {catalogFromData} from './mastery/catalog.mjs';
-import {problemConcepts,levelName,bojStepOf,bojLevel} from './mastery/boj-lane.mjs';
-import {bojInputs} from './mastery/boj-plan.mjs';
+import {problemConcepts,levelName,bojStepOf} from './mastery/boj-lane.mjs';
+import {bojLevelV4,examPlan,checkMinutes} from './mastery/boj-lane-v4.mjs';
+import {bojInputs,bojRecords,firstRecords,recentPace} from './mastery/boj-plan.mjs';
 import {loadBojCache,refreshBojLane,bojRecommendations,solvedAcFetchFromStores,SOLVEDAC_ERRORS,searchBoj,prefetchBoj,skipMonth} from './solvedac-boj.mjs';
 import {prefetchPlan} from './mastery/boj-prefetch.mjs';
 const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const SYNC_PLATFORMS=['codeforces','atcoder'];
 let submissionSyncRunning=false,bojRefreshRunning=false;
+const ratingFetchedOn=new Map(); // learner and handle → day: a rating changes only after a contest, so one request a day is enough
 // Baekjoon rows for the explorer map: only problems already in the local solved.ac cache (explicit searches and
 // picks), concepts only through the owner-approved tag map (unapproved → 개념 미기록). No network here.
 export function bojExploreProblems(cachePath){
@@ -34,6 +39,11 @@ export function bojExploreProblems(cachePath){
   return Object.entries(cache.problems??{}).filter(([id,p])=>/^\d+$/.test(id)&&p?.title&&Number.isInteger(p.level)&&p.level>0&&!p.missing).map(([id,p])=>({
     key:'baekjoon:'+id,platform:'baekjoon',title:p.title,url:'https://www.acmicpc.net/problem/'+id,difficulty_kind:'solvedac_level',difficulty_value:p.level,
     tags:[...(p.tags??[])],boj_step:bojStepOf(p.tags??[]),solved_count:p.solved_count??null,concepts:problemConcepts(p).map(id=>({id,status:'approved',via:'solvedac_tag_map'}))}));
+}
+/** The first day a saved plan came from this Baekjoon lane, or null. */
+async function firstPlanDay(db,learnerId,policy){
+  const row=await db.prepare('SELECT MIN(local_date) AS day FROM recommendation_snapshots WHERE learner_id=? AND payload LIKE ?').bind(learnerId,`%"policy":"${policy}"%`).first();
+  return row?.day??null;
 }
 export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,submissionFetcher=fetch,submissionSleep,
   bojCachePath=null,solvedacGet,solvedacSearch=async()=>({get:await solvedAcFetchFromStores()})}) {
@@ -47,6 +57,8 @@ export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCata
     for(const o of deriveStudyObservations(ledger.attempts??[],catalog).observations){if(o.y!==1||seen.has(o.problem_key))continue;seen.add(o.problem_key);for(const c of o.concepts??[])solved[c]=(solved[c]??0)+1;}
     return json(networkOfProblems(catalog,searchParams,{solvedByConcept:solved,extraProblems:bojExploreProblems(bojCachePath)}));
   }
+  if(searchParams.get('near_concept'))
+    return json(conceptProblems(catalog,searchParams,{attemptedKeys:(ledger.attempts??[]).map(a=>a.problem_key),extraProblems:bojExploreProblems(bojCachePath)}));
   if(searchParams.get('explore')==='1'){const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;return json(exploreProblems(catalog,searchParams,{attemptedKeys:(ledger.attempts??[]).map(a=>a.problem_key),knownConcepts:observations.flatMap(o=>o.concepts??[]),extraProblems:bojExploreProblems(bojCachePath)}));}// The list shows 백준 problems from the same local solved.ac cache, topics through the approved tag map (else the raw solved.ac keys).
 return json({...searchProblems(catalog,searchParams,{extraProblems:bojExploreProblems(bojCachePath).map(p=>p.concepts.length?{...p,tags:p.concepts.map(c=>c.id)}:p)}),boj_prefetch:loadBojCache(bojCachePath).prefetch??null});}
   if(path==='/api/health'&&method==='GET')return json({ok:true,api_version:1});
@@ -109,7 +121,7 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
     const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId),preferences=await getPreferences(db,learnerId);
     const accounts=preferences.platform_accounts??{},counts={};
     for(const r of ledger.platform_submissions??[]){const c=counts[r.payload.platform]??={submissions:0,accepted:0};c.submissions++;if(r.payload.verdict==='accepted')c.accepted++;}
-    return json({accounts,running:submissionSyncRunning,platforms:Object.fromEntries(SYNC_PLATFORMS.map(p=>{const m=lastMark(ledger,p,accounts[p]);return [p,{handle:accounts[p]??null,counts:counts[p]??{submissions:0,accepted:0},last:m?{recorded_at:m.recorded_at,status:m.payload.status,fetched:m.payload.fetched,detail:m.payload.detail}:null}];}))});
+    return json({accounts,running:submissionSyncRunning,platforms:Object.fromEntries(SYNC_PLATFORMS.map(p=>{const m=lastMark(ledger,p,accounts[p]);return [p,{handle:accounts[p]??null,rating:isContestLearner(preferences)?ratingStatus(ledger.rating_observations,p,accounts[p]):null,counts:counts[p]??{submissions:0,accepted:0},last:m?{recorded_at:m.recorded_at,status:m.payload.status,fetched:m.payload.fetched,detail:m.payload.detail}:null}];}))});
   }
   if(path==='/api/local/submissions/sync'&&method==='POST'){
     const input=await request.json();
@@ -120,12 +132,20 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
     if(submissionSyncRunning)return json({error:'submission sync already running'},409);
     if(accounts[input.platform]!==handle)await putPreferences(db,learnerId,{platform_accounts:{...accounts,[input.platform]:handle}});
     submissionSyncRunning=true;
-    try{return json(await syncSubmissions(db,learnerId,{platform:input.platform,handle,fetcher:submissionFetcher,...(submissionSleep?{sleep:submissionSleep}:{})}));}
+    try{
+      const sleep=submissionSleep??(ms=>new Promise(done=>setTimeout(done,ms))),result=await syncSubmissions(db,learnerId,{platform:input.platform,handle,fetcher:submissionFetcher,sleep});
+      // R46: the official Codeforces rating comes with the same press, for learners who prepare for contests.
+      const asked=learnerId+'\0'+handle.toLowerCase(),today=seoulDate(new Date());
+      if(input.platform!=='codeforces'||result.status==='error'||!isContestLearner(preferences)||ratingFetchedOn.get(asked)===today)return json(result);
+      await sleep(2000); // Codeforces asks for one call per 2 s
+      try{await syncCodeforcesRatings(db,learnerId,{handle,fetcher:submissionFetcher});ratingFetchedOn.set(asked,today);return json(result);}
+      catch{return json({...result,rating_error:true});} // the submissions are stored; the next press asks again
+    }
     finally{submissionSyncRunning=false;}
   }
   // 오늘 푼 문제 가져오기: one day's problems the app knows of but the day's log may not name yet: Codeforces/AtCoder
   // submissions (synced) and the Baekjoon problems of a placement test answered that day (풀었어요 → solved, 못 풀었어요 →
-  // not solved; 너무 쉬움/너무 어려움 were not attempted and stay out). The workspace writes them into the day's logs.
+  // X, not solved alone (R48); 너무 쉬움/너무 어려움 were not attempted and stay out). The workspace writes them into the day's logs.
   if(path==='/api/local/solves/day'&&method==='GET'){
     const date=searchParams.get('date')??'';if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return json({error:'invalid date'},400);
     let ledger={attempts:[]},catalog=null;try{({ledger,catalog}=await loadCatalog());}catch{}
@@ -140,7 +160,7 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
     for(const it of placement?.items??[]){
       if(!['solved','missed'].includes(it.answer)||!/^\d+$/.test(String(it.problem_id))||!it.at||seoulDate(new Date(it.at))!==date)continue;
       const key='baekjoon:'+it.problem_id,title=it.title??catalog?.problems.get(key)?.title??null;
-      items.set(key,{platform:'baekjoon',date,problem_key:key,url:'https://www.acmicpc.net/problem/'+it.problem_id,title,solved:it.answer==='solved'});
+      items.set(key,{platform:'baekjoon',date,problem_key:key,url:'https://www.acmicpc.net/problem/'+it.problem_id,title,solved:it.answer==='solved',failed:it.answer==='missed'});
     }
     return json({items:[...items.values()].sort((x,y)=>x.platform.localeCompare(y.platform)||x.problem_key.localeCompare(y.problem_key))});
   }
@@ -192,28 +212,37 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
       const items=result.ids.map(id=>{const m=result.problems[id]??{};const concepts=problemConcepts(m);return {key:'baekjoon:'+id,platform:'baekjoon',title:m.title??id,url:'https://www.acmicpc.net/problem/'+id,
         difficulty_kind:'solvedac_level',difficulty_value:m.level,difficulty_label:m.level!=null?levelName(m.level):null,tags:concepts.length?concepts:m.tags??[],solved_count:m.solved_count,recorded:recorded.has('baekjoon:'+id)};});
       return json({configured:true,source:'solved.ac',query:result.query,page:result.page,page_size:result.page_size,total:result.total,added:result.added.map(id=>'baekjoon:'+id),has_more:result.page*result.page_size<result.total,items});
-    }catch(error){return json({configured:true,error:error.message,items:[],total:0},502);}
+    }catch(error){return json({configured:true,error:publicError(error),items:[],total:0},502);}
   }
-  if(path==='/api/local/boj'||path==='/api/local/boj/refresh'||path==='/api/local/boj/prefetch'||path==='/api/local/boj/prefetch/skip'){
+  if(path==='/api/local/boj'||path==='/api/local/boj/check-minutes'||path==='/api/local/boj/refresh'||path==='/api/local/boj/prefetch'||path==='/api/local/boj/prefetch/skip'){
     const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId);
     let catalog;try{catalog=(await loadCatalog()).catalog;}catch{catalog=catalogFromData({});}
     const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;
     const prefs=await getPreferences(db,learnerId),profile=prefs.learner_profile??null,startPoint=prefs.start_point??null,{get,needs=null}=await solvedac();
     const solves=bojInputs(observations,{}).solves,counts=cache=>bojInputs(observations,cache).conceptCounts,today=seoulDate(new Date());
+    const first=firstRecords(ledger.attempts??[],catalog),learner={solves,records:bojRecords(first),profile,startPoint,pace:recentPace(first,today)};
     const monthPlan=cache=>{
-      const level=bojLevel({solves,cache:cache.problems,profile,startPoint});
-      return {level,plan:prefetchPlan({level:level.level,purpose:profile?.purpose??null,conceptCounts:counts(cache)})};
+      const level=bojLevelV4({...learner,cache:cache.problems});
+      return {level,plan:prefetchPlan({level:level.level,purpose:profile?.purpose??null,conceptCounts:counts(cache),everyType:Boolean(examPlan({date:today,profile}))})};
     };
-    const laneOf=cache=>bojRecommendations({cache,solves,profile,startPoint,conceptCounts:counts(cache),date:today});
+    const laneOf=cache=>bojRecommendations({...learner,cache,conceptCounts:counts(cache),date:today});
     if(method==='GET'&&path==='/api/local/boj'){
       const cache=loadBojCache(bojCachePath),{plan}=monthPlan(cache);
       const [{drawTickets},{profilePolicy},{defaultConfig}]=await Promise.all([import('./mastery/draw-tickets.mjs'),import('./mastery/engine-1.mjs'),
         import('./mastery/engine-config.mjs')]);
       const policy=profilePolicy(profile,defaultConfig);
-      const draws=drawTickets({observations,cache:cache.problems??{},profile,startPoint,catalog,ratings:ledger.rating_observations??[],
+      const v4From=await firstPlanDay(db,learnerId,'boj-lane-v4');
+      const draws=drawTickets({observations,records:learner.records,v4From,cache:cache.problems??{},profile,startPoint,catalog,ratings:ratingsOfAccounts(ledger.rating_observations,prefs.platform_accounts),
         selfRatings:policy.self_ratings,crossPriors:policy.cross_priors,today});
       return json({configured:Boolean(get),needs,solves:solves.length,...laneOf(cache),draws,platform_scope:profile?.platform_scope??'all',
         month:{concepts:plan.concepts.length,problems:plan.problems,fetched:cache.prefetch??null,skipped_at:cache.month_skipped_at??null}});
+    }
+    // Minutes after which the timer asks whether to go on. Only minutes are returned, so a hidden difficulty stays hidden.
+    // The first is the time of a company test, so a learner preparing for contests gets only the second.
+    if(method==='GET'&&path==='/api/local/boj/check-minutes'){
+      const cache=loadBojCache(bojCachePath),level=cache.problems[searchParams.get('id')]?.level;
+      const minutes=checkMinutes(level>0?level-bojLevelV4({...learner,cache:cache.problems}).level:0);
+      return json({minutes:profile?.purpose==='contest'?minutes.slice(1):minutes});
     }
     if(method==='POST'&&path==='/api/local/boj/prefetch/skip'){await skipMonth({cachePath:bojCachePath});return json({ok:true});}
     // 한 달치 백준 문제 받기: the plan follows the learner's estimated level and recorded concepts; the screen calls this
@@ -224,14 +253,16 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
       const {level,plan}=monthPlan(loadBojCache(bojCachePath));
       try{const result=await prefetchBoj({get,cachePath:bojCachePath,plan,solvedIds:solves.map(s=>s.id),offset});
         return json({configured:true,...result,tier:plan.tier,level:{...level,name:levelName(level.level)},concepts:plan.concepts.length,target:plan.problems});}
-      catch(error){return json({configured:true,error:error.message},502);}
+      catch(error){return json({configured:true,error:publicError(error)},502);}
     }
     if(method==='POST'&&path==='/api/local/boj/refresh'){
       if(!get&&needs==='signin')return json({configured:false,needs,error:SOLVEDAC_ERRORS.signin});
       if(bojRefreshRunning)return json({error:'BOJ refresh already running'},409);
       bojRefreshRunning=true;
-      try{const result=await refreshBojLane({get,cachePath:bojCachePath,solves,profile,startPoint,conceptCounts:counts(loadBojCache(bojCachePath))});return json({configured:true,solves:solves.length,...laneOf(loadBojCache(bojCachePath)),calls:result.calls});}
-      finally{bojRefreshRunning=false;}
+      try{
+        const result=await refreshBojLane({...learner,get,cachePath:bojCachePath,conceptCounts:counts});
+        return json({configured:true,solves:solves.length,...laneOf(loadBojCache(bojCachePath)),calls:result.calls});
+      }finally{bojRefreshRunning=false;}
     }
   }
   if(path==='/api/preferences'&&method==='PUT'){

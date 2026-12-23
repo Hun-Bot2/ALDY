@@ -55,7 +55,7 @@ export async function listenStable(server,ports){
  }
 }
 /** App version shown in the footer and compared with the latest release; a test keeps it equal to tauri.conf.json and Cargo.toml. */
-export const APP_VERSION='0.1.6';
+export const APP_VERSION='0.1.7';
 export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=process.env.DESKTOP_CATALOG_ROOT??join(ROOT,'private-learning/mastery'),companyRoot=catalogRoot,engineConnection=null,engineArgs=[],initialState=null}={}){
  await mkdir(appData,{recursive:true,mode:0o700});if(process.platform!=='win32')await chmod(appData,0o700);const freshDatabase=!existsSync(join(appData,'learner.sqlite3'));if(process.env.DESKTOP_PACKAGED==='1'){installDatasets(catalogRoot,join(appData,'catalogs'));catalogRoot=join(appData,'catalogs');companyRoot=catalogRoot;}const statePath=join(appData,'state.json'),state=initialState??readJson(statePath,{repositories:[]});
  const token=randomBytes(32).toString('hex'),sessionName='mastery_'+randomBytes(8).toString('hex'),launchKey=randomBytes(32).toString('hex'),runs=new Map(),activeRuns=new Map();let closing=false;let supervisor=null,connection=engineConnection,origin=null,busy=new Set();
@@ -164,7 +164,8 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
     case 'daily-add':return repositories.withRepositoryLock(repo.path,()=>addProblemToDaily(repo.path,{date:input.date,folder:input.folder,url:input.url,title:input.title,language:input.language}));
     case 'save':return repositories.withRepositoryLock(repo.path,()=>{repositories.saveFile(repo.path,input.path,input.content);saveDraft(appData,repo.path,input.path,input.content);return {saved:true};});
     case 'record':return await repositories.withRepositoryLock(repo.path,async()=>{const prepared=prepareDailyLog(repo.path,input);const validated=await engine('/api/local/daily-log/validate',{method:'POST',body:{path:prepared.relative,source:prepared.content}});if(!Array.isArray(validated.flags)||validated.flags.length)throw Error('Daily log validation failed: '+(validated.flags??['invalid validation response']).join(', '));repositories.saveFile(repo.path,prepared.relative,prepared.content);return prepared;});
-    // B10: "맞았어요" fills today's row (timer minutes, review choice, app solve date), validates it with the v3 parser,
+    // B10: the answer in the record bar (solved alone, solved with help, not solved alone: R35, R48) fills today's row (timer
+    // minutes, review choice, app date), validates it with the v3 parser,
     // saves and commits only that daily file, then asks the engine to ingest. Unrelated work stays untouched.
     case 'capture':{
      if(!['leetcode','codeforces','atcoder','baekjoon'].includes(input.folder))throw Error('invalid folder');
@@ -172,12 +173,12 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
       const file=readDailyOrTemplate(repo.path,{date:input.date,folder:input.folder});
       const draft=file.exists?loadDraft(appData,repo.path,file.relative):null;
       if(draft&&draft.content!==file.content)throw Error(file.relative+': save or discard the open editor changes first');
-      const content=completeDailyRow(file.content,{url:input.url,date:input.solvedOn??input.date,minutes:input.minutes??null,review:input.review??null,timeSource:input.timeSource??null,note:input.note??null,concepts:input.concepts??[]});
+      const content=completeDailyRow(file.content,{url:input.url,date:input.solvedOn??input.date,solved:input.solved??true,minutes:input.minutes??null,review:input.review??null,timeSource:input.timeSource??null,note:input.note??null,concepts:input.concepts??[]});
       const validated=await engine('/api/local/daily-log/validate',{method:'POST',body:{path:file.relative,source:content,solvedOnly:true}});
       const key=(validated.rows??[]).find(r=>r.metadata.study?.url===input.url||r.raw.includes(input.url))?.metadata.problem_key;
       if(!key)throw Error('Daily log validation failed: '+((validated.flags??[]).join(', ')||'row not recognised'));
       repositories.saveFile(repo.path,file.relative,content);if(draft)saveDraft(appData,repo.path,file.relative,content);
-      const committed=commitWithIndex(repo.path,[file.relative],'study: solve '+key);
+      const committed=commitWithIndex(repo.path,[file.relative],(input.solved===false?'study: try ':'study: solve ')+key);
       return {relative:file.relative,content,problem_key:key,commit:committed.commit};
      });
      try{const registration=await registerEngine(repo);return {...result,registration,ingestion:await engine('/api/local/ingest',{method:'POST',body:{}})};}
@@ -226,7 +227,8 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':pagePolicy('none')});res.end(html);return;
    }
    const assets={'/desktop/ui/style.css':['./ui/style.css','text/css'],'/desktop/ui/editor-bundle.js':['./ui/editor-bundle.js','text/javascript']};
-   if(req.method==='GET'&&assets[url.pathname]){const [file,type]=assets[url.pathname];res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(await read(new URL(file,import.meta.url)));return;}
+   if(req.method==='GET'&&assets[url.pathname]){const [file,type]=assets[url.pathname],content=await read(new URL(file,import.meta.url));
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-store'});res.end(content);return;}
    // Research tools for a development run. The installed app does not ship them, and /comparison/ shows what answers on a
    // fixed local port: another program there would run its page with this app's rights.
    if(process.env.DESKTOP_PACKAGED==='1'&&/^\/(api\/local\/)?(comparison|library)(\/|$)/.test(url.pathname)){json(res,{available:false,reason:'development_only'},503);return;}
@@ -239,10 +241,11 @@ export async function startDesktop({port=0,appData=appDataRoot(),catalogRoot=pro
    const headers={Origin:origin,'X-App-Token':connection.token};if(req.headers['content-type'])headers['Content-Type']=req.headers['content-type'];
    const payload=!['GET','HEAD'].includes(req.method)?JSON.stringify(await body(req)):undefined;
    const response=await fetch(connection.url+path,{method:req.method,headers,...(payload?{body:payload}:{})});
-   const sent=Object.fromEntries(response.headers);
+   // Read the whole answer before the first header goes out: an engine that stops half way is then an error, not a crash.
+   const content=Buffer.from(await response.arrayBuffer()),sent=Object.fromEntries(response.headers);
    if(sent['content-type']?.startsWith('text/html'))sent['content-security-policy']??=pagePolicy('self');
-   res.writeHead(response.status,sent);res.end(Buffer.from(await response.arrayBuffer()));
-  }catch(error){json(res,{error:error.message},400);}
+   res.writeHead(response.status,sent);res.end(content);
+  }catch(error){if(res.headersSent)res.destroy();else json(res,{error:error.message},400);}
  });
  await listenStable(server,portsFor(port));origin=`http://127.0.0.1:${server.address().port}`;
  try{

@@ -21,7 +21,8 @@ permissions:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
   # Public OAuth App client id for the built-in GitHub sign-in (device flow; no secret). Repository variable.
-  ALDY_GITHUB_CLIENT_ID: ${{ vars.ALDY_GITHUB_CLIENT_ID }}
+  # The fallback is the same public id, for a build check in the research repository.
+  ALDY_GITHUB_CLIENT_ID: ${{ vars.ALDY_GITHUB_CLIENT_ID || 'Ov23liAetKGN8SKGssGF' }}
   # <dataset name>=<committed receipt>, one per line
   DATASETS: |
     aldy-cfatbjlc-v1=pipeline/catalog/receipts/aldy-cfatbjlc-v1.json
@@ -69,7 +70,7 @@ jobs:
           echo "$DATASETS" | while IFS='=' read -r name receipt; do
             [ -n "$name" ] || continue
             mkdir -p "release-datasets/$name"
-            gh release download "dataset-$name" --pattern "$name.tar.gz" --dir release-datasets
+            gh release download "dataset-$name" --repo Hun-Bot2/ALDY --pattern "$name.tar.gz" --dir release-datasets
             tar -xzf "release-datasets/$name.tar.gz" -C "release-datasets/$name"
             # The committed bytes: a Windows checkout rewrites the working copy with CRLF (core.autocrlf).
             git show "HEAD:$receipt" | cmp - "release-datasets/$name/receipt.json"
@@ -77,6 +78,9 @@ jobs:
             actual=$(node -e "process.stdout.write(require('crypto').createHash('sha256').update(require('fs').readFileSync(process.argv[1])).digest('hex'))" "release-datasets/$name/$name.sqlite3")
             test "$expected" = "$actual" || { echo "::error::$name does not match $receipt"; exit 1; }
           done
+      # Every survey answer reaches the engine, and its plan follows the rules: no installer is built otherwise.
+      - name: Recommendation engine check
+        run: node --test hosted/test/engine-inputs.test.mjs
       - name: Build
         run: |
           cargo build --release --manifest-path desktop/native-runner/Cargo.toml --locked

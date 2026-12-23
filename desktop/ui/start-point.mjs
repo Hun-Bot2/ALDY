@@ -23,7 +23,7 @@ export function startPointSummary(view) {
 
 /** solved.ac can be asked now: with the user's own key, or signed in through ALDY. */
 const canFetch = view => view?.account?.ready ?? view?.account?.configured;
-/** New Baekjoon records that take over the start level (hosted/mastery/boj-lane.mjs); from here the test is moot. */
+/** From this many new Baekjoon records on, the level moves with the records and the test is not offered (hosted/mastery/boj-lane-v4.mjs). */
 const RECORDS_DECIDE = 3;
 /** Offer the placement test at start: key saved, not taken or skipped before, and too few new records to set the level. */
 export function shouldOfferPlacement(view, lane) {

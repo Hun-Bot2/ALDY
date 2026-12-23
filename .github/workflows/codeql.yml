@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      actions: read # a private repository needs it to read its own run
       security-events: write
     strategy:
       fail-fast: false
@@ -31,6 +32,18 @@ jobs:
               - hosted/public/locale-catalog.mjs
               - hosted/generated
               - research
+      # Code scanning is on in the public repository only, so only it uploads. Elsewhere the findings go to the log, and any
+      # finding fails the job.
       - uses: github/codeql-action/analyze@v4
+        id: analyze
         with:
           category: /language:${{ matrix.language }}
+          upload: ${{ github.repository == 'Hun-Bot2/ALDY' && 'always' || 'never' }}
+      - name: Findings (where code scanning is off)
+        if: github.repository != 'Hun-Bot2/ALDY'
+        env:
+          SARIF: ${{ steps.analyze.outputs.sarif-output }}
+        run: |
+          found=$(jq -r '.runs[].results[] | "\(.ruleId) \(.locations[0].physicalLocation.artifactLocation.uri):\(.locations[0].physicalLocation.region.startLine)"' "$SARIF"/*.sarif)
+          [ -z "$found" ] || { echo "$found"; echo "::error::CodeQL has findings"; exit 1; }
+          echo "CodeQL: no findings"

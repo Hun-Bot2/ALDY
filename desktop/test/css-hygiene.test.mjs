@@ -64,7 +64,7 @@ test('no declaration is fully overridden by a later rule with the same selector'
 test('selectors only name classes and ids that some source file emits',()=>{
  const sources=[];const walk=dir=>{for(const e of readdirSync(join(ROOT,dir),{withFileTypes:true})){const p=join(dir,e.name);if(e.isDirectory()){if(!['node_modules','locales','fonts','stage','target','test'].includes(e.name))walk(p);}else if(/\.(mjs|ts|html|js|rs)$/.test(e.name))sources.push(read(p));}};
  for(const d of ['hosted/public','desktop/ui','desktop/src-tauri/src'])if(existsSync(join(ROOT,d)))walk(d);
- const corpus=sources.join('\n');const esc=s=>s.replace(/[-]/g,'\\-');
+ const corpus=sources.join('\n');const esc=s=>s.replace(/[\\^$.*+?()[\]{}|-]/g,'\\$&');
  // cm-* classes come from the CodeMirror library (bundled at build time, not in the source tree).
  const emitted=tok=>/^cm-/.test(tok)||new RegExp(`(^|[^A-Za-z0-9_-])${esc(tok)}($|[^A-Za-z0-9_-])`).test(corpus)||
   tok.split('-').some((_,k,parts)=>k>0&&(new RegExp(`['"\`]([^'"\`\\n]* )?${esc(parts.slice(0,k).join('-')+'-')}(['"\`]|\\$\\{)`).test(corpus)||new RegExp(`\\}${esc('-'+parts.slice(k).join('-'))}|\\+\\s*['"\`]${esc('-'+parts.slice(k).join('-'))}['"\` ]`).test(corpus)));

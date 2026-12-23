@@ -58,7 +58,7 @@ function parseDailyTable(path,source,catalog,{solvedOnly=false}={}) {
   }
   const details=String(source).split(/^##\s+/m).slice(1).map(block=>{
     const title=block.split(/\r?\n/)[0].trim(),urls=[...block.matchAll(/https?:\/\/[^\s)<>]+/g)].map(m=>m[0]);
-    const metadata=block.replace(/```[\s\S]*?```/g,'').split(/\r?\n/).filter(l=>/^\s*(?:[-*]\s*)?(?:tags|태그|concepts|개념|difficulty|난이도|solved_at|해결일|ai_help|AI도움)\s*[:=]/i.test(l)).map(l=>l.replace(/^\s*[-*]\s*/,'' )).join('; ');
+    const metadata=block.replace(/```[\s\S]*?```/g,'').split(/\r?\n/).filter(l=>/^\s*(?:[-*]\s*)?(?:tags|태그|concepts|개념|difficulty|난이도|solved_at|해결일|tried_at|시도일|ai_help|AI도움)\s*[:=]/i.test(l)).map(l=>l.replace(/^\s*[-*]\s*/,'' )).join('; ');
     const code=[...block.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].some(m=>m[1].trim().length>0);
     return {title,urls,metadata,code};
   });
@@ -93,13 +93,18 @@ function parseDailyTable(path,source,catalog,{solvedOnly=false}={}) {
     const detail=details.find(d=>d.urls.some(u=>canonical(urlId(u))===key));
     const memo=[parts.at(-1),...(solvedOnly&&detail?.metadata?[detail.metadata]:[])].join('; ');
     if(solvedOnly){
-      if((outcome==='-'||outcome==='')&&!detail?.code){flags.push(`daily_outcome_unrecorded:${at}`);continue;}
-      if(outcome==='X'||outcome==='0'){flags.push(`daily_non_success_excluded:${at}`);continue;}
+      // X = the learner says they could not solve it alone (R48). 0 = not solved so far, which the app also writes for a
+      // rejected submission, and a blank says nothing yet: neither is a failure. Code under a blank row may be an attempt
+      // that was wrong, so it counts as solved only when the learner also wrote the day they solved it.
+      const dated=/(?:^|[;\s])(?:solved_at|해결일)\s*[:=]\s*\d{4}-/i.test(memo);
+      if((outcome==='-'||outcome==='')&&!(detail?.code&&dated)){flags.push(`daily_outcome_unrecorded:${at}`);continue;}
+      if(outcome==='0'){flags.push(`daily_non_success_excluded:${at}`);continue;}
+      const failed=outcome==='X';
       const review=reviewIndex<0?(/(?:^|\s)#(?:복습|review)(?=$|\s|[,.;!])/i.test(memo)?true:null):['1','O'].includes(parts[reviewIndex])?true:parts[reviewIndex]==='0'?false:null;
       if(review===true)review_targets.push({problem_key:key,date});
       const title=link?/^\[([^\]]+)\]/.exec(raw)?.[1]:/^https?:/.test(raw)?catalog?.problems.get(key)?.title??null:raw;
       const study={...parseStudyMetadata(memo),title,url:link||/^https?:/.test(target)?target:detail?.urls.find(u=>canonical(urlId(u))===key)??catalog?.problems.get(key)?.url??null,record_date:date,review_needed:review};
-      rows.push({date,line:i+1,raw:lines[i],metadata:{problem_key:key,attempt:'solved',outcome:'reported_completion',hints:null,self_minutes:minutes,...(seconds!==null?{self_seconds:seconds}:{}),activity_type:'practice',transfer_from:null,study}});
+      rows.push({date,line:i+1,raw:lines[i],metadata:{problem_key:key,attempt:failed?'failed':'solved',outcome:failed?'failed':'reported_completion',hints:null,self_minutes:minutes,...(seconds!==null?{self_seconds:seconds}:{}),activity_type:'practice',transfer_from:null,study}});
       continue;
     }
     if(reviewIndex>=0?['1','O'].includes(parts[reviewIndex]):/(?:^|\s)#(?:복습|review)(?=$|\s|[,.;!])/i.test(memo))review_targets.push({problem_key:key,date});

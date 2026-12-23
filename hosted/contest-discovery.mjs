@@ -8,7 +8,9 @@ export const DISCOVERY_SOURCES=Object.freeze({
 export const CALENDAR_TTL=6*3600000;
 const request=createRequestGate();
 const explicitTime=v=>typeof v==='string'&&/(Z|[+-]\d{2}:?\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
-const decode=s=>s.replace(/<[^>]*>/g,'').replace(/&(?:amp|lt|gt|quot|#39);/g,e=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[e])).trim();
+// Tags go until none is left (removing one can join two halves of another), then any stray bracket.
+const stripTags=s=>{let before;do{before=s;s=s.replace(/<[^>]*>/g,'');}while(s!==before);return s.replace(/[<>]/g,'');};
+const decode=s=>stripTags(s).replace(/&(?:amp|lt|gt|quot|#39);/g,e=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"}[e])).trim();
 export function officialContestUrl(platform,value){
  try{const u=new URL(value),hosts={codeforces:['codeforces.com'],atcoder:['atcoder.jp'],leetcode:['leetcode.com','www.leetcode.com']};
   const path=platform==='codeforces'?/^\/contest\/(\d+)\/?$/:platform==='atcoder'?/^\/contests\/([a-zA-Z0-9_-]+)\/?$/:/^\/contest\/([a-zA-Z0-9_-]+)\/?$/;
