@@ -52,4 +52,4 @@ for (const s of steps) {
 }
 ws.close();
 chrome.kill();
-rmSync(profile, {recursive: true, force: true});
+rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}); // Chrome is still closing its files

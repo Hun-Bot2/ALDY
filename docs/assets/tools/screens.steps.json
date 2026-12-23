@@ -3,6 +3,7 @@
   {"click": "나중에", "after": 2500}, {"shot": "dashboard"},
   {"click": "코드 워크스페이스", "after": 3000}, {"shot": "workspace"},
   {"click": "학습 캘린더", "after": 3000}, {"shot": "calendar"},
+  {"click": "문제 탐색", "after": 4000}, {"eval": "(() => { for (const f of document.querySelectorAll('iframe')) { const b = [...(f.contentDocument?.querySelectorAll('button') ?? [])].find(b => b.offsetParent && b.textContent.trim() === '개념 연결망'); if (b) { b.click(); return true; } } return false; })()", "after": 5000}, {"shot": "explorer"},
   {"click": "학습 관리", "after": 3500}, {"shot": "analytics"},
-  {"click": "설정", "after": 2500}, {"shot": "settings"}
+  {"click": "설정", "after": 2500}, {"click": "아이디 · solved.ac 키", "after": 1500}, {"shot": "settings"}
 ]

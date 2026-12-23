@@ -15,7 +15,7 @@
 
 <section class="section wrap" id="method">
   <h2>Method</h2>
-  <p class="section-lead">ALDY reads only solved records to estimate your mastery of each concept and your ability on
+  <p class="section-lead">ALDY reads the problems you solved alone, solved with help and could not solve to estimate your mastery of each concept and your ability on
     each platform, filters the candidates, and ranks them by a hand-set weighted sum. The default engine is
     aldy-engine-4; Baekjoon is picked separately.</p>
   <div class="figure-scroll">
@@ -31,8 +31,8 @@
   <ul class="facts">
     <li>ALDY reads the table <code>Problem | Result | Time | Review | Memo</code> from the dated Markdown files in the
       learner's Git repository.</li>
-    <li>A row whose Result is the number <code>1</code> or the letter <code>O</code> is a solve, and solved rows are the
-      observations the engine uses. "Wrong" only stops the timer and is not recorded as a failure.</li>
+    <li>A row whose Result is the number <code>1</code> or the letter <code>O</code> is a solve, and <code>X</code> is a problem
+      you could not solve on your own. <code>X</code> is written only when you press "Not solved" or type it yourself; the engine never guesses one.</li>
     <li>Time is the time the learner recorded. When it is empty it is treated as unknown.</li>
     <li>Review <code>1</code> marks a solve with help from AI or a web search, <code>0</code> a solve on your own.</li>
     <li><code>tags:</code> in Memo holds the concepts the learner confirmed.</li>
@@ -71,7 +71,7 @@
       solved.ac tier converted with a community table.</li>
     <li>Each observation applies one logistic Newton update (Laplace approximation), and 25 points of drift are added
       per week.</li>
-    <li>In the ability estimate, aldy-engine-4 treats helped solves as y = 0 and solves on your own as y = 1. Solves with no
+    <li>In the ability estimate, aldy-engine-4 treats helped solves and unsolved problems as y = 0 and solves on your own as y = 1. Solves with no
       mark for help are left out of the ability estimate and still count as concept records.</li>
   </ul>
 
@@ -125,10 +125,16 @@
 
   <h3>7. Baekjoon</h3>
   <ul class="facts">
-    <li>Picked separately on the solved.ac level scale (1–30) and not mixed with score B.</li>
-    <li>The concept order follows Baekjoon's step-by-step problem sets.</li>
+    <li>There are two engines, because the difficulty scales differ. aldy-engine-4 picks Codeforces and AtCoder problems by rating,
+      boj-lane-v4 picks Baekjoon problems by solved.ac level (1–30). The two ability values are never mixed.</li>
+    <li>Your purpose in the survey decides where new problems come from. Coding tests: Baekjoon only. Contests and fundamentals: one
+      Baekjoon problem, then Codeforces/AtCoder. With no Baekjoon problems fetched, they come from Codeforces/AtCoder.</li>
+    <li>The level begins at your start level. A problem solved alone raises it; one solved with help or not solved lowers it. Missing an
+      easy problem lowers it a lot, missing a hard one a little. Only the first result of a problem counts (boj-lane-v4).</li>
+    <li>With coding tests as the purpose and a target date, 27 problem types are filled counting back from that date: one problem each, then
+      three, then six. Without a date, the order follows Baekjoon's step-by-step problem sets.</li>
     <li>With "Baekjoon only" in the survey, each day's new problems come from the Baekjoon problems already fetched to
-      this computer (boj-lane-v3).</li>
+      this computer.</li>
     <li>Candidates are fetched by a solved.ac search when the learner asks for new picks or for a month of problems. acmicpc.net is never read
       automatically.</li>
   </ul>
@@ -325,6 +331,11 @@
     <li>We could not measure the slope on Baekjoon records. We borrowed Codeforces records and a community table (one solved.ac level ≈ 92 Codeforces points).</li>
     <li>We could not put topic-dependent difficulty into the engine. It looks only at the problem level.</li>
     <li>We could not measure the effect of a break on Baekjoon learners. On Codeforces records it made almost no difference (−0.2 to +0.1 levels).</li>
+    <li>The engine cannot tell when a goal is out of reach for the time you study. It plans backward from the goal date and raises the difficulty every week, and study time is not part of that calculation.
+      If your rating does not rise as fast as the goal, the picks become too hard. With an unchanged rating, the last week's pick for +200 in 90 days had a solve chance of about 31%,
+      and for +400 (for example 1200 → 1600) about 12%. On Codeforces, 6–28% of people gained 200 points or more in 90 days, depending on their starting rating.
+      On Baekjoon the picks stay within 2 levels above your estimated level, which stops at about 29%.
+      It can be lower when harder problem types open before a test date.</li>
   </ul>
   </article>
 
@@ -366,6 +377,12 @@
       <tr><th scope="row">Coding-test range (LeetCode): not limited</th>
         <td data-label="Basis"><b>US big-tech problems were not harder than NeetCode.</b> Problems Google, Meta, Amazon, Microsoft and Apple asked in the last six months differ from NeetCode by −39 rating points (95% interval −124 – +52). LeetCode has only Easy, Medium and Hard, so there is no range to cut</td>
         <td data-label="Limit">Ratings exist only for contest problems, about half of each list</td></tr>
+      <tr><th scope="row">Baekjoon level: the start level may be off by 2.7 levels (v0.1.7)</th>
+        <td data-label="Basis"><b>Of 2, 2.7 and 3.8 levels, it foretold the next test best.</b> Chosen on 9,000 people who sat several AtCoder contests, and the same on 9,483 other people. It also did better than the way of v0.1.6, the middle level of recent solves</td>
+        <td data-label="Limit">AtCoder records, not Baekjoon ones: Baekjoon has no public records with unsolved problems. A problem you read and skip leaves no record, so the level can come out too high as records add up. The other way round, in a 90-day simulation it came out <span class="nobr">2–3 levels</span> too low for people who need longer or improve fast and record every problem they could not solve</td></tr>
+      <tr><th scope="row">Time check: 40 minutes, then the time by which 80% of the solvers are done (v0.1.7)</th>
+        <td data-label="Basis"><b>Company tests give one problem about 40 minutes on average</b> (Kakao 43, LINE and HSAT 40). In AtCoder contests, 80% of the people who solved a problem of their own level were done within 65–71 minutes</td>
+        <td data-label="Limit">The company times come from test takers' reports and announcements. The time on Baekjoon was not measured</td></tr>
     </tbody>
   </table>
   <h3>Values set without a measurement</h3>
@@ -384,6 +401,27 @@
       <tr><th scope="row">Aldy draw tickets: one per problem solved above one's own level</th>
         <td data-label="Basis">Set by the developer. "One's own level" is the engine's estimate from the records before that solve</td>
         <td data-label="Limit">Help from AI or search is not checked; it is left to the learner's conscience</td></tr>
+      <tr><th scope="row">Review days: the same problem the next day, a similar one three days later (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer. The learner can change them within 1–14 and 3–30 days</td>
+        <td data-label="Limit">Whether these days work better than others was not measured</td></tr>
+      <tr><th scope="row">Similar problem: at least half the concepts in common, and within 2 solved.ac levels or 200 rating points (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer</td>
+        <td data-label="Limit">Not chosen by comparing other limits</td></tr>
+      <tr><th scope="row">30 minutes for one review (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer. Used when the number of reviews a day is automatic</td>
+        <td data-label="Limit">Not fitted to the time reviews really take</td></tr>
+      <tr><th scope="row">An unsolved problem and one solved with help both count as "not solved alone" (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer</td>
+        <td data-label="Limit">How differently the two should affect the level estimate was not measured</td></tr>
+      <tr><th scope="row">One, three, then six problems per type (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer. In Codeforces records, people solved more problems of a type in contests when they had practised it before, and each further problem added less. So the types with the fewest solves come first</td>
+        <td data-label="Limit">Whether this order helps to pass a test was not measured</td></tr>
+      <tr><th scope="row">Which types come first when time is short (v0.1.7)</th>
+        <td data-label="Basis">Their share in 29 published company tests (11 companies)</td>
+        <td data-label="Limit">Tests up to 2021. Three types first appeared later, so no type is left out</td></tr>
+      <tr><th scope="row">How far the level may drift between records: 0.22 levels a week (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer: the value used for Codeforces ability (25 rating points a week) turned into levels</td>
+        <td data-label="Limit">Not measured on Baekjoon learners</td></tr>
     </tbody>
   </table>
   </article>

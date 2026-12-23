@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build, DOMAIN, PAGES } from '../site/build.mjs';
 import { LANGS, PREFIX } from '../site/layout.mjs';
+import { AREAS, KINDS } from '../site/render-updates.mjs';
+import { UPDATES } from '../site/updates.mjs';
 
 test('the homepage builds with every referenced file and every character in its font', async () => {
   const out = await mkdtemp(join(tmpdir(), 'aldy-site-'));
@@ -37,7 +39,7 @@ test('the homepage builds with every referenced file and every character in its 
       assert.ok(html.includes(`<html lang="${lang}">`), `${path || 'home'}: page language`);
     }
     // The contents sit beside the sections, not inside the page head, so they can stay on screen for the whole page.
-    for (const { path } of PAGES.filter(page => ['guide', 'research'].includes(page.section))) {
+    for (const { path } of PAGES.filter(page => ['guide', 'research', 'updates'].includes(page.section))) {
       const html = await readFile(join(out, path, 'index.html'), 'utf8');
       assert.match(html, /<div class="with-toc">\s*<section class="page-head[^]*?<\/section>\s*<nav class="toc"/, `${path}: contents`);
       const targets = [...html.match(/<nav class="toc"[^]*?<\/nav>/)[0].matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
@@ -56,4 +58,25 @@ test('the homepage builds with every referenced file and every character in its 
   } finally {
     await rm(out, { recursive: true, force: true });
   }
+});
+
+test('every update is complete in the three languages and newest first', () => {
+  for (const { version, date, summary, note, items } of UPDATES) {
+    assert.ok(date === null || /^\d{4}-\d\d-\d\d$/.test(date), `${version}: date`);
+    for (const lang of LANGS) {
+      assert.ok(summary[lang], `${version}: ${lang} summary`);
+      if (note) assert.ok(note[lang], `${version}: ${lang} note`);
+      for (const item of items) {
+        const label = `${version} ${item.ko[0]} ${lang}`;
+        assert.ok(item[lang]?.length === 2 && item[lang].every(Boolean), `${label}: title and text`);
+        assert.ok(!/%(?!HOME%)[A-Z]+%/.test(item[lang].join(' ')), `${label}: only %HOME% is filled in`);
+        if (lang !== 'ko') assert.ok(!/[가-힣]/.test(item[lang].join('')), `${label}: no Korean left`);
+      }
+    }
+    for (const { area, kind, ko } of items) assert.ok(AREAS.includes(area) && KINDS.includes(kind), `${version} ${ko[0]}: area and kind`);
+  }
+  assert.ok(UPDATES[0].items.some(item => item.main), 'the home page has changes to name');
+  assert.ok(UPDATES.slice(1).every(({ date }) => date), 'only the newest version can be unreleased');
+  const order = UPDATES.map(({ version }) => version.split('.').map(Number).reduce((sum, part) => sum * 1000 + part, 0));
+  assert.deepEqual(order, order.toSorted((a, b) => b - a));
 });

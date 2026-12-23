@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
+import { latestUpdate, updatesPage } from './render-updates.mjs';
 
 export { DOMAIN };
 const SITE = dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,7 @@ const META = {
     guide: ['사용 안내서 · ALDY', '설치한 뒤 설문, 저장소 연결, solved.ac 키 등록, 첫 풀이 기록까지의 순서.'],
     research: ['추천 방식과 검증 · ALDY',
       'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.'],
+    updates: ['업데이트 · ALDY', 'ALDY 버전마다 새로 생긴 기능, 바뀐 점, 고친 문제를 화면과 함께 정리한 목록.'],
     privacy: ['개인정보 처리방침 · ALDY', 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.'],
     terms: ['이용약관 · ALDY', 'ALDY 데스크톱 앱과 홈페이지의 이용 조건.'],
   },
@@ -36,6 +38,7 @@ const META = {
       'From installation to your first recorded solve: survey, repository, solved.ac key and commit.'],
     research: ['Method and results · ALDY',
       'How ALDY picks problems: score formulas, catalog size, evaluation data and metrics, and how to reproduce them.'],
+    updates: ['Updates · ALDY', 'What each version of ALDY added, changed and fixed, with pictures of the screens.'],
     privacy: ['Privacy policy · ALDY',
       'What the ALDY desktop app and website handle, where it is stored, which services they connect to, and whom to contact.'],
     terms: ['Terms of use · ALDY', 'Terms for using the ALDY desktop app and website.'],
@@ -47,6 +50,7 @@ const META = {
     guide: ['使い方ガイド · ALDY', 'アンケート、リポジトリの接続、solved.ac キーの登録、最初の解答の記録までの手順。'],
     research: ['推薦の仕組みと検証 · ALDY',
       'ALDY が問題を推薦する仕組み、スコアの計算式、問題カタログの規模、評価データと指標、再現方法。'],
+    updates: ['アップデート · ALDY', 'ALDY のバージョンごとの新機能、変わった点、直した問題を画面と一緒にまとめた一覧。'],
     privacy: ['プライバシーポリシー · ALDY',
       'ALDY デスクトップアプリとウェブサイトが扱う情報、保存場所、外部サービスとの接続、問い合わせ先。'],
     terms: ['利用規約 · ALDY', 'ALDY デスクトップアプリとウェブサイトの利用条件。'],
@@ -69,6 +73,7 @@ const FILES = [
   ['site/character.js', 'character.js'],
   ['site/character-core.js', 'character-core.js'],
   ['site/media/character', 'media/character'],
+  ['site/media/updates', 'media/updates'],
   ['site/fonts/Pretendard-subset.woff2', 'fonts/Pretendard-subset.woff2'],
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],
@@ -82,7 +87,7 @@ const FILES = [
 
 // Files whose text is set in the subset font.
 const TEXT_SOURCES = [
-  'site/layout.mjs', 'site/main.js', 'site/build.mjs',
+  'site/layout.mjs', 'site/main.js', 'site/build.mjs', 'site/updates.mjs', 'site/render-updates.mjs',
   ...PAGES.map(({ source }) => `site/pages/${source}.html`),
 ];
 // Pretendard has no kana, kanji or full-width forms. Those characters are drawn by the visitor's Japanese system font
@@ -140,6 +145,8 @@ export async function build(outDir = join(SITE, 'dist')) {
   const missing = [];
   for (const { lang, section, path, source, title, description } of PAGES) {
     let body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
+    // The list of versions is written once, in site/updates.mjs.
+    body = body.replace('%UPDATES%', () => updatesPage(lang)).replace('%LATEST%', () => latestUpdate(lang));
     // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
     // Formulas are SVG made by site/math/render.mjs; %EQ:name% puts site/math/name.svg in place.

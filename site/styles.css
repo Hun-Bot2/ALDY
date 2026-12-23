@@ -88,7 +88,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .brand-name { font-size: 19px; font-weight: 750; letter-spacing: -.01em; }
 .brand-sub { font-size: 13px; color: var(--muted); }
 .site-nav { display: flex; gap: 4px; margin-left: auto; }
-.site-nav a { padding: 6px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; text-decoration: none; }
+.site-nav a { padding: 6px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .site-nav a:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .site-nav a[aria-current="page"] { font-weight: 700; }
 .lang-nav { display: flex; gap: 2px; font-size: 13px; }
@@ -162,11 +162,31 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .facts li { margin-top: 8px; }
 .facts li::marker { color: var(--muted); }
 #news h3 { margin-top: 36px; }
-#news h3 + .facts { margin-top: 12px; }
+#news h3 + .facts, #news h4 + .facts { margin-top: 8px; }
+#news h4 { margin: 20px 0 0; font-size: 17px; }
 .news-figure { margin: 28px 0 0; }
 .news-figure img { display: block; width: 100%; max-width: 560px; height: auto; }
 .news-figure figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; }
 .news-policy { margin-top: 20px; color: var(--muted); }
+
+/* Updates: one section per version, one list per area; the kind of change is a word in its own column. */
+.update-date { margin-left: 8px; color: var(--muted); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.update .section-lead + h3, .update .news-policy + h3 { margin-top: 32px; }
+.update h3 { margin-top: 36px; font-size: 19px; font-weight: 700; }
+.update .news-policy { margin-top: 8px; }
+.update-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.update-list li { display: grid; grid-template-columns: 76px minmax(0, 1fr); padding: 9px 0; }
+.update-kind { color: var(--muted); font-size: 14px; line-height: 1.85; }
+.update-kind.is-new { color: var(--ink); font-weight: 700; }
+.update-kind.is-changed { color: var(--ink); }
+.update-shot { margin: 14px 0 10px; }
+.update-shot img { display: block; height: auto; }
+#news .more { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 560px) {
+  .update-list li { display: block; }
+  .update-kind { display: block; }
+}
+.toc small { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 400; }
 
 /* Research and verification: each result is a figure followed by its checks; rows are split by hairlines, no boxes. */
 .result { margin-top: 48px; }
@@ -262,10 +282,11 @@ code { font-family: var(--font-code); font-size: .92em; }
 .page-jump a:hover { text-decoration: underline; }
 
 /* Lightbox */
-.lightbox { width: min(1240px, 94vw); padding: 12px; border: 0; border-radius: 14px; background: #fff; }
+.lightbox { width: fit-content; max-width: min(1240px, 94vw); padding: 12px; border: 0; border-radius: 14px; background: #fff; }
 .lightbox::backdrop { background: rgb(17 24 39 / .62); }
 .lightbox form { display: flex; justify-content: flex-end; margin-bottom: 10px; }
-.lightbox img { width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+/* A picture opens at its own size at most, and whole. */
+.lightbox img { display: block; max-width: 100%; max-height: calc(100vh - 150px); margin-inline: auto; border: 1px solid var(--border); border-radius: 8px; }
 
 @media (max-width: 960px) {
   .numbers dt { font-size: 48px; }
@@ -275,6 +296,7 @@ code { font-family: var(--font-code); font-size: .92em; }
   .screens { grid-template-columns: repeat(2, 1fr); }
   .install { gap: 40px; }
 }
+@media (max-width: 1099.98px) { .brand-sub { display: none; } }
 @media (max-width: 960px) {
   /* The menu and languages fit one line down to 760px in every language; the footer still links the repository. */
   .brand-sub, .header-row > .btn { display: none; }
