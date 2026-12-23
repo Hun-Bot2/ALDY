@@ -6,7 +6,7 @@
 export const UPDATES = [
   {
     version: '0.1.7',
-    date: null,
+    date: '2026-12-24',
     summary: {
       ko: '시험 날짜에 맞춰 추천하고, 못 푼 문제를 기록해 복습으로 잇습니다. 화면과 기록의 문제를 고쳤습니다.',
       en: 'Picks follow your test date, and problems you could not solve are recorded and come back as reviews. Problems on screens and in records are fixed.',
