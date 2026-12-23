@@ -111,6 +111,7 @@ try{
     await waitInside("/5\\/27|[1-9]\\d?\\/27/.test(d.querySelector('.boj-group')?.textContent??'')&&d.querySelector('.pipeline-region[data-region=today]')");
     await pause(1200);
     await resize(1500);await one('goal-types',['.boj-group'],{frame:true,maxHeight:420});
+    await one('today-map',['.learning-pipeline'],{frame:true,pad:8,maxHeight:520});
     await inside("d.querySelector('.pipeline-region[data-region=reviews]').click()");await pause(700);
     await one('review-today',['.recommendation-pipeline','.pipeline-explanation'],{frame:true});
     // 2 the window of one problem: the reason and the score at once

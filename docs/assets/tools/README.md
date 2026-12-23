@@ -55,4 +55,4 @@ node docs/assets/tools/update-shots.mjs <problem list folder> <output folder> [k
 Starts the app with an empty profile, the released catalog, a made-up repository of ten records and Baekjoon levels from
 the given problem list, then takes one picture per change in each language, cut to the part that changed. The clock of
 the page is moved 41 minutes for the time check. Nothing of a real learner is read. Add a scene when a version changes
-something a reader can see, and list the picture in the homepage's `site/updates.mjs`.
+something a reader can see, and name the picture in the homepage's list of updates.
