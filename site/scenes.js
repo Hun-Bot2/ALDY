@@ -44,8 +44,8 @@ export function climb({ gain, weeks }, week, words) {
 const CHART = [30, 266], EDGE = 186, BELOW = 1.7, ABOVE = 4.5;
 /**
  * One starting level. `some`: the weekly level of single learners, drawn thin; `weeks`: the averages of all of them,
- * [{ week, real, at, solved, fresh, same, similar }], the last four added up from the first week: solved alone (new and similar ones),
- * new problems, and the two kinds of review (the same problem again, a similar one). words.labels: room for the level names.
+ * [{ week, real, at, first, same, fresh, similar }], the last four added up from the first week: problems solved alone the first time, those
+ * solved alone when they came back in a review, new problems, and similar ones. Every problem counts once. words.labels: room for the level names.
  */
 export function climber({ level, colour, weeks, some }, week, words) {
   const left = words.labels, x = w => left + 6 + (w - 1) / 12 * (EDGE - left - 18);
@@ -54,7 +54,8 @@ export function climber({ level, colour, weeks, some }, week, words) {
   const upTo = (list, name) => [...list.filter(w => w.week <= week).map(w => [x(w.week), y(w[name])]), [x(week), y(between(list, week, name))]];
   const single = some.map(levels => path(upTo(levels.map((real, i) => ({ week: i + 1, real })), 'real')));
   const picks = upTo(weeks, 'at'), real = upTo(weeks, 'real'), [px, py] = picks.at(-1), [rx, ry] = real.at(-1);
-  const [solved, fresh, same, similar] = ['solved', 'fresh', 'same', 'similar'].map(name => Math.round(between(weeks, week, name)));
+  const [first, same, fresh, similar] = ['first', 'same', 'fresh', 'similar'].map(name => Math.round(between(weeks, week, name)));
+  const tried = fresh + similar, solved = Math.min(tried, first + same);
   const lines = [-1, 0, 1, 2, 3, 4].filter(k => level + k > 0).map(k => {
     const at = fixed(y(level + k)), here = Math.round(now.at) === level + k;
     return `<path d="M${left} ${at}H${EDGE}" stroke="${RULE}"${k ? ' stroke-dasharray="2 4"' : ''}/>`
@@ -67,9 +68,9 @@ export function climber({ level, colour, weeks, some }, week, words) {
     + `<path d="M${path(picks)}" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linejoin="round"/>`
     + `<g transform="translate(${fixed(rx)} ${fixed(ry - 3)})">${learner(0, 0, colour)}</g>${diamond(px, py, 8, colour)}`
     + text(0, 292, words.solved, { size: 13 }) + text(0, 320, solved, { size: 26, fill: INK, weight: 700 })
-    + text(String(solved).length * 17 + 8, 320, fill(words.of, fresh + same + similar), { size: 13 })
-    + text(0, 340, words.parts.replace('%', fresh).replace('%', same + similar), { size: 12.5 })
-    + text(0, 358, words.reviews.replace('%', same).replace('%', similar), { size: 12 }) + '</svg>';
+    + text(String(solved).length * 17 + 8, 320, fill(words.of, tried), { size: 13 })
+    + text(0, 340, words.alone.replace('%', solved - same).replace('%', same), { size: 12.5 })
+    + text(0, 358, words.parts.replace('%', fresh).replace('%', similar), { size: 12.5 }) + '</svg>';
 }
 
 // The placement test: what the engine believes after each answer

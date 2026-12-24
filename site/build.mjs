@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
 import { designPage } from './render-design.mjs';
 import { climbScene, goalScene, placementScene } from './render-scenes.mjs';
+import { readable } from './lines.mjs';
 import { latestUpdate, updatesPage } from './render-updates.mjs';
 
 export { DOMAIN };
@@ -159,6 +160,7 @@ export async function build(outDir = join(SITE, 'dist')) {
       .replace('%DESIGN%', () => designPage(lang, { width: 797, height: 440 }));
     // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
+    if (!['privacy', 'terms'].includes(section)) body = readable(body);
     // Formulas are SVG made by site/math/render.mjs; %EQ:name% puts site/math/name.svg in place.
     body = await replaceAsync(body, /%EQ:([a-z0-9-]+)%/g, name => readFile(join(SITE, 'math', `${name}.svg`), 'utf8').then(svg => svg.trim()));
     const dir = join(outDir, path);

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sentences } from './lines.mjs';
 import { UPDATES } from './updates.mjs';
 
 const MEDIA = join(dirname(fileURLToPath(import.meta.url)), 'media/updates');
@@ -37,7 +38,7 @@ const WORDS = {
 export const anchor = version => `v${version.replaceAll('.', '-')}`;
 export const imageFile = (version, image, lang) => `media/updates/${version}/${image}-${lang}.jpg`;
 // Japanese puts no space after a full stop.
-const entryText = ([title, text], lang) => `<b>${title}</b>${lang === 'ja' ? '' : ' '}${text}`;
+const entryText = ([title, text], lang) => sentences(`<b>${title}</b>${lang === 'ja' ? '' : ' '}${text}`.replaceAll('<br>', lang === 'ja' ? '' : ' '), 46);
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/[.。]$/, '');
 
 // Width and height in a JPEG's frame header. The pictures are taken at twice the size they have in the app; a tall one is
@@ -70,7 +71,7 @@ function item(version, entry, lang) {
   const [title] = entry[lang];
   return `
       <li>
-        <span class="update-kind is-${entry.kind}">${WORDS[lang].kinds[entry.kind]}</span>
+        <span class="update-kind"><svg class="icon" aria-hidden="true"><use href="#i-${entry.kind}"/></svg>${WORDS[lang].kinds[entry.kind]}</span>
         <div>
         <p>${entryText(entry[lang], lang)}</p>${entry.image ? picture({ version, image: entry.image, lang, title }) : ''}
         </div>

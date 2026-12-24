@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build, DOMAIN, PAGES } from '../site/build.mjs';
 import { LANGS, PREFIX } from '../site/layout.mjs';
+import { readable, sentences } from '../site/lines.mjs';
 import { AREAS, KINDS } from '../site/render-updates.mjs';
 import { UPDATES } from '../site/updates.mjs';
 
@@ -79,4 +80,14 @@ test('every update is complete in the three languages and newest first', () => {
   assert.ok(UPDATES.slice(1).every(({ date }) => date), 'only the newest version can be unreleased');
   const order = UPDATES.map(({ version }) => version.split('.').map(Number).reduce((sum, part) => sum * 1000 + part, 0));
   assert.deepEqual(order, order.toSorted((a, b) => b - a));
+});
+
+test('text wider than one line starts each sentence on its own line, and short text stays together', () => {
+  const long = '로그인은 ALDY 서버를 거치므로 한 사람이 쓸 수 있는 양이 있습니다. 같은 화면의 막대가 쓴 양을 %로 보여 주고, 매일 0시에 다시 채워집니다.';
+  assert.equal(readable(`<li>${long}</li>`), `<li>${long.replace('있습니다. ', '있습니다. <br class="fit">')}</li>`);
+  assert.equal(readable('<p>첫 문장은 조금 길게 적어서 한 줄의 절반을 훨씬 넘기도록 합니다. 둘째는 짧습니다. 셋째 문장도 조금 길게 적어서 반드시 다음 줄로 넘어가게 합니다.</p>').split('<br').length, 2);
+  assert.equal(readable('<li>문제를 고릅니다. 풀어 보세요.</li>'), '<li>문제를 고릅니다. 풀어 보세요.</li>');
+  assert.equal(readable('<dd><b>확인함.</b> 짧은 글입니다.</dd>'), '<dd><b>확인함.</b> 짧은 글입니다.</dd>');
+  assert.equal(readable(readable(`<li>${long}</li>`)), readable(`<li>${long}</li>`));
+  assert.equal(sentences('Fixed goals starting a day early when saved before 9 a.m. Korean time.', 10).includes('<br>'), false);
 });

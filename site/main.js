@@ -44,7 +44,8 @@ function showRelease(release) {
   }
   const version = document.querySelector('[data-release-version]');
   if (version && release.tag_name) {
-    const date = (release.published_at || '').slice(0, 10);
+    // The day in Korea, as on the updates page: GitHub gives the time in UTC.
+    const date = release.published_at ? new Date(release.published_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) : '';
     const word = { en: 'Version', ja: 'バージョン' }[document.documentElement.lang] || '버전';
     version.textContent = `${word} ${release.tag_name.replace(/^v/, '')}${date ? ` (${date})` : ''}`;
     version.hidden = false;

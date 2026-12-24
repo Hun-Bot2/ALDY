@@ -26,25 +26,25 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'new', image: 'time-check', main: true,
         ko: ['시간 알림.',
-          '타이머를 켜고 한 문제를 오래 풀고 있으면 시간을 두 번 알려 줍니다.<br>첫 번째는 40분 뒤입니다. 두 번째는 그 문제를 푼 사람 10명 중 8명이 끝냈을 시간으로, '
-          + '내 레벨의 백준 문제는 70분 뒤, 한 레벨 어려운 문제는 90분 뒤입니다.<br>내 레벨보다 세 레벨 이상 쉬운 문제는 35분이나 25분에 한 번만 알려 줍니다. 목적이 대회면 두 번째만 알려 줍니다.'],
+          '타이머를 켜고 한 문제를 오래 풀고 있으면 시간을 두 번 알려 줍니다.<br>첫 번째는 40분 뒤입니다.<br>두 번째는 내 레벨의 백준 문제면 70분, 한 레벨 어려우면 90분 뒤입니다. '
+          + '그 문제를 푼 사람 10명 중 8명이 끝낸 시간입니다.<br>세 레벨 이상 쉬운 문제는 35분이나 25분에 한 번만 알려 줍니다. 목적이 대회면 두 번째만 알려 줍니다.'],
         en: ['Time check.',
-          'When the timer runs for long on one problem, the app tells you the time twice.<br>First after 40 minutes. Then at the time by which 8 of 10 people who solve it are done: '
-          + '70 minutes for a Baekjoon problem of your level, 90 minutes for one level harder.<br>'
+          'When the timer runs for long on one problem, the app tells you the time twice.<br>The first comes after 40 minutes.<br>The second comes after 70 minutes for a Baekjoon problem of your level, or 90 for one level harder. '
+          + 'By then 8 of 10 people who solve it are done.<br>'
           + 'A problem three or more levels below yours gets one notice, at 35 or 25 minutes. With contests as your purpose, only the second comes.'],
         ja: ['時間のお知らせ。',
-          'タイマーを動かして1つの問題を長く解いていると、時間を2回知らせます。<br>1回目は40分後です。2回目は、その問題を解いた人の10人中8人が終える時間で、'
-          + '自分のレベルの Baekjoon の問題なら70分後、1レベル難しい問題なら90分後です。<br>自分のレベルより3レベル以上やさしい問題は、35分か25分に1回だけ知らせます。目的がコンテストなら2回目だけ知らせます。'],
+          'タイマーを動かして1つの問題を長く解いていると、時間を2回知らせます。<br>1回目は40分後です。<br>2回目は、自分のレベルの Baekjoon の問題なら70分後、1レベル難しければ90分後です。'
+          + 'その問題を解いた人の10人中8人が終える時間です。<br>自分のレベルより3レベル以上やさしい問題は、35分か25分に1回だけ知らせます。目的がコンテストなら2回目だけ知らせます。'],
       },
       {
         area: 'engine', kind: 'new', main: true,
         ko: ['어려운 문제 넘기기.',
-          '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천합니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있고, 레벨은 그대로입니다.'],
+          '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천합니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있습니다.'],
         en: ['Skip a hard problem.',
           'If a recommended problem is too hard, press "Too hard, skip it" in the record bar and the next one is recommended right away.<br>'
-          + 'The skipped problem can come back after 30 days, and your level stays the same.'],
+          + 'The skipped problem can come back after 30 days.'],
         ja: ['難しい問題を見送る。',
-          'おすすめの問題が難しすぎるときは、記録バーの「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあり、レベルはそのままです。'],
+          'おすすめの問題が難しすぎるときは、記録バーの「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあります。'],
       },
       {
         area: 'engine', kind: 'new',
@@ -68,14 +68,14 @@ export const UPDATES = [
         area: 'engine', kind: 'changed', main: true,
         ko: ['백준 레벨.',
           '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. 실력이 느는 빠르기도 추정해서, 맞힐수록 어려운 문제를 추천합니다.<br>'
-          + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/#engine-versions">다섯 학습자의 석 달</a>'],
+          + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/#engine-versions">다섯 그룹의 석 달</a>'],
         en: ['Baekjoon level.',
           'Problems you solve alone raise it; problems solved with help or not solved lower it. How fast you improve is estimated too, so the more you solve, '
           + 'the harder the picks.<br>Up to v0.1.6 it was the middle level of your last 10 solves. '
-          + '<a href="%HOME%research/#engine-versions">Three months of five learners</a>'],
+          + '<a href="%HOME%research/#engine-versions">Three months of five groups</a>'],
         ja: ['Baekjoon のレベル。',
           '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。実力が伸びる速さも推定するので、解けるほど難しい問題をおすすめします。<br>'
-          + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/#engine-versions">5人の学習者の3か月</a>'],
+          + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/#engine-versions">5つのグループの3か月</a>'],
       },
       {
         area: 'engine', kind: 'changed',
@@ -237,11 +237,11 @@ export const UPDATES = [
       {
         area: 'ui', kind: 'changed', image: 'problem-window',
         ko: ['문제 상세 창.',
-          '추천 이유와 점수가 펼치지 않아도 바로 보입니다.'],
+          '추천 이유와 점수가 바로 보입니다.'],
         en: ['Problem window.',
           'The reason and the score show without unfolding anything.'],
         ja: ['問題の詳細。',
-          'おすすめの理由とスコアが、開かなくてもすぐ見えます。'],
+          'おすすめの理由とスコアがすぐ見えます。'],
       },
       {
         area: 'ui', kind: 'fixed',

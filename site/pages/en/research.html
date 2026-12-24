@@ -15,9 +15,8 @@
 
 <section class="section wrap" id="method">
   <h2>Method</h2>
-  <p class="section-lead">ALDY reads the problems you solved alone, solved with help and could not solve to estimate your mastery of each concept and your ability on
-    each platform, filters the candidates, and ranks them by a hand-set weighted sum. The figure and steps
-    1–6 are the engine for Codeforces and AtCoder (aldy-engine-4); step 7 is the engine for Baekjoon (boj-lane-v5).</p>
+  <p class="section-lead">ALDY reads your solve records, estimates your ability and your mastery of each concept, scores the candidate problems and picks the highest.
+    The figure and steps 1–6 describe the engine for Codeforces and AtCoder (<span class="nobr">aldy-engine-4</span>). Step 7 describes the engine for Baekjoon (<span class="nobr">boj-lane-v5</span>).</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
     <img src="%ROOT%assets/mechanism-en-light.svg" width="1080" height="360" loading="lazy"
@@ -87,70 +86,68 @@
 
   <h3>5. Score</h3>
   <p>First, the chance p of solving each problem.</p>
-  <p class="eq-block">%EQ:solve-p%</p>
-  <p>The outer σ( ) is the logistic function; μ and σ inside are the mean and standard deviation of the ability
-    estimate, and d is the problem's difficulty. a is ln 10 / 400 on Codeforces and the per-problem discrimination on
-    AtCoder.</p>
-  <table class="table score">
-    <thead><tr><th scope="col">Criterion</th><th scope="col">Computation (each 0–1)</th><th scope="col">Weight</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · Difficulty fit</th>
-        <td>%EQ:crit-d%<br>The target solve chance τ is 0.7, or 0.8 for the basics
-          goal</td><td>0.5</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#A9B62F">I</span> · Information</th>
-        <td>%EQ:crit-i%</td><td>0.3</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#E8799F">C</span> · Need to learn</th>
-        <td>%EQ:crit-c%<br>T = the candidate's concepts, m<sub>t</sub> = mastery of concept t</td><td>0.2</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#2BBDD6">F</span> · Marked for review</th>
-        <td>%EQ:crit-f%<br>r<sub>t</sub> = share of review marks on concept t (0 when there are none)</td><td>0.3</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#6B5B00">K</span> · Link to your record</th>
-        <td>%EQ:crit-k%<br>R = concepts in your record</td><td>0.2</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#7E2C86">G</span> · Gap for the target contest</th>
-        <td>%EQ:crit-g%<br>q<sub>max</sub> = highest priority among the candidate's concepts, q<sub>top</sub> = top priority, r̄ = common difficulty, r<sub>w</sub> = this week's target.
-          Added only when the survey has a target rating and date</td><td>0.5</td></tr>
-    </tbody>
-  </table>
-  <p class="eq-block">%EQ:score-b%</p>
-  <p>B is at most 1.50, or 2.00 with G. The weights are set by hand, not fitted to data.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:solve-p%</p><dl class="symbols"><dt>σ( )</dt><dd>logistic function</dd><dt>μ, σ</dt><dd>mean and standard deviation of the ability estimate</dd><dt>d</dt><dd>difficulty of the problem</dd><dt>a</dt><dd>ln 10 / 400 on Codeforces, the discrimination of each problem on AtCoder</dd></dl></div>
+  <p>Each criterion gives a value from 0 to 1, which is multiplied by its weight and added up.</p>
+  <div class="criteria">
+    <div class="criterion"><h4><span><span class="crit" style="--c:#4E79A7">D</span> · Difficulty fit</span><b>× 0.5</b></h4>
+      %EQ:crit-d%
+      <p>The target solve chance τ is 0.7, or 0.8 when your purpose is the basics.</p></div>
+    <div class="criterion"><h4><span><span class="crit" style="--c:#A9B62F">I</span> · Information criterion</span><b>× 0.3</b></h4>
+      %EQ:crit-i%
+      <p>Larger for problems that tell the most about your level.</p></div>
+    <div class="criterion"><h4><span><span class="crit" style="--c:#E8799F">C</span> · Learning need</span><b>× 0.2</b></h4>
+      %EQ:crit-c%
+      <p>T = the candidate’s concepts, m<sub>t</sub> = mastery of concept t</p></div>
+    <div class="criterion"><h4><span><span class="crit" style="--c:#2BBDD6">F</span> · Marked for review</span><b>× 0.3</b></h4>
+      %EQ:crit-f%
+      <p>r<sub>t</sub> = share of review marks on concept t, 0 when there are none.</p></div>
+    <div class="criterion"><h4><span><span class="crit" style="--c:#6B5B00">K</span> · Concept link</span><b>× 0.2</b></h4>
+      %EQ:crit-k%
+      <p>R = concepts in your record</p></div>
+    <div class="criterion"><h4><span><span class="crit" style="--c:#7E2C86">G</span> · Goal concept gap</span><b>× 0.5</b></h4>
+      %EQ:crit-g%
+      <p>q<sub>max</sub> = highest priority of its concepts, q<sub>top</sub> = highest of all<br>r̄ = common difficulty, r<sub>w</sub> = this week’s target<br>Added only when you set a target rating and date.</p></div>
+  </div>
+  <div class="eq-row"><p class="eq-block">%EQ:score-b%</p><p>B is at most 1.50, or 2.00 with G.<br>The weights are set by hand.</p></div>
 
   <h3>6. Rank and reasons</h3>
   <ul class="facts">
     <li>Candidates are sorted by B, highest first; ties go by problem key.</li>
     <li>The top problem is today's pick. Solves marked for review appear separately in the review row.</li>
-    <li>Each of the top 16 candidates gets reasons: whether its concepts link to your record, its native difficulty, your
-      actual record on that concept, the target when one is set, and up to two criteria where it beats the mean of the
-      candidates ranked below it.</li>
+    <li>Each of the top 16 candidates shows its reasons: concepts linked to your record, native difficulty, your record on the concept, your target and the leading criteria.
+      A leading criterion beats the mean of the candidates ranked below. Up to two are shown.</li>
     <li>When no criterion is ahead, it says the tie was broken by problem number.</li>
   </ul>
 
   <h3>7. Baekjoon</h3>
-  <ul class="facts">
-    <li>There are two engines, because the difficulty scales differ. aldy-engine-4 picks Codeforces and AtCoder problems by rating,
-      boj-lane-v5 picks Baekjoon problems by solved.ac level (1–30). The two ability values are never mixed.</li>
-    <li>Your purpose in the survey decides where new problems come from. Coding tests: Baekjoon only. Contests and fundamentals: one
-      Baekjoon problem, then Codeforces/AtCoder. With no Baekjoon problems fetched, they come from Codeforces/AtCoder.</li>
-  </ul>
+  <p><b>Preparing for contests and coding tests together? Choose contests as your purpose.</b><br>Each day starts with one Baekjoon problem, then Codeforces and AtCoder follow.</p>
+  <table class="table purposes">
+    <thead><tr><th scope="col">Purpose</th><th scope="col">New problems</th><th scope="col">Order on Baekjoon</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Coding tests</th><td data-label="New problems">Baekjoon</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
+      <tr><th scope="row">Contests, basics</th><td data-label="New problems">One Baekjoon problem, then Codeforces and AtCoder</td><td data-label="Order on Baekjoon">Baekjoon’s step-by-step problem sets</td></tr>
+    </tbody>
+  </table>
+  <p>With no Baekjoon problems fetched, picks come from Codeforces and AtCoder. Coding tests without a date also follow the step-by-step sets.</p>
+  <p>Ability is worked out separately: a rating for Codeforces and AtCoder (aldy-engine-4), a solved.ac level from 1 to 30 for Baekjoon (boj-lane-v5).</p>
   <h4>Level</h4>
-  <p>The chance p of solving a problem alone comes from the distance between your level θ and the problem’s level d.</p>
-  <p class="eq-block">%EQ:boj-p%</p>
-  <p>After reading the records, the new level is the one that explains the results best without going too far from the level before, θ<sub>0</sub>. y is 1 for a problem solved alone and 0 for one solved with help or not solved; s is how far the level before may be off.</p>
-  <p class="eq-block">%EQ:boj-learn%</p>
-  <p>The levels you gain a week, v, are estimated too. Δt weeks after the last record, level and speed have moved like this; the level is carried on for four weeks at most.</p>
-  <p class="eq-block">%EQ:boj-step%</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>The chance p of solving a problem alone comes from the distance between your level θ and the problem’s level d.</p></div>
+  <p>Each record moves the level to the value that explains the results best, without going too far from the level before.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-learn%</p><dl class="symbols"><dt>θ<sub>0</sub></dt><dd>the level before</dd><dt>y</dt><dd>1 when solved alone, 0 when solved with help or not solved</dd><dt>s</dt><dd>how far the level before may be off</dd></dl></div>
+  <p>The levels you gain a week are worked out too. Without new records the level is carried on for four weeks at most.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-step%</p><dl class="symbols"><dt>v</dt><dd>levels gained a week</dd><dt>Δt</dt><dd>weeks since the last record</dd></dl></div>
   <ul class="facts">
-    <li>The level begins at your start level. A problem solved alone raises it; one solved with help or not solved lowers it. Missing an
-      easy problem lowers it a lot, missing a hard one a little. Only the first result of a problem counts.</li>
-    <li>With coding tests as the purpose and a target date, 27 problem types are filled counting back from that date: one problem each, then
-      three, then six. Without a date, the order follows Baekjoon's step-by-step problem sets.</li>
-    <li>With "Baekjoon only" in the survey, each day's new problems come from the Baekjoon problems already fetched to
-      this computer.</li>
-    <li>Candidates are fetched by a solved.ac search when the learner asks for new picks or for a month of problems. acmicpc.net is never read
-      automatically.</li>
+    <li>A problem solved alone raises the level; one solved with help or not solved lowers it.</li>
+    <li>Missing an easy problem lowers it a lot, missing a hard one a little.</li>
+    <li>Only the first result of a problem counts.</li>
   </ul>
   <h4>Choosing</h4>
-  <p>Among the fetched Baekjoon problems of the types to fill next, the one with the highest score is picked.</p>
-  <p class="eq-block">%EQ:boj-score%</p>
-  <p>S is 1 for the type to fill first and 0.5 for the next. d* is the level to work on this week, w the width of the range (usually 6 levels), n the number of people who solved the problem, and P never exceeds 1. The weights are set by hand.</p>
+  <p>The Baekjoon problems of the types to fill next are scored, and the highest one is picked. The weights are set by hand.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>1 for the type to fill first, 0.5 for the next</dd><dt>d*</dt><dd>the level to work on this week</dd><dt>w</dt><dd>width of the range, usually 6 levels</dd><dt>n</dt><dd>people who solved the problem</dd><dt>P</dt><dd>never above 1</dd></dl></div>
+  <ul class="facts">
+    <li>With "Baekjoon only" in the survey, new problems and reviews all come from Baekjoon.</li>
+    <li>Problems are fetched by a solved.ac search when you press <b>Refresh picks</b> or <b>Fetch a month of Baekjoon problems</b>.</li>
+  </ul>
   </div>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">Score formulas, full text (Korean)
@@ -198,27 +195,16 @@
 
   <article class="result" id="engine-versions">
   <h3>The more you solve, the harder the picks</h3>
-  <p>Three months of five groups with different starting levels. One learner's level goes up and down (thin lines); as the average level rises (thick lines),
-    the engine picks harder problems.
-    <b>The numbers of problems are for problems at the learner's own level.</b></p>
+  <p>Three months of five groups with different starting levels.<br>As the level rises (thick lines), the picks get harder.</p>
   %CLIMB_SCENE%
-  <ul class="facts">
-    <li><b>With easier problems you solve more than the figure shows.</b> The figure assumes that every problem is at your own level. One such problem takes about 35 minutes at Bronze 1
-      and 80–85 minutes from Silver up, with the time spent before giving up. Real Codeforces users mix in easier problems: the middle user at Platinum 2 tried 20 problems in three months,
-      and half of the problems this group tried were more than 1.5 levels below their own.</li>
-    <li><b>Each problem you miss brings two reviews.</b> The same problem the next day, and a similar one three days later. If you miss the similar one too, two more follow.
-      ALDY picks problems with a calculated solve chance of about 50%. If you do miss half of them, ten new problems bring about 20 reviews in all <span class="nobr">(10 + 5 + 2.5 + …)</span>, more than the new problems. The more you solve, the fewer the reviews.
-      Solving the same problem again is not counted in “Solved alone”.</li>
-    <li><b>One learner's level does not rise in a straight line.</b> Even people whose rating was higher after three months went down in 14–25% of the weeks.
-      The thick lines are straight because the ups and downs of 10,000 learners cancel out in the average.</li>
-    <li><b>The higher the start, the slower the rise.</b> In three months Bronze 1 rose by 2.0 levels and Platinum 2 by 0.7. These records mostly keep people
-      whose rating rose later, so Bronze and Silver look faster here than they really are.</li>
-    <li><b>The engine also estimates how fast you improve.</b> Beside your level, it works out how many levels you gain a week. In the next contests of
-      1,898 Codeforces users, the error of the solve chance (Brier, smaller is better) fell from 0.085 to 0.083.</li>
-    <li><b>The picks follow a little behind.</b> In week 13 they are 0.25–0.65 levels easier than the real level, most at Bronze 1, which rises the fastest, because the level rises only after the
-      engine has seen your solves.</li>
-    <li><b>The amount of a day and the reviews follow you too.</b> The amount is how many problems you solved on an average study day of the last
-      28 days, and automatic reviews are two thirds of it. For a made-up learner who solves five problems a day, the reviews left waiting after 13 weeks fell from 93 to 1.</li>
+  <ul class="points">
+    <li><b>The higher the start, the slower the rise.</b><span>In three months Bronze 1 rose by 2.0 levels and Platinum 2 by 0.7.</span><span>Many of these records belong to people whose rating rose later, so Bronze and Silver look faster here than they are.</span></li>
+    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves.</span><span>In week 13 the picks are 0.25–0.65 levels easier.</span></li>
+    <li><b>A level goes up and down as it rises.</b><span>Even people whose rating was higher after three months went down in 14–25% of the weeks.</span><span>The thick lines look straight because they average 10,000 learners.</span></li>
+    <li><b>A missed problem is reviewed twice.</b><span>The same problem comes back the next day, and a similar one three days later.</span><span>Solved alone in the review, it counts as solved alone.</span></li>
+    <li><b>With easier problems you solve more than the figure shows.</b><span>The figure counts problems at the learner’s own level only.</span><span>One such problem takes about 35 minutes at Bronze 1 and 80–85 minutes from Silver up.</span></li>
+    <li><b>The engine also works out how fast you improve.</b><span>It predicted the next contests of 1,898 Codeforces users more accurately.</span><span>The error of the solve chance (Brier, smaller is better) fell from 0.085 to 0.083.</span></li>
+    <li><b>The daily amount and the reviews fit the learner.</b><span>The amount is the average number of problems on your study days in the last 28 days.</span><span>Automatic reviews go up to two thirds of it.</span><span>A made-up learner who solves five problems a day has 1 review waiting after 13 weeks. Without this rule it is 93.</span></li>
   </ul>
   </article>
   <article class="result" id="engine-chance">
@@ -229,14 +215,17 @@
       alt="Solve chance given and share really solved. Problems given 45% were solved 51% of the time in contests, 51% on the first try in practice and 74% in the end in practice">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>Around 50%, first tries are close to the given chance; contests and problems solved in the end are above it.</b> Problems given a 50% chance were solved 53% of the time on the first try, 59% in contests, and 77% by the final result after any number of tries. <b>The 53% and the 77% do not come from the same problems.</b> The engine was told first tries in one run and final results in another, so it gave 50% to different problems (115,414 and 12,435). “Solved on my own” in the app also covers any number of tries. These are problems people chose and submitted to at least once, so the share may be lower for recommended ones.
-    At the two ends the gap grows to 23 points for first tries and contests, and to 40 points for problems solved in the end. The 95% intervals are within ±1 point for first tries and contests and ±5 points for problems solved in the end.</p>
+  <p class="figure-note"><b>Around 50%, first tries are closest to the given chance.</b> Problems given 50% were solved 53% of the time on the first try and 59% in contests. By the final result, after any number of tries, it was 77%.</p>
+  <p class="figure-note"><b>At the two ends the gap grows.</b> It is up to 23 points for first tries and contests, and up to 40 for final results. The 95% intervals are within ±1 point for first tries and contests and ±5 points for final results.</p>
+  <p class="figure-note"><b>The 53% and the 77% come from different problems.</b> Told first tries, the engine gave 50% to one set of problems; told final results, to another (115,414 and 12,435).</p>
+  <p class="figure-note"><b>For recommended problems the share may be lower.</b> These are problems people chose and submitted to at least once.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/groups-en.svg" width="960" height="400" loading="lazy"
       alt="Share solved of problems given 50%. First tries in practice: 52–53% at every rating. Solved in the end in practice: 77–83%. Contests: 78% under 1000, 55% at 1600–1899">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>First tries are close to the given chance at every rating; the share solved in the end is above it at every rating.</b> In contests, the lower the rating, the more was solved than the engine said: 78% under 1000, 55% at 1600–1899. Every person is counted once, and the line through each dot is the 95% interval.</p>
+  <p class="figure-note"><b>First tries are close to the given chance at every rating.</b> Final results are above it at every rating.</p>
+  <p class="figure-note"><b>In contests, the lower the rating, the more was solved than the engine said.</b> It is 78% under 1000 and 55% at 1600–1899. Every person is counted once, and the line through each dot is the 95% interval.</p>
   </article>
   <article class="result" id="engine-follow">
   <h3>The lower the rating, the more closely the estimate follows skill</h3>
@@ -246,8 +235,8 @@
       alt="Rises: under 1000, rating +331 and estimate +301; 1900 and up, +252 and +136. Falls: 1600–1899, −169 and −56">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>In a rise, the estimate followed 301 of 331 points under 1000, and 136 of 252 points at 1900 and up.</b> It follows a fall more slowly at every rating:
-    at 1600–1899 the rating fell by 169 points and the estimate by 56. 1,035 people rose and 799 fell. The black line at the end of each bar is the 95% interval.</p>
+  <p class="figure-note"><b>In a rise, the estimate followed 301 of 331 points under 1000, and 136 of 252 points at 1900 and up.</b> 1,035 people rose.</p>
+  <p class="figure-note"><b>It follows a fall more slowly.</b> At 1600–1899 the rating fell by 169 points and the estimate by 56. 799 people fell, and the black line at the end of each bar is the 95% interval.</p>
   </article>
   <article class="result" id="engine-methods">
   <h3>For simulated learners, 84% of picks fitted their level</h3>
@@ -257,9 +246,8 @@
       alt="Share of picks that fit the learner: ALDY 84%, Thompson sampling 69%, UCB 64%, method of v0.1.6 57%">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>Matching the present level did better than mixing difficulties.</b> A problem fits when that learner solves it with a chance of 30–70%.
-    With the 5,909 real users drawn again, every 95% interval is within ±0.7 points.
-    The learners’ real slope is taken to be the app’s 0.45. With a real slope of 0.3 the share is 92%, with 0.7 it is 78%, and ALDY stays the highest of the four.</p>
+  <p class="figure-note"><b>Matching the present level did better than mixing difficulties.</b> A problem fits when the learner solves it with a chance of 30–70%. Every 95% interval is within ±0.7 points.</p>
+  <p class="figure-note"><b>ALDY stays the highest when the learners’ real slope differs.</b> With the app’s slope of 0.45 the share is 84%, with 0.3 it is 92%, and with 0.7 it is 78%.</p>
   </article>
   <article class="result" id="engine-levels">
   <h3>At high levels, with few problems solved, the average pick still fits</h3>
@@ -269,7 +257,7 @@
       alt="Pick minus real level after three months: Bronze I +0.51, Silver III 0, Gold III −0.08, Platinum V −0.02, Platinum II +0.01, Diamond V +0.02">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>The average distance is 0.5 levels for Bronze I and within 0.1 for the others.</b> With fewer problems, the estimates of single learners spread wider: 8 of 10 are within about ±0.6 levels at Gold III and ±1.6 at Diamond V.</p>
+  <p class="figure-note"><b>The average distance is 0.5 levels for Bronze 1 and within 0.1 for the others.</b> With fewer problems, the estimates of single learners spread wider. 8 of 10 are within about ±0.6 levels at Gold 3 and ±1.6 at Diamond 5.</p>
   <dl class="checks">
     <div><dt>Real records</dt>
       <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>, from people who were not used to choose the engine’s values. One level is taken as 116 points.</dd></div>
@@ -290,19 +278,16 @@
   <img class="chart" src="%ROOT%media/research/solve-curve-en.svg" width="960" height="400" loading="lazy"
       alt="Solve chance with slope 0.45: 50% at one’s level, 79% three levels easier, 21% three levels harder. The slope of contests is 0.41–0.55">
   </div>
-  <p class="figure-note">The app computes the chance of solving from the gap between skill and problem level. It uses a slope of 0.45,
-    so a problem 3 levels easier gives 1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%. The real slope was computed from contest records in a
-    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces dataset (Hugging Face)
-      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>: 0.41–0.43 if one level is 92 points, 0.51–0.55 if it is 116. Practice records are flatter, so the app uses 0.45, between the two.</p>
+  <p class="figure-note"><b>A problem 3 levels easier is solved with a chance of 79%.</b> The gap between your level and the problem’s is multiplied by a slope of 0.45. <span class="nobr">1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%</span></p>
+  <p class="figure-note"><b>0.45 lies between contests and practice.</b> The slope was computed from the contest records in a <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces dataset (Hugging Face) <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>. It is 0.41–0.43 if one level is 92 points and 0.51–0.55 if it is 116. Practice records are flatter.</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:538">
     <img src="%ROOT%assets/placement-accuracy-en-light.svg" width="1080" height="606" loading="lazy"
       alt="With real slope 0.45, survey error ±2: 80% after 5, 85% after 8. Survey error ±4: 67% after 5, 77% after 8">
   </div>
   </div>
-  <p class="figure-note"><b>If the survey tier is within ±2, five problems place 80% and eight place 85%</b> (with a real slope of 0.45, orange line).
-    If the survey is off by up to ±4, five problems give 67% and eight give 77%. So the learner may finish from the 5th
-    problem, and the test ends by itself at the 8th; after the 8th each problem adds only 1–2 points.</p>
+  <p class="figure-note"><b>If the survey tier is within ±2, five problems place 80% and eight place 85%.</b> These are the values of the orange line, with a real slope of 0.45. If the survey is off by up to ±4, five problems give 67% and eight give 77%.</p>
+  <p class="figure-note"><b>So the test can be finished from the 5th problem, and ends by itself at the 8th.</b> After the 8th, each problem adds only 1–2 points.</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:352">
     <img src="%ROOT%assets/placement-tiers-en-light.svg" width="1080" height="420" loading="lazy"
@@ -429,7 +414,7 @@
     <li>For breaks over 6 months there are too few records to prove any difference smaller than 0.7 levels.</li>
     <li>We cannot yet prove that studying with ALDY raises skill or rating. <a href="#records">Checking it needs your participation</a></li>
     <li>We cannot prove that Aldy (the character) raises motivation. We did not measure it, and a meta-analysis found
-      no significant gamification effect outside regular classes (Sailer &amp; Homner, 2020).</li>
+      no significant gamification effect outside regular classes <span class="nobr">(Sailer &amp; Homner, 2020)</span>.</li>
   </ul>
   </article>
 
@@ -447,7 +432,7 @@
       <tr><th scope="row">Start level = 75th percentile of past solves</th>
         <td data-label="Basis"><b>Of the values past solves give, it was closest to skill (on average 1 level low).</b> 688 Codeforces users back after more than 6 months were compared: the median was 4 levels low, the 25th percentile 7 levels low and the highest level 6.5 levels high</td>
         <td data-label="Limit">Codeforces records, not Baekjoon, from people who chose to come back to contests. The skill estimate after the return also varies by about 2 levels</td></tr>
-      <tr><th scope="row">Baekjoon range: estimate −4 … +2 levels</th>
+      <tr><th scope="row">Baekjoon range: estimate <span class="nobr">−4 … +2</span> levels</th>
         <td data-label="Basis"><b>The 70% target solve chance lies inside this range.</b> With the app’s slope of 0.45, −4 levels is a solve chance of 86% and +2 levels 29%</td>
         <td data-label="Limit">Whether this range raises skill faster was not measured</td></tr>
       <tr><th scope="row">Coding-test range (Baekjoon): Silver 2 – Platinum 5</th>

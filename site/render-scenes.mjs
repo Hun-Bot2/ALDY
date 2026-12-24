@@ -61,38 +61,43 @@ const five = saved('five-learners');
 const [each, total, problems, real] = [five.people, five.cells.length * five.people, five.problems, five.real_people].map(n => n.toLocaleString('en-US'));
 // One colour for each learner: the tier they start in, two shades of Platinum.
 const COLOURS = { 5: '#ad5600', 8: '#5b7894', 13: '#d18b00', 16: '#1fae84', 19: '#0d6b63' };
+const shown = five.cells[0].some.length, middle = (five.people / 10).toLocaleString('en-US');
 const CLIMB = {
-  ko: { labels: 62, week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', of: '/ %문제', parts: '새 문제 % · 복습 %', reviews: '복습: 같은 문제 %, 비슷한 문제 %', play: '재생', stop: '멈춤',
+  ko: { labels: 62, week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', of: '/ %문제', alone: '처음에 % · 복습에서 %', parts: '새 문제 % · 비슷한 문제 %', play: '재생', stop: '멈춤',
     legend: ['학습자 한 명의 실력', '실력의 평균', '추천한 문제 난이도의 평균'],
-    note: `시작 레벨마다 가상 학습자 ${each}명씩, 모두 ${total}명에게 앱의 엔진 코드로 추천한 결과입니다. 레벨은 모두의 평균이고, 문제 수는 푼 양이 가운데인 10%의 평균입니다. `
-      + `날마다 푸는 양, 쉬는 날, 실력이 오르내리는 길은 석 달 뒤 레이팅이 오른 실제 Codeforces 사용자 ${real}명의 기록에서 가져왔습니다. `
-      + `옅은 선은 그 기록을 한 달씩 이어 만든 학습자로, 그룹마다 ${five.cells[0].some.length}명입니다. `
-      + `실력은 혼자서 절반을 푸는 난이도이고, 문제는 solved.ac의 유형별 개수에 맞춰 만든 ${problems}개입니다. `
-      + '문제 수는 실제 사용자가 푼 문제에 걸릴 시간을 계산한 뒤, 그 시간을 자기 레벨의 문제로 채운 수입니다. 문제에 쓰는 시간은 그 티어의 Codeforces 사용자가 대회에서 쓴 시간이고, 같은 문제의 복습은 그 3분의 2로 놓았습니다.' },
-  en: { labels: 75, week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', of: 'of %', parts: '% new · % reviews', reviews: 'Reviews: % same, % similar', play: 'Play', stop: 'Pause',
+    title: '실험 조건', rows: [
+      ['실험 방법', `가상 학습자 ${total}명에게 앱의 엔진이 13주 동안 문제를 추천했습니다.`],
+      ['전제', `학습자의 공부 시간과 실력 변화는 실제 기록을 따릅니다. 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록입니다.<br>복습으로 다시 나온 같은 문제는 혼자 풀고, 처음의 3분의 2만큼 시간이 걸린다고 놓았습니다.`],
+      ['바꾼 조건', `시작 레벨. 다섯 그룹에 ${each}명씩입니다.`],
+      ['고정한 조건', `추천 엔진, 문제 ${problems}개, 기간 13주.`],
+      ['측정한 값', `<b>실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br><b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다.`],
+    ] },
+  en: { labels: 75, week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', of: 'of %', alone: '% at first · % in review', parts: '% new · % similar', play: 'Play', stop: 'Pause',
     legend: ['Level of one learner', 'Average level', 'Average difficulty of the picks'],
-    note: `${total} made-up learners, ${each} at each starting level, given picks by the app's engine code. Levels are the average of them all; `
-      + `problems are the average of the middle 10% by how many they did. `
-      + `How much they solve each day, their days off and how their level moves come from ${real} real Codeforces users whose rating was higher after three months. `
-      + `The thin lines are ${five.cells[0].some.length} learners a group, made by joining months of those records. A level is the difficulty of which a learner solves half alone. `
-      + `The ${problems} problems are made up to match the number of each type on solved.ac.`
-      + ` To count problems, the time that the real users' problems should take is filled with problems at the learner's own level. `
-      + `The time for a problem is the time Codeforces users of that tier took in contests; a repeated problem takes two thirds of it.` },
-  ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', of: '/ %問', parts: '新しい問題 % · 復習 %', reviews: '復習：同じ問題%、似た問題%', play: '再生', stop: '停止',
+    title: 'Conditions', rows: [
+      ['Method', `The app's engine picked problems for ${total} made-up learners for 13 weeks.`],
+      ['Premises', `Study time and changes in level follow real records: ${real} Codeforces users whose rating was higher after three months.<br>The same problem coming back in a review is solved alone, in two thirds of the first time.`],
+      ['What we changed', `The starting level: five groups of ${each}.`],
+      ['What we kept fixed', `The engine, the ${problems} problems and the 13 weeks.`],
+      ['What we measured', `<b>Level</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br><b>Difficulty of the picks</b> The average level of the problems picked that week.<br><b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`],
+    ] },
+  ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', of: '/ %問', alone: '初回 % · 復習で %', parts: '新しい問題 % · 似た問題 %', play: '再生', stop: '停止',
     legend: ['学習者1人の実力', '実力の平均', 'おすすめした問題の難易度の平均'],
-    note: `開始レベルごとに仮想の学習者${each}人、合わせて${total}人に、アプリのエンジンのコードでおすすめした結果です。レベルは全員の平均で、問題数は解いた量が中央の10%の平均です。`
-      + `毎日解く量、休む日、実力の動きは、3か月後にレーティングが上がった実際の Codeforces ユーザー${real}人の記録から取りました。`
-      + `薄い線は、その記録を1か月ずつつないで作った学習者で、グループごとに${five.cells[0].some.length}人です。`
-      + `実力は自力で半分を解ける難易度で、問題は solved.ac のタイプ別の数に合わせて作った${problems}問です。`
-      + '問題数は、実際のユーザーが解いた問題にかかる時間を計算し、その時間を自分のレベルの問題で埋めた数です。1問にかかる時間は、そのティアの Codeforces ユーザーがコンテストでかけた時間で、同じ問題の復習はその3分の2と置きました。' },
+    title: '実験の条件', rows: [
+      ['方法', `仮想の学習者${total}人に、アプリのエンジンが13週間問題をすすめました。`],
+      ['前提', `勉強時間と実力の変化は、実際の記録に従います。3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録です。<br>復習でもう一度出た同じ問題は自力で解け、時間は最初の3分の2かかると置きました。`],
+      ['変えた条件', `開始レベル。5つのグループに${each}人ずつです。`],
+      ['固定した条件', `エンジン、問題${problems}問、期間13週。`],
+      ['測定した値', `<b>実力</b> 自力で半分を解ける難易度。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br><b>おすすめの難易度</b> その週にすすめた問題の平均レベル。<br><b>問題数</b> 多く解いた順に並べ、中央の${middle}人を平均した値です。`],
+    ] },
 };
 export function climbScene(lang) {
-  const { play, stop, weeks, legend, note, ...words } = { ...CLIMB[lang], levels: levelNames(lang) }, last = 13;
+  const { play, stop, weeks, legend, title, rows, ...words } = { ...CLIMB[lang], levels: levelNames(lang) }, last = 13;
   const people = five.cells.map(({ level, some, weeks: all }) => {
-    let solved = 0, fresh = 0, same = 0, similar = 0;
+    let first = 0, fresh = 0, same = 0, similar = 0;
     return { level, colour: COLOURS[level], some, weeks: all.map(w => {
-      fresh += w.fresh; same += w.same; similar += w.similar; solved += w.alone;
-      return { week: w.week, real: w.real, at: w.pick, solved: Math.round(solved), fresh: Math.round(fresh), same: Math.round(same), similar: Math.round(similar) };
+      fresh += w.fresh; same += w.same; similar += w.similar; first += w.alone;
+      return { week: w.week, real: w.real, at: w.pick, first: Math.round(first), same: Math.round(same), fresh: Math.round(fresh), similar: Math.round(similar) };
     }) };
   });
   return `<div class="scene" data-scene="climbers">
@@ -104,7 +109,10 @@ ${people.map(p => `      <div data-panel>${climber(p, last, words)}</div>`).join
     ${controls({ play, stop }, { first: 1, last, unit: weeks, now: words.week.replace('%', last) })}
     ${data({ people, words })}
   </div>
-  <p class="figure-note">${note}</p>`;
+  <h4 class="scene-title">${title}</h4>
+  <dl class="checks conditions">
+${rows.map(([name, text]) => `    <div><dt>${name}</dt><dd>${text}</dd></div>`).join('\n')}
+  </dl>`;
 }
 
 // The placement test

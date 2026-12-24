@@ -17,6 +17,15 @@ const SPRITE = `<svg width="0" height="0" class="sprite" aria-hidden="true">
   <symbol id="i-close" viewBox="0 0 24 24">
     <path d="M6 6l12 12M18 6 6 18"/>
   </symbol>
+  <symbol id="i-new" viewBox="0 0 24 24">
+    <path d="M12 4v16M4 12h16"/>
+  </symbol>
+  <symbol id="i-changed" viewBox="0 0 24 24">
+    <path d="M4 8h15m0 0-4-4m4 4-4 4M20 16H5m0 0 4-4m-4 4 4 4"/>
+  </symbol>
+  <symbol id="i-fixed" viewBox="0 0 24 24">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a6 6 0 0 1-7.9 7.9L6.6 20.4a2.1 2.1 0 0 1-3-3l6.6-6.6a6 6 0 0 1 7.9-7.9z"/>
+  </symbol>
   <symbol id="i-mail" viewBox="0 0 24 24">
     <path d="M3 6h18v12H3zM3 7l9 6 9-6"/>
   </symbol>
