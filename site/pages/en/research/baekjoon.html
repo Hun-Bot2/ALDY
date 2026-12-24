@@ -20,11 +20,16 @@
   <table class="table purposes">
     <thead><tr><th scope="col">Purpose</th><th scope="col">New problems</th><th scope="col">Order on Baekjoon</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Coding tests</th><td data-label="New problems">Baekjoon</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
+      <tr><th scope="row">Coding tests</th><td data-label="New problems">One problem, Baekjoon and Codeforces/AtCoder in turn</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
       <tr><th scope="row">Contests, basics</th><td data-label="New problems">One Baekjoon problem, then Codeforces and AtCoder</td><td data-label="Order on Baekjoon">Baekjoon’s step-by-step problem sets</td></tr>
     </tbody>
   </table>
   <p>With no Baekjoon problems fetched, picks come from Codeforces and AtCoder. Coding tests without a date also follow the step-by-step sets.</p>
+  <h3>Problems of other sites</h3>
+  <p>For coding tests with "Several sites", Baekjoon and Codeforces/AtCoder take turns day by day. The problems are of a type you still need, at your level.</p>
+  <p>A Codeforces difficulty is turned into a solved.ac level to compare them. An AtCoder difficulty is turned into a Codeforces one first.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:site-level%</p><dl class="symbols"><dt>d</dt><dd>solved.ac level</dd><dt>r</dt><dd>Codeforces difficulty</dd></dl></div>
+  <p>Example: Codeforces 1500 is (1500 − 202) ÷ 116.1 ≈ 11, Gold 5. Silver 4 to Platinum 5 are used. The screen shows the original difficulty.</p>
   <h3>Level</h3>
   <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>The chance p of solving a problem alone comes from the distance between your level θ and the problem’s level d.</p></div>
   <p>From a start level, it takes the average of the levels that fit all results so far.</p>
@@ -44,7 +49,7 @@
     <li><b>Is it close to this week’s level?</b> Each level away costs 0.08.</li>
     <li><b>Have many people solved it?</b> Ten times as many people add 0.1.</li>
   </ol>
-  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>1 for the type to fill first, 0.5 for the next</dd><dt>d*</dt><dd>the level to work on this week</dd><dt>w</dt><dd>width of the range, usually 6 levels</dd><dt>n</dt><dd>people who solved the problem</dd><dt>P</dt><dd>never above 1</dd></dl></div>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>1 for the type to fill first, 0.5 for the next</dd><dt>d*</dt><dd>the level to work on this week</dd><dt>w</dt><dd>width of the range, usually 6 levels</dd><dt>n</dt><dd>people who solved the problem</dd><dt>P</dt><dd>never above 1. Not used for problems of other sites</dd></dl></div>
   <ul class="facts">
     <li>With "Baekjoon only" in the survey, new problems and reviews all come from Baekjoon.</li>
     <li>Problems are fetched by a solved.ac search when you press <b>Refresh picks</b> or <b>Fetch a month of Baekjoon problems</b>.</li>
@@ -262,6 +267,9 @@
       <tr><th scope="row">One, three, then six problems per type (v0.1.7)</th>
         <td data-label="Basis">Set by the developer. In Codeforces records, people solved more problems of a type in contests when they had practised it before, and each further problem added less. So the types with the fewest solves come first</td>
         <td data-label="Limit">Whether this order helps to pass a test was not measured</td></tr>
+      <tr><th scope="row">Baekjoon and other sites take turns by day (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer, to practise a type on several sites and to search solved.ac less</td>
+        <td data-label="Limit">In a simulation learners met as many types. Fewer picks were at the right difficulty: 73% became 67% at Silver 3, and 90% became 71% at Gold 4. A converted level is less exact than a Baekjoon tier. Platinum 5 was not part of this simulation</td></tr>
       <tr><th scope="row">Which types come first when time is short (v0.1.7)</th>
         <td data-label="Basis">Their share in 29 published company tests (11 companies)</td>
         <td data-label="Limit">Tests up to 2021. Three types first appeared later, so no type is left out</td></tr>

@@ -20,11 +20,16 @@
   <table class="table purposes">
     <thead><tr><th scope="col">アンケートの目的</th><th scope="col">新しい問題</th><th scope="col">Baekjoon で選ぶ順番</th></tr></thead>
     <tbody>
-      <tr><th scope="row">コーディングテスト</th><td data-label="新しい問題">Baekjoon</td><td data-label="Baekjoon で選ぶ順番">試験日から逆算して27のタイプを埋めます</td></tr>
+      <tr><th scope="row">コーディングテスト</th><td data-label="新しい問題">Baekjoon と Codeforces・AtCoder を1日ずつ交互に1問</td><td data-label="Baekjoon で選ぶ順番">試験日から逆算して27のタイプを埋めます</td></tr>
       <tr><th scope="row">コンテスト、基礎</th><td data-label="新しい問題">Baekjoon 1問、続けて Codeforces と AtCoder</td><td data-label="Baekjoon で選ぶ順番">Baekjoon の「ステップごとに解く」の順</td></tr>
     </tbody>
   </table>
   <p>取得済みの Baekjoon の問題がなければ、Codeforces と AtCoder から選びます。試験日のないコーディングテストも「ステップごとに解く」の順です。</p>
+  <h3>ほかのサイトの問題</h3>
+  <p>コーディングテストが目的で「複数のサイト」なら、Baekjoon と Codeforces・AtCoder が1日ずつ交互に出ます。まだ必要なタイプで、自分のレベルに合う問題です。</p>
+  <p>Codeforces の難易度は solved.ac のレベルに換算して比べます。AtCoder の難易度は、先に Codeforces の難易度に換算します。</p>
+  <div class="eq-row"><p class="eq-block">%EQ:site-level%</p><dl class="symbols"><dt>d</dt><dd>solved.ac のレベル</dd><dt>r</dt><dd>Codeforces の難易度</dd></dl></div>
+  <p>例: Codeforces 1500 は (1500 − 202) ÷ 116.1 ≈ 11、ゴールド5です。シルバー4からプラチナ5まで使います。画面には元の難易度が出ます。</p>
   <h3>レベル</h3>
   <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>自力で解ける確率 p は、自分のレベル θ と問題のレベル d の差で計算します。</p></div>
   <p>開始レベルから出発し、これまでの結果に合うレベルの平均を求めます。</p>
@@ -44,7 +49,7 @@
     <li><b>今週解くレベルに近いか。</b>1レベル離れるごとに0.08点低くなります。</li>
     <li><b>多くの人が解いた問題か。</b>解いた人が10倍なら0.1点高くなります。</li>
   </ol>
-  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>先に埋めるタイプなら1、その次のタイプなら0.5</dd><dt>d*</dt><dd>今週解くレベル</dd><dt>w</dt><dd>おすすめの範囲の幅。ふつう6レベル</dd><dt>n</dt><dd>その問題を解いた人の数</dd><dt>P</dt><dd>1を超えません</dd></dl></div>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>先に埋めるタイプなら1、その次のタイプなら0.5</dd><dt>d*</dt><dd>今週解くレベル</dd><dt>w</dt><dd>おすすめの範囲の幅。ふつう6レベル</dd><dt>n</dt><dd>その問題を解いた人の数</dd><dt>P</dt><dd>1を超えません。ほかのサイトの問題には使いません</dd></dl></div>
   <ul class="facts">
     <li>アンケートで「Baekjoonだけ」を選ぶと、新しい問題も復習もすべて Baekjoon から出ます。</li>
     <li>問題は、<b>おすすめを更新</b>か<b>1か月分の Baekjoon 問題を取得</b>を押したときに、solved.ac の検索で受け取ります。</li>
@@ -259,6 +264,9 @@
       <tr><th scope="row">タイプごとに1問、3問、6問（v0.1.7）</th>
         <td data-label="根拠">開発者が決めた値。Codeforces の記録では、先に解いたことのあるタイプはコンテストでより多く解かれ、1問増やしたときの伸びは少しずつ小さくなりました。そのため、少ないタイプから埋めます</td>
         <td data-label="限界">この順で解くと試験に受かりやすくなるかは測定していません</td></tr>
+      <tr><th scope="row">Baekjoon とほかのサイトを1日ずつ交互に出す（v0.1.7）</th>
+        <td data-label="根拠">開発者が決めた値。似たタイプを複数のサイトで解き、solved.ac の検索を減らすための規則です</td>
+        <td data-label="限界">シミュレーションでは、出会うタイプの数は減りませんでした。難易度の合うおすすめは減りました。シルバー3で73%が67%に、ゴールド4で90%が71%になりました。換算したレベルは Baekjoon のティアほど正確ではないためです。プラチナ5はこのシミュレーションに入っていません</td></tr>
       <tr><th scope="row">時間が足りないときに先に出すタイプ（v0.1.7）</th>
         <td data-label="根拠">公開されている企業試験29件（11社）に出た割合</td>
         <td data-label="限界">2021年までの試験です。その後に初めて出たタイプが3つあるため、外すタイプはありません</td></tr>

@@ -20,11 +20,16 @@
   <table class="table purposes">
     <thead><tr><th scope="col">설문의 목적</th><th scope="col">새 문제</th><th scope="col">백준에서 고르는 순서</th></tr></thead>
     <tbody>
-      <tr><th scope="row">코딩 테스트</th><td data-label="새 문제">백준</td><td data-label="백준에서 고르는 순서">시험 날짜에서 거꾸로 세어 27개 유형을 채웁니다</td></tr>
+      <tr><th scope="row">코딩 테스트</th><td data-label="새 문제">백준과 Codeforces·AtCoder를 하루씩 번갈아 1문제</td><td data-label="백준에서 고르는 순서">시험 날짜에서 거꾸로 세어 27개 유형을 채웁니다</td></tr>
       <tr><th scope="row">대회, 기초</th><td data-label="새 문제">백준 1문제, 이어서 Codeforces와 AtCoder</td><td data-label="백준에서 고르는 순서">백준 "단계별로 풀어보기" 순서</td></tr>
     </tbody>
   </table>
   <p>받아 둔 백준 문제가 없으면 Codeforces와 AtCoder에서 고릅니다. 시험 날짜가 없는 코딩 테스트도 "단계별로 풀어보기" 순서를 따릅니다.</p>
+  <h3>다른 사이트 문제</h3>
+  <p>코딩 테스트가 목적이고 "여러 사이트 함께"를 고르면, 백준과 Codeforces·AtCoder가 하루씩 번갈아 문제를 냅니다. 지금 채울 유형이고 내 레벨에 맞는 문제입니다.</p>
+  <p>Codeforces 난이도는 solved.ac 레벨로 바꿔 비교합니다. AtCoder 난이도는 Codeforces 난이도로 먼저 바꿉니다.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:site-level%</p><dl class="symbols"><dt>d</dt><dd>solved.ac 레벨</dd><dt>r</dt><dd>Codeforces 난이도</dd></dl></div>
+  <p>예: Codeforces 1500은 (1500 − 202) ÷ 116.1 ≈ 11, 골드 5입니다. 실버 4부터 플래티넘 5까지 씁니다. 화면에는 원래 난이도가 나옵니다.</p>
   <h3>레벨</h3>
   <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>혼자 풀 확률 p는 내 레벨 θ와 문제 레벨 d의 차이로 계산합니다.</p></div>
   <p>시작 레벨에서 출발해, 지금까지의 결과에 맞는 레벨들의 평균을 구합니다.</p>
@@ -44,7 +49,7 @@
     <li><b>이번 주에 풀 레벨에 가까운가.</b> 한 레벨 멀어질 때마다 0.08점 낮아집니다.</li>
     <li><b>많은 사람이 푼 문제인가.</b> 푼 사람이 10배면 0.1점 높습니다.</li>
   </ol>
-  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>먼저 채울 유형이면 1, 그다음 유형이면 0.5</dd><dt>d*</dt><dd>이번 주에 풀 레벨</dd><dt>w</dt><dd>추천 범위의 폭. 보통 6레벨</dd><dt>n</dt><dd>그 문제를 푼 사람 수</dd><dt>P</dt><dd>1을 넘지 않습니다</dd></dl></div>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>먼저 채울 유형이면 1, 그다음 유형이면 0.5</dd><dt>d*</dt><dd>이번 주에 풀 레벨</dd><dt>w</dt><dd>추천 범위의 폭. 보통 6레벨</dd><dt>n</dt><dd>그 문제를 푼 사람 수</dd><dt>P</dt><dd>1을 넘지 않습니다. 다른 사이트 문제에는 쓰지 않습니다</dd></dl></div>
   <ul class="facts">
     <li>설문에서 "백준만"을 고르면 새 문제와 복습이 모두 백준에서 나옵니다.</li>
     <li>문제는 <b>추천 새로 받기</b>나 <b>한 달치 백준 문제 받기</b>를 누를 때 solved.ac 검색으로 받습니다.</li>
@@ -259,6 +264,9 @@
       <tr><th scope="row">유형마다 1문제, 3문제, 6문제 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함. Codeforces 기록에서 먼저 풀어 본 유형은 대회에서 더 많이 풀렸고, 한 문제를 더 풀 때 느는 폭은 점점 줄었습니다. 그래서 적게 푼 유형부터 채웁니다</td>
         <td data-label="한계">이 순서로 풀면 시험에 더 잘 붙는지는 측정하지 않았습니다</td></tr>
+      <tr><th scope="row">백준과 다른 사이트를 하루씩 번갈아 냄 (v0.1.7)</th>
+        <td data-label="근거">개발자가 정함. 비슷한 유형을 여러 사이트에서 풀고, solved.ac 검색을 줄이려는 규칙입니다</td>
+        <td data-label="한계">모의실험에서 만나는 유형은 줄지 않았습니다. 난이도가 맞는 추천은 줄었습니다. 실버 3에서 73%가 67%로, 골드 4에서 90%가 71%로 바뀌었습니다. 환산한 레벨이 백준 티어보다 덜 정확하기 때문입니다. 플래티넘 5는 이 실험에 없었습니다</td></tr>
       <tr><th scope="row">시간이 모자랄 때 먼저 낼 유형 (v0.1.7)</th>
         <td data-label="근거">공개된 기업 시험 29개(11개 회사)에 나온 비율</td>
         <td data-label="한계">2021년까지의 시험입니다. 그 뒤에 처음 나온 유형이 3개 있어, 빼는 유형은 없습니다</td></tr>

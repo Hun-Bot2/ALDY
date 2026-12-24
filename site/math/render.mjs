@@ -33,6 +33,7 @@ const EQ = {
   'boj-p': String.raw`p = \sigma\big(0.45\,(\theta - d)\big)`,
   'boj-learn': String.raw`\theta = \frac{\sum_{x} x\,g(x)}{\sum_{x} g(x)},\qquad g(x) = e^{-(x - \theta_0)^2 / 2 s^2}\,\prod_{i} p_i^{\,y_i}(1 - p_i)^{1 - y_i}`,
   'boj-step': String.raw`s^2 \leftarrow s^2 + 0.22^2\,\Delta t`,
+  'site-level': String.raw`d = \frac{r - 202}{116.1}`,
   'boj-score': String.raw`B_{\mathrm{boj}} = 1.0\,S + 0.5\,L + 0.6\,P,\quad L = 1 - \frac{|\,d - d^{*}|}{w},\quad P = \frac{\log_{10}(1 + n)}{6}`,
 };
 
@@ -48,6 +49,7 @@ const LABEL = {
   'boj-p': 'p = σ( 0.45 (θ − d) )',
   'boj-learn': 'θ = Σ x·g(x) / Σ g(x), g(x) = e^(−(x − θ0)² / (2 s²)) · Π p_i^y_i (1 − p_i)^(1 − y_i)',
   'boj-step': 's² ← s² + 0.22² Δt',
+  'site-level': 'd = (r − 202) / 116.1',
   'boj-score': 'B_boj = 1.0·S + 0.5·L + 0.6·P, L = 1 − |d − d*| / w, P = log10(1 + n) / 6',
 };
 
