@@ -82,7 +82,7 @@ The dashboard, settings, recording a Baekjoon problem in the code workspace, the
 ## Verified results
 
 - **Concept tag suggestion**: the right concept is among the 5 tags suggested on save in 87.6% of cases (85 of 97 public solution posts, 95% CI 81–95%).
-- **Computation time**: one pick in a fresh process takes a median of 327.9 ms and a p90 of 341.7 ms (20 runs).
+- **Computation time**: one pick in a fresh process takes a median of 314.8 ms and a p90 of 327.8 ms (20 runs).
 
 Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on
 [Method and results](https://aldy.hun-bot.dev/en/research/). Scripts and data are in [research/evidence](research/evidence/README.md).

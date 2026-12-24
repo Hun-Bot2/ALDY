@@ -68,24 +68,33 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'changed', main: true,
         ko: ['백준 레벨.',
-          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. 실력이 느는 빠르기도 추정해서, 맞힐수록 어려운 문제를 추천합니다.<br>'
-          + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/#engine-versions">다섯 그룹의 석 달</a>'],
+          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. 맞힐수록 어려운 문제를 추천합니다.<br>'
+          + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/baekjoon/#engine-versions">다섯 그룹의 석 달</a>'],
         en: ['Baekjoon level.',
-          'Problems you solve alone raise it; problems solved with help or not solved lower it. How fast you improve is estimated too, so the more you solve, '
-          + 'the harder the picks.<br>Up to v0.1.6 it was the middle level of your last 10 solves. '
-          + '<a href="%HOME%research/#engine-versions">Three months of five groups</a>'],
+          'Problems you solve alone raise it; problems solved with help or not solved lower it. The more you solve, the harder the picks.<br>'
+          + 'Up to v0.1.6 it was the middle level of your last 10 solves. '
+          + '<a href="%HOME%research/baekjoon/#engine-versions">Three months of five groups</a>'],
         ja: ['Baekjoon のレベル。',
-          '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。実力が伸びる速さも推定するので、解けるほど難しい問題をおすすめします。<br>'
-          + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/#engine-versions">5つのグループの3か月</a>'],
+          '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。解けるほど難しい問題をおすすめします。<br>'
+          + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/baekjoon/#engine-versions">5つのグループの3か月</a>'],
       },
       {
         area: 'engine', kind: 'changed',
         ko: ['하루 양.',
-          '공부한 날에 평소 푸는 문제 수에 맞춰 오늘의 과제와 자동 복습 수가 바뀝니다. 직접 정한 수가 있으면 그 수를 씁니다.'],
+          '공부한 날에 평소 푸는 문제 수에 맞춰 오늘의 과제가 바뀝니다. 직접 정한 수가 있으면 그 수를 씁니다.'],
         en: ['Amount of a day.',
-          'Today\'s task and the automatic number of reviews follow how many problems you usually solve on a study day. A number you set yourself comes first.'],
+          'Today\'s task follows how many problems you usually solve on a study day. A number you set yourself comes first.'],
         ja: ['1日の量。',
-          '勉強した日にふだん解く問題数に合わせて、今日の課題と自動の復習数が変わります。自分で決めた数があれば、その数を使います。'],
+          '勉強した日にふだん解く問題数に合わせて、今日の課題が変わります。自分で決めた数があれば、その数を使います。'],
+      },
+      {
+        area: 'engine', kind: 'fixed',
+        ko: ['백준 시작 레벨.',
+          'Codeforces 레이팅만 적으면 너무 어려운 문제부터 나오던 문제를 고쳤습니다. 1500점이면 플래티넘 4가 아니라 골드 5에서 시작합니다.'],
+        en: ['Baekjoon start level.',
+          'Fixed picks starting too hard when the survey had only a Codeforces rating. A rating of 1500 now starts at Gold 5, not Platinum 4.'],
+        ja: ['Baekjoon の開始レベル。',
+          'Codeforces のレーティングだけを答えると、難しすぎる問題から始まっていた問題を直しました。1500点なら、プラチナ4ではなくゴールド5から始めます。'],
       },
       {
         area: 'engine', kind: 'fixed',

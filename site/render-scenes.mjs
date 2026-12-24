@@ -75,54 +75,55 @@ const [each, total, problems, real] = [five.people, five.cells.length * five.peo
 const COLOURS = { 5: '#ad5600', 8: '#5b7894', 13: '#d18b00', 16: '#1fae84', 19: '#0d6b63', 21: '#0089c2' };
 const shown = five.cells[0].some.length, middle = (five.people / 10).toLocaleString('en-US');
 const CLIMB = {
-  ko: { labels: 62, skill: '대회 실력 %', week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', alone: '처음에 % · 복습에서 %', pace: '1주에 %문제 (새 문제 %)', play: '재생', stop: '멈춤',
-    legend: ['학습자 한 명의 대회 실력', '대회 실력의 평균', '추천한 문제 난이도의 평균'],
+  ko: { labels: 62, skill: '실력 %', week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', alone: '처음에 % · 복습에서 %', pace: '1주에 %문제 (새 문제 %)', play: '재생', stop: '멈춤',
+    legend: ['학습자 한 명의 실력', '실력의 평균', '추천한 문제 난이도의 평균'],
     steps: [['people', '실제 기록', `Codeforces 사용자 ${real}명`], ['learner', '가상 학습자', `그룹마다 ${each}명`], ['pick', '앱의 엔진', '13주 동안 추천'], ['measure', '측정', '실력, 추천 난이도, 문제 수']],
     gained: '시작 레벨이 높을수록 천천히 오릅니다', gainedUnit: '13주 동안 오른 레벨', did: '푼 문제 셋 중 둘은 복습입니다', didUnit: '1주에 푼 문제', kinds: ['새 문제', '같은 문제 다시', '비슷한 문제'],
     title: '실험 조건 자세히', rows: [
       ['실험 방법', `가상 학습자 ${total}명에게 앱의 엔진이 13주 동안 문제를 추천했습니다.`],
-      ['실제 기록', `학습자의 실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록을 따릅니다. 시간은 연습과 대회를 모두 셉니다.`],
+      ['실제 기록', `학습자의 실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록을 따릅니다. 레이팅 116점을 한 레벨로 옮겼습니다.<br>시간은 연습과 대회를 모두 셉니다.`],
       ['정한 전제', '하루에 한 문제 이상 풉니다. 새 문제일 수도, 복습일 수도 있습니다.<br>실제 사용자가 공부한 날은 그룹마다 가운데 값으로 91일 중 15–39일입니다. 그래서 문제 수는 대부분 이 전제로 정해집니다.<br>'
         + '못 푼 문제는 모두 기록하고, 복습을 먼저 풉니다.<br>복습으로 다시 나온 같은 문제는 혼자 풀고, 처음의 3분의 2만큼 시간이 걸립니다.<br>'
         + '날마다 풀면 실력이 더 빨리 오를 수 있지만, 이 자료로는 알 수 없어서 실제 기록대로 두었습니다.<br>석 달 뒤 레이팅이 오른 사람의 기록만 썼으므로, 모든 사용자의 평균보다 빨리 오릅니다.'],
       ['바꾼 조건', `시작 레벨. 다섯 그룹에 ${each}명씩입니다.`],
       ['고정한 조건', `추천 엔진, 문제 ${problems}개, 기간 13주.`],
-      ['측정한 값', `<b>대회 실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br>`
+      ['측정한 값', `<b>실력</b> 혼자서 절반을 풀 수 있는 문제의 티어. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br>`
         + `<b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다. 자기 레벨의 문제로 세었으므로, 쉬운 문제를 섞으면 같은 시간에 더 많이 풉니다.`],
     ] },
-  en: { labels: 75, skill: 'Contest skill: %', week: 'Week %', weeks: 'week', pick: 'picks',
+  en: { labels: 75, skill: 'Level: %', week: 'Week %', weeks: 'week', pick: 'picks',
     solved: 'Solved alone', alone: '% at first · % in review', pace: '% a week (% new)', play: 'Play', stop: 'Pause',
-    legend: ['Contest skill of one learner', 'Average contest skill', 'Average difficulty of the picks'],
+    legend: ['Level of one learner', 'Average level', 'Average difficulty of the picks'],
     steps: [['people', 'Real records', `${real} Codeforces users`], ['learner', 'Made-up learners', `${each} in each group`],
-      ['pick', "The app's engine", 'picks for 13 weeks'], ['measure', 'Measured', 'skill, difficulty, problems']],
+      ['pick', "The app's engine", 'picks for 13 weeks'], ['measure', 'Measured', 'level, difficulty, problems']],
     gained: 'The higher the start, the slower the rise', gainedUnit: 'Levels gained in 13 weeks',
     did: 'Two of three problems are reviews', didUnit: 'Problems a week', kinds: ['New', 'Same problem again', 'Similar problem'],
     title: 'All conditions', rows: [
       ['Method', `The app's engine picked problems for ${total} made-up learners for 13 weeks.`],
-      ['Real records', `Level and study time follow ${real} Codeforces users whose rating was higher after three months. The time covers practice and contests.`],
+      ['Real records', `Level and study time follow ${real} Codeforces users whose rating was higher after three months. `
+        + `116 rating points are taken as one level.<br>The time covers practice and contests.`],
       ['Premises we set', 'At least one problem a day, new or a review.<br>The median real user of each group studied on 15–39 of the 91 days, so this premise sets most of the number of problems.<br>'
         + 'Every missed problem is recorded, and reviews come first.<br>The same problem coming back in a review is solved alone, in two thirds of the first time.<br>'
         + 'Daily practice may raise the level faster. These records cannot tell by how much, so the level follows them as they are.<br>'
         + 'Only users whose rating rose are followed, so the rise is faster than the average of all users.'],
       ['What we changed', `The starting level: five groups of ${each}.`],
       ['What we kept fixed', `The engine, the ${problems} problems and the 13 weeks.`],
-      ['What we measured', `<b>Contest skill</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br>`
+      ['What we measured', `<b>Level</b> The tier of the problems of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br>`
         + `<b>Difficulty of the picks</b> The average level of the problems picked that week.<br>`
         + `<b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`
         + ` They are problems at the learner's own level; with easier ones mixed in, the same time holds more.`],
     ] },
-  ja: { labels: 66, skill: 'コンテスト実力 %', week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
-    legend: ['学習者1人のコンテスト実力', 'コンテスト実力の平均', 'おすすめした問題の難易度の平均'],
+  ja: { labels: 66, skill: '実力 %', week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
+    legend: ['学習者1人の実力', '実力の平均', 'おすすめした問題の難易度の平均'],
     steps: [['people', '実際の記録', `Codeforces ユーザー${real}人`], ['learner', '仮想の学習者', `グループごとに${each}人`], ['pick', 'アプリのエンジン', '13週間おすすめ'], ['measure', '測定', '実力、難易度、問題数']],
     gained: '開始レベルが高いほど、ゆっくり上がります', gainedUnit: '13週で上がったレベル', did: '解いた問題の3問に2問は復習です', didUnit: '1週間に解いた問題', kinds: ['新しい問題', '同じ問題をもう一度', '似た問題'],
     title: '実験の条件を詳しく', rows: [
       ['方法', `仮想の学習者${total}人に、アプリのエンジンが13週間問題をすすめました。`],
-      ['実際の記録', `実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録に従います。時間は練習とコンテストの両方を数えます。`],
+      ['実際の記録', `実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録に従います。レーティング116点を1レベルに置き換えました。<br>時間は練習とコンテストの両方を数えます。`],
       ['置いた前提', '1日に1問以上解きます。新しい問題のことも、復習のこともあります。<br>実際のユーザーが勉強した日は、グループごとの中央値で91日のうち15–39日です。そのため、問題数はほとんどこの前提で決まります。<br>'
         + '解けなかった問題はすべて記録し、復習を先に解きます。<br>復習でもう一度出た同じ問題は自力で解け、時間は最初の3分の2かかります。<br>毎日解けば、実力がもっと速く上がるかもしれません。この記録では分からないので、実際の記録どおりにしました。<br>3か月後にレーティングが上がった人の記録だけを使ったので、全ユーザーの平均より速く上がります。'],
       ['変えた条件', `開始レベル。5つのグループに${each}人ずつです。`],
       ['固定した条件', `エンジン、問題${problems}問、期間13週。`],
-      ['測定した値', `<b>コンテスト実力</b> 自力で半分を解ける難易度。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br>`
+      ['測定した値', `<b>実力</b> 自力で半分を解ける問題のティア。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br>`
         + `<b>おすすめの難易度</b> その週にすすめた問題の平均レベル。<br><b>問題数</b> 多く解いた順に並べ、中央の${middle}人を平均した値です。自分のレベルの問題で数えたので、やさしい問題を混ぜると同じ時間でもっと多く解けます。`],
     ] },
 };
@@ -168,10 +169,10 @@ const { learners: profiles, 'learners at each start': many } = saved('profile-le
 const range = (names, [low, high]) => (low === high ? names[low] : `${names[low]}–${names[high]}`);
 const PROFILE = {
   ko: { labels: 62, week: '%주', weeks: '주', points: '% → %점', thisWeek: '이번 주에 처음 푼 문제', play: '재생', stop: '멈춤',
-    legend: ['그날 처음 푼 문제 (색은 문제의 티어)', '백준 프로필 티어'], title: '실험 조건 자세히', head: ['시작 티어', '실력', '따른 기록', '이미 푼 문제', '위 그림의 사람', '10명 중 8명', '시작 프로필을 바꾸면'], people: '명', problems: '개', rows: [
+    legend: ['그날 처음 푼 문제 (색은 문제의 티어)', '백준 프로필 티어'], title: '실험 조건 자세히', head: ['시작 티어', '레이팅', '따른 기록', '이미 푼 문제', '위 그림의 사람', '10명 중 8명', '시작 프로필을 바꾸면'], people: '명', problems: '개', rows: [
       ['푼 문제', '앱의 엔진이 추천한 문제입니다. 하루에 한 문제 이상, 새 문제나 복습을 풉니다. 복습만 한 날과 끝내 풀지 못한 문제에는 점이 없습니다.'],
-      ['실제 기록', '실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자의 기록을 따릅니다.'],
-      ['실력', '골드부터는 프로필 점수가 같은 실제 사용자의 가운데 값입니다. 브론즈와 실버는 프로필과 같다고 놓았습니다. Codeforces에는 그만큼 쉬운 문제가 없습니다.'],
+      ['실제 기록', '레이팅과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자의 기록을 따릅니다.'],
+      ['레이팅', '골드부터는 프로필 점수가 같은 실제 사용자의 Codeforces 레이팅(가운데 값)입니다. 브론즈와 실버는 그 티어 문제의 난이도와 같다고 놓았습니다. Codeforces에는 그만큼 쉬운 문제가 없습니다.'],
       ['틀린 문제', '처음에 틀린 문제는 41–54%만 나중에 푼 것으로 셌습니다. Codeforces 사용자가 대회에서 못 푼 문제를 나중에 푼 비율입니다.'],
       ['보여 준 사람', `시작 티어마다 가상 학습자 ${many.toLocaleString('en-US')}명을 계산하고, 13주 뒤 점수가 가운데인 사람을 골랐습니다.`],
       ['시작 프로필', '정한 값입니다. 이미 푼 문제의 수와 난이도, 보너스를 36가지로 바꿔 다시 계산했습니다.'],
@@ -179,26 +180,30 @@ const PROFILE = {
     ] },
   en: { labels: 75, week: 'Week %', weeks: 'week', points: '% → % points', thisWeek: 'First solved this week', play: 'Play', stop: 'Pause',
     legend: ['A problem first solved that day (colour: its tier)', 'Baekjoon profile tier'], title: 'All conditions',
-    head: ['Start', 'Skill', 'Records followed', 'Already solved', 'Shown above', '8 of 10 learners', 'Other starting profiles'], people: ' people', problems: '', rows: [
+    head: ['Start', 'Rating', 'Records followed', 'Already solved', 'Shown above', '8 of 10 learners', 'Other starting profiles'], people: ' people', problems: '', rows: [
       ['Problems', "What the app's engine picks, at least one a day, new or a review. Days with reviews only and problems never solved have no dot."],
-      ['Real records', 'Level and study time follow Codeforces users whose rating was higher after three months.'],
-      ['Skill', 'From Gold up, the middle of real users with the same profile points. Bronze and Silver are set equal to the profile: Codeforces has no problems that easy.'],
+      ['Real records', 'Rating and study time follow Codeforces users whose rating was higher after three months.'],
+      ['Rating', 'From Gold up, the middle Codeforces rating of real users with the same profile points. '
+        + 'For Bronze and Silver it is set to the difficulty of that tier: Codeforces has no problems that easy.'],
       ['Missed problems', 'Of the problems missed at first, 41–54% count as solved later. That is how often Codeforces users later solved what they missed in a contest.'],
       ['Who is shown', `Of ${many.toLocaleString('en-US')} made-up learners at each starting tier, the one with the middle total after 13 weeks.`],
       ['Starting profile', 'Set by us. We calculated again with 36 other choices of how many problems, how hard and which bonus.'],
       ['Profile points', 'The levels of the 100 hardest solved problems, plus bonuses for the number solved and for CLASS. The CLASS bonus stays the same for the 13 weeks.'],
     ] },
   ja: { labels: 66, week: '%週目', weeks: '週', points: '% → %点', thisWeek: '今週初めて解いた問題', play: '再生', stop: '停止',
-    legend: ['その日に初めて解いた問題（色は問題のティア）', 'Baekjoon のプロフィールのティア'], title: '実験の条件を詳しく', head: ['開始ティア', '実力', '従った記録', 'すでに解いた問題', '上の図の人', '10人中8人', '開始プロフィールを変えると'], people: '人', problems: '問', rows: [
+    legend: ['その日に初めて解いた問題（色は問題のティア）', 'Baekjoon のプロフィールのティア'], title: '実験の条件を詳しく',
+    head: ['開始ティア', 'レーティング', '従った記録', 'すでに解いた問題', '上の図の人', '10人中8人', '開始プロフィールを変えると'], people: '人', problems: '問', rows: [
       ['解いた問題', 'アプリのエンジンがすすめた問題です。1日に1問以上、新しい問題か復習を解きます。復習だけの日と、最後まで解けなかった問題には点がありません。'],
-      ['実際の記録', '実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザーの記録に従います。'],
-      ['実力', 'ゴールドからは、プロフィールの点数が同じ実際のユーザーの中央値です。ブロンズとシルバーはプロフィールと同じと置きました。Codeforces にはそれほどやさしい問題がありません。'],
+      ['実際の記録', 'レーティングと勉強時間は、3か月後にレーティングが上がった Codeforces ユーザーの記録に従います。'],
+      ['レーティング', 'ゴールドからは、プロフィールの点数が同じ実際のユーザーの Codeforces レーティング（中央値）です。ブロンズとシルバーは、そのティアの問題の難易度と同じと置きました。Codeforces にはそれほどやさしい問題がありません。'],
       ['解けなかった問題', '最初に解けなかった問題は、41–54%だけを後で解いたと数えました。Codeforces ユーザーがコンテストで解けなかった問題を後で解いた割合です。'],
       ['見せた人', `開始ティアごとに仮想の学習者${many.toLocaleString('en-US')}人を計算し、13週後の点数が中央の人を選びました。`],
       ['開始プロフィール', 'こちらで決めた値です。解いた問題の数と難易度、ボーナスを36通りに変えて計算し直しました。'],
       ['プロフィールの点数', '解いた問題のうち最も難しい100問のレベルを足し、解いた問題数と CLASS のボーナスを加えた値です。CLASS のボーナスは13週の間変えていません。'],
     ] },
 };
+/** Codeforces points of a level: 202 + 116.1 a level (ALDY-Research research/level_link), to the nearest ten. */
+const ratingOf = level => (Math.round((202 + 116.1 * level) / 10) * 10).toLocaleString('en-US');
 const weeks13 = { ko: '13주 뒤의 백준 프로필 티어', en: 'Baekjoon profile tier after 13 weeks', ja: '13週後の Baekjoon のプロフィールのティア' };
 export function profileScene(lang) {
   const { play, stop, weeks, legend, title, rows, head, people: unit, problems, ...words } = { ...PROFILE[lang], levels: levelNames(lang) }, last = 13;
@@ -214,7 +219,7 @@ ${people.map(p => `      <div data-panel>${profile(p, last, words)}</div>`).join
   ${conditions(title, rows, `
   <p class="table-note">${weeks13[lang]}</p>
   <table class="table ends"><thead><tr>${head.map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead><tbody>
-${profiles.map(p => [words.levels[Math.round(p.skill)], `${p.real_people.toLocaleString('en-US')}${unit}`, `${p.before}${problems}`, words.levels[tierAt(p.points.at(-1))],
+${profiles.map(p => [ratingOf(p.skill), `${p.real_people.toLocaleString('en-US')}${unit}`, `${p.before}${problems}`, words.levels[tierAt(p.points.at(-1))],
     range(words.levels, p.tiers_10_90), range(words.levels, p.tiers_other_starts)]
     .reduce((row, cell, i) => `${row}<td data-label="${head[i + 1]}">${cell}</td>`, `    <tr><th scope="row">${words.levels[p.level]}</th>`)).join('</tr>\n')}</tr>
   </tbody></table>`)}`;

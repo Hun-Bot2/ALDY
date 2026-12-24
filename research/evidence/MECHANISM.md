@@ -1,16 +1,15 @@
-# How engine-1 picks a problem
+# How ALDY picks a problem
 
-engine-1 reads only solved rows, estimates per-concept mastery and per-platform ability, filters candidates, scores each with a hand-set weighted sum, and picks the top one. Baekjoon is a separate lane.
+Two engines, because the difficulty scales differ: `aldy-engine-4` picks Codeforces and AtCoder problems by rating (§1–6), `boj-lane-v4` picks Baekjoon problems by solved.ac level (§7). Both read which problems were solved alone, solved with help and not solved. The two ability values are never mixed.
 
-- **Code:** `hosted/mastery/engine-1.mjs`, `baseline-b.mjs` (`platformAbilities`, `platformPrediction`), `calibration.mjs`, `concept-suggest.mjs`, `engine.config.json`, `goal-plan.mjs`, `boj-lane.mjs`.
-- **Deployed in the 2026-12-12 preview build (`48ea72a`):** D, I, C, F, K and concept-suggest-v1. **Only in `main`:** G, `reason_factors`, concept-suggest-v3.
+- **Code:** `hosted/mastery/engine-1.mjs`, `baseline-b.mjs` (`platformAbilities`, `platformPrediction`), `calibration.mjs`, `concept-suggest.mjs`, `engine.config.json`, `goal-plan.mjs`; Baekjoon: `boj-lane-v4.mjs`, `boj-plan.mjs`.
 - Visualization input: `viz/mechanism.json`.
 
 ## 1. Input
 
 - Dated Markdown files in the learner's Git repository (`codeforces|atcoder|baekjoon|leetcode|daily/YY-MM-DD.md`), table `Problem | Result | Time | Review | Memo`.
-- **Result `1`/`O`** is a success and the only observation the engine uses. "틀렸어요" is never recorded as a failure (R20).
-- **Time** is the recorded total; blank means unknown. **Review** `1` = review needed, `0` = not, blank = unknown.
+- **Result `1`/`O`** is a solve. **`X`** is a problem not solved alone: written only when the learner presses "못 풀었어요" or types it (R48), never guessed.
+- **Time** is the recorded total; blank means unknown. **Review** `1` = solved with AI or a web search, `0` = solved alone, blank = unknown.
 - **Memo** keys: `tags:` (confirmed concepts), `solved_at:`, `ai_help:`, source labels such as `tag_source: suggestion_confirmed`.
 - Git commit times are sync times, never solve times.
 
@@ -25,8 +24,8 @@ engine-1 reads only solved rows, estimates per-concept mastery and per-platform 
 
 ## 3. Learner state
 
-- Each solved row is one success observation (y = 1). engine-1 never observes failures.
-- **engine-3 (default since 2026-12-14, R35):** same scoring and ranking; for ability only, Review 1 or `ai_help` (solved with AI or web-search help) is y = 0 and Review 0 is y = 1. Offline check: `research/engine_audit/README.md`.
+- For ability, engine-4 (R36) reads a solve marked as alone as y = 1, a solve with help or an `X` as y = 0, and leaves unmarked solves out. engine-1 and engine-3 stay as explicit paths for the studies made with them.
+- Concept mastery reads every solve, marked or not.
 - **Concept mastery (0–1)** = mean of the parts that exist:
 
 | Part | Formula |
@@ -39,7 +38,6 @@ engine-1 reads only solved rows, estimates per-concept mastery and per-platform 
 - **Platform ability** (CF, AtCoder): normal approximation (μ, σ).
   - Prior: official rating, else survey rating, else solved.ac tier through a community conversion table.
   - Update: one logistic Newton step (Laplace) per observation, drift 25 points per week.
-  - With successes only, the estimate never decreases (proof: `research/learner_pomdp/README.md` P7).
 
 ## 4. Candidate filter
 
@@ -61,7 +59,7 @@ Solve chance p = σ(a(μ − d) / √(1 + π a² σ² / 8)); d = problem difficu
 | C | Learning need | mean over candidate concepts of (1 − mastery) | 0.2 |
 | F | Explicit review need | mean review-mark share of candidate concepts; 0 without marks | 0.3 |
 | K | Concept link to records | share of candidate concepts present in the records | 0.2 |
-| G | Concepts short of the goal contest (`main` only; needs target rating and date) | (max concept priority / top priority) × max(0, 1 − \|common difficulty − this week's target\| / 300) | 0.5 |
+| G | Concepts short of the goal contest (needs target rating and date) | (max concept priority / top priority) × max(0, 1 − \|common difficulty − this week's target\| / 300) | 0.5 |
 
 - **B = 0.5·D + 0.3·I + 0.2·C + 0.3·F + 0.2·K (+ 0.5·G).** Maximum 1.50, or 2.00 with G.
 - Weights are set by hand, not fitted to data.
@@ -75,11 +73,27 @@ Solve chance p = σ(a(μ − d) / √(1 + π a² σ² / 8)); d = problem difficu
   2. native platform difficulty;
   3. actual records for that concept (successes, review marks, timed records), only those that exist;
   4. the goal, when G is on;
-  5. `reason_factors` (`main` only): up to two weighted components where the pick leads the mean of lower-ranked candidates, largest margin first; if none, a sentence saying it tied and was ordered by problem number.
-- The 2026-12-12 preview build instead always appended "복습·누적 성공·기록 시간이 반영된 우선순위입니다". Its record claims were true in 0.18 of audited picks (`viz/explanation-audit.json`).
+  5. `reason_factors`: up to two weighted components where the pick leads the mean of lower-ranked candidates, largest margin first; if none, a sentence saying it tied and was ordered by problem number.
 
-## 7. Baekjoon lane
+## 7. Baekjoon (`boj-lane-v4`)
 
-- Picked separately on the solved.ac level scale (1–30), `boj-lane.mjs`; concept order follows "단계별로 풀어보기".
-- Candidates come from solved.ac search when the learner refreshes. acmicpc.net is never fetched automatically.
-- Not mixed with the B score.
+**Level.** θ = the learner's level, d = the problem's solved.ac level (1–30).
+
+- Chance of solving alone: p = σ(0.45 (θ − d)). Averaged over an uncertain θ (standard deviation s): σ(0.45 (θ − d) / √(1 + π (0.45 s)² / 8)).
+- Reading the results (y = 1 alone, 0 with help or not solved; the first result of each problem): every possible level x from −5 to 36 in steps of 0.1 has a weight g(x) = e^(−(x − θ₀)² / (2 s²)) · Π pᵢ^yᵢ (1 − pᵢ)^(1−yᵢ); θ = Σ x·g(x) / Σ g(x).
+- Δt weeks without a record: θ stays, and its variance grows by 0.22² Δt. The 0.22 was set, not measured.
+- Start θ₀: placement test, else past solves, else the survey tier, else a rating; it may be off by s = 2.7 levels (3.8 without any of them). A Codeforces rating from 1,200 up starts at (rating − 202) / 116.1.
+
+**Type.** With coding tests as the purpose and a test date, 27 types are filled one, three, then six problems each, counted back from the date. Otherwise the order of "단계별로 풀어보기".
+
+**Score.** Among the fetched problems of the types to fill, from 4 levels below to 2 above the learner:
+
+| | Meaning | Formula | Weight |
+|---|---|---|---|
+| S | Type to fill first | 1, or 0.5 for the next type | 1.0 |
+| L | Level | 1 − \|d − d*\| / w; d* = the level for this week, w = width of the range | 0.5 |
+| P | People who solved it | log₁₀(1 + n) / 6, at most 1 | 0.6 |
+
+- The highest score is the pick; a problem shown in the last 30 days waits. Weights are set by hand.
+- Problems come from solved.ac search when the learner asks for them. acmicpc.net is never fetched automatically.
+- What was measured and left open: [boj_lane_v4](../boj_lane_v4/README.md), [two_goals](../two_goals/README.md) (the start from a rating).

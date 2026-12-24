@@ -1,95 +1,54 @@
 {
- "generated_from_commit": "9f46396",
+ "generated_from_commit": "acc3a99",
  "id": "latency",
  "title": "로컬 추론과 추천 응답 시간",
  "status": "verified_research",
  "machine": "Apple M4 Pro, Node v26.8.1",
  "runs": 20,
- "setup": "새 프로세스마다 한 번: 엔진 import → 학습자 DB 열기 → 오늘의 추천 계산(journal.view). 설치된 앱의 학습자 DB 복사본과 앱의 catalog-v4. 엔진 코드는 현재 research HEAD",
- "cold_view_ms": {
-  "total": {
-   "median": 351.1,
-   "p90": 377.3,
-   "max": 434.2
-  },
-  "import": {
-   "median": 15.8,
-   "p90": 16.9,
-   "max": 18.1
-  },
-  "view": {
-   "median": 333.5,
-   "p90": 360.1,
-   "max": 417.5
-  }
- },
- "phases_in_process_ms": {
-  "catalog_load": 372.4,
-  "ledger_read": 2,
-  "engine_plan_warm_median": 9.7,
-  "engine_plan_warm_p90": 12.2
- },
+ "setup": "새 프로세스마다 한 번: 엔진 import → 학습자 DB 읽기 → 카탈로그 적재 → engine-4와 boj-lane-v4의 추천 계산. 설치된 앱의 학습자 DB 복사본",
  "concept_suggestion_ms_per_solve": {
   "median": 0.085958,
   "p90": 0.150792,
   "max": 0.534625
  },
- "learner_success_records": 15,
- "catalog_problems_loaded": 24303,
- "reading": "새 프로세스에서 추천 한 번: 카탈로그 적재가 대부분(중앙값 약 311 ms)이고 엔진 점수 계산은 약 21 ms(첫 호출), 반복 호출 약 10 ms다",
+ "learner_success_records": 31,
+ "catalog_problems_loaded": 25388,
+ "reading": "추천 한 번의 대부분은 카탈로그 적재(중앙값 258.5 ms)이고 엔진 계산은 36.5 ms(첫 호출)다",
  "sources": {
-  "scripts": "research/evidence/latency.mjs, run_latency.sh, plan_case.mjs",
-  "outputs": "$ALDY_PL/evidence-v1/latency-app.jsonl, case-app.json",
-  "earlier": "$ALDY_PL/engine2-remeasure-v1/lat*-engine-1.txt (2026-12-13, 약 420–520 ms)",
-  "phases": "research/evidence/phases.mjs → $ALDY_PL/evidence-v1/phases-app.jsonl"
+  "scripts": "research/evidence/phases.mjs, run_phases.sh",
+  "outputs": "$ALDY_PL/evidence-v1/phases-v4-corrected.jsonl",
+  "earlier": "phases-app.jsonl (2026-12-14, engine-1: 348.9 ms)"
  },
  "caveats": [
-  "학습 기록이 15건뿐인 DB다. 기록이 많아지면 숙련도 계산 시간이 늘 수 있다",
+  "학습 기록이 31건인 DB다. 기록이 많아지면 숙련도 계산 시간이 늘 수 있다",
   "앱 창 렌더링과 사이드카 기동 시간은 포함하지 않는다"
  ],
  "cold_phases_ms": {
   "import_ms": {
-   "median": 16.7,
-   "p90": 18.7
+   "median": 17.7,
+   "p90": 19.3
   },
   "db_ledger_ms": {
-   "median": 2.4,
-   "p90": 2.7
+   "median": 2.1,
+   "p90": 2.3
   },
   "catalog_ms": {
-   "median": 310.8,
-   "p90": 353.5
+   "median": 258.5,
+   "p90": 270.2
   },
   "engine_plan_ms": {
-   "median": 20.5,
-   "p90": 22.7
+   "median": 36.5,
+   "p90": 38.9
+  },
+  "boj_lane_ms": {
+   "median": 10.6,
+   "p90": 11.1
   },
   "total_ms": {
-   "median": 348.9,
-   "p90": 393.5
+   "median": 314.8,
+   "p90": 327.8
   }
  },
  "cold_phases_runs": 20,
- "cold_view_runs_ms": [
-  380.3,
-  342,
-  353.4,
-  341.1,
-  349.2,
-  355,
-  340.1,
-  343.9,
-  347.8,
-  434.2,
-  357.8,
-  340.9,
-  347,
-  353,
-  357.8,
-  373.7,
-  344.2,
-  341.3,
-  377.3,
-  355.6
- ]
+ "baekjoon_problems": 1375
 }

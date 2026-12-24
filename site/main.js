@@ -73,7 +73,7 @@ async function loadRelease() {
 }
 
 // Parts of the research page that moved to pages of their own: a link to the old place still ends at the part.
-const MOVED = { baekjoon: ['profile-tier', 'engine-methods', 'engine-levels', 'placement', 'records', 'set-values'], data: ['catalog', 'reproduce'] };
+const MOVED = { baekjoon: ['profile-tier', 'engine-versions', 'engine-methods', 'engine-levels', 'placement', 'records', 'set-values'], data: ['catalog', 'reproduce'] };
 function followMovedPart() {
   const id = location.hash.slice(1), page = Object.keys(MOVED).find(name => MOVED[name].includes(id));
   if (page && /\/research\/$/.test(location.pathname) && !document.getElementById(id)) location.replace(`${page}/#${id}`);

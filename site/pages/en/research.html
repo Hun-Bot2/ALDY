@@ -83,7 +83,7 @@
   </ul>
   </div>
   <p class="links">
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">Score formulas, full text (Korean)
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">Score formulas, full text
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>
@@ -91,20 +91,20 @@
 <section class="section wrap" id="evidence">
   <h2>Results</h2>
   <p class="section-lead">We checked the level calculation on real contest records. Contests also keep the problems people missed, so hits and misses can both be counted.
-    What was checked is the level calculation of the Baekjoon engine (<span class="nobr">boj-lane-v5</span>).</p>
+    What was checked is the level calculation of the Baekjoon engine (<span class="nobr">boj-lane-v4</span>).</p>
 
   <article class="result" id="engine-follow">
   <h3>The lower the rating, the more closely the estimate follows skill</h3>
   <p>Records of people whose rating changed a lot in 90 days. The pale bar is the change of the real rating, the solid bar the change of the engine’s estimate.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/follow-en.svg" width="960" height="510" loading="lazy"
-      alt="Rises: under 1000, rating +331 and estimate +301 (91%); 1900 and up, +252 and +136 (54%). Falls: 1600–1899, −169 and −56 (33%)">
+      alt="Rises: under 1000, rating +331 and estimate +267 (81%); 1900 and up, +252 and +103 (41%). Falls: 1600–1899, −169 and −23 (14%)">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
   <ul class="points">
-    <li><b>In a rise the estimate followed 54–91% of the change.</b><span>1,035 people whose rating rose by more than 200 points.</span></li>
-    <li><b>In a fall it followed only 33–54%.</b><span>799 people whose rating fell by more than 100 points. The black line at the end of each bar is the 95% interval.</span></li>
-    <li><b>It also predicted the next contest more accurately.</b><span>With the speed of improvement included, the error (Brier) in the next contests of 1,898 people fell from 0.085 to 0.083.</span></li>
+    <li><b>In a rise the estimate followed 41–81% of the change.</b><span>1,035 people whose rating rose by more than 200 points.</span></li>
+    <li><b>In a fall it followed only 10–26%.</b><span>799 people whose rating fell by more than 100 points. The black line at the end of each bar is the 95% interval.</span></li>
+    <li><b>When skill changes fast, the picks follow late.</b><span>Take the placement test again, and the level starts anew from its result.</span></li>
   </ul>
   </article>
 
@@ -113,12 +113,12 @@
   <p>Left: the solve chance the engine gives and the share really solved. The closer a point is to the dashed line, the better the chance fits.<br>Right: only problems given about 50%, for each rating.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/chance-contest-en.svg" width="960" height="390" loading="lazy"
-      alt="Left: contest problems given 45% were solved 51% of the time, those given 65%, 80%. Right: problems given 50% were solved 78% of the time under 1000 and 55% at 1600–1899">
+      alt="Left: contest problems given 45% were solved 59% of the time, those given 65%, 84%. Right: problems given 50% were solved 83% of the time under 1000 and 63% at 1600–1899">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
   <ul class="points">
-    <li><b>Contest problems given 50% were solved 59% of the time.</b><span>It is 78% under a rating of 1000 and 55% at 1600–1899.</span></li>
-    <li><b>Easy problems were solved more often than the engine said, hard ones less often.</b><span>The gap is 15 points at most.</span></li>
+    <li><b>Contest problems given 50% were solved 67% of the time.</b><span>It is 83% under a rating of 1000 and 63% at 1600–1899.</span></li>
+    <li><b>Easy problems were solved more often than the engine said, hard ones less often.</b><span>The gap is 19 points at most.</span></li>
   </ul>
   <dl class="checks">
     <div><dt>Records</dt>
@@ -126,17 +126,6 @@
     <div><dt>Level and rating</dt>
       <dd>One solved.ac level is taken as 116 Codeforces points.</dd></div>
   </dl>
-  </article>
-
-  <article class="result" id="engine-versions">
-  <h3>The more you solve, the harder the picks</h3>
-  <p>Three months of five groups of made-up learners with different starting levels. As the level rises (thick lines), the picks get harder.</p>
-  <p>The learners follow records of people whose rating was higher after three months. A level here is contest skill; the <a href="%HOME%research/baekjoon/#profile-tier">Baekjoon profile tier</a> is on the Baekjoon page.</p>
-  %CLIMB_SCENE%
-  <ul class="points">
-    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves. In week 13 the picks are 0.2–0.3 levels easier.</span></li>
-    <li><b>A level goes up and down as it rises.</b><span>Even people whose rating was higher after three months went down in 14–25% of the weeks.</span><span>The thick lines look straight because they average 10,000 learners.</span></li>
-  </ul>
   </article>
 </section>
 

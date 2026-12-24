@@ -81,7 +81,7 @@
   </ul>
   </div>
   <p class="links">
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">スコアの計算式の原文（韓国語）
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">スコアの計算式の原文（英語）
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>
@@ -89,20 +89,20 @@
 <section class="section wrap" id="evidence">
   <h2>検証した結果</h2>
   <p class="section-lead">レベルの計算が合っているかを、実際のコンテストの記録で確かめました。コンテストには解けなかった問題も残るので、当たりと外れを数えられます。
-    確かめたのは Baekjoon のエンジン（<span class="nobr">boj-lane-v5</span>）のレベル計算です。</p>
+    確かめたのは Baekjoon のエンジン（<span class="nobr">boj-lane-v4</span>）のレベル計算です。</p>
 
   <article class="result" id="engine-follow">
   <h3>レーティングが低いほど、推定は実力の近くをついていきます</h3>
   <p>90日でレーティングが大きく変わった人たちの記録です。薄い棒は実際のレーティング、濃い棒はエンジンの推定が変わった幅です。</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/follow-ja.svg" width="960" height="510" loading="lazy"
-      alt="上がった人：1000未満はレーティング+331点で推定+301点（91%）、1900以上は+252点で+136点（54%）。下がった人：1600–1899は−169点で−56点（33%）">
+      alt="上がった人：1000未満はレーティング+331点で推定+267点（81%）、1900以上は+252点で+103点（41%）。下がった人：1600–1899は−169点で−23点（14%）">
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
   <ul class="points">
-    <li><b>上がるときは54–91%をついていきました。</b><span>200点を超えて上がった1,035人の記録です。</span></li>
-    <li><b>下がるときは33–54%だけでした。</b><span>100点を超えて下がった799人の記録です。棒の端の黒い線は95%区間です。</span></li>
-    <li><b>次のコンテストの結果も、より正確に予測しました。</b><span>実力が伸びる速さも計算すると、1,898人の次のコンテストで誤差（Brier）が0.085から0.083に減りました。</span></li>
+    <li><b>上がるときは41–81%をついていきました。</b><span>200点を超えて上がった1,035人の記録です。</span></li>
+    <li><b>下がるときは10–26%だけでした。</b><span>100点を超えて下がった799人の記録です。棒の端の黒い線は95%区間です。</span></li>
+    <li><b>実力が速く変わると、おすすめは遅れてついていきます。</b><span>レベル診断をもう一度解くと、その結果から始め直します。</span></li>
   </ul>
   </article>
 
@@ -111,12 +111,12 @@
   <p>左は、エンジンが計算した確率と実際に解けた割合です。点が点線に近いほど、計算が合っています。<br>右は、確率を約50%と計算した問題だけを、レーティング別に分けたものです。</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/chance-contest-ja.svg" width="960" height="390" loading="lazy"
-      alt="左：45%と計算したコンテストの問題は51%、65%と計算した問題は80%解けました。右：50%と計算した問題は、1000未満で78%、1600–1899で55%解けました">
+      alt="左：45%と計算したコンテストの問題は59%、65%と計算した問題は84%解けました。右：50%と計算した問題は、1000未満で83%、1600–1899で63%解けました">
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
   <ul class="points">
-    <li><b>50%と計算したコンテストの問題は、実際には59%解けました。</b><span>レーティング1000点未満は78%、1600–1899点は55%です。</span></li>
-    <li><b>やさしい問題は計算より多く、難しい問題は少なく解けました。</b><span>差は最大で15ポイントです。</span></li>
+    <li><b>50%と計算したコンテストの問題は、実際には67%解けました。</b><span>レーティング1000点未満は83%、1600–1899点は63%です。</span></li>
+    <li><b>やさしい問題は計算より多く、難しい問題は少なく解けました。</b><span>差は最大で19ポイントです。</span></li>
   </ul>
   <dl class="checks">
     <div><dt>記録</dt>
@@ -124,17 +124,6 @@
     <div><dt>レベルとレーティング</dt>
       <dd>solved.ac の1レベルを Codeforces の116点と置きました。</dd></div>
   </dl>
-  </article>
-
-  <article class="result" id="engine-versions">
-  <h3>解けるほど、おすすめの問題が難しくなります</h3>
-  <p>開始レベルが違う仮想の学習者5グループが、3か月間解いた結果です。実力が上がると（太い線）、おすすめの問題も難しくなります。</p>
-  <p>仮想の学習者は、3か月後にレーティングが上がった人の記録に従います。レベルはコンテストの実力で、<a href="%HOME%research/baekjoon/#profile-tier">Baekjoon のプロフィールのティア</a>は Baekjoon のページにあります。</p>
-  %CLIMB_SCENE%
-  <ul class="points">
-    <li><b>おすすめの問題は、実力より少しやさしくなります。</b><span>エンジンは、解いた記録を見てからレベルを上げます。</span><span>そのため13週目には、実力より0.2–0.3レベルやさしい問題が出ます。</span></li>
-    <li><b>実力は上がり下がりしながら上がります。</b><span>3か月後にレーティングが上がった人も、全体の週の14–25%では下がりました。</span><span>太い線は10,000人の平均なので、まっすぐに見えます。</span></li>
-  </ul>
   </article>
 </section>
 

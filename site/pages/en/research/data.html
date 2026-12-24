@@ -61,13 +61,8 @@
   <ul class="facts">
     <li>The amount is the average number of problems on your study days in the last 28 days.</li>
     <li>A missed problem comes back the next day. Solve it alone and a similar one follows three days later.</li>
-    <li>Automatic reviews go up to two thirds of the amount.</li>
+    <li>You get one automatic review for each 30 minutes of the weekday goal: two a day with a goal of one hour. You can also set <b>Reviews a day</b> yourself.</li>
   </ul>
-  <div class="pair one"><div><h4>With a limit, reviews do not pile up</h4><p>Reviews waiting after 13 weeks for a made-up learner who solves five problems a day</p>
-    <table class="bars"><tbody>
-      <tr><th scope="row">No limit</th><td><i style="width:100.0%;background:#c3c7cc"></i></td><td>93</td></tr>
-      <tr><th scope="row">Up to two thirds</th><td><i style="width:1.1%;background:#1f2328"></i></td><td>1</td></tr>
-    </tbody></table></div></div>
   </div>
 </section>
 
@@ -140,11 +135,11 @@
 
   <article class="result">
   <h3>Time to compute a pick</h3>
-  <p>The time to compute one pick in a fresh process: a median of 327.9 ms and a p90 of 341.7 ms.</p>
+  <p>The time to compute one pick in a fresh process: a median of 314.8 ms and a p90 of 327.8 ms.</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:202">
     <img src="%ROOT%assets/performance-en-light.svg" width="1080" height="270" loading="lazy"
-      alt="One pick in a fresh process takes a median of 327.9 ms">
+      alt="One pick in a fresh process takes a median of 314.8 ms">
   </div>
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
@@ -183,7 +178,7 @@
     <tbody>
       <tr><th scope="row">How far back the amount of a day looks: 28 days (v0.1.7)</th>
         <td data-label="Basis"><b>Of 14, 28 and 56 days, it foretold the problems a day of the next 14 days best.</b> Against the earlier rule, which looked at 14 days, the error fell from 0.83 to 0.45 problems a day (679 Codeforces users)</td>
-        <td data-label="Limit">Codeforces records, compared on the mean of all days, days off included. The mean of study days, which sets the number of reviews, was not tested against a criterion set in advance. The amount people solve on Baekjoon in a day was not measured</td></tr>
+        <td data-label="Limit">Codeforces records, compared on the mean of all days, days off included. The mean of study days, which sets today's task, was not tested against a criterion set in advance. The amount people solve on Baekjoon in a day was not measured</td></tr>
       <tr><th scope="row">Time check: first at 40 minutes, then when 8 of 10 people who solve it are done (v0.1.7)</th>
         <td data-label="Basis"><b>Company tests give one problem about 40 minutes on average</b> (Kakao 43, LINE and HSAT 40). In AtCoder contests, 80% of the people who solved a problem of their own level were done within 63–69 minutes. Problems three or more levels easier are done before 40 minutes, so they get one notice at 35 or 25 minutes</td>
         <td data-label="Limit">The company times come from test takers' reports and announcements. The time on Baekjoon was not measured</td></tr>
@@ -202,9 +197,9 @@
       <tr><th scope="row">Similar problem: at least half the concepts in common, and within 2 solved.ac levels or 200 rating points (v0.1.7)</th>
         <td data-label="Basis">Set by the developer</td>
         <td data-label="Limit">Not chosen by comparing other limits</td></tr>
-      <tr><th scope="row">Automatic reviews: two thirds of the amount of a day, at least two (v0.1.7)</th>
-        <td data-label="Basis">Worked out from the share of new problems and reviews when half of the new ones are solved alone. "At least two" was set by the developer</td>
-        <td data-label="Limit">The time one review takes was not measured. For a made-up Gold learner who solves ten problems a day, 14 reviews were waiting after 13 weeks</td></tr>
+      <tr><th scope="row">Automatic reviews: one for each 30 minutes of the weekday goal (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer, taking 30 minutes for one review</td>
+        <td data-label="Limit">The more new problems you solve, the more reviews wait. A made-up learner who solves five problems a day, new ones and reviews together, had over 90 reviews waiting after 13 weeks. With one or two a day in all, reviews first, it was fewer than one. Solve fewer new problems or raise <b>Reviews a day</b></td></tr>
       <tr><th scope="row">Amount of a day before there are records: for each hour of the weekday goal, 5 problems in Bronze, 3 in Silver, 2 in Gold, 1 from Platinum up (v0.1.7)</th>
         <td data-label="Basis">Set by the developer. On Codeforces, too, people with a higher rating solved fewer problems of their own level in a day (from 2.2 down to 1.3)</td>
         <td data-label="Limit">The number for each tier was not measured. Your own records replace it as they add up</td></tr>

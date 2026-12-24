@@ -13,7 +13,7 @@
 
 <section class="section wrap" id="method">
   <h2>Method</h2>
-  <p class="section-lead">ALDY picks Baekjoon problems that fit your level, type by type. They are chosen by <span class="nobr">boj-lane-v5</span>, which works with solved.ac levels from 1 to 30.</p>
+  <p class="section-lead">ALDY picks Baekjoon problems that fit your level, type by type. They are chosen by <span class="nobr">boj-lane-v4</span>, which works with solved.ac levels from 1 to 30.</p>
 
   <div class="steps-detail">
   <h3>Order for each purpose</h3>
@@ -27,10 +27,10 @@
   <p>With no Baekjoon problems fetched, picks come from Codeforces and AtCoder. Coding tests without a date also follow the step-by-step sets.</p>
   <h3>Level</h3>
   <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>The chance p of solving a problem alone comes from the distance between your level θ and the problem’s level d.</p></div>
-  <p>Each record moves the level to the value that explains the results best, without going too far from the level before.</p>
-  <div class="eq-row"><p class="eq-block">%EQ:boj-learn%</p><dl class="symbols"><dt>θ<sub>0</sub></dt><dd>the level before</dd><dt>y</dt><dd>1 when solved alone, 0 when solved with help or not solved</dd><dt>s</dt><dd>how far the level before may be off</dd></dl></div>
-  <p>The levels you gain a week are worked out too. Without new records the level is carried on for four weeks at most.</p>
-  <div class="eq-row"><p class="eq-block">%EQ:boj-step%</p><dl class="symbols"><dt>v</dt><dd>levels gained a week</dd><dt>Δt</dt><dd>weeks since the last record</dd></dl></div>
+  <p>From a start level, it takes the average of the levels that fit all results so far.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-learn%</p><dl class="symbols"><dt>x</dt><dd>a possible level</dd><dt>g</dt><dd>how well the results fit it</dd><dt>θ<sub>0</sub></dt><dd>the start level</dd><dt>y</dt><dd>1 when solved alone, 0 when solved with help or not solved</dd><dt>s</dt><dd>how far the start level may be off</dd></dl></div>
+  <p>Without new records the level stays, and only the margin of error widens. The longer the break, the more a new record moves the level.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-step%</p><dl class="symbols"><dt>Δt</dt><dd>weeks since the last record</dd></dl></div>
   <ul class="facts">
     <li>A problem solved alone raises the level; one solved with help or not solved lowers it.</li>
     <li>Missing an easy problem lowers it a lot, missing a hard one a little.</li>
@@ -60,26 +60,37 @@
   <article class="result" id="profile-tier">
   <h3>The higher the tier, the slower the Baekjoon profile rose</h3>
   <p>Five made-up learners solved what the app picks for three months. Bronze and Silver rose 3–4 steps, Gold and above one step.</p>
-  <p>Their level and study time follow Codeforces users whose rating was higher after three months.</p>
+  <p>Their rating and study time follow Codeforces users whose rating was higher after three months.</p>
   %PROFILE_SCENE%
   <ul class="points">
     <li><b>It slows down because only the 100 hardest solves count.</b><span>Problems easier than those 100 hardly add points. Solving a problem again adds none.</span></li>
-    <li><b>From Gold up, skill is below the profile.</b><span>People with the points of a Platinum 5 profile had a contest level of about Gold 3. So ALDY uses the profile tier only to start.</span></li>
-    <li><b>From Gold up, they rose no faster than real people.</b><span>Gold 3 gained 218 points (real people 220), Platinum 5 gained 106 (142) and Diamond 5 gained 77 (82).</span><span>The real values are the middle of Codeforces users who solved on 45 days or more in three months and whose rating rose. For Bronze and Silver there are no records to compare.</span></li>
+    <li><b>From Gold up, skill is below the profile.</b><span>People with the points of a Platinum 5 profile had a Codeforces rating of about 1,690. Solving half of the Platinum 5 problems takes about 2,060. So ALDY uses the profile tier only to start.</span></li>
+    <li><b>From Gold up, they rose no faster than real people.</b><span>Gold 3 gained 217 points (real people 220), Platinum 5 gained 105 (142) and Diamond 5 gained 76 (82).</span><span>The real values are the middle of Codeforces users who solved on 45 days or more in three months and whose rating rose. For Bronze and Silver there are no records to compare.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="engine-versions">
+  <h3>The more you solve, the harder the picks</h3>
+  <p>Three months of five groups of made-up learners with different starting levels. As the level rises (thick lines), the picks get harder.</p>
+  <p>The learners follow records of people whose rating was higher after three months. A tier here is that of the problems they solve about half of alone, not the profile tier above.</p>
+  %CLIMB_SCENE%
+  <ul class="points">
+    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves. In week 13 the picks are 0.3–0.5 levels easier. The faster the rise, the larger the gap.</span></li>
+    <li><b>A level goes up and down as it rises.</b><span>Even people whose rating was higher after three months went down in 16–25% of the weeks.</span><span>The thick lines look straight because they average 10,000 learners.</span></li>
   </ul>
   </article>
 
   <article class="result" id="engine-chance">
-  <h3>Practice problems given a 50% chance were right on the first try 53% of the time</h3>
+  <h3>Practice problems given a 50% chance were right on the first try 54% of the time</h3>
   <p>Records of Codeforces problems solved outside contests. The closer a point is to the dashed line, the better the chance fits.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/chance-practice-en.svg" width="960" height="430" loading="lazy"
-      alt="Practice problems given 45% were right on the first try 51% of the time and solved in the end 74% of the time">
+      alt="Practice problems given 45% were right on the first try 52% of the time and solved in the end 75% of the time">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
   <ul class="points">
-    <li><b>First tries were at 52–53% for every rating.</b><span>These are problems given about 50%. After any number of tries, 77% were solved.</span></li>
-    <li><b>For easy and hard problems the gap grows.</b><span>It is up to 23 points for first tries and up to 40 for problems solved in the end.</span></li>
+    <li><b>First tries were at 53–54% for every rating.</b><span>These are problems given about 50%. After any number of tries, 78% were solved.</span></li>
+    <li><b>For easy and hard problems the gap grows.</b><span>It is up to 24 points for first tries and up to 39 for problems solved in the end.</span></li>
     <li><b>Recommended problems may be solved less often.</b><span>These records hold only problems people chose and submitted themselves.</span><span>A problem opened and given up leaves no trace.</span></li>
   </ul>
   </article>
@@ -101,18 +112,18 @@
   <p>After three months of 4,000 simulated learners at each start level, we computed the distance between pick and real level. They solved 5 new problems a day at Bronze 1, 3 at Silver 3, 2 at Gold 3, and 10–20 in three months from Platinum up.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/levels-en.svg" width="960" height="420" loading="lazy"
-      alt="Pick minus real level after three months: Bronze I +0.51, Silver III 0, Gold III −0.08, Platinum V −0.02, Platinum II +0.01, Diamond V +0.02">
+      alt="Pick minus real level after three months: Bronze I +0.36, Silver III −0.15, Gold III −0.10, Platinum V −0.03, Platinum II +0.01, Diamond V +0.01">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>The average distance is 0.5 levels for Bronze 1 and within 0.1 for the others.</b> With fewer problems, the estimates of single learners spread wider. 8 of 10 are within about ±0.6 levels at Gold 3 and ±1.6 at Diamond 5.</p>
+  <p class="figure-note"><b>The average distance is largest for Bronze 1, 0.4 levels, and within 0.2 for the others.</b> With fewer problems, the estimates of single learners spread wider. 8 of 10 are within about ±0.5 levels at Gold 3 and ±1.6 at Diamond 5.</p>
   <details class="more"><summary>All conditions</summary>
   <dl class="checks conditions">
     <div><dt>Real records</dt>
       <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>, from people who were not used to choose the engine’s values. One level is taken as 116 points.</dd></div>
     <div><dt>Simulated learners</dt>
-      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than the <a href="%HOME%research/#engine-versions">five groups</a>, which follow only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.06 levels. Someone who solves few problems and gains a whole level gets picks about 0.5 levels too easy.</dd></div>
+      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than the <a href="#engine-versions">five groups</a>, which follow only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.03 levels. Someone who solves few problems and gains a whole level gets picks 0.5–0.6 levels too easy.</dd></div>
     <div><dt>Records needed</dt>
-      <dd>These values hold when solved and unsolved problems are both recorded. With half of the unsolved ones missing, picks are 0.9–1.5 levels too hard.</dd></div>
+      <dd>These values hold when solved and unsolved problems are both recorded. With half of the unsolved ones missing, picks are 0.7–1.5 levels too hard.</dd></div>
     <div><dt>Baekjoon</dt>
       <dd>The hypotheses built on Codeforces and AtCoder records are applied there. <a href="#records">Checking them on Baekjoon needs your records</a>.</dd></div>
   </dl></details>
@@ -190,7 +201,7 @@
   <ul class="facts">
     <li>We could not check the placement test with real learners. Every accuracy above is from simulated learners.</li>
     <li>We could not measure the slope on Baekjoon records. We borrowed Codeforces records and a community table (one solved.ac level ≈ 92 Codeforces points). Measured on problems that are on both sites, one level is 116 points.</li>
-    <li>We could not put topic-dependent difficulty into the engine. It looks only at the problem level.</li>
+    <li>We could not put skill by type into the engine. It has one level, so if you raise it with implementation problems alone, graph problems are picked at that level too.</li>
     <li>We could not measure the effect of a break on Baekjoon learners. On Codeforces records it made almost no difference (−0.2 to +0.1 levels).</li>
   </ul>
   </article>
@@ -226,10 +237,10 @@
         <td data-label="Limit">Kakao ratings can be off by 1–2 levels each; Naver is not included. Whether practising in this range leads to passing cannot be measured</td></tr>
       <tr><th scope="row">Baekjoon level: the start level may be off by 2.7 levels (v0.1.7)</th>
         <td data-label="Basis"><b>Of 2, 2.7 and 3.8 levels, it foretold the next test best.</b> Chosen on 9,000 people who sat several AtCoder contests, and the same on 9,483 other people. It also did better than the way of v0.1.6, the middle level of recent solves</td>
-        <td data-label="Limit">AtCoder records, not Baekjoon ones: Baekjoon has no public records with unsolved problems. When only half of the unsolved problems were recorded, the level came out <span class="nobr">1.2 levels</span> too high after 13 weeks of a simulation and the picks got too hard. The engine cannot tell this from the records. Pressing "Not solved" keeps the picks at your level. For people who need 60 minutes for a problem of their level (33 is usual), the level came out <span class="nobr">3 levels</span> too low in a 90-day simulation</td></tr>
-      <tr><th scope="row">How fast the level changes: it drifts by 0.05 levels a week, its speed by 0.03, and the speed fades over 26 weeks (v0.1.7)</th>
-        <td data-label="Basis"><b>These values foretold the next results of 2,656 Codeforces users best.</b> In the next contests of 1,898 other users they were also more accurate than an engine that does not estimate speed. During a break the speed is carried on for four weeks at most</td>
-        <td data-label="Limit">It follows less at higher ratings and in a fall. At 1900 and up the rating rose by 252 points in three months and the estimate by 136; at 1600–1899 the rating fell by 169 and the estimate by only 56. On practice problems an engine without speed, whose level drifts more, was slightly more accurate (Brier difference 0.0004–0.0009). Not measured on Baekjoon learners</td></tr>
+        <td data-label="Limit">AtCoder records, not Baekjoon ones: Baekjoon has no public records with unsolved problems. When only half of the unsolved problems were recorded, the picks were <span class="nobr">0.7–1.5 levels</span> too hard after 13 weeks of a simulation. The engine cannot tell this from the records. Pressing "Not solved" keeps the picks at your level. For people who need 60 minutes for a problem of their level (33 is usual), the level came out <span class="nobr">3 levels</span> too low in a 90-day simulation</td></tr>
+      <tr><th scope="row"><span id="rating-start">Start level from a Codeforces rating: <span class="nobr">(rating − 202) ÷ 116.1</span></span> (v0.1.7)</th>
+        <td data-label="Basis"><b>People solved 58–64% of the contest problems at this level.</b> The records are 183 Codeforces rounds of 2025–2026. At the level of the community table used before, they solved only 1–3%. A rating of 1500 now starts at Gold 5, not Platinum 4</td>
+        <td data-label="Limit">Below 1200, and for AtCoder ratings, nothing was measured, so the community table is used. These are contest records, not Baekjoon ones</td></tr>
     </tbody>
   </table>
   <h3 id="set-values">Values set without a measurement</h3>
@@ -242,6 +253,9 @@
       <tr><th scope="row">Baekjoon score weights (type 1, level 0.5, solvers 0.6)</th>
         <td data-label="Basis">Set by the developer so that type, level and solvers change the score in this order</td>
         <td data-label="Limit">Not chosen by comparing other weights</td></tr>
+      <tr><th scope="row">How much the level may drift with time: 0.22 levels a week (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer: the 25 points a week of the Codeforces estimate, divided by 116 points a level</td>
+        <td data-label="Limit">When skill changes fast, the estimate falls behind. It followed 67% of the rise of Codeforces users who gained over 200 points in three months, and 17% of the fall of those who lost over 100. On the same records 0.5 levels foretold the next results a little better. It is a value to check again on new records</td></tr>
       <tr><th scope="row">An unsolved problem and one solved with help both count as "not solved alone" (v0.1.7)</th>
         <td data-label="Basis">Set by the developer</td>
         <td data-label="Limit">How differently the two should affect the level estimate was not measured</td></tr>
