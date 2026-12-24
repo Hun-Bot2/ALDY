@@ -198,11 +198,11 @@
   <p>Three months of five groups with different starting levels.<br>As the level rises (thick lines), the picks get harder.</p>
   %CLIMB_SCENE%
   <ul class="points">
-    <li><b>The higher the start, the slower the rise.</b><span>In three months Bronze 1 rose by 2.0 levels and Platinum 2 by 0.7.</span><span>Many of these records belong to people whose rating rose later, so Bronze and Silver look faster here than they are.</span></li>
-    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves.</span><span>In week 13 the picks are 0.25–0.65 levels easier.</span></li>
+    <li><b>The higher the start, the slower the rise.</b><span>In three months Bronze 1 rose by about 2 levels and Platinum 2 by about 0.8.</span><span>Only people whose rating rose are used, so this is faster than the average of all users.</span></li>
+    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves.</span><span>In week 13 the picks are 0.2–0.3 levels easier.</span></li>
     <li><b>A level goes up and down as it rises.</b><span>Even people whose rating was higher after three months went down in 14–25% of the weeks.</span><span>The thick lines look straight because they average 10,000 learners.</span></li>
-    <li><b>A missed problem is reviewed twice.</b><span>The same problem comes back the next day, and a similar one three days later.</span><span>Solved alone in the review, it counts as solved alone.</span></li>
-    <li><b>With easier problems you solve more than the figure shows.</b><span>The figure counts problems at the learner’s own level only.</span><span>One such problem takes about 35 minutes at Bronze 1 and 80–85 minutes from Silver up.</span></li>
+    <li><b>A missed problem is reviewed twice.</b><span>The same problem comes back the next day, and a similar one three days later.</span><span>About half of the picks are missed at first, so two of three problems done are reviews.</span><span>Solved alone in the review, it counts as solved alone.</span></li>
+    <li><b>With easier problems you solve more in the same time.</b><span>The figure turns study time into problems at the learner’s own level.</span><span>One such problem takes about 35 minutes at Bronze 1 and 80–85 minutes from Silver up.</span></li>
     <li><b>The engine also works out how fast you improve.</b><span>It predicted the next contests of 1,898 Codeforces users more accurately.</span><span>The error of the solve chance (Brier, smaller is better) fell from 0.085 to 0.083.</span></li>
     <li><b>The daily amount and the reviews fit the learner.</b><span>The amount is the average number of problems on your study days in the last 28 days.</span><span>Automatic reviews go up to two thirds of it.</span><span>A made-up learner who solves five problems a day has 1 review waiting after 13 weeks. Without this rule it is 93.</span></li>
   </ul>
@@ -240,7 +240,7 @@
   </article>
   <article class="result" id="engine-methods">
   <h3>For simulated learners, 84% of picks fitted their level</h3>
-  <p>We picked problems for 50,000 simulated learners in four ways. The learners study on the days, and solve the number of problems, of 5,909 real Codeforces users.</p>
+  <p>We picked problems for 50,000 simulated learners in four ways. The learners follow the practice days and the number of practice problems of 5,909 real Codeforces users. Problems solved in contests are not counted.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/methods-en.svg" width="960" height="240" loading="lazy"
       alt="Share of picks that fit the learner: ALDY 84%, Thompson sampling 69%, UCB 64%, method of v0.1.6 57%">
@@ -250,8 +250,8 @@
   <p class="figure-note"><b>ALDY stays the highest when the learners’ real slope differs.</b> With the app’s slope of 0.45 the share is 84%, with 0.3 it is 92%, and with 0.7 it is 78%.</p>
   </article>
   <article class="result" id="engine-levels">
-  <h3>At high levels, with few problems solved, the average pick still fits</h3>
-  <p>People solve different amounts at different levels. After three months of 4,000 simulated learners at each start level, we computed the distance between pick and real level.</p>
+  <h3>With only 10–20 problems in three months, the average pick still fits</h3>
+  <p>After three months of 4,000 simulated learners at each start level, we computed the distance between pick and real level. The amounts were set beforehand. Counting new problems only, they are 5 a day for Bronze 1, 3 for Silver 3, 2 for Gold 3, and 10–20 in three months from Platinum up. The conditions differ from the five groups above, and so do the numbers of problems.</p>
   <div class="figure-scroll">
     <img class="chart" src="%ROOT%media/research/levels-en.svg" width="960" height="420" loading="lazy"
       alt="Pick minus real level after three months: Bronze I +0.51, Silver III 0, Gold III −0.08, Platinum V −0.02, Platinum II +0.01, Diamond V +0.02">
@@ -262,7 +262,7 @@
     <div><dt>Real records</dt>
       <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>, from people who were not used to choose the engine’s values. One level is taken as 116 points.</dd></div>
     <div><dt>Simulated learners</dt>
-      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than in the scene above, which has only people whose rating rose. In three months Bronze I gains 0.52 levels, Silver III 0.27 and Gold III 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.06 levels. Someone who solves few problems and gains a whole level gets picks about 0.5 levels too easy.</dd></div>
+      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than in the scene above, which has only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.06 levels. Someone who solves few problems and gains a whole level gets picks about 0.5 levels too easy.</dd></div>
     <div><dt>Records needed</dt>
       <dd>These values hold when solved and unsolved problems are both recorded. With half of the unsolved ones missing, picks are 0.9–1.5 levels too hard.</dd></div>
     <div><dt>Baekjoon</dt>

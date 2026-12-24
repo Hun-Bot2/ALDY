@@ -67,7 +67,9 @@ const CLIMB = {
     legend: ['학습자 한 명의 실력', '실력의 평균', '추천한 문제 난이도의 평균'],
     title: '실험 조건', rows: [
       ['실험 방법', `가상 학습자 ${total}명에게 앱의 엔진이 13주 동안 문제를 추천했습니다.`],
-      ['전제', `학습자의 공부 시간과 실력 변화는 실제 기록을 따릅니다. 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록입니다.<br>복습으로 다시 나온 같은 문제는 혼자 풀고, 처음의 3분의 2만큼 시간이 걸린다고 놓았습니다.`],
+      ['실제 기록', `학습자의 실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록을 따릅니다. 시간은 연습과 대회를 모두 셉니다.`],
+      ['정한 전제', '하루에 한 문제 이상 풉니다. 새 문제일 수도, 복습일 수도 있습니다.<br>실제 사용자가 공부한 날은 그룹마다 가운데 값으로 91일 중 15–39일입니다. 그래서 문제 수는 대부분 이 전제로 정해집니다.<br>'
+        + '못 푼 문제는 모두 기록하고, 복습을 먼저 풉니다.<br>복습으로 다시 나온 같은 문제는 혼자 풀고, 처음의 3분의 2만큼 시간이 걸립니다.<br>날마다 풀면 실력이 더 빨리 오를 수 있지만, 이 자료로는 알 수 없어서 실제 기록대로 두었습니다.'],
       ['바꾼 조건', `시작 레벨. 다섯 그룹에 ${each}명씩입니다.`],
       ['고정한 조건', `추천 엔진, 문제 ${problems}개, 기간 13주.`],
       ['측정한 값', `<b>실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br><b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다.`],
@@ -76,16 +78,22 @@ const CLIMB = {
     legend: ['Level of one learner', 'Average level', 'Average difficulty of the picks'],
     title: 'Conditions', rows: [
       ['Method', `The app's engine picked problems for ${total} made-up learners for 13 weeks.`],
-      ['Premises', `Study time and changes in level follow real records: ${real} Codeforces users whose rating was higher after three months.<br>The same problem coming back in a review is solved alone, in two thirds of the first time.`],
+      ['Real records', `Level and study time follow ${real} Codeforces users whose rating was higher after three months. The time covers practice and contests.`],
+      ['Premises we set', 'At least one problem a day, new or a review.<br>The median real user of each group studied on 15–39 of the 91 days, so this premise sets most of the number of problems.<br>'
+        + 'Every missed problem is recorded, and reviews come first.<br>The same problem coming back in a review is solved alone, in two thirds of the first time.<br>'
+        + 'Daily practice may raise the level faster. These records cannot tell by how much, so the level follows them as they are.'],
       ['What we changed', `The starting level: five groups of ${each}.`],
       ['What we kept fixed', `The engine, the ${problems} problems and the 13 weeks.`],
-      ['What we measured', `<b>Level</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br><b>Difficulty of the picks</b> The average level of the problems picked that week.<br><b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`],
+      ['What we measured', `<b>Level</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br>`
+        + `<b>Difficulty of the picks</b> The average level of the problems picked that week.<br><b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`],
     ] },
   ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
     legend: ['学習者1人の実力', '実力の平均', 'おすすめした問題の難易度の平均'],
     title: '実験の条件', rows: [
       ['方法', `仮想の学習者${total}人に、アプリのエンジンが13週間問題をすすめました。`],
-      ['前提', `勉強時間と実力の変化は、実際の記録に従います。3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録です。<br>復習でもう一度出た同じ問題は自力で解け、時間は最初の3分の2かかると置きました。`],
+      ['実際の記録', `実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録に従います。時間は練習とコンテストの両方を数えます。`],
+      ['置いた前提', '1日に1問以上解きます。新しい問題のことも、復習のこともあります。<br>実際のユーザーが勉強した日は、グループごとの中央値で91日のうち15–39日です。そのため、問題数はほとんどこの前提で決まります。<br>'
+        + '解けなかった問題はすべて記録し、復習を先に解きます。<br>復習でもう一度出た同じ問題は自力で解け、時間は最初の3分の2かかります。<br>毎日解けば、実力がもっと速く上がるかもしれません。この記録では分からないので、実際の記録どおりにしました。'],
       ['変えた条件', `開始レベル。5つのグループに${each}人ずつです。`],
       ['固定した条件', `エンジン、問題${problems}問、期間13週。`],
       ['測定した値', `<b>実力</b> 自力で半分を解ける難易度。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br><b>おすすめの難易度</b> その週にすすめた問題の平均レベル。<br><b>問題数</b> 多く解いた順に並べ、中央の${middle}人を平均した値です。`],
