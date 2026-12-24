@@ -59,13 +59,13 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'new', main: true,
         ko: ['여러 사이트에서 코딩 테스트 준비.',
-          '목적이 코딩 테스트이고 "여러 사이트 함께"를 고르면, 백준 문제와 Codeforces·AtCoder 문제가 하루씩 번갈아 나옵니다.<br>'
+          '목적이 코딩 테스트이고 "여러 사이트 함께"를 고르면, 백준, Codeforces, AtCoder 문제가 섞여 나옵니다.<br>'
           + '지금 채울 유형이고 내 레벨에 맞는 문제입니다. 비슷한 복습 문제도 세 사이트에서 나옵니다.'],
         en: ['Coding tests on several sites.',
-          'With coding tests as your purpose and "Several sites", Baekjoon problems and Codeforces/AtCoder problems take turns day by day.<br>'
+          'With coding tests as your purpose and "Several sites", you get a mix of Baekjoon, Codeforces and AtCoder problems.<br>'
           + 'They are of a type you still need, at your level. Similar review problems come from all three sites too.'],
         ja: ['複数のサイトでコーディングテストの準備。',
-          '目的がコーディングテストで「複数のサイト」を選ぶと、Baekjoon の問題と Codeforces・AtCoder の問題が1日ずつ交互に出ます。<br>'
+          '目的がコーディングテストで「複数のサイト」を選ぶと、Baekjoon、Codeforces、AtCoder の問題が混ざって出ます。<br>'
           + 'まだ必要なタイプで、自分のレベルに合う問題です。似た復習問題も3つのサイトから出ます。'],
       },
       {

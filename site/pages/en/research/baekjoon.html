@@ -20,13 +20,13 @@
   <table class="table purposes">
     <thead><tr><th scope="col">Purpose</th><th scope="col">New problems</th><th scope="col">Order on Baekjoon</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Coding tests</th><td data-label="New problems">One problem, Baekjoon and Codeforces/AtCoder in turn</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
+      <tr><th scope="row">Coding tests</th><td data-label="New problems">One problem, from Baekjoon or Codeforces/AtCoder</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
       <tr><th scope="row">Contests, basics</th><td data-label="New problems">One Baekjoon problem, then Codeforces and AtCoder</td><td data-label="Order on Baekjoon">Baekjoon’s step-by-step problem sets</td></tr>
     </tbody>
   </table>
   <p>With no Baekjoon problems fetched, picks come from Codeforces and AtCoder. Coding tests without a date also follow the step-by-step sets.</p>
   <h3>Problems of other sites</h3>
-  <p>For coding tests with "Several sites", Baekjoon and Codeforces/AtCoder take turns day by day. The problems are of a type you still need, at your level.</p>
+  <p>For coding tests with "Several sites", Baekjoon and Codeforces/AtCoder problems are mixed at random, half and half. The problems are of a type you still need, at your level.</p>
   <p>A Codeforces difficulty is turned into a solved.ac level to compare them. An AtCoder difficulty is turned into a Codeforces one first.</p>
   <div class="eq-row"><p class="eq-block">%EQ:site-level%</p><dl class="symbols"><dt>d</dt><dd>solved.ac level</dd><dt>r</dt><dd>Codeforces difficulty</dd></dl></div>
   <p>Example: Codeforces 1500 is (1500 − 202) ÷ 116.1 ≈ 11, Gold 5. Silver 4 to Platinum 5 are used. The screen shows the original difficulty.</p>
@@ -267,9 +267,9 @@
       <tr><th scope="row">One, three, then six problems per type (v0.1.7)</th>
         <td data-label="Basis">Set by the developer. In Codeforces records, people solved more problems of a type in contests when they had practised it before, and each further problem added less. So the types with the fewest solves come first</td>
         <td data-label="Limit">Whether this order helps to pass a test was not measured</td></tr>
-      <tr><th scope="row">Baekjoon and other sites take turns by day (v0.1.7)</th>
+      <tr><th scope="row">Baekjoon and other sites mixed half and half (v0.1.7)</th>
         <td data-label="Basis">Set by the developer, to practise a type on several sites and to search solved.ac less</td>
-        <td data-label="Limit">In a simulation learners met as many types. Fewer picks were at the right difficulty: 73% became 67% at Silver 3, and 90% became 71% at Gold 4. A converted level is less exact than a Baekjoon tier. Platinum 5 was not part of this simulation</td></tr>
+        <td data-label="Limit">In a simulation learners met as many types. Fewer picks were at the right difficulty: 73% became 66% at Silver 3, and 90% became 70% at Gold 4. A converted level is less exact than a Baekjoon tier</td></tr>
       <tr><th scope="row">Which types come first when time is short (v0.1.7)</th>
         <td data-label="Basis">Their share in 29 published company tests (11 companies)</td>
         <td data-label="Limit">Tests up to 2021. Three types first appeared later, so no type is left out</td></tr>
