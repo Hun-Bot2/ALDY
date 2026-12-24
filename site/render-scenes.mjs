@@ -63,7 +63,7 @@ const [each, total, problems, real] = [five.people, five.cells.length * five.peo
 const COLOURS = { 5: '#ad5600', 8: '#5b7894', 13: '#d18b00', 16: '#1fae84', 19: '#0d6b63' };
 const shown = five.cells[0].some.length, middle = (five.people / 10).toLocaleString('en-US');
 const CLIMB = {
-  ko: { labels: 62, week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', of: '/ %문제', alone: '처음에 % · 복습에서 %', parts: '새 문제 % · 비슷한 문제 %', play: '재생', stop: '멈춤',
+  ko: { labels: 62, week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', alone: '처음에 % · 복습에서 %', pace: '1주에 %문제 (새 문제 %)', play: '재생', stop: '멈춤',
     legend: ['학습자 한 명의 실력', '실력의 평균', '추천한 문제 난이도의 평균'],
     title: '실험 조건', rows: [
       ['실험 방법', `가상 학습자 ${total}명에게 앱의 엔진이 13주 동안 문제를 추천했습니다.`],
@@ -72,7 +72,7 @@ const CLIMB = {
       ['고정한 조건', `추천 엔진, 문제 ${problems}개, 기간 13주.`],
       ['측정한 값', `<b>실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br><b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다.`],
     ] },
-  en: { labels: 75, week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', of: 'of %', alone: '% at first · % in review', parts: '% new · % similar', play: 'Play', stop: 'Pause',
+  en: { labels: 75, week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', alone: '% at first · % in review', pace: '% a week (% new)', play: 'Play', stop: 'Pause',
     legend: ['Level of one learner', 'Average level', 'Average difficulty of the picks'],
     title: 'Conditions', rows: [
       ['Method', `The app's engine picked problems for ${total} made-up learners for 13 weeks.`],
@@ -81,7 +81,7 @@ const CLIMB = {
       ['What we kept fixed', `The engine, the ${problems} problems and the 13 weeks.`],
       ['What we measured', `<b>Level</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br><b>Difficulty of the picks</b> The average level of the problems picked that week.<br><b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`],
     ] },
-  ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', of: '/ %問', alone: '初回 % · 復習で %', parts: '新しい問題 % · 似た問題 %', play: '再生', stop: '停止',
+  ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
     legend: ['学習者1人の実力', '実力の平均', 'おすすめした問題の難易度の平均'],
     title: '実験の条件', rows: [
       ['方法', `仮想の学習者${total}人に、アプリのエンジンが13週間問題をすすめました。`],
@@ -97,7 +97,7 @@ export function climbScene(lang) {
     let first = 0, fresh = 0, same = 0, similar = 0;
     return { level, colour: COLOURS[level], some, weeks: all.map(w => {
       fresh += w.fresh; same += w.same; similar += w.similar; first += w.alone;
-      return { week: w.week, real: w.real, at: w.pick, first: Math.round(first), same: Math.round(same), fresh: Math.round(fresh), similar: Math.round(similar) };
+      return { week: w.week, real: w.real, at: w.pick, first: Number(first.toFixed(1)), same: Number(same.toFixed(1)), fresh: Number(fresh.toFixed(1)), similar: Number(similar.toFixed(1)) };
     }) };
   });
   return `<div class="scene" data-scene="climbers">
