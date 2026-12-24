@@ -59,7 +59,7 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'new', main: true,
         ko: ['여러 사이트에서 코딩 테스트 준비.',
-          '목적이 코딩 테스트이고 "여러 사이트 함께"를 고르면, 백준, Codeforces, AtCoder 문제가 섞여 나옵니다.<br>'
+          '"여러 사이트 함께"를 고르면 백준, Codeforces, AtCoder 문제가 섞여 나옵니다.<br>'
           + '지금 채울 유형이고 내 레벨에 맞는 문제입니다. 비슷한 복습 문제도 세 사이트에서 나옵니다.'],
         en: ['Coding tests on several sites.',
           'With coding tests as your purpose and "Several sites", you get a mix of Baekjoon, Codeforces and AtCoder problems.<br>'
@@ -106,7 +106,7 @@ export const UPDATES = [
         en: ['Baekjoon start level.',
           'Fixed picks starting too hard when the survey had only a Codeforces rating. A rating of 1500 now starts at Gold 5, not Platinum 4.'],
         ja: ['Baekjoon の開始レベル。',
-          'Codeforces のレーティングだけを答えると、難しすぎる問題から始まっていた問題を直しました。1500点なら、プラチナ4ではなくゴールド5から始めます。'],
+          'Codeforces のレーティングだけだと難しすぎる問題から出ていたのを直しました。1500点なら、プラチナ4ではなくゴールド5から始めます。'],
       },
       {
         area: 'engine', kind: 'fixed',
@@ -133,7 +133,7 @@ export const UPDATES = [
         en: ['Goal start level.',
           'Fixed the survey tier being ignored when there was no rating or solve.'],
         ja: ['目標の開始点。',
-          'レーティングと解答の記録がないと、アンケートのティアが反映されなかった問題を直しました。'],
+          'レーティングも記録もないとき、アンケートのティアが使われなかった問題を直しました。'],
       },
       {
         area: 'engine', kind: 'fixed',
@@ -187,7 +187,7 @@ export const UPDATES = [
           '"타이머 시작"을 누를 때부터 시간을 측정합니다. 멈추고 이어 갈 수 있습니다. "문제 열기"는 문제만 엽니다.<br>'
           + '백준 티어마다 제한 시간을 정하면, 그 시간에 계속 풀지 한 번 묻습니다. 학습 관리의 학습 계획에서 정합니다.'],
         en: ['Timer and time limits.',
-          'The clock runs from the moment you press "Start timer", and you can pause and resume it. "Open problem" only opens the problem.<br>'
+          'The clock starts when you press "Start timer". You can pause and resume it. "Open problem" only opens the problem.<br>'
           + 'Set a time limit for each Baekjoon tier, and the app asks once at that time whether to keep going. You find it in Learning, under Plan.'],
         ja: ['タイマーと制限時間。',
           '「タイマー開始」を押したときから時間を測ります。止めて、また続けることもできます。「問題を開く」は問題を開くだけです。<br>'

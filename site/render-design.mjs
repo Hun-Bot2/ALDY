@@ -145,5 +145,5 @@ export function designPage(of, { width, height }) {
   lang = of;
   const parts = sections(), contents = parts.map(([id, title]) => `  <a href="#${id}">${t(title)}</a>`).join('\n');
   const page = parts.map(([id, title, body]) => `<section class="section wrap" id="${id}">\n  <h2>${t(title)}</h2>\n  ${body}\n</section>`).join('\n\n');
-  return `<nav class="toc" aria-label="${t('이 페이지의 내용')}">\n${contents}\n</nav>\n\n${page}`.replace('%W%', width).replace('%H%', height);
+  return `<nav class="toc" aria-label="${t('이 페이지의 내용')}">\n${contents}\n</nav>\n\n${page}`.replaceAll('%W%', width).replaceAll('%H%', height);
 }

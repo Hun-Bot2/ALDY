@@ -23,7 +23,7 @@ test('the homepage builds with every referenced file and every character in its 
       assert.ok(html.includes(`content="https://${DOMAIN}/og.png"`), `${path || 'home'}: link preview image is an absolute URL`);
       // Baekjoon is named as a problem source on every page, so the not-affiliated sentence stays with it (docs/legal).
       assert.ok(html.includes('ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.'), `${path || 'home'}: not-affiliated sentence`);
-      assert.ok(!html.includes('%ROOT%'), `${path || 'home'}: every root placeholder is filled in`);
+      assert.ok(!/%(ROOT|HOME|W|H|EQ:[a-z-]+)%/.test(html), `${path || 'home'}: every root placeholder is filled in`);
     }
     // Without JavaScript, or when the GitHub API does not answer, the download buttons open the latest release.
     for (const lang of LANGS) {
