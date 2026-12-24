@@ -1,8 +1,8 @@
 <article class="doc wrap">
   <h1>Privacy policy</h1>
-  <p class="doc-meta">Effective 2026-12-17 · Version 1.1</p>
-  <p class="doc-meta">What changed: the solved.ac sign-in relay (sections 1, 2, 3, 5, 6, 7 and 8), sending recommendation
-    feedback (sections 1, 2, 3, 5, 6, 7 and 8) and the check for a new version (section 3).</p>
+  <p class="doc-meta">Effective 2027-01-01 · Version 1.2 · Announced 2026-12-24</p>
+  <p class="doc-meta">What changed: recommendation feedback now also holds problems you could not solve and the time spent, problems you skipped as too hard, the Baekjoon
+    level the engine estimated, the review step, the engine's name and the app version (section 1). None of these is received before 2027-01-01.</p>
   <p class="doc-meta">This is a translation. If it differs from the <a href="%ROOT%privacy/">Korean original</a>, the
     Korean original applies.</p>
 
@@ -24,12 +24,19 @@
         <td>Applying the limit, running the server</td><td>30 days</td></tr>
       <tr><th scope="row">Repeated requests over the limit</th><td>Length and reason of the block</td><td>Blocking abuse</td>
         <td>Until the block ends, then 30 days after the last use</td></tr>
-      <tr><th scope="row">Taking part in recommendation feedback and pressing Send</th><td>A random participant ID made by the app; the account number of the GitHub or solved.ac account checked at the first send; the
-        month's recommended problems (number, platform, date, order, difficulty, the engine's predicted chance of solving); your answer to
-        "did this help?" and its reason; the first later solve's date, whether help was used and the time taken</td>
+      <tr><th scope="row">Taking part in recommendation feedback and pressing Send</th><td>Participant ID, account number, the month's recommendations with your answers and results (all listed below the table)</td>
         <td>Evaluating and improving the recommendation engine</td><td>Until you stop taking part, at most 2 years from receipt</td></tr>
     </tbody>
   </table>
+  <p>Recommendation feedback holds the following.</p>
+  <ul>
+    <li><b>Who sent it</b>: a random participant ID made by the app, the account number of the GitHub or solved.ac account checked at the first send, the app version</li>
+    <li><b>Recommended problems</b>: number, platform, date, order, difficulty, whether new or a review and the review step, the engine's name and its predicted chance of solving</li>
+    <li><b>The Baekjoon level the engine estimated that day</b>: value, error, number of solve records used, how the starting level was set</li>
+    <li><b>Your answer</b>: to "did this help?", and its reason</li>
+    <li><b>Problems you skipped as too hard</b>: how many days after the recommendation, and the time until you skipped</li>
+    <li><b>The first result after the recommendation</b>: solved or not, date, whether help was used, the time taken and how it was measured, and the day an unsolved problem was solved later</li>
+  </ul>
   <ul>
     <li>The relay passes the solved.ac sign-in token and the search conditions on to solved.ac and does not store them. To
       recognise the account, it uses only an irreversible hash of the token for one hour, removed by a
@@ -42,6 +49,7 @@
       stored. The GitHub token saved in the app is never sent to the relay. To count account checks and sends in a day, an
       irreversible hash of the account number is used and removed within two days. Handles, code, notes and problem titles are
       never sent.</li>
+    <li>The items added in version 1.2 are received only from people who agree again in the app.</li>
     <li>The items above are all the personal information the operator collects. The app sends no usage statistics, error
       reports or advertising identifiers.</li>
     <li>Issues and discussions written in the GitHub repository are public on GitHub and fall under GitHub's privacy
@@ -55,7 +63,7 @@
     <thead><tr><th scope="col">Information</th><th scope="col">Stored in</th></tr></thead>
     <tbody>
       <tr><th scope="row">Solve logs (Markdown) and code</th><td>The Git repository folder you connected</td></tr>
-      <tr><th scope="row">Study record (problems solved, time, concepts), picks, start survey answers</th>
+      <tr><th scope="row">Study record (problems solved or skipped, time, concepts), picks, start survey answers</th>
         <td>A SQLite database in the app data folder</td></tr>
       <tr><th scope="row">Connection settings such as your Codeforces handle and AtCoder ID</th><td>The app data
         folder</td></tr>
