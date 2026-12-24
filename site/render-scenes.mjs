@@ -63,8 +63,8 @@ const [each, total, problems, real] = [five.people, five.cells.length * five.peo
 const COLOURS = { 5: '#ad5600', 8: '#5b7894', 13: '#d18b00', 16: '#1fae84', 19: '#0d6b63' };
 const shown = five.cells[0].some.length, middle = (five.people / 10).toLocaleString('en-US');
 const CLIMB = {
-  ko: { labels: 62, week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', alone: '처음에 % · 복습에서 %', pace: '1주에 %문제 (새 문제 %)', play: '재생', stop: '멈춤',
-    legend: ['학습자 한 명의 실력', '실력의 평균', '추천한 문제 난이도의 평균'],
+  ko: { labels: 62, skill: '대회 실력 %', week: '%주', weeks: '주', pick: '추천', solved: '혼자 푼 문제', alone: '처음에 % · 복습에서 %', pace: '1주에 %문제 (새 문제 %)', play: '재생', stop: '멈춤',
+    legend: ['학습자 한 명의 대회 실력', '대회 실력의 평균', '추천한 문제 난이도의 평균'],
     title: '실험 조건', rows: [
       ['실험 방법', `가상 학습자 ${total}명에게 앱의 엔진이 13주 동안 문제를 추천했습니다.`],
       ['실제 기록', `학습자의 실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자 ${real}명의 기록을 따릅니다. 시간은 연습과 대회를 모두 셉니다.`],
@@ -72,10 +72,10 @@ const CLIMB = {
         + '못 푼 문제는 모두 기록하고, 복습을 먼저 풉니다.<br>복습으로 다시 나온 같은 문제는 혼자 풀고, 처음의 3분의 2만큼 시간이 걸립니다.<br>날마다 풀면 실력이 더 빨리 오를 수 있지만, 이 자료로는 알 수 없어서 실제 기록대로 두었습니다.'],
       ['바꾼 조건', `시작 레벨. 다섯 그룹에 ${each}명씩입니다.`],
       ['고정한 조건', `추천 엔진, 문제 ${problems}개, 기간 13주.`],
-      ['측정한 값', `<b>실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br><b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다.`],
+      ['측정한 값', `<b>대회 실력</b> 혼자서 절반을 풀 수 있는 난이도. 굵은 선은 그룹의 평균, 옅은 선은 그룹마다 학습자 ${shown}명입니다.<br><b>추천 난이도</b> 그 주에 추천한 문제의 평균 레벨.<br><b>문제 수</b> 많이 푼 순서로 줄을 세워, 가운데 ${middle}명을 평균한 값입니다.`],
     ] },
-  en: { labels: 75, week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', alone: '% at first · % in review', pace: '% a week (% new)', play: 'Play', stop: 'Pause',
-    legend: ['Level of one learner', 'Average level', 'Average difficulty of the picks'],
+  en: { labels: 75, skill: 'Contest skill: %', week: 'Week %', weeks: 'week', pick: 'picks', solved: 'Solved alone', alone: '% at first · % in review', pace: '% a week (% new)', play: 'Play', stop: 'Pause',
+    legend: ['Contest skill of one learner', 'Average contest skill', 'Average difficulty of the picks'],
     title: 'Conditions', rows: [
       ['Method', `The app's engine picked problems for ${total} made-up learners for 13 weeks.`],
       ['Real records', `Level and study time follow ${real} Codeforces users whose rating was higher after three months. The time covers practice and contests.`],
@@ -84,11 +84,11 @@ const CLIMB = {
         + 'Daily practice may raise the level faster. These records cannot tell by how much, so the level follows them as they are.'],
       ['What we changed', `The starting level: five groups of ${each}.`],
       ['What we kept fixed', `The engine, the ${problems} problems and the 13 weeks.`],
-      ['What we measured', `<b>Level</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br>`
+      ['What we measured', `<b>Contest skill</b> The difficulty of which a learner solves half alone. Thick lines are group averages, thin lines ${shown} learners a group.<br>`
         + `<b>Difficulty of the picks</b> The average level of the problems picked that week.<br><b>Problems</b> The average of the middle ${middle} learners, ordered by how many they did.`],
     ] },
-  ja: { labels: 66, week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
-    legend: ['学習者1人の実力', '実力の平均', 'おすすめした問題の難易度の平均'],
+  ja: { labels: 66, skill: 'コンテスト実力 %', week: '%週目', weeks: '週', pick: 'おすすめ', solved: '自力で解いた問題', alone: '初回 % · 復習で %', pace: '週%問（新しい問題 %）', play: '再生', stop: '停止',
+    legend: ['学習者1人のコンテスト実力', 'コンテスト実力の平均', 'おすすめした問題の難易度の平均'],
     title: '実験の条件', rows: [
       ['方法', `仮想の学習者${total}人に、アプリのエンジンが13週間問題をすすめました。`],
       ['実際の記録', `実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザー${real}人の記録に従います。時間は練習とコンテストの両方を数えます。`],
@@ -96,7 +96,7 @@ const CLIMB = {
         + '解けなかった問題はすべて記録し、復習を先に解きます。<br>復習でもう一度出た同じ問題は自力で解け、時間は最初の3分の2かかります。<br>毎日解けば、実力がもっと速く上がるかもしれません。この記録では分からないので、実際の記録どおりにしました。'],
       ['変えた条件', `開始レベル。5つのグループに${each}人ずつです。`],
       ['固定した条件', `エンジン、問題${problems}問、期間13週。`],
-      ['測定した値', `<b>実力</b> 自力で半分を解ける難易度。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br><b>おすすめの難易度</b> その週にすすめた問題の平均レベル。<br><b>問題数</b> 多く解いた順に並べ、中央の${middle}人を平均した値です。`],
+      ['測定した値', `<b>コンテスト実力</b> 自力で半分を解ける難易度。太い線はグループの平均、薄い線はグループごとに学習者${shown}人です。<br><b>おすすめの難易度</b> その週にすすめた問題の平均レベル。<br><b>問題数</b> 多く解いた順に並べ、中央の${middle}人を平均した値です。`],
     ] },
 };
 export function climbScene(lang) {

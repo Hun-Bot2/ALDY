@@ -196,7 +196,7 @@
   <article class="result" id="engine-versions">
   <h3>The more you solve, the harder the picks</h3>
   <p>Three months of five groups with different starting levels.<br>As the level rises (thick lines), the picks get harder.</p>
-  <p>A level here is strength in Codeforces contests, converted to a solved.ac level. The tier on a Baekjoon profile mostly adds up the difficulty of your 100 hardest solves, so it rises at a different speed.</p>
+  <p>A level here is strength in Codeforces contests, converted to a solved.ac level. The <a href="#profile-tier">Baekjoon profile tier</a> is calculated differently and has its own chart below.</p>
   %CLIMB_SCENE%
   <ul class="points">
     <li><b>The higher the start, the slower the rise.</b><span>In three months Bronze 1 rose by about 2 levels and Platinum 2 by about 0.8.</span><span>Only people whose rating rose are used, so this is faster than the average of all users.</span></li>
@@ -206,6 +206,24 @@
     <li><b>With easier problems you solve more in the same time.</b><span>The figure turns study time into problems at the learner’s own level.</span><span>One such problem takes about 35 minutes at Bronze 1 and 80–85 minutes from Silver up.</span></li>
     <li><b>The engine also works out how fast you improve.</b><span>It predicted the next contests of 1,898 Codeforces users more accurately.</span><span>The error of the solve chance (Brier, smaller is better) fell from 0.085 to 0.083.</span></li>
     <li><b>The daily amount and the reviews fit the learner.</b><span>The amount is the average number of problems on your study days in the last 28 days.</span><span>Automatic reviews go up to two thirds of it.</span><span>A made-up learner who solves five problems a day has 1 review waiting after 13 weeks. Without this rule it is 93.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="profile-tier">
+  <h3>One Silver 3 problem a day takes a Baekjoon profile to Gold 5 in 12 weeks</h3>
+  <p>The five groups above show contest skill. This chart shows the <b>Baekjoon profile tier</b>, which adds up the difficulty of your 100 hardest solves.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/profile-en.svg" width="960" height="470" loading="lazy"
+      alt="Profile tier of a Bronze 1 learner after 13 weeks of one new problem a day: Silver 2 with Bronze 1 problems, Gold 5 with Silver 3 problems, Gold 3 with Gold 5 problems">
+  </div>
+  <p class="scroll-hint">Swipe the chart sideways to see the rest.</p>
+  <ul class="points">
+    <li><b>Harder problems raise the tier faster.</b><span>The calculation starts from a Bronze 1 profile of 60 easy problems (170 points).</span><span>One Gold 5 problem a day reaches Gold 3 (1,112 points) in 13 weeks.</span></li>
+    <li><b>The profile tier can rise faster than contest skill.</b><span>The profile also counts problems solved with help.</span><span>Contest skill comes from what you solve alone in contests.</span></li>
+    <li><b>Solving the same problem again leaves the tier as it is.</b><span>The profile counts different problems only.</span></li>
+    <li><b>One Silver 3 problem a day gives 839 points in 13 weeks.</b><span>The levels of the 100 hardest problems are added: 91 Silver 3 problems give 728, nine earlier ones 32.</span><span>The bonus for 151 solved problems adds 79. Gold 5 starts at 800.</span></li>
+    <li><b>The bonus is <span class="nobr">250 × (1 − 0.9975<sup>n</sup>)</span> points.</b><span>n is the number of problems solved. The formula matches the points on three public solved.ac profiles.</span><span>The CLASS bonus is left out.</span></li>
+    <li><b>ALDY uses the profile tier as the starting point.</b><span>From then on it works out your level from the problems you solved alone and those you could not solve.</span></li>
   </ul>
   </article>
   <article class="result" id="engine-chance">

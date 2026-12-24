@@ -46,6 +46,7 @@ const CHART = [30, 266], EDGE = 186, BELOW = 1.7, ABOVE = 4.5;
  * One starting level. `some`: the weekly level of single learners, drawn thin; `weeks`: the averages of all of them,
  * [{ week, real, at, first, same, fresh, similar }], the last four added up from the first week: problems solved alone the first time, those
  * solved alone when they came back in a review (each problem counts once), new problems, and similar ones. words.labels: room for the level names.
+ * The levels are contest strength: a Codeforces rating of 202 + 116.1 a solved.ac level. The heading says so and shows the rating itself.
  */
 export function climber({ level, colour, weeks, some }, week, words) {
   const left = words.labels, x = w => left + 6 + (w - 1) / 12 * (EDGE - left - 18);
@@ -57,13 +58,15 @@ export function climber({ level, colour, weeks, some }, week, words) {
   const sum = name => between(weeks, week, name), first = Math.round(sum('first')), same = Math.round(sum('same')), solved = first + same;
   // What the learner does in a week on average, new problems and both kinds of review.
   const aWeek = Math.round((sum('fresh') + sum('same') + sum('similar')) / week), fresh = Math.round(sum('fresh') / week);
+  const rating = v => Math.round(202 + 116.1 * v).toLocaleString('en-US');
   const lines = [-1, 0, 1, 2, 3, 4].filter(k => level + k > 0).map(k => {
     const at = fixed(y(level + k)), here = Math.round(now.at) === level + k;
     return `<path d="M${left} ${at}H${EDGE}" stroke="${RULE}"${k ? ' stroke-dasharray="2 4"' : ''}/>`
       + text(left - 8, Number(at) + 4, words.levels[level + k], { size: 12, anchor: 'end', fill: here ? INK : MUTED, weight: here ? 700 : 400 });
   }).join('');
-  return `<svg viewBox="0 0 192 362" role="img" aria-label="${words.levels[level]}: ${fill(words.week, now.week)}, ${words.pick} ${words.levels[Math.round(now.at)]}, ${words.solved} ${solved}">`
-    + text(0, 14, words.levels[level], { size: 15, fill: INK, weight: 700 }) + lines
+  return `<svg viewBox="0 -20 192 382" role="img" aria-label="${words.skill.replace('%', words.levels[level])}: ${fill(words.week, now.week)}, ${words.pick} ${words.levels[Math.round(now.at)]}, ${words.solved} ${solved}">`
+    + text(0, -5, words.skill.replace('%', words.levels[level]), { size: 15, fill: INK, weight: 700 })
+    + text(0, 14, `Codeforces ${[...new Set([weeks[0].real, between(weeks, week, 'real')].map(rating))].join(' → ')}`, { size: 12.5 }) + lines
     + `<path d="M${single.join('M')}" stroke="${colour}" stroke-opacity=".34" stroke-width="1.1" fill="none" stroke-linejoin="round"/>`
     + `<path d="M${path(real)}" stroke="${colour}" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
     + `<path d="M${path(picks)}" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linejoin="round"/>`
