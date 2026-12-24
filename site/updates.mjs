@@ -16,21 +16,35 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'new', image: 'goal-types', main: true,
         ko: ['시험 날짜에 맞춘 유형.',
-          '목적이 코딩 테스트이고 목표 날짜가 있으면, 27개 유형을 그 날짜까지 1문제, 3문제, 6문제씩 채우도록 추천합니다. 대시보드에서 푼 유형 수와 남은 문제 수를 볼 수 있습니다.'],
+          '목적이 코딩 테스트이고 목표 날짜가 있으면, 27개 유형을 1문제, 3문제, 6문제씩 차례로 추천합니다.<br>대시보드에서 푼 유형 수와 남은 문제 수를 볼 수 있습니다.'],
         en: ['Types up to your test date.',
-          'With coding tests as your purpose and a target date, the picks fill 27 problem types up to that date: one problem each, then three, then six. The '
-          + 'dashboard shows how many types you have solved and how many problems are left.'],
+          'With coding tests as your purpose and a target date, the picks fill 27 problem types up to that date: one problem each, then three, then six.<br>'
+          + 'The dashboard shows how many types you have solved and how many problems are left.'],
         ja: ['試験日に合わせたタイプ。',
-          '目的がコーディングテストで目標日があると、27のタイプをその日までに1問、3問、6問ずつ埋めるようにおすすめします。ダッシュボードで、解いたタイプの数と残りの問題数を見られます。'],
+          '目的がコーディングテストで目標日があると、27のタイプをその日までに1問、3問、6問ずつ埋めるようにおすすめします。<br>ダッシュボードで、解いたタイプの数と残りの問題数を見られます。'],
       },
       {
         area: 'engine', kind: 'new', image: 'time-check', main: true,
         ko: ['시간 알림.',
-          '문제를 연 뒤 40분이 지나면 한 번(목적이 대회면 빼고), 그 문제를 푸는 사람의 80%가 끝내는 시간이 되면 한 번 더 알려 줍니다.'],
+          '타이머를 켜고 한 문제를 오래 풀고 있으면 시간을 두 번 알려 줍니다.<br>첫 번째는 40분 뒤입니다. 두 번째는 그 문제를 푼 사람 10명 중 8명이 끝냈을 시간으로, '
+          + '내 레벨의 백준 문제는 70분 뒤, 한 레벨 어려운 문제는 90분 뒤입니다.<br>내 레벨보다 세 레벨 이상 쉬운 문제는 35분이나 25분에 한 번만 알려 줍니다. 목적이 대회면 두 번째만 알려 줍니다.'],
         en: ['Time check.',
-          'The app tells you 40 minutes after you open a problem (not when your purpose is contests), and again when 80% of the people who solve it are done.'],
+          'When the timer runs for long on one problem, the app tells you the time twice.<br>First after 40 minutes. Then at the time by which 8 of 10 people who solve it are done: '
+          + '70 minutes for a Baekjoon problem of your level, 90 minutes for one level harder.<br>'
+          + 'A problem three or more levels below yours gets one notice, at 35 or 25 minutes. With contests as your purpose, only the second comes.'],
         ja: ['時間のお知らせ。',
-          '問題を開いて40分たつと一度（目的がコンテストの場合を除く）、その問題を解く人の80%が終える時間になるともう一度知らせます。'],
+          'タイマーを動かして1つの問題を長く解いていると、時間を2回知らせます。<br>1回目は40分後です。2回目は、その問題を解いた人の10人中8人が終える時間で、'
+          + '自分のレベルの Baekjoon の問題なら70分後、1レベル難しい問題なら90分後です。<br>自分のレベルより3レベル以上やさしい問題は、35分か25分に1回だけ知らせます。目的がコンテストなら2回目だけ知らせます。'],
+      },
+      {
+        area: 'engine', kind: 'new', main: true,
+        ko: ['어려운 문제 넘기기.',
+          '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천합니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있고, 레벨은 그대로입니다.'],
+        en: ['Skip a hard problem.',
+          'If a recommended problem is too hard, press "Too hard, skip it" in the record bar and the next one is recommended right away.<br>'
+          + 'The skipped problem can come back after 30 days, and your level stays the same.'],
+        ja: ['難しい問題を見送る。',
+          'おすすめの問題が難しすぎるときは、記録バーの「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあり、レベルはそのままです。'],
       },
       {
         area: 'engine', kind: 'new',
@@ -53,21 +67,33 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'changed', main: true,
         ko: ['백준 레벨.',
-          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/#limits">근거와 한계</a>'],
+          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. 실력이 느는 빠르기도 추정해서, 맞힐수록 어려운 문제를 추천합니다.<br>'
+          + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/#engine-versions">다섯 학습자의 석 달</a>'],
         en: ['Baekjoon level.',
-          'Problems you solve alone raise it; problems solved with help or not solved lower it. Up to v0.1.6 it was the middle level of your last 10 solves. <a '
-          + 'href="%HOME%research/#limits">Basis and limits</a>'],
+          'Problems you solve alone raise it; problems solved with help or not solved lower it. How fast you improve is estimated too, so the more you solve, '
+          + 'the harder the picks.<br>Up to v0.1.6 it was the middle level of your last 10 solves. '
+          + '<a href="%HOME%research/#engine-versions">Three months of five learners</a>'],
         ja: ['Baekjoon のレベル。',
-          '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/#limits">根拠と限界</a>'],
+          '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。実力が伸びる速さも推定するので、解けるほど難しい問題をおすすめします。<br>'
+          + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/#engine-versions">5人の学習者の3か月</a>'],
+      },
+      {
+        area: 'engine', kind: 'changed',
+        ko: ['하루 양.',
+          '공부한 날에 평소 푸는 문제 수에 맞춰 오늘의 과제와 자동 복습 수가 바뀝니다. 직접 정한 수가 있으면 그 수를 씁니다.'],
+        en: ['Amount of a day.',
+          'Today\'s task and the automatic number of reviews follow how many problems you usually solve on a study day. A number you set yourself comes first.'],
+        ja: ['1日の量。',
+          '勉強した日にふだん解く問題数に合わせて、今日の課題と自動の復習数が変わります。自分で決めた数があれば、その数を使います。'],
       },
       {
         area: 'engine', kind: 'fixed',
         ko: ['백준 추천.',
-          '40~80문제쯤 풀면 추천이 끊기던 문제를 고쳤습니다.'],
+          '40~80문제쯤 풀면 추천이 끊기던 문제와, 같은 유형만 되풀이되어 다음 유형으로 넘어가지 않던 문제를 고쳤습니다.'],
         en: ['Baekjoon picks.',
-          'Fixed picks running out after about 40–80 solved problems.'],
+          'Fixed picks running out after about 40–80 solved problems, and picks repeating one type without moving on to the next.'],
         ja: ['Baekjoon のおすすめ。',
-          '40〜80問ほど解くと出なくなっていた問題を直しました。'],
+          '40〜80問ほど解くと出なくなっていた問題と、同じタイプばかりが続いて次のタイプに進まなかった問題を直しました。'],
       },
       {
         area: 'engine', kind: 'fixed',
@@ -134,6 +160,18 @@ export const UPDATES = [
           '1日の復習数、間隔、順番を学習管理で決めます。'],
       },
       {
+        area: 'record', kind: 'new', image: 'time-limits', main: true,
+        ko: ['타이머와 제한 시간.',
+          '"타이머 시작"을 누를 때부터 시간을 측정합니다. 멈추고 이어 갈 수 있습니다. "문제 열기"는 문제만 엽니다.<br>'
+          + '백준 티어마다 제한 시간을 정하면, 그 시간에 계속 풀지 한 번 묻습니다. 학습 관리의 학습 계획에서 정합니다.'],
+        en: ['Timer and time limits.',
+          'The clock runs from the moment you press "Start timer", and you can pause and resume it. "Open problem" only opens the problem.<br>'
+          + 'Set a time limit for each Baekjoon tier, and the app asks once at that time whether to keep going. You find it in Learning, under Plan.'],
+        ja: ['タイマーと制限時間。',
+          '「タイマー開始」を押したときから時間を測ります。止めて、また続けることもできます。「問題を開く」は問題を開くだけです。<br>'
+          + 'Baekjoon のティアごとに制限時間を決めると、その時間に続けるかを一度聞きます。学習管理の学習計画で決めます。'],
+      },
+      {
         area: 'record', kind: 'new', image: 'not-solved', main: true,
         ko: ['못 푼 문제.',
           '혼자 풀지 못한 문제도 "못 풀었어요"로 기록합니다.'],
@@ -188,6 +226,15 @@ export const UPDATES = [
           '概念を押すと、解いてみる問題が出ます。'],
       },
       {
+        area: 'ui', kind: 'changed',
+        ko: ['추천 기준의 색.',
+          '기준마다 색이 하나씩입니다. 추천 근거의 띠, 점수표, 범례에서 같은 색을 씁니다. 주황은 오늘 할 문제에만 씁니다. <a href="%HOME%design/#colour">색의 뜻</a>'],
+        en: ['Colours of the criteria.',
+          'Each criterion has one colour, the same in the bands, the score table and the legend. Orange is only for today. <a href="%HOME%design/#colour">What the colours mean</a>'],
+        ja: ['おすすめの基準の色。',
+          '基準ごとに色が1つです。おすすめの根拠の帯、スコア表、凡例で同じ色を使います。オレンジは今日する問題にだけ使います。<a href="%HOME%design/#colour">色の意味</a>'],
+      },
+      {
         area: 'ui', kind: 'changed', image: 'problem-window',
         ko: ['문제 상세 창.',
           '추천 이유와 점수가 펼치지 않아도 바로 보입니다.'],
@@ -195,6 +242,24 @@ export const UPDATES = [
           'The reason and the score show without unfolding anything.'],
         ja: ['問題の詳細。',
           'おすすめの理由とスコアが、開かなくてもすぐ見えます。'],
+      },
+      {
+        area: 'ui', kind: 'fixed',
+        ko: ['기록 바.',
+          '문제를 옆에 열어 두면 기록 바의 버튼과 개념이 잘리던 문제를 고쳤습니다.'],
+        en: ['Record bar.',
+          'Fixed its buttons and concepts being cut off with the problem open beside it.'],
+        ja: ['記録バー。',
+          '問題を横に開くと、記録バーのボタンと概念が切れていた問題を直しました。'],
+      },
+      {
+        area: 'ui', kind: 'fixed',
+        ko: ['풀이 이력의 언어.',
+          '영어와 일본어 화면에서 풀이 이력의 결과와 시간이 한국어로 나오던 문제를 고쳤습니다.'],
+        en: ['Language of the study history.',
+          'Fixed results and times showing in Korean on the English and Japanese screens.'],
+        ja: ['解答履歴の言語。',
+          '英語と日本語の画面で、解答履歴の結果と時間が韓国語で出ていた問題を直しました。'],
       },
       {
         area: 'ui', kind: 'fixed', image: 'survey-tier',
@@ -276,6 +341,15 @@ export const UPDATES = [
           'Fixed some words staying in Korean on a screen that was already open.'],
         ja: ['言語の切り替え。',
           '画面を開いたまま言語を変えると、一部の文字が韓国語のまま残っていた問題を直しました。'],
+      },
+      {
+        area: 'account', kind: 'changed',
+        ko: ['추천 피드백에 못 푼 문제도.',
+          '추천 피드백에 참여하면 못 푼 문제와 걸린 시간, 어려워서 넘긴 문제, 그날의 추정 레벨도 함께 보냅니다. 이미 참여한 사람에게도 앱이 다시 묻습니다.<br><a href="%HOME%privacy/">개인정보 처리방침 1.2</a>는 2027년 1월 1일부터 시행합니다.'],
+        en: ['Unsolved problems in recommendation feedback.',
+          'If you take part, the feedback also holds problems you could not solve, the time spent, problems you skipped as too hard and your estimated level that day. The app asks again, also if you already take part.<br><a href="%HOME%privacy/">Privacy policy 1.2</a> takes effect on January 1, 2027.'],
+        ja: ['おすすめフィードバックに解けなかった問題も。',
+          '参加すると、解けなかった問題とかかった時間、難しくて見送った問題、その日の推定レベルも一緒に送ります。すでに参加している人にも、アプリがもう一度たずねます。<br><a href="%HOME%privacy/">プライバシーポリシー 1.2</a> は2027年1月1日から施行します。'],
       },
     ],
   },

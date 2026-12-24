@@ -203,7 +203,7 @@
 <section class="section wrap" id="method">
   <h2>推薦の仕組みと検証</h2>
   <p class="section-lead">解答記録から概念と実力を推定し、候補を絞り込んで基準ごとのスコアを足し、順位を決めます。
-    数値ごとにデータの規模と計算方法を書いています。</p>
+    図の基準は Codeforces と AtCoder に使い、Baekjoon は solved.ac のレベルで別に選びます。</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
     <img src="%ROOT%assets/mechanism-ja-light.svg" width="1080" height="360" loading="lazy"
@@ -213,17 +213,16 @@
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
   <dl class="numbers">
     <div>
-      <dt>72<small>%</small></dt>
-      <dd><b>1位のおすすめ問題の推定正解確率</b>目標は 70% です。アプリが 2026-12-10 に保存した推薦では、残りの候補15件は
-        41% でした。</dd>
+      <dt>84<small>%</small></dt>
+      <dd><b>実力に合う問題の割合</b>仮想の学習者50,000人にすすめた問題のうち、解ける確率が30–70%の問題です。v0.1.6 の方法は57%です。</dd>
     </div>
     <div>
       <dt>87.6<small>%</small></dt>
       <dd><b>提案タグ5件に正解の概念が入った割合</b>公開解答記事 97 件中 85 件です（95%信頼区間 81–95%）。</dd>
     </div>
     <div>
-      <dt>348.9<small>ms</small></dt>
-      <dd><b>推薦1回の計算時間（中央値）</b>新規プロセスで20回測定し、p90 は 393.5 ms です。</dd>
+      <dt>327.9<small>ms</small></dt>
+      <dd><b>推薦1回の計算時間（中央値）</b>新規プロセスで20回測定し、p90 は 341.7 ms です。</dd>
     </div>
   </dl>
   <p class="more">

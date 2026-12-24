@@ -9,6 +9,8 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
+import { designPage } from './render-design.mjs';
+import { climbScene, goalScene, placementScene } from './render-scenes.mjs';
 import { latestUpdate, updatesPage } from './render-updates.mjs';
 
 export { DOMAIN };
@@ -26,6 +28,7 @@ const META = {
     guide: ['사용 안내서 · ALDY', '설치한 뒤 설문, 저장소 연결, solved.ac 키 등록, 첫 풀이 기록까지의 순서.'],
     research: ['추천 방식과 검증 · ALDY',
       'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.'],
+    design: ['화면 설계 · ALDY', 'ALDY의 화면에서 위치, 크기, 모양, 색이 무엇을 뜻하는지와 그렇게 정한 이유.'],
     updates: ['업데이트 · ALDY', 'ALDY 버전마다 새로 생긴 기능, 바뀐 점, 고친 문제를 화면과 함께 정리한 목록.'],
     privacy: ['개인정보 처리방침 · ALDY', 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.'],
     terms: ['이용약관 · ALDY', 'ALDY 데스크톱 앱과 홈페이지의 이용 조건.'],
@@ -36,6 +39,7 @@ const META = {
         + 'alone to recommend the next Codeforces, AtCoder and Baekjoon problems.'],
     guide: ['User guide · ALDY',
       'From installation to your first recorded solve: survey, repository, solved.ac key and commit.'],
+    design: ['Design · ALDY', 'What position, size, shape and colour mean on the screens of ALDY, and why.'],
     research: ['Method and results · ALDY',
       'How ALDY picks problems: score formulas, catalog size, evaluation data and metrics, and how to reproduce them.'],
     updates: ['Updates · ALDY', 'What each version of ALDY added, changed and fixed, with pictures of the screens.'],
@@ -48,6 +52,7 @@ const META = {
       'ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけから次に解く '
         + 'Codeforces・AtCoder・Baekjoon の問題を推薦するデスクトップアプリです。'],
     guide: ['使い方ガイド · ALDY', 'アンケート、リポジトリの接続、solved.ac キーの登録、最初の解答の記録までの手順。'],
+    design: ['画面設計 · ALDY', 'ALDY の画面で位置、大きさ、形、色が何を意味するかと、そう決めた理由。'],
     research: ['推薦の仕組みと検証 · ALDY',
       'ALDY が問題を推薦する仕組み、スコアの計算式、問題カタログの規模、評価データと指標、再現方法。'],
     updates: ['アップデート · ALDY', 'ALDY のバージョンごとの新機能、変わった点、直した問題を画面と一緒にまとめた一覧。'],
@@ -71,15 +76,18 @@ const FILES = [
   ['site/media/demo-tour.mp4', 'media/demo-tour.mp4'],
   ['site/media/demo-tour.jpg', 'media/demo-tour.jpg'],
   ['site/character.js', 'character.js'],
+  ['site/scenes.js', 'scenes.js'],
   ['site/character-core.js', 'character-core.js'],
   ['site/media/character', 'media/character'],
   ['site/media/updates', 'media/updates'],
+  ['site/media/design', 'media/design'],
+  ['site/media/research', 'media/research'],
   ['site/fonts/Pretendard-subset.woff2', 'fonts/Pretendard-subset.woff2'],
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],
   ['branding/aldy-icon-256.png', 'assets/aldy-icon-256.png'],
   ...['flow', 'flow-en', 'flow-ja'].map(name => [`docs/assets/${name}.png`, `assets/${name}.png`]),
-  ...['mechanism', 'concept-benchmark', 'performance', 'why-this-problem', 'solve-curve', 'placement-accuracy', 'placement-tiers', 'slope-compare'].flatMap(name => LANGS
+  ...['mechanism', 'concept-benchmark', 'performance', 'placement-accuracy', 'placement-tiers'].flatMap(name => LANGS
     .map(lang => [`docs/assets/evidence/${name}-${lang}-light.svg`, `assets/${name}-${lang}-light.svg`])),
   ...['survey', 'dashboard', 'explorer', 'workspace', 'calendar', 'analytics', 'settings', 'settings-solvedac']
     .map(name => [`docs/assets/screens/${name}.jpg`, `assets/screens/${name}.jpg`]),
@@ -87,7 +95,7 @@ const FILES = [
 
 // Files whose text is set in the subset font.
 const TEXT_SOURCES = [
-  'site/layout.mjs', 'site/main.js', 'site/build.mjs', 'site/updates.mjs', 'site/render-updates.mjs',
+  'site/layout.mjs', 'site/main.js', 'site/scenes.js', 'site/build.mjs', 'site/updates.mjs', 'site/render-updates.mjs', 'site/render-design.mjs', 'site/design-words.mjs', 'site/render-scenes.mjs',
   ...PAGES.map(({ source }) => `site/pages/${source}.html`),
 ];
 // Pretendard has no kana, kanji or full-width forms. Those characters are drawn by the visitor's Japanese system font
@@ -146,7 +154,9 @@ export async function build(outDir = join(SITE, 'dist')) {
   for (const { lang, section, path, source, title, description } of PAGES) {
     let body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
     // The list of versions is written once, in site/updates.mjs.
-    body = body.replace('%UPDATES%', () => updatesPage(lang)).replace('%LATEST%', () => latestUpdate(lang));
+    body = body.replace('%UPDATES%', () => updatesPage(lang)).replace('%LATEST%', () => latestUpdate(lang))
+      .replace('%GOAL_SCENE%', () => goalScene(lang)).replace('%CLIMB_SCENE%', () => climbScene(lang)).replace('%PLACEMENT_SCENE%', () => placementScene(lang))
+      .replace('%DESIGN%', () => designPage(lang, { width: 797, height: 440 }));
     // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');
     // Formulas are SVG made by site/math/render.mjs; %EQ:name% puts site/math/name.svg in place.

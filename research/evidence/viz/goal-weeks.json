@@ -1,0 +1,417 @@
+{
+ "what": "First Codeforces pick of aldy-engine-4 each week of a 90-day rating goal, when the rating does not change. Medians.",
+ "learners": 200,
+ "days": 90,
+ "goals": [
+  {
+   "gain": 100,
+   "weeks": [
+    {
+     "week": 1,
+     "above_rating": -11,
+     "week_goal_above": 8,
+     "chance": 0.598,
+     "chance_10_90": [
+      0.51,
+      0.69
+     ]
+    },
+    {
+     "week": 2,
+     "above_rating": -9,
+     "week_goal_above": 15,
+     "chance": 0.592,
+     "chance_10_90": [
+      0.5,
+      0.68
+     ]
+    },
+    {
+     "week": 3,
+     "above_rating": 0,
+     "week_goal_above": 23,
+     "chance": 0.578,
+     "chance_10_90": [
+      0.49,
+      0.67
+     ]
+    },
+    {
+     "week": 4,
+     "above_rating": 7,
+     "week_goal_above": 31,
+     "chance": 0.565,
+     "chance_10_90": [
+      0.48,
+      0.66
+     ]
+    },
+    {
+     "week": 5,
+     "above_rating": 16,
+     "week_goal_above": 38,
+     "chance": 0.554,
+     "chance_10_90": [
+      0.47,
+      0.65
+     ]
+    },
+    {
+     "week": 6,
+     "above_rating": 22,
+     "week_goal_above": 46,
+     "chance": 0.544,
+     "chance_10_90": [
+      0.46,
+      0.64
+     ]
+    },
+    {
+     "week": 7,
+     "above_rating": 32,
+     "week_goal_above": 54,
+     "chance": 0.529,
+     "chance_10_90": [
+      0.45,
+      0.63
+     ]
+    },
+    {
+     "week": 8,
+     "above_rating": 40,
+     "week_goal_above": 62,
+     "chance": 0.518,
+     "chance_10_90": [
+      0.43,
+      0.62
+     ]
+    },
+    {
+     "week": 9,
+     "above_rating": 47,
+     "week_goal_above": 69,
+     "chance": 0.506,
+     "chance_10_90": [
+      0.43,
+      0.61
+     ]
+    },
+    {
+     "week": 10,
+     "above_rating": 58,
+     "week_goal_above": 77,
+     "chance": 0.489,
+     "chance_10_90": [
+      0.41,
+      0.59
+     ]
+    },
+    {
+     "week": 11,
+     "above_rating": 64,
+     "week_goal_above": 85,
+     "chance": 0.481,
+     "chance_10_90": [
+      0.41,
+      0.58
+     ]
+    },
+    {
+     "week": 12,
+     "above_rating": 71,
+     "week_goal_above": 92,
+     "chance": 0.47,
+     "chance_10_90": [
+      0.4,
+      0.56
+     ]
+    },
+    {
+     "week": 13,
+     "above_rating": 77,
+     "week_goal_above": 100,
+     "chance": 0.459,
+     "chance_10_90": [
+      0.39,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "gain": 200,
+   "weeks": [
+    {
+     "week": 1,
+     "above_rating": -7,
+     "week_goal_above": 15,
+     "chance": 0.591,
+     "chance_10_90": [
+      0.5,
+      0.68
+     ]
+    },
+    {
+     "week": 2,
+     "above_rating": 9,
+     "week_goal_above": 31,
+     "chance": 0.562,
+     "chance_10_90": [
+      0.48,
+      0.65
+     ]
+    },
+    {
+     "week": 3,
+     "above_rating": 25,
+     "week_goal_above": 46,
+     "chance": 0.543,
+     "chance_10_90": [
+      0.46,
+      0.63
+     ]
+    },
+    {
+     "week": 4,
+     "above_rating": 43,
+     "week_goal_above": 62,
+     "chance": 0.517,
+     "chance_10_90": [
+      0.43,
+      0.61
+     ]
+    },
+    {
+     "week": 5,
+     "above_rating": 60,
+     "week_goal_above": 77,
+     "chance": 0.488,
+     "chance_10_90": [
+      0.41,
+      0.58
+     ]
+    },
+    {
+     "week": 6,
+     "above_rating": 72,
+     "week_goal_above": 92,
+     "chance": 0.469,
+     "chance_10_90": [
+      0.4,
+      0.55
+     ]
+    },
+    {
+     "week": 7,
+     "above_rating": 87,
+     "week_goal_above": 108,
+     "chance": 0.447,
+     "chance_10_90": [
+      0.38,
+      0.53
+     ]
+    },
+    {
+     "week": 8,
+     "above_rating": 100,
+     "week_goal_above": 123,
+     "chance": 0.425,
+     "chance_10_90": [
+      0.36,
+      0.5
+     ]
+    },
+    {
+     "week": 9,
+     "above_rating": 115,
+     "week_goal_above": 138,
+     "chance": 0.403,
+     "chance_10_90": [
+      0.34,
+      0.48
+     ]
+    },
+    {
+     "week": 10,
+     "above_rating": 134,
+     "week_goal_above": 154,
+     "chance": 0.377,
+     "chance_10_90": [
+      0.32,
+      0.45
+     ]
+    },
+    {
+     "week": 11,
+     "above_rating": 152,
+     "week_goal_above": 169,
+     "chance": 0.355,
+     "chance_10_90": [
+      0.3,
+      0.43
+     ]
+    },
+    {
+     "week": 12,
+     "above_rating": 164,
+     "week_goal_above": 185,
+     "chance": 0.335,
+     "chance_10_90": [
+      0.28,
+      0.4
+     ]
+    },
+    {
+     "week": 13,
+     "above_rating": 179,
+     "week_goal_above": 200,
+     "chance": 0.314,
+     "chance_10_90": [
+      0.27,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "gain": 400,
+   "weeks": [
+    {
+     "week": 1,
+     "above_rating": 9,
+     "week_goal_above": 31,
+     "chance": 0.562,
+     "chance_10_90": [
+      0.48,
+      0.65
+     ]
+    },
+    {
+     "week": 2,
+     "above_rating": 43,
+     "week_goal_above": 62,
+     "chance": 0.516,
+     "chance_10_90": [
+      0.43,
+      0.61
+     ]
+    },
+    {
+     "week": 3,
+     "above_rating": 72,
+     "week_goal_above": 92,
+     "chance": 0.469,
+     "chance_10_90": [
+      0.4,
+      0.55
+     ]
+    },
+    {
+     "week": 4,
+     "above_rating": 100,
+     "week_goal_above": 123,
+     "chance": 0.426,
+     "chance_10_90": [
+      0.36,
+      0.51
+     ]
+    },
+    {
+     "week": 5,
+     "above_rating": 134,
+     "week_goal_above": 154,
+     "chance": 0.377,
+     "chance_10_90": [
+      0.32,
+      0.45
+     ]
+    },
+    {
+     "week": 6,
+     "above_rating": 166,
+     "week_goal_above": 185,
+     "chance": 0.334,
+     "chance_10_90": [
+      0.28,
+      0.4
+     ]
+    },
+    {
+     "week": 7,
+     "above_rating": 192,
+     "week_goal_above": 215,
+     "chance": 0.298,
+     "chance_10_90": [
+      0.25,
+      0.36
+     ]
+    },
+    {
+     "week": 8,
+     "above_rating": 226,
+     "week_goal_above": 246,
+     "chance": 0.258,
+     "chance_10_90": [
+      0.21,
+      0.31
+     ]
+    },
+    {
+     "week": 9,
+     "above_rating": 259,
+     "week_goal_above": 277,
+     "chance": 0.221,
+     "chance_10_90": [
+      0.18,
+      0.27
+     ]
+    },
+    {
+     "week": 10,
+     "above_rating": 287,
+     "week_goal_above": 308,
+     "chance": 0.194,
+     "chance_10_90": [
+      0.16,
+      0.23
+     ]
+    },
+    {
+     "week": 11,
+     "above_rating": 319,
+     "week_goal_above": 338,
+     "chance": 0.165,
+     "chance_10_90": [
+      0.13,
+      0.2
+     ]
+    },
+    {
+     "week": 12,
+     "above_rating": 353,
+     "week_goal_above": 369,
+     "chance": 0.138,
+     "chance_10_90": [
+      0.11,
+      0.17
+     ]
+    },
+    {
+     "week": 13,
+     "above_rating": 382,
+     "week_goal_above": 400,
+     "chance": 0.119,
+     "chance_10_90": [
+      0.09,
+      0.15
+     ]
+    }
+   ]
+  }
+ ],
+ "baekjoon": {
+  "cases": 44268,
+  "most levels above the estimate": 2,
+  "chance there": 0.289
+ }
+}

@@ -16,7 +16,7 @@
 <section class="section wrap" id="method">
   <h2>推薦の仕組み</h2>
   <p class="section-lead">自力で解いた問題、助けを借りて解いた問題、解けなかった問題の記録を読んで概念ごとの習熟度とプラットフォームごとの実力を推定し、候補を絞り込んでから、
-    手動で決めた加重和でスコアを付けて順位を決めます。既定のエンジンは aldy-engine-4 で、Baekjoon は別に推薦します。</p>
+    手動で決めた加重和でスコアを付けて順位を決めます。下の図と1–6は Codeforces と AtCoder のエンジン（aldy-engine-4）、7は Baekjoon のエンジン（boj-lane-v5）です。</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
     <img src="%ROOT%assets/mechanism-ja-light.svg" width="1080" height="360" loading="lazy"
@@ -87,15 +87,15 @@
     <tbody>
       <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · 難易度の適合</th>
         <td>%EQ:crit-d%<br>目標の正解確率 τ は 0.7、目的が基礎のときは 0.8</td><td>0.5</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#F28E2B">I</span> · 情報量</th>
+      <tr><th scope="row"><span class="crit" style="--c:#A9B62F">I</span> · 情報量</th>
         <td>%EQ:crit-i%</td><td>0.3</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#E15759">C</span> · 学習の必要性</th>
+      <tr><th scope="row"><span class="crit" style="--c:#E8799F">C</span> · 学習の必要性</th>
         <td>%EQ:crit-c%<br>T = 候補の問題の概念、m<sub>t</sub> = 概念 t の習熟度</td><td>0.2</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#76B7B2">F</span> · 明示的な復習の必要</th>
+      <tr><th scope="row"><span class="crit" style="--c:#2BBDD6">F</span> · 明示的な復習の必要</th>
         <td>%EQ:crit-f%<br>r<sub>t</sub> = 概念 t の復習の印の割合（印がなければ 0）</td><td>0.3</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#59A14F">K</span> · 記録との概念のつながり</th>
+      <tr><th scope="row"><span class="crit" style="--c:#6B5B00">K</span> · 記録との概念のつながり</th>
         <td>%EQ:crit-k%<br>R = 自分の記録にある概念</td><td>0.2</td></tr>
-      <tr><th scope="row"><span class="crit" style="--c:#B07AA1">G</span> · 目標コンテストに足りない概念</th>
+      <tr><th scope="row"><span class="crit" style="--c:#7E2C86">G</span> · 目標コンテストに足りない概念</th>
         <td>%EQ:crit-g%<br>q<sub>max</sub> = 候補の概念の優先度の最大値、q<sub>top</sub> = 最上位の優先度、r̄ = 共通の難易度、r<sub>w</sub> = 今週の目標。
           アンケートに目標レーティングと日付があるときだけ足します</td><td>0.5</td></tr>
     </tbody>
@@ -114,13 +114,26 @@
 
   <h3>7. Baekjoon</h3>
   <ul class="facts">
-    <li>難易度の単位が違うため、エンジンは2つです。Codeforces と AtCoder は aldy-engine-4 がレーティングで、Baekjoon は boj-lane-v4 が solved.ac のレベル（1–30）で選びます。2つの実力の値は混ぜません。</li>
+    <li>難易度の単位が違うため、エンジンは2つです。Codeforces と AtCoder は aldy-engine-4 がレーティングで、Baekjoon は boj-lane-v5 が solved.ac のレベル（1–30）で選びます。2つの実力の値は混ぜません。</li>
     <li>アンケートの目的が、新しい問題の出る場所を決めます。コーディングテストは Baekjoon だけ、コンテストと基礎は Baekjoon 1問のあとに Codeforces/AtCoder です。受け取った Baekjoon の問題がなければ、Codeforces/AtCoder から選びます。</li>
-    <li>レベルは開始レベルから始まり、自力で解いた問題は上げ、助けを借りた問題と解けなかった問題は下げます。簡単な問題が解けないと大きく、難しい問題が解けないと少しだけ下がります。同じ問題は最初の結果だけを数えます (boj-lane-v4)。</li>
+  </ul>
+  <h4>レベル</h4>
+  <p>自力で解ける確率 p は、自分のレベル θ と問題のレベル d の差で計算します。</p>
+  <p class="eq-block">%EQ:boj-p%</p>
+  <p>記録を読むと、その結果を最もよく説明しながら、前のレベル θ<sub>0</sub> から離れすぎない値が新しいレベルになります。y は自力で解けば1、助けを借りたか解けなければ0で、s は前のレベルが外れうる幅です。</p>
+  <p class="eq-block">%EQ:boj-learn%</p>
+  <p>レベルと一緒に、1週間に伸びる速さ v も推定します。最後の記録から Δt 週が過ぎると、レベルと速さはこう変わります。レベルは4週までしか続けて上げません。</p>
+  <p class="eq-block">%EQ:boj-step%</p>
+  <ul class="facts">
+    <li>レベルは開始レベルから始まり、自力で解いた問題は上げ、助けを借りた問題と解けなかった問題は下げます。簡単な問題が解けないと大きく、難しい問題が解けないと少しだけ下がります。同じ問題は最初の結果だけを数えます。</li>
     <li>目的がコーディングテストで目標日があると、27のタイプをその日から逆算して1問、3問、6問ずつ埋めます。日付がなければ Baekjoon の「ステップごとに解く」の順に従います。</li>
     <li>アンケートで「Baekjoonだけ」を選ぶと、毎日の新しい問題をこのコンピューターに取得済みの Baekjoon の問題から選びます。</li>
     <li>候補は、学習者が新しく受け取る、または1か月分の取得を押したときに solved.ac の検索で取得します。acmicpc.net は自動では読みません。</li>
   </ul>
+  <h4>選ぶ順番</h4>
+  <p>取得済みの Baekjoon の問題から、今埋めるタイプの問題を集めてスコアをつけ、最も高い問題をおすすめします。</p>
+  <p class="eq-block">%EQ:boj-score%</p>
+  <p>S は先に埋めるタイプなら1、その次のタイプなら0.5です。d* は今週解くレベル、w はおすすめの範囲の幅（ふつう6レベル）、n はその問題を解いた人の数で、P は1を超えません。重みは手動で決めた値です。</p>
   </div>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">スコアの計算式の原文（韓国語）
@@ -161,9 +174,131 @@
 
 <section class="section wrap" id="evidence">
   <h2>検証した結果</h2>
-  <p class="section-lead">数値ごとに、データの規模、計算方法、再実行した結果を書いています。
-    すべてオフラインで測った値で、学習効果やレーティングの上昇は測定の対象ではありません。</p>
+  <p class="section-lead">数値ごとに、データの規模と計算方法を書いています。保存された記録とシミュレーションで測定した値です。
+    ALDY で勉強したあと実力がもっと上がるかは、<a href="#records">皆さんの記録</a>が集まれば確認します。</p>
 
+  <article class="result" id="engine-versions">
+  <h3>解けるほど、おすすめの問題が難しくなります</h3>
+  <p>開始レベルが違う5つのグループの3か月です。1人の実力は上がり下がりし（薄い線）、平均の実力が上がると（太い線）、エンジンがおすすめする問題も難しくなります。
+    <b>問題数は、自分のレベルの問題を解くときを基準に数えたものです。</b></p>
+  %CLIMB_SCENE%
+  <ul class="facts">
+    <li><b>やさしい問題なら、図より多く解けます。</b>図は、自分のレベルの問題だけを解くと置いた数です。自分のレベルの1問に、ブロンズ1は約35分、シルバー以上は80–85分かかります（途中でやめるまでの時間を含む）。
+      実際の Codeforces ユーザーはやさしい問題も混ぜて解きます。プラチナ2の中央のユーザーは3か月に20問を提出しました。このグループが提出した問題の半分は、自分のレベルより1.5レベルを超えてやさしい問題でした。</li>
+    <li><b>解けなかった問題1つにつき、復習が2問つきます。</b>翌日に同じ問題をもう一度解き、その3日後に似た問題を解きます。似た問題も解けなければ、さらに2問つきます。
+      ALDY は、計算した解ける確率が50%ほどの問題をおすすめします。そのとおり半分を解けないと、新しい問題10問に復習が合わせて約20問つき<span class="nobr">（10 + 5 + 2.5 + …）</span>、新しい問題より多くなります。半分より多く解ければ、復習はその分減ります。
+      同じ問題を解き直した分は「自力で解いた問題」に入れていません。</li>
+    <li><b>1人の実力はまっすぐには上がりません。</b>3か月後にレーティングが上がった人でも、全体の週の14–25%では下がりました。太い線がまっすぐなのは、10,000人を平均すると上がり下がりが打ち消し合うためです。</li>
+    <li><b>開始レベルが高いほど、ゆっくり上がります。</b>3か月でブロンズ1は2.0レベル、プラチナ2は0.7レベル上がりました。この記録には後でレーティングが上がった人が主に残っているため、ブロンズとシルバーは実際より速く出ています。</li>
+    <li><b>エンジンは実力が伸びる速さも推定します。</b>レベルと一緒に、1週間に何レベル伸びるかを計算します。Codeforces ユーザー1,898人の次のコンテストで、解ける確率の誤差（Brier、小さいほど正確）が0.085から0.083に減りました。</li>
+    <li><b>おすすめは実力の少し後ろをついていきます。</b>13週目には、実力より0.25–0.65レベルやさしい問題が出ます。差は、実力が最も速く上がるブロンズ1で最も大きくなります。解いた記録を見てからレベルを上げるためです。</li>
+    <li><b>1日の量と復習の数も、学習者に合わせて変わります。</b>1日の量は、直近28日のうち勉強した日に平均何問解いたかで決め、自動の復習はその量の3分の2です。1日5問を解く仮想の学習者の溜まった復習は、13週後に93個から1個に減りました。</li>
+  </ul>
+  </article>
+  <article class="result" id="engine-chance">
+  <h3>確率50%と計算した練習問題が解けた割合は、最初の提出で数えて53%、最終結果で数えて77%です</h3>
+  <p>エンジンが計算した解ける確率と、実際に解けた割合を比べました。点が点線に近いほど、計算が合っています。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/chance-ja.svg" width="960" height="470" loading="lazy"
+      alt="計算した確率と実際に解けた割合。45%と計算した問題はコンテスト51%、練習の最初の提出51%、練習で最後には74%">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <p class="figure-note"><b>50%の近くでは、最初の提出は計算に近く、コンテストと最後に解けた割合は計算より高くなっています。</b>50%と計算した問題は、最初の提出で53%、コンテストで59%、何度か提出した最終結果では77%解けました。<b>53%と77%は同じ問題から出た値ではありません。</b>エンジンに最初の提出の結果を伝えた場合と、最終結果を伝えた場合を別々に計算したので、50%と計算した問題が互いに違います（115,414問と12,435問）。アプリの「自力で解いた」にも、何度か提出した結果が入ります。自分で選んで一度は提出した問題の記録なので、おすすめされた問題ではこれより低いことがあります。
+    両端では、最初の提出とコンテストは23ポイント、最後に解けた割合は40ポイントまで差が広がります。95%区間は、最初の提出とコンテストが±1ポイント、最後に解けた割合が±5ポイント以内です。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/groups-ja.svg" width="960" height="400" loading="lazy"
+      alt="50%と計算した問題を実際に解いた割合。練習の最初の提出はどのレーティングでも52–53%、練習で最後に解けた割合は77–83%、コンテストは1000未満78%、1600–1899は55%">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <p class="figure-note"><b>最初の提出はどのレーティングでも計算に近く、最後に解けた割合はどのレーティングでも計算より高くなっています。</b>コンテストでは、レーティングが低いほど計算より多く解けました。1000点未満は78%、1600–1899点は55%です。1人を1回ずつ数えた値で、点の上下の線が95%区間です。</p>
+  </article>
+  <article class="result" id="engine-follow">
+  <h3>レーティングが低いほど、推定は実力の近くをついていきます</h3>
+  <p>90日でレーティングが大きく変わった人たちで、エンジンの推定が何点変わったかを比べました。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/follow-ja.svg" width="960" height="640" loading="lazy"
+      alt="上がった人：1000未満はレーティング+331点で推定+301点、1900以上は+252点で+136点。下がった人：1600–1899は−169点で−56点">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <p class="figure-note"><b>上がるとき、1000点未満は331点のうち301点、1900点以上は252点のうち136点をついていきました。</b>下がるときは、どのレーティングでもさらにゆっくりです。1600–1899点では、169点下がる間に推定は56点下がりました。上がった人は1,035人、下がった人は799人で、棒の端の黒い線が95%区間です。</p>
+  </article>
+  <article class="result" id="engine-methods">
+  <h3>仮想の学習者へのおすすめの84%が、実力に合っていました</h3>
+  <p>仮想の学習者50,000人に、4つの方法で問題をすすめました。仮想の学習者は、実際の Codeforces ユーザー5,909人が勉強した日と解いた問題数をそのままたどります。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/methods-ja.svg" width="960" height="240" loading="lazy"
+      alt="実力に合う問題の割合：ALDY 84%、Thompson sampling 69%、UCB 64%、v0.1.6 の方法 57%">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <p class="figure-note"><b>難易度を混ぜる方法より、今の実力に合わせる方法が良い結果でした。</b>実力に合う問題は、その学習者が解ける確率が30–70%の問題です。実際のユーザー5,909人を選び直して求めた95%区間は、すべて±0.7ポイント以内です。
+    学習者の実際の傾きがアプリの0.45と同じだと置いた値です。実際の傾きが0.3なら92%、0.7なら78%で、4つの方法のうち ALDY が最も高いのは同じです。</p>
+  </article>
+  <article class="result" id="engine-levels">
+  <h3>解く問題が少ない高いレベルでも、おすすめの平均は実力に合います</h3>
+  <p>解く問題の数はレベルごとに違います。開始レベルごとに仮想の学習者4,000人が3か月解いたあと、おすすめと実力の差を計算しました。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/levels-ja.svg" width="960" height="420" loading="lazy"
+      alt="3か月後のおすすめと実力の差：ブロンズ1 +0.51、シルバー3 0、ゴールド3 −0.08、プラチナ5 −0.02、プラチナ2 +0.01、ダイヤ5 +0.02レベル">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <p class="figure-note"><b>平均の差はブロンズ1だけ0.5レベルで、ほかは0.1レベル以内です。</b>その代わり、解く問題が少ないほど一人ひとりの推定は広く散らばります。10人中8人が、ゴールド3は約±0.6レベル、ダイヤ5は約±1.6レベルの中にいます。</p>
+  <dl class="checks">
+    <div><dt>実際の記録</dt>
+      <dd><a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces の公開提出記録</a>の2023–2024年です。エンジンの値を選ぶときに使わなかった人たちで確認しました。1レベルは116点と置きました。</dd></div>
+    <div><dt>仮想の学習者</dt>
+      <dd>1四半期に3回以上コンテストに出た AtCoder ユーザーの平均どおりに伸びると置きました。レーティングが上がった人だけを集めた上の場面より遅くなります。3か月でブロンズ1は0.52、シルバー3は0.27、ゴールド3は0.14レベル上がり、プラチナからは0と置きました。開始レベルは正しいと置きましたが、アンケートが2レベルほどずれても、3か月後の平均は0.06レベル以内で同じでした。少ない問題数で1レベル上がる人には、0.5レベルほどやさしい問題が出ました。</dd></div>
+    <div><dt>記録の条件</dt>
+      <dd>解いた問題と解けなかった問題をすべて記録したときの値です。解けなかった問題を半分しか記録しないと、0.9–1.5レベル難しい問題が出ます。</dd></div>
+    <div><dt>Baekjoon</dt>
+      <dd>Codeforces と AtCoder の記録で立てた仮説を当てはめました。<a href="#records">Baekjoon で確認するには記録が必要です</a>。</dd></div>
+  </dl>
+  </article>
+  <article class="result" id="placement">
+  <h3>レベル診断（シミュレーション）</h3>
+  <p>仮想の学習者4,000人に、アプリと同じ方法でレベル診断を解かせました。実際の学習者の記録ではないため、下の「どこまで信頼できるか」の仮定が正しい場合にのみ成り立ちます。</p>
+  %PLACEMENT_SCENE%
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/solve-curve-ja.svg" width="960" height="400" loading="lazy"
+      alt="傾き0.45のときの解ける確率：同じレベル50%、3レベル易しいと79%、3レベル難しいと21%。コンテスト記録の傾きは0.41〜0.55">
+  </div>
+  <p class="figure-note">アプリは実力と問題レベルの差から解ける確率を計算します。アプリは傾き0.45を使い、3レベル易しい問題は1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%と計算します。
+    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforcesの公開データ（Hugging Face）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>のコンテスト記録から計算した実際の傾きは、1レベルを92点とすると0.41〜0.43、116点とすると0.51〜0.55です。練習の記録はこれより緩やかなので、アプリはその間の0.45を使います。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-ja-light.svg" width="1080" height="606" loading="lazy"
+      alt="実際の傾き0.45のとき、アンケート誤差±2：5問後80%、8問後85%。アンケート誤差±4：5問後67%、8問後77%">
+  </div>
+  </div>
+  <p class="figure-note"><b>アンケートのティアが±2以内で合っていれば、5問で80%、8問で85%が決まります</b>（実際の傾きを0.45と置いたとき、オレンジの線）。
+    アンケートが±4まで外れていると5問で67%、8問で77%です。そのため5問目からは学習者が終えられ、8問目で自動的に終わります。8問を過ぎると1問ごとに1〜2ポイントしか上がりません。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-ja-light.svg" width="1080" height="420" loading="lazy"
+      alt="ティア別の精度：どのティアでも5問後78〜80%、8問後85〜86%">
+  </div>
+  </div>
+  <p class="figure-note"><b>ティアによる差はありません。</b>ブロンズからプラチナまで5問後78〜80%、8問後85〜86%で、区間が重なっています。</p>
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/slope-compare-ja.svg" width="960" height="400" loading="lazy"
+      alt="実際の傾きを0.41、0.47、0.55と置いたとき、アプリの傾き0.40〜0.70の8問後の精度はそれぞれ83%、87%、90%でほぼ同じです">
+  </div>
+  <p class="figure-note"><b>アプリの傾きを0.40〜0.70に変えても、レベル診断の精度はほぼ同じでした。</b>実際の傾きを0.41、0.47、0.55と置き、アプリが0.40〜0.70で計算するようにし、
+    同じ学習者・同じ回答で比べました。8問後の精度の差は0.4ポイント以内でした。精度を決めるのは学習者の実際の傾きで、0.41なら8問後83%、0.55なら90%です。</p>
+  <p class="scroll-hint">図を横にスライドすると残りが見えます。</p>
+  <dl class="checks">
+    <div><dt>偶然の誤差</dt>
+      <dd><b>確認済み。</b>図の帯と線は95%信頼区間で±1〜2ポイントです。結論を変えるほどではありません。</dd></div>
+    <div><dt>計算方法</dt>
+      <dd><b>確認済み。</b>アプリと同じ値（問題の選び方、傾き0.45、開始推定の標準偏差3）で計算しました。</dd></div>
+    <div><dt>実際の傾き</dt>
+      <dd><b>一部確認。</b>Codeforcesのコンテスト記録から0.41〜0.43（1レベル92点）または0.51〜0.55（116点）を計算しました。練習の記録はこれより緩やかで、Baekjoonの記録では測定できていません。</dd></div>
+    <div><dt>アンケート誤差</dt>
+      <dd><b>仮定。</b>アンケートのティアが実際と±2、±4違うと置きました。実際の誤差は分かりません。</dd></div>
+    <div><dt>学習者の分布</dt>
+      <dd><b>仮定。</b>ブロンズV〜プラチナIに均等にいると置きました。</dd></div>
+  </dl>
+  </article>
   <article class="result">
   <h3>解答保存時の概念タグの提案</h3>
   <p>解答を保存すると、メモとコードを読んでアルゴリズムのタグを5件提案します。87.6% はこの提案の段階の正確さです。
@@ -196,11 +331,11 @@
   </article>
   <article class="result">
   <h3>推薦の計算時間</h3>
-  <p>新規プロセスで推薦1回を計算するのにかかった時間です。中央値 348.9 ms、p90 393.5 ms です。</p>
+  <p>新規プロセスで推薦1回を計算するのにかかった時間です。中央値 327.9 ms、p90 341.7 ms です。</p>
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:202">
     <img src="%ROOT%assets/performance-ja-light.svg" width="1080" height="270" loading="lazy"
-      alt="新規プロセスでの推薦1回の中央値 348.9 ms">
+      alt="新規プロセスでの推薦1回の中央値 327.9 ms">
   </div>
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
@@ -208,87 +343,12 @@
     <div><dt>環境</dt>
       <dd>Apple M4 Pro、Node v26.8.1。毎回新規プロセスで20回測定しました。</dd></div>
     <div><dt>データ</dt>
-      <dd>インストールしたアプリの学習記録のコピー（解答 15 件）と、研究用の問題カタログ catalog-v4（24,303 問）です。</dd></div>
+      <dd>インストールしたアプリの学習記録のコピー（記録 31 件）、問題カタログ 25,388 問、取得済みの Baekjoon の問題 1,375 問です。</dd></div>
     <div><dt>段階ごとの中央値</dt>
-      <dd>問題カタログの読み込み 310.8 ms、エンジンのスコア計算 20.5 ms、エンジンの読み込み 16.7 ms、記録DBの読み取り
-        2.4 ms。</dd></div>
-    <div><dt>クロスチェック</dt>
-      <dd>画面全体を作る別のスクリプトで測った中央値は 351.1 ms です。</dd></div>
+      <dd>問題カタログの読み込み 271.1 ms、エンジンの計算 36.3 ms、エンジンの読み込み 18.9 ms、記録DBの読み取り
+        2.2 ms。</dd></div>
     <div><dt>測定の範囲</dt>
       <dd>推薦の計算までを測った値です。ウィンドウの描画とアプリの起動時間は含まれていません。</dd></div>
-  </dl>
-  </article>
-  <article class="result">
-  <h3>実際の推薦1件</h3>
-  <p>記録から問題ごとの解ける確率を推定し、目標の 70% に近い問題に最も大きな重み（0.5）を置きます。
-    アプリが 2026-12-10 に保存した推薦では、1位の問題は 72%、残りの候補15件は 41% でした。</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:262">
-    <img src="%ROOT%assets/why-this-problem-ja-light.svg" width="1080" height="330" loading="lazy"
-      alt="推定正解確率: 1位 72%、残りの候補15件 41%、目標 70%">
-  </div>
-  </div>
-  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
-  <dl class="checks">
-    <div><dt>対象</dt>
-      <dd>インストールしたアプリが 2026-12-10 に保存した推薦です（aldy-engine-1、目標の正解確率 0.70、候補 16 件）。</dd></div>
-    <div><dt>1位のスコア</dt>
-      <dd>D 0.484 + I 0.118 + C 0.165 + F 0 + K 0.2 = 0.967。</dd></div>
-    <div><dt>2–16位のスコア</dt>
-      <dd>15件が 0.907 で同じです。1位との差は 0.060 です。</dd></div>
-    <div><dt>確認</dt>
-      <dd>保存した推薦と、今のコードで計算し直した結果の順序とスコアが同じです。</dd></div>
-    <div><dt>公開の範囲</dt>
-      <dd>公開したデータには学習者の記録の件数だけがあります。問題キー、日付、メモ、アカウント情報は除きました。</dd></div>
-  </dl>
-  </article>
-  <article class="result">
-  <h3>レベル診断（シミュレーション）</h3>
-  <p>仮想の学習者4,000人に、アプリと同じ方法でレベル診断を解かせました。実際の学習者の記録ではないため、下の「どこまで信頼できるか」の仮定が正しい場合にのみ成り立ちます。</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:402">
-    <img src="%ROOT%assets/solve-curve-ja-light.svg" width="1080" height="470" loading="lazy"
-      alt="傾き0.45のときの解ける確率：同じレベル50%、3レベル易しいと79%、3レベル難しいと21%">
-  </div>
-  </div>
-  <p class="figure-note">アプリは実力と問題レベルの差から解ける確率を計算します。アプリは傾き0.45を使い、3レベル易しい問題は1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%と計算します。
-    <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforcesの公開データ（Hugging Face）
-      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>のコンテスト記録から計算した実際の傾き0.41〜0.47の範囲内の値です。</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:538">
-    <img src="%ROOT%assets/placement-accuracy-ja-light.svg" width="1080" height="606" loading="lazy"
-      alt="実際の傾き0.45のとき、アンケート誤差±2：5問後80%、8問後85%。アンケート誤差±4：5問後67%、8問後77%">
-  </div>
-  </div>
-  <p class="figure-note"><b>アンケートのティアが±2以内で合っていれば、5問で80%、8問で85%が決まります</b>（最も可能性の高い実際の傾き0.45、オレンジの線）。
-    アンケートが±4まで外れていると5問で67%、8問で77%です。そのため5問目からは学習者が終えられ、8問目で自動的に終わります。8問を過ぎると1問ごとに1〜2ポイントしか上がりません。</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:352">
-    <img src="%ROOT%assets/placement-tiers-ja-light.svg" width="1080" height="420" loading="lazy"
-      alt="ティア別の精度：どのティアでも5問後78〜80%、8問後85〜86%">
-  </div>
-  </div>
-  <p class="figure-note"><b>ティアによる差はありません。</b>ブロンズからプラチナまで5問後78〜80%、8問後85〜86%で、区間が重なっています。</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:432">
-    <img src="%ROOT%assets/slope-compare-ja-light.svg" width="1080" height="500" loading="lazy"
-      alt="実際の傾き0.41、0.44、0.47で、アプリの傾き0.40〜0.70の8問後の精度はそれぞれ83%、85%、86%で同じです">
-  </div>
-  </div>
-  <p class="figure-note"><b>0.40〜0.70を比べた結果精度は同じで、そのため実際の傾きの範囲内の0.45を使います。</b>Codeforcesの研究から推定した実際の傾き（0.41、0.44、0.47）ごとに、アプリが0.40〜0.70で計算するようにし、
-    同じ学習者・同じ回答で比べました。8問後の精度の差は0.2ポイント以内でした。精度を決めるのは学習者の実際の傾きで、0.41〜0.47なら8問後83〜87%です。精度が同じなので、測定した実際の範囲0.41〜0.47の中央の値である0.45を使います。</p>
-  <p class="scroll-hint">図を横にスライドすると残りが見えます。</p>
-  <dl class="checks">
-    <div><dt>偶然の誤差</dt>
-      <dd><b>確認済み。</b>図の帯と線は95%信頼区間で±1〜2ポイントです。結論を変えるほどではありません。</dd></div>
-    <div><dt>計算方法</dt>
-      <dd><b>確認済み。</b>アプリと同じ値（問題の選び方、傾き0.45、開始推定の標準偏差3）で計算しました。</dd></div>
-    <div><dt>実際の傾き</dt>
-      <dd><b>一部確認。</b>0.41〜0.47はCodeforcesの記録から計算した値で、Baekjoonの記録で測った値ではありません。</dd></div>
-    <div><dt>アンケート誤差</dt>
-      <dd><b>仮定。</b>アンケートのティアが実際と±2、±4違うと置きました。実際の誤差は分かりません。</dd></div>
-    <div><dt>学習者の分布</dt>
-      <dd><b>仮定。</b>ブロンズV〜プラチナIに均等にいると置きました。</dd></div>
   </dl>
   </article>
 </section>
@@ -298,28 +358,43 @@
   <p class="section-lead">レベル推定、レベル診断、推薦範囲には、データが蓄積されるまで明らかにできない値があります。
     そうした値はまず公開されている記録で測定し、測定できなかった値だけを開発者の経験とコミュニティの資料で決めました。</p>
 
+  <article class="result records" id="records">
+  <h3>Baekjoon には皆さんの記録が必要です</h3>
+  <p>Baekjoon には、解けなかった問題まで含む公開記録がありません。そのため、AtCoder と Codeforces の記録から立てた研究仮説を Baekjoon のおすすめに使っています。この仮説が Baekjoon でも正しいかを確かめるには、皆さんの記録が必要です。</p>
+  <p class="records-ask">記録が集まったら確かめること</p>
+  <ul class="facts">
+    <li>Baekjoon でも、計算した確率のとおりに解けるか。特にブロンズ2以下は、Codeforces にそれほど易しい問題がなく、比べられませんでした</li>
+    <li><a href="#set-values">測定できずに決めた値</a>が適切か</li>
+    <li>おすすめの問題を解いたあと、実力がより上がるか</li>
+  </ul>
+  <p><b>設定 › アプリ情報 › おすすめフィードバック</b>で参加できます。送る内容は先に表示します。</p>
+  </article>
+
   <article class="result">
   <h3>できなかったこと</h3>
   <ul class="facts">
     <li>実際の学習者でレベル診断を検証できていません。上の精度はすべて仮想学習者の値です。</li>
-    <li>Baekjoonの記録で傾きを測れていません。Codeforcesの記録とコミュニティの表（solved.acの1レベル ≈ Codeforces 92点）を借りて計算しました。</li>
+    <li>Baekjoonの記録で傾きを測れていません。Codeforcesの記録とコミュニティの表（solved.acの1レベル ≈ Codeforces 92点）を借りて計算しました。両方のサイトにある問題で測定すると、1レベルは116点です。</li>
     <li>アルゴリズムの種類による難しさの違いをエンジンに入れられていません。今のエンジンは問題レベルだけを見ます。</li>
     <li>休んだ期間の影響をBaekjoonの学習者で測れていません。Codeforcesの記録ではほとんど差がありませんでした（−0.2〜+0.1レベル）。</li>
-    <li>勉強時間に対して無理な目標を、エンジンは見分けられません。エンジンは目標の日付から逆算して毎週難易度を上げますが、勉強時間は計算に入れていません。
-      そのため、レーティングが目標どおりに上がらないと推薦が難しすぎるものになります。レーティングが変わらない場合、90日で+200という目標の最終週の推薦は解ける確率が約31%、
-      +400（例：1200 → 1600）では約12%でした。Codeforcesで90日に200点以上上がった人は、開始時のレーティングにより6〜28%です。
-      Baekjoonは推定レベルの2レベル上までしか推薦しないため、約29%で止まります。
-      試験日に合わせて難しいタイプを開くときは、これより低くなることがあります。</li>
+    <li>勉強時間に対して無理な目標を、エンジンは見分けられません。<a href="#hard-goal">無理な目標を立てるとどうなるか見る</a></li>
   </ul>
+  </article>
+
+  <article class="result" id="hard-goal">
+  <h3>目標が無理だと、おすすめが難しくなりすぎます</h3>
+  <p>エンジンは目標の日付まで毎週難易度を上げ、勉強時間は計算に入れていません。そのため、実力が目標どおりに上がらないと、解ける確率が毎週下がります。</p>
+  %GOAL_SCENE%
+  <p class="figure-note"><b>Baekjoon では、解ける確率は約29%で止まります。</b>自分のレベルの2レベル上までしかおすすめしないためです。試験日に合わせて難しいタイプを開くときは、これより低くなることがあります。</p>
   </article>
 
   <article class="result">
   <h3>証明できないこと</h3>
   <ul class="facts">
     <li>アンケートのティアが実際の実力とどれだけ違うかは証明できません。この差によって5問後の精度は67%から80%まで変わります。</li>
-    <li>コミュニティの表が正しいかは証明できません。表が違えば実際の傾き0.41〜0.47も変わります。</li>
+    <li>コミュニティの表が正しいかは証明できません。表の92点の代わりに測定した116点を使うと、コンテストの傾きは0.41〜0.43ではなく0.51〜0.55です。</li>
     <li>6か月を超えて休んだ場合は記録が少なく、0.7レベルより小さい差は証明できません。</li>
-    <li>ALDYで勉強すると実力やレーティングがより上がるかは証明できません。測定の対象ではありません。</li>
+    <li>ALDYで勉強すると実力やレーティングがより上がるかは、まだ証明できません。<a href="#records">確かめるには皆さんの参加が必要です</a></li>
     <li>アルディ（キャラクター）が学習意欲を高めるかは証明できません。測っておらず、正規の授業ではない独学では
       ゲーミフィケーションの効果が有意でなかったというメタ分析があります（Sailer &amp; Homner, 2020）。</li>
   </ul>
@@ -331,8 +406,8 @@
     <thead><tr><th scope="col">値</th><th scope="col">根拠</th><th scope="col">限界</th></tr></thead>
     <tbody>
       <tr><th scope="row">アプリが計算に使う傾き0.45</th>
-        <td data-label="根拠"><b>0.40〜0.70は8問後の精度が同じでした（差は0.2ポイント以内）。</b>そのためCodeforcesの研究から推定した実際の傾き0.41〜0.47の中央の値を使います（上の図）</td>
-        <td data-label="限界">Baekjoonの記録で測った値ではありません。レベル診断の回答が蓄積されたら、それをもとに計算し直します</td></tr>
+        <td data-label="根拠"><b>0.40〜0.70はレベル診断の8問後の精度がほぼ同じでした（差は0.4ポイント以内、上の図）。</b>Codeforcesのコンテスト記録は0.45より急で、練習の記録は緩やかなので、その間の値を使います</td>
+        <td data-label="限界">コンテストと練習の間をとった値で、Baekjoonの記録で測った値ではありません。1レベルを116点と置いていくつかの傾きを比べると、コンテストは0.7、練習は0.2〜0.4で最もよく合いました。レベル診断の回答が蓄積されたら、それをもとに計算し直します</td></tr>
       <tr><th scope="row">休んだ期間、AIの助けなしに最後に解いた日</th>
         <td data-label="根拠"><b>休んでから戻っても成績はほぼ同じでした。</b>Codeforcesのコンテスト記録では、1か月未満は−0.2レベル、1〜6か月は+0.1レベルでした。そのため開始レベルは下げず、レベル診断の記録と一緒に保存します。日付が空欄なら休んだ期間の回答を、両方空欄なら「休んでいない」とみなします</td>
         <td data-label="限界">6か月以上休んだ例は記録が少なく、0.7レベルより小さい差は分かりません。自らコンテストに戻った人の記録です</td></tr>
@@ -340,7 +415,7 @@
         <td data-label="根拠"><b>過去の解答から選べる値の中で実力に最も近い値でした（平均1レベル低い）。</b>Codeforcesで6か月以上休んで戻った688人を比べました。中央値は4レベル、下位25%は7レベル低く、最高レベルは6.5レベル高いものでした</td>
         <td data-label="限界">百準ではなくCodeforcesの記録で、自分からコンテストに戻った人たちです。戻った後の実力推定にも約2レベルのぶれがあります</td></tr>
       <tr><th scope="row">Baekjoonの推薦範囲：推定レベル−4〜+2</th>
-        <td data-label="根拠"><b>目標の解ける確率70%がこの範囲に入ります。</b>傾き0.41〜0.47で計算すると、−4レベルは解ける確率84〜87%、+2レベルは28〜31%です</td>
+        <td data-label="根拠"><b>目標の解ける確率70%がこの範囲に入ります。</b>アプリの傾き0.45で計算すると、−4レベルは解ける確率86%、+2レベルは29%です</td>
         <td data-label="限界">この範囲で実力が早く伸びるかは測定していません</td></tr>
       <tr><th scope="row">コーディングテストの範囲（Baekjoon）：シルバー2〜プラチナ5</th>
         <td data-label="根拠"><b>対策問題集の中央80%に2レベルを足しました。</b><a href="https://github.com/tony9402/baekjoon">tony9402のコーディングテスト問題集</a>1,049問の中央80%はシルバー4〜ゴールド2です。2レベルは、サムスンSW力量テストの過去問37問とカカオ2025年下半期1次の7問（合わせて中央値ゴールド3）がこの問題集（中央値ゴールド5）より高い分です。カカオの問題は、同じアルゴリズムで入力サイズが近い百準の問題のレベルで評価しました</td>
@@ -353,13 +428,19 @@
         <td data-label="限界">レーティングはコンテストの問題にしかなく、各リストの半分ほどで比べました</td></tr>
       <tr><th scope="row">Baekjoon のレベル：開始レベルのずれの幅 2.7レベル（v0.1.7）</th>
         <td data-label="根拠"><b>2、2.7、3.8レベルのうち、次の試験の結果を最もよく当てました。</b>AtCoder のコンテストに何度も参加した9,000人で選び、別の9,483人でも同じでした。最近解いた問題の中央のレベルを使う v0.1.6 の方法よりもよく当てました</td>
-        <td data-label="限界">Baekjoon ではなく AtCoder の記録です。Baekjoon には解けなかった問題を含む公開記録がありません。読んで飛ばした問題は記録に残らないため、記録がたまるほどレベルが実際より高く出ることがあります。反対に、時間をかけて解く人や速く伸びる人が解けなかった問題をすべて残すと、90日の模擬実行では<span class="nobr">2–3レベル</span>低く出ました</td></tr>
-      <tr><th scope="row">時間のお知らせ：40分、次は解く人の80%が終える時間（v0.1.7）</th>
-        <td data-label="根拠"><b>企業試験が1問にかける時間は平均40分ほどです</b>（Kakao 43分、LINE と HSAT 40分）。AtCoder のコンテストで自分のレベルの問題を解いた人の80%は、65–71分以内に終えました</td>
+        <td data-label="限界">Baekjoon ではなく AtCoder の記録です。Baekjoon には解けなかった問題を含む公開記録がありません。解けなかった問題を半分だけ記録すると、模擬実行では13週後のレベルが<span class="nobr">1.2レベル</span>高く出て、おすすめが難しくなりました。エンジンは記録だけではこれに気づけません。「解けなかった」を押すと、おすすめが実力に合います。自分のレベルの問題に60分かかる人（ふつうは33分）は、90日の模擬実行で<span class="nobr">3レベル</span>低く出ました</td></tr>
+      <tr><th scope="row">レベルが変わる速さ：1週間にレベルは0.05、速さは0.03ずつ揺れ、速さは26週かけて小さくなる（v0.1.7）</th>
+        <td data-label="根拠"><b>Codeforces ユーザー2,656人の次の結果を最もよく当てた値です。</b>別の1,898人の次のコンテストでも、速さを推定しないエンジンより正確でした。休んでいる間、速さは4週間までしか続けません</td>
+        <td data-label="限界">レーティングが高いほど、また下がるときに、ついていく幅が小さくなります。1900点以上では3か月で252点上がる間に推定は136点上がり、1600–1899点では169点下がる間に56点しか下がりませんでした。練習の問題では、速さを使わずレベルの揺れだけを大きくしたエンジンのほうが少し正確でした（Brier の差0.0004–0.0009）。Baekjoon の学習者では測定できていません</td></tr>
+      <tr><th scope="row">1日の量を決めるときに見る期間：直近28日（v0.1.7）</th>
+        <td data-label="根拠"><b>14、28、56日のうち、その後の14日間の1日の問題数を最もよく当てました。</b>直近14日だけを見ていた規則と比べて、予測の誤差が1日0.83問から0.45問に減りました（Codeforces ユーザー679人）</td>
+        <td data-label="限界">Codeforces の記録で、休んだ日も入れた1日の平均で比べました。復習の数を決める「勉強した日の平均」は、基準を先に決めて試したものではありません。Baekjoon で1日に解く量は測定できていません</td></tr>
+      <tr><th scope="row">時間のお知らせ：1回目は40分、2回目はその問題を解いた人の10人中8人が終える時間（v0.1.7）</th>
+        <td data-label="根拠"><b>企業試験が1問にかける時間は平均40分ほどです</b>（Kakao 43分、LINE と HSAT 40分）。AtCoder のコンテストで自分のレベルの問題を解いた人の80%は、63–69分以内に終えました。3レベル以上やさしい問題は40分より前に終わるため、35分か25分に1回だけ知らせます</td>
         <td data-label="限界">企業試験の時間は、受験者の体験談と案内文から集めました。Baekjoon でかかる時間は測定できていません</td></tr>
     </tbody>
   </table>
-  <h3>測定できずに決めた値</h3>
+  <h3 id="set-values">測定できずに決めた値</h3>
   <table class="table values">
     <thead><tr><th scope="col">値</th><th scope="col">根拠</th><th scope="col">限界</th></tr></thead>
     <tbody>
@@ -381,9 +462,9 @@
       <tr><th scope="row">似た問題：概念の半分以上が同じで、難易度の差がsolved.acで2レベル、またはレーティング200以内（v0.1.7）</th>
         <td data-label="根拠">開発者が決定</td>
         <td data-label="限界">他の基準と比べて選んではいません</td></tr>
-      <tr><th scope="row">復習1問に30分（v0.1.7）</th>
-        <td data-label="根拠">開発者が決定。1日の復習数を自動で決めるときに使います</td>
-        <td data-label="限界">実際にかかった時間には合わせていません</td></tr>
+      <tr><th scope="row">自動の復習数：1日の量の3分の2、少なくとも2個（v0.1.7）</th>
+        <td data-label="根拠">自力で半分を解ける難易度のときの、新しい問題と復習の割合から計算した値です。「少なくとも2個」は開発者が決めました</td>
+        <td data-label="限界">復習1問にかかる時間は測定していません。ゴールドで1日10問を解く仮想の学習者は、13週後に復習が14個溜まりました</td></tr>
       <tr><th scope="row">解けなかった問題と助けを借りた問題を、どちらも「自力で解けなかった」として計算（v0.1.7）</th>
         <td data-label="根拠">開発者が決定</td>
         <td data-label="限界">2つがレベルの推定にどれだけ違う影響を与えるかは測定していません</td></tr>
@@ -393,9 +474,9 @@
       <tr><th scope="row">時間が足りないときに先に出すタイプ（v0.1.7）</th>
         <td data-label="根拠">公開されている企業試験29件（11社）に出た割合</td>
         <td data-label="限界">2021年までの試験です。その後に初めて出たタイプが3つあるため、外すタイプはありません</td></tr>
-      <tr><th scope="row">記録の間にレベルが揺れる幅：1週間に0.22レベル（v0.1.7）</th>
-        <td data-label="根拠">開発者が決めた値。Codeforces の実力推定に使う値（1週間にレーティング25点）をレベルに直したものです</td>
-        <td data-label="限界">Baekjoon の学習者では測定していません</td></tr>
+      <tr><th scope="row">記録がないときの1日の量：平日の目標1時間につき、ブロンズ5問、シルバー3問、ゴールド2問、プラチナ以上1問（v0.1.7）</th>
+        <td data-label="根拠">開発者が決定。Codeforces でも、レーティングが高いほど自分のレベルの問題を1日に解く数は少なくなりました（2.2問から1.3問へ）</td>
+        <td data-label="限界">ティアごとの数は測定していません。解いた記録がたまると、その記録が代わりになります</td></tr>
     </tbody>
   </table>
   </article>
@@ -425,8 +506,15 @@ python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-s
 node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
   $O/concept-v3.json $O/concept-v3-items.jsonl
 
-# 推薦の計算時間（新規プロセス 20 回）
-sh research/evidence/run_latency.sh "$APP/learner.sqlite3" "$APP/catalogs" $O/latency-app.jsonl 20
+# 推薦の計算時間（新規プロセス 20 回、$APP はアプリのデータフォルダー）
+sh research/evidence/run_phases.sh "$APP" $O/phases-engine4.jsonl 20
+
+# おすすめのエンジン：解ける確率と実際、方法の比較、図
+export ALDY_PL=private-learning
+python3 research/level_follow/evidence.py
+python3 research/level_follow/weeks.py policies > $ALDY_PL/level-follow-v1/policies.json
+python3 research/level_follow/engine_figures.py collect
+python3 research/level_follow/engine_figures.py site/media/research
 
 # 集計ファイルと図を作り直す
 python3 research/evidence/build_viz.py
@@ -434,8 +522,9 @@ python3 research/evidence/figures.py</code></pre>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">評価データ、指標、再現方法の原文（韓国語）
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/viz/why-this-problem.json">推薦事例のデータ
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/level_follow/README.md">おすすめのエンジンの実験と数式の原文（韓国語）
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>
+<script type="module" src="%ROOT%scenes.js"></script>
 </div>
