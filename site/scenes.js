@@ -79,14 +79,14 @@ export function climber({ level, colour, weeks, some }, week, words) {
 
 // Five learners' Baekjoon profiles. A row is a tier: a dot is a problem solved that day, in the row and the colour of its own tier; the line is the tier
 // of the profile, which adds up the hardest hundred. The two share the axis because both are solved.ac tiers.
-const TIERS = ['#ad5600', '#435f7a', '#ec9a00', '#27e2a4', '#00b4fc', '#ff0062'], ROWS = 9, ROW = 27;
+const TIERS = ['#ad5600', '#435f7a', '#ec9a00', '#27e2a4', '#00b4fc', '#ff0062'], ROWS = 7, ROW = 34;
 /** Least points of each tier: Bronze 5 to Ruby 5, the last one only to end Diamond 1. */
 const LEAST = [30, 60, 90, 120, 150, 200, 300, 400, 500, 650, 800, 950, 1100, 1250, 1400, 1600, 1750, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700];
 export const tierAt = points => LEAST.findLastIndex(least => points >= least) + 1;
 /** Where the points are inside their tier's row: 8 is the middle of Silver 3. */
 const height = points => { const k = tierAt(points); return k - 0.5 + (points - LEAST[k - 1]) / (LEAST[k] - LEAST[k - 1]); };
 export function profile({ level, colour, points, days }, week, words) {
-  const left = words.labels, bottom = 30 + ROWS * ROW, low = level - 2, x = d => left + 4 + d / days.length * (EDGE - left - 14);
+  const left = words.labels, bottom = 30 + ROWS * ROW, low = Math.min(level, ...days.flat()), x = d => left + 4 + d / days.length * (EDGE - left - 14);
   const y = v => bottom - (v - low + 0.5) * ROW, day = Math.min(days.length, week * 7), whole = Math.floor(day);
   const now = points[whole] + ((points[whole + 1] ?? points[whole]) - points[whole]) * (day - whole), tier = tierAt(now), py = y(height(now));
   const rows = Array.from({ length: ROWS }, (_, i) => low + i).filter(k => k > 0 && k <= 25).map(k =>

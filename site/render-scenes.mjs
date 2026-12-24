@@ -168,26 +168,32 @@ const { learners: profiles, 'learners at each start': many } = saved('profile-le
 const range = (names, [low, high]) => (low === high ? names[low] : `${names[low]}–${names[high]}`);
 const PROFILE = {
   ko: { labels: 62, week: '%주', weeks: '주', points: '% → %점', thisWeek: '이번 주에 처음 푼 문제', play: '재생', stop: '멈춤',
-    legend: ['그날 처음 푼 문제 (색은 문제의 티어)', '백준 프로필 티어'], title: '실험 조건 자세히', head: ['시작 티어', '따른 기록', '이미 푼 문제', '위 그림의 사람', '10명 중 8명', '시작 프로필을 바꾸면'], people: '명', problems: '개', rows: [
-      ['푼 문제', '앱의 엔진이 추천한 문제입니다. 하루에 한 문제 이상, 새 문제나 복습을 풉니다. 복습만 한 날에는 점이 없습니다.'],
+    legend: ['그날 처음 푼 문제 (색은 문제의 티어)', '백준 프로필 티어'], title: '실험 조건 자세히', head: ['시작 티어', '실력', '따른 기록', '이미 푼 문제', '위 그림의 사람', '10명 중 8명', '시작 프로필을 바꾸면'], people: '명', problems: '개', rows: [
+      ['푼 문제', '앱의 엔진이 추천한 문제입니다. 하루에 한 문제 이상, 새 문제나 복습을 풉니다. 복습만 한 날과 끝내 풀지 못한 문제에는 점이 없습니다.'],
       ['실제 기록', '실력과 공부 시간은 석 달 뒤 레이팅이 오른 Codeforces 사용자의 기록을 따릅니다.'],
+      ['실력', '골드부터는 프로필 점수가 같은 실제 사용자의 가운데 값입니다. 브론즈와 실버는 프로필과 같다고 놓았습니다. Codeforces에는 그만큼 쉬운 문제가 없습니다.'],
+      ['틀린 문제', '처음에 틀린 문제는 41–54%만 나중에 푼 것으로 셌습니다. Codeforces 사용자가 대회에서 못 푼 문제를 나중에 푼 비율입니다.'],
       ['보여 준 사람', `시작 티어마다 가상 학습자 ${many.toLocaleString('en-US')}명을 계산하고, 13주 뒤 점수가 가운데인 사람을 골랐습니다.`],
       ['시작 프로필', '정한 값입니다. 이미 푼 문제의 수와 난이도, 보너스를 36가지로 바꿔 다시 계산했습니다.'],
       ['프로필 점수', '푼 문제 가운데 가장 어려운 100개의 레벨을 더하고, 푼 문제 수와 CLASS의 보너스를 얹은 값입니다. CLASS 보너스는 13주 동안 그대로 두었습니다.'],
     ] },
   en: { labels: 75, week: 'Week %', weeks: 'week', points: '% → % points', thisWeek: 'First solved this week', play: 'Play', stop: 'Pause',
     legend: ['A problem first solved that day (colour: its tier)', 'Baekjoon profile tier'], title: 'All conditions',
-    head: ['Start', 'Records followed', 'Already solved', 'Shown above', '8 of 10 learners', 'Other starting profiles'], people: ' people', problems: '', rows: [
-      ['Problems', "What the app's engine picks, at least one a day, new or a review. A day with reviews only has no dot."],
+    head: ['Start', 'Skill', 'Records followed', 'Already solved', 'Shown above', '8 of 10 learners', 'Other starting profiles'], people: ' people', problems: '', rows: [
+      ['Problems', "What the app's engine picks, at least one a day, new or a review. Days with reviews only and problems never solved have no dot."],
       ['Real records', 'Level and study time follow Codeforces users whose rating was higher after three months.'],
+      ['Skill', 'From Gold up, the middle of real users with the same profile points. Bronze and Silver are set equal to the profile: Codeforces has no problems that easy.'],
+      ['Missed problems', 'Of the problems missed at first, 41–54% count as solved later. That is how often Codeforces users later solved what they missed in a contest.'],
       ['Who is shown', `Of ${many.toLocaleString('en-US')} made-up learners at each starting tier, the one with the middle total after 13 weeks.`],
       ['Starting profile', 'Set by us. We calculated again with 36 other choices of how many problems, how hard and which bonus.'],
       ['Profile points', 'The levels of the 100 hardest solved problems, plus bonuses for the number solved and for CLASS. The CLASS bonus stays the same for the 13 weeks.'],
     ] },
   ja: { labels: 66, week: '%週目', weeks: '週', points: '% → %点', thisWeek: '今週初めて解いた問題', play: '再生', stop: '停止',
-    legend: ['その日に初めて解いた問題（色は問題のティア）', 'Baekjoon のプロフィールのティア'], title: '実験の条件を詳しく', head: ['開始ティア', '従った記録', 'すでに解いた問題', '上の図の人', '10人中8人', '開始プロフィールを変えると'], people: '人', problems: '問', rows: [
-      ['解いた問題', 'アプリのエンジンがすすめた問題です。1日に1問以上、新しい問題か復習を解きます。復習だけの日には点がありません。'],
+    legend: ['その日に初めて解いた問題（色は問題のティア）', 'Baekjoon のプロフィールのティア'], title: '実験の条件を詳しく', head: ['開始ティア', '実力', '従った記録', 'すでに解いた問題', '上の図の人', '10人中8人', '開始プロフィールを変えると'], people: '人', problems: '問', rows: [
+      ['解いた問題', 'アプリのエンジンがすすめた問題です。1日に1問以上、新しい問題か復習を解きます。復習だけの日と、最後まで解けなかった問題には点がありません。'],
       ['実際の記録', '実力と勉強時間は、3か月後にレーティングが上がった Codeforces ユーザーの記録に従います。'],
+      ['実力', 'ゴールドからは、プロフィールの点数が同じ実際のユーザーの中央値です。ブロンズとシルバーはプロフィールと同じと置きました。Codeforces にはそれほどやさしい問題がありません。'],
+      ['解けなかった問題', '最初に解けなかった問題は、41–54%だけを後で解いたと数えました。Codeforces ユーザーがコンテストで解けなかった問題を後で解いた割合です。'],
       ['見せた人', `開始ティアごとに仮想の学習者${many.toLocaleString('en-US')}人を計算し、13週後の点数が中央の人を選びました。`],
       ['開始プロフィール', 'こちらで決めた値です。解いた問題の数と難易度、ボーナスを36通りに変えて計算し直しました。'],
       ['プロフィールの点数', '解いた問題のうち最も難しい100問のレベルを足し、解いた問題数と CLASS のボーナスを加えた値です。CLASS のボーナスは13週の間変えていません。'],
@@ -208,7 +214,7 @@ ${people.map(p => `      <div data-panel>${profile(p, last, words)}</div>`).join
   ${conditions(title, rows, `
   <p class="table-note">${weeks13[lang]}</p>
   <table class="table ends"><thead><tr>${head.map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead><tbody>
-${profiles.map(p => [`${p.real_people.toLocaleString('en-US')}${unit}`, `${p.before}${problems}`, words.levels[tierAt(p.points.at(-1))],
+${profiles.map(p => [words.levels[Math.round(p.skill)], `${p.real_people.toLocaleString('en-US')}${unit}`, `${p.before}${problems}`, words.levels[tierAt(p.points.at(-1))],
     range(words.levels, p.tiers_10_90), range(words.levels, p.tiers_other_starts)]
     .reduce((row, cell, i) => `${row}<td data-label="${head[i + 1]}">${cell}</td>`, `    <tr><th scope="row">${words.levels[p.level]}</th>`)).join('</tr>\n')}</tr>
   </tbody></table>`)}`;

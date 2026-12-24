@@ -1,0 +1,110 @@
+{
+ "missed in a contest within 1.5 levels, solved later": [
+  0.54,
+  0.53,
+  0.46,
+  0.41,
+  0.34
+ ],
+ "ranks": [
+  1,
+  10,
+  25,
+  50,
+  75,
+  90,
+  100
+ ],
+ "tiers": {
+  "13": {
+   "points without CLASS": 1075,
+   "people": 1004,
+   "quarters": 1536,
+   "level 25 50 75": [
+    9.0,
+    10.6,
+    12.4
+   ],
+   "hundred": [
+    7.0,
+    8.0,
+    8.0,
+    9.0,
+    11.0,
+    13.0,
+    16.0
+   ],
+   "often": {
+    "people": 183,
+    "quarters": 187,
+    "first solves": 163.0,
+    "days": 56.0,
+    "gain 10 50 90": [
+     77.0,
+     220.0,
+     448.0
+    ]
+   }
+  },
+  "16": {
+   "points without CLASS": 1525,
+   "people": 949,
+   "quarters": 2007,
+   "level 25 50 75": [
+    11.3,
+    12.8,
+    14.7
+   ],
+   "hundred": [
+    11.0,
+    12.0,
+    12.0,
+    13.0,
+    15.0,
+    16.0,
+    20.0
+   ],
+   "often": {
+    "people": 145,
+    "quarters": 152,
+    "first solves": 175.5,
+    "days": 56.0,
+    "gain 10 50 90": [
+     56.0,
+     142.0,
+     288.0
+    ]
+   }
+  },
+  "21": {
+   "points without CLASS": 2030,
+   "people": 398,
+   "quarters": 1205,
+   "level 25 50 75": [
+    14.9,
+    16.5,
+    17.8
+   ],
+   "hundred": [
+    16.0,
+    16.0,
+    17.0,
+    18.0,
+    19.0,
+    21.0,
+    24.0
+   ],
+   "often": {
+    "people": 47,
+    "quarters": 55,
+    "first solves": 195.0,
+    "days": 56.0,
+    "gain 10 50 90": [
+     25.0,
+     82.0,
+     191.0
+    ]
+   }
+  }
+ }
+}
