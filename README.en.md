@@ -82,7 +82,7 @@ The dashboard, settings, recording a Baekjoon problem in the code workspace, the
 ## Verified results
 
 - **Concept tag suggestion**: the right concept is among the 5 tags suggested on save in 87.6% of cases (85 of 97 public solution posts, 95% CI 81–95%).
-- **Computation time**: one pick in a fresh process takes a median of 348.9 ms and a p90 of 393.5 ms (20 runs).
+- **Computation time**: one pick in a fresh process takes a median of 327.9 ms and a p90 of 341.7 ms (20 runs).
 - **One real pick**: in a pick the app saved on 2026-12-10, the top problem's estimated solve chance was 72% and the other 15 candidates' was 41% (target 70%).
 
 Score formulas, the problem catalog, evaluation data, metrics and reproduction steps are on

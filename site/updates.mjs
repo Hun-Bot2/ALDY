@@ -37,14 +37,14 @@ export const UPDATES = [
           + 'その問題を解いた人の10人中8人が終える時間です。<br>自分のレベルより3レベル以上やさしい問題は、35分か25分に1回だけ知らせます。目的がコンテストなら2回目だけ知らせます。'],
       },
       {
-        area: 'engine', kind: 'new', main: true,
+        area: 'engine', kind: 'new', image: 'skip', main: true,
         ko: ['어려운 문제 넘기기.',
           '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천합니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있습니다.'],
         en: ['Skip a hard problem.',
-          'If a recommended problem is too hard, press "Too hard, skip it" in the record bar and the next one is recommended right away.<br>'
+          'Press "Too hard, skip it" in the record bar, and the next problem is recommended.<br>'
           + 'The skipped problem can come back after 30 days.'],
         ja: ['難しい問題を見送る。',
-          'おすすめの問題が難しすぎるときは、記録バーの「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあります。'],
+          'おすすめの問題が難しすぎるときは、「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあります。'],
       },
       {
         area: 'engine', kind: 'new',
