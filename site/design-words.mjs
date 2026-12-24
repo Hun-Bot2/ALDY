@@ -102,7 +102,7 @@ export const DESIGN_WORDS = {
   '앱이 외부에 연결되는 순간을 누르기 전에 알 수 있습니다.': ['You know before pressing that the app will connect to the outside.', 'アプリが外部に接続することを、押す前に知ることができます。'],
   '배치 테스트 시작': ['Start placement test', 'プレースメントテストを始める'], '초록': ['Green', '緑'], '테스트 시작': ['Starts a test', 'テストの開始'],
   '시간이 드는 일을 시작한다는 표시입니다.': ['It marks the start of something that takes time.', '時間のかかることを始めるという印です。'],
-  '밀린 항목 초기화': ['Reset backlog', '溜まった項目をリセット'], '갈색': ['Brown', '茶色'], '저장된 값 바꾸기': ['Changes a saved value', '保存した値を変える'],
+  '안 푼 새 문제 비우기': ['Clear unsolved new problems', '未解決の新しい問題を消す'], '갈색': ['Brown', '茶色'], '저장된 값 바꾸기': ['Changes a saved value', '保存した値を変える'],
   '지금 있는 값이 달라지므로 한 번 더 보게 합니다.': ['The value you have now will change, so it asks for a second look.', '今ある値が変わるので、もう一度見てもらうための色です。'],
   '키 삭제': ['Delete saved key', '保存したキーを削除'], '빨강': ['Red', '赤'], '삭제, 로그아웃': ['Deletes or signs out', '削除、ログアウト'],
   '없어지는 일에만 씁니다. 색만으로 알리지 않도록 아이콘과 글자를 함께 둡니다.': ['Only for something that goes away. An icon and words stand with it, so colour is never the only sign.', 'なくなることにだけ使います。色だけに頼らないよう、アイコンと文字を一緒に置きます。'],
