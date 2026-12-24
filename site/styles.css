@@ -535,3 +535,51 @@ code { font-family: var(--font-code); font-size: .92em; }
 .chip-label { margin-top: 1.125rem; font-size: .8125rem; color: var(--muted); }
 @media (max-width: 53.75em) { .character-grid { grid-template-columns: 1fr; } }
 .nobr { white-space: nowrap; }
+
+/* The research pages: contests, Baekjoon, shared. */
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem 2rem; margin-top: var(--space-4); border-bottom: 1px solid var(--border); }
+.tabs a { display: flex; align-items: baseline; gap: .5rem; margin-bottom: -1px; padding: .375rem 0 .5rem; border-bottom: 2px solid transparent; color: var(--muted); text-decoration: none; }
+.tabs b { font-size: 1.125rem; font-weight: 700; }
+.tabs span { font-size: .875rem; font-weight: 400; }
+.tabs a:hover b, .tabs a[aria-current] b { color: var(--ink); }
+.tabs a:hover { border-bottom-color: var(--border-strong); }
+.tabs a[aria-current] { border-bottom-color: var(--ink); }
+/* How a simulation runs: icon, name, how many; an arrow to the next step. */
+.how { display: flex; flex-wrap: wrap; gap: .75rem 2.75rem; margin-top: var(--space-4); padding: 0; list-style: none; }
+.how li { position: relative; display: grid; grid-template-columns: 1.75rem auto; column-gap: .625rem; align-items: center; line-height: 1.4; }
+.how svg { grid-row: span 2; width: 1.75rem; height: 1.75rem; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.how b { font-weight: 650; }
+.how span { grid-column: 2; color: var(--muted); font-size: .875rem; }
+.how li + li::before { content: '→'; position: absolute; left: -2rem; top: 50%; color: var(--muted); transform: translateY(-50%); }
+.how + .scene { margin-top: var(--space-4); }
+/* Two small bar charts next to each other: the name, the bar, the number. */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-4) 3rem; margin-top: var(--space-5); }
+.pair.one { max-width: 34rem; margin-top: var(--space-4); }
+.pair h4 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
+.pair p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .125rem; color: var(--muted); font-size: .875rem; }
+.kinds { display: inline-flex; flex-wrap: wrap; gap: 0 .875rem; }
+.kinds span { display: inline-flex; align-items: center; gap: .375rem; }
+.kinds i { width: .75rem; height: .75rem; border-radius: 2px; background: var(--ink); }
+.bars { width: 100%; margin-top: .375rem; border-collapse: collapse; font-size: .9375rem; }
+.bars th { width: 1%; padding: .1875rem .875rem .1875rem 0; font-weight: 500; text-align: left; white-space: nowrap; }
+.bars td { padding: .1875rem 0; font-size: 0; }
+.bars td:last-child { width: 2.75rem; font-size: .9375rem; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.bars i { display: inline-block; height: 1rem; vertical-align: middle; }
+.bars i:last-child { border-radius: 0 3px 3px 0; }
+/* Conditions in full, folded under the figure they belong to. */
+.more { margin-top: var(--space-4); }
+.more summary { width: fit-content; font-weight: 650; cursor: pointer; }
+.more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.scene-legend i.is-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #435f7a; box-shadow: -.375rem 0 0 #ad5600, .375rem 0 0 #ec9a00; margin: 0 .375rem; }
+.table-note { margin-top: var(--space-4); font-weight: 650; }
+.table-note + .table { margin-top: var(--space-2); }
+.table.ends tbody th { width: auto; }
+.table.ends td, .table.ends th { white-space: nowrap; }
+.scene-legend i.is-line { height: .1875rem; border-radius: 2px; background: var(--ink); }
+@media (max-width: 44rem) {
+  .tabs { gap: 0 1.25rem; }
+  .tabs span { display: none; }
+  .how { display: grid; gap: .875rem; }
+  .how li + li::before { left: .5rem; top: -.4375rem; content: '↓'; font-size: .75rem; }
+  .pair { grid-template-columns: 1fr; }
+}

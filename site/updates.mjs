@@ -29,7 +29,8 @@ export const UPDATES = [
           '타이머를 켜고 한 문제를 오래 풀고 있으면 시간을 두 번 알려 줍니다.<br>첫 번째는 40분 뒤입니다.<br>두 번째는 내 레벨의 백준 문제면 70분, 한 레벨 어려우면 90분 뒤입니다. '
           + '그 문제를 푼 사람 10명 중 8명이 끝낸 시간입니다.<br>세 레벨 이상 쉬운 문제는 35분이나 25분에 한 번만 알려 줍니다. 목적이 대회면 두 번째만 알려 줍니다.'],
         en: ['Time check.',
-          'When the timer runs for long on one problem, the app tells you the time twice.<br>The first comes after 40 minutes.<br>The second comes after 70 minutes for a Baekjoon problem of your level, or 90 for one level harder. '
+          'When the timer runs for long on one problem, the app tells you the time twice.<br>'
+          + 'The first comes after 40 minutes.<br>The second comes after 70 minutes for a Baekjoon problem of your level, or 90 for one level harder. '
           + 'By then 8 of 10 people who solve it are done.<br>'
           + 'A problem three or more levels below yours gets one notice, at 35 or 25 minutes. With contests as your purpose, only the second comes.'],
         ja: ['時間のお知らせ。',
@@ -143,12 +144,12 @@ export const UPDATES = [
       {
         area: 'review', kind: 'new', image: 'review-today', main: true,
         ko: ['두 단계 복습.',
-          '다음 날 같은 문제가 나오고, 혼자 풀면 3일 뒤 비슷한 문제가 나옵니다. <a href="%HOME%research/#limits">간격을 정한 근거</a>'],
+          '다음 날 같은 문제가 나오고, 혼자 풀면 3일 뒤 비슷한 문제가 나옵니다. <a href="%HOME%research/data/#limits">간격을 정한 근거</a>'],
         en: ['Reviews in two steps.',
-          'The same problem comes back the next day; solve it on your own and a similar one follows three days later. <a href="%HOME%research/#limits">How the '
+          'The same problem comes back the next day; solve it on your own and a similar one follows three days later. <a href="%HOME%research/data/#limits">How the '
           + 'days were set</a>'],
         ja: ['2段階の復習。',
-          '翌日に同じ問題が出て、自力で解くと3日後に似た問題が出ます。<a href="%HOME%research/#limits">間隔を決めた根拠</a>'],
+          '翌日に同じ問題が出て、自力で解くと3日後に似た問題が出ます。<a href="%HOME%research/data/#limits">間隔を決めた根拠</a>'],
       },
       {
         area: 'review', kind: 'new', image: 'review-settings',
@@ -347,7 +348,9 @@ export const UPDATES = [
         ko: ['추천 피드백에 못 푼 문제도.',
           '추천 피드백에 참여하면 못 푼 문제와 걸린 시간, 어려워서 넘긴 문제, 그날의 추정 레벨도 함께 보냅니다. 이미 참여한 사람에게도 앱이 다시 묻습니다.<br><a href="%HOME%privacy/">개인정보 처리방침 1.2</a>는 2027년 1월 1일부터 시행합니다.'],
         en: ['Unsolved problems in recommendation feedback.',
-          'If you take part, the feedback also holds problems you could not solve, the time spent, problems you skipped as too hard and your estimated level that day. The app asks again, also if you already take part.<br><a href="%HOME%privacy/">Privacy policy 1.2</a> takes effect on January 1, 2027.'],
+          'If you take part, the feedback also holds problems you could not solve, '
+          + 'the time spent, problems you skipped as too hard and your estimated level that day. '
+          + 'The app asks again, also if you already take part.<br><a href="%HOME%privacy/">Privacy policy 1.2</a> takes effect on January 1, 2027.'],
         ja: ['おすすめフィードバックに解けなかった問題も。',
           '参加すると、解けなかった問題とかかった時間、難しくて見送った問題、その日の推定レベルも一緒に送ります。すでに参加している人にも、アプリがもう一度たずねます。<br><a href="%HOME%privacy/">プライバシーポリシー 1.2</a> は2027年1月1日から施行します。'],
       },

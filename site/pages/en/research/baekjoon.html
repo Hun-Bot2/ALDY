@@ -1,0 +1,258 @@
+<div class="with-toc">
+<section class="page-head wrap">
+  <h1>Method and results</h1>
+  %TABS%
+  <p class="lead">How Baekjoon problems are chosen, and what simulated learners say about the Baekjoon profile and the placement test.</p>
+</section>
+
+<nav class="toc" aria-label="On this page">
+  <a href="#method">Method</a>
+  <a href="#evidence">Results</a>
+  <a href="#limits">Limitations</a>
+</nav>
+
+<section class="section wrap" id="method">
+  <h2>Method</h2>
+  <p class="section-lead">ALDY picks Baekjoon problems that fit your level, type by type. They are chosen by <span class="nobr">boj-lane-v5</span>, which works with solved.ac levels from 1 to 30.</p>
+
+  <div class="steps-detail">
+  <h3>Order for each purpose</h3>
+  <table class="table purposes">
+    <thead><tr><th scope="col">Purpose</th><th scope="col">New problems</th><th scope="col">Order on Baekjoon</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Coding tests</th><td data-label="New problems">Baekjoon</td><td data-label="Order on Baekjoon">27 types, counted back from the test date</td></tr>
+      <tr><th scope="row">Contests, basics</th><td data-label="New problems">One Baekjoon problem, then Codeforces and AtCoder</td><td data-label="Order on Baekjoon">Baekjoon’s step-by-step problem sets</td></tr>
+    </tbody>
+  </table>
+  <p>With no Baekjoon problems fetched, picks come from Codeforces and AtCoder. Coding tests without a date also follow the step-by-step sets.</p>
+  <h3>Level</h3>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>The chance p of solving a problem alone comes from the distance between your level θ and the problem’s level d.</p></div>
+  <p>Each record moves the level to the value that explains the results best, without going too far from the level before.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-learn%</p><dl class="symbols"><dt>θ<sub>0</sub></dt><dd>the level before</dd><dt>y</dt><dd>1 when solved alone, 0 when solved with help or not solved</dd><dt>s</dt><dd>how far the level before may be off</dd></dl></div>
+  <p>The levels you gain a week are worked out too. Without new records the level is carried on for four weeks at most.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-step%</p><dl class="symbols"><dt>v</dt><dd>levels gained a week</dd><dt>Δt</dt><dd>weeks since the last record</dd></dl></div>
+  <ul class="facts">
+    <li>A problem solved alone raises the level; one solved with help or not solved lowers it.</li>
+    <li>Missing an easy problem lowers it a lot, missing a hard one a little.</li>
+    <li>However often you solve a problem, only the first result counts for the level. Solving it in a review leaves the level as it is.</li>
+  </ul>
+  <h3>Choosing</h3>
+  <p>The candidates are scored, and the problem with the highest score is picked. The score says how well a problem suits you now, not how hard it is.</p>
+  <p>The weights are set by hand, on three criteria. The earlier ones change the score more.</p>
+  <ol class="facts">
+    <li><b>Is it a type to fill first?</b> A problem of the next type scores 0.5 lower.</li>
+    <li><b>Is it close to this week’s level?</b> Each level away costs 0.08.</li>
+    <li><b>Have many people solved it?</b> Ten times as many people add 0.1.</li>
+  </ol>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>1 for the type to fill first, 0.5 for the next</dd><dt>d*</dt><dd>the level to work on this week</dd><dt>w</dt><dd>width of the range, usually 6 levels</dd><dt>n</dt><dd>people who solved the problem</dd><dt>P</dt><dd>never above 1</dd></dl></div>
+  <ul class="facts">
+    <li>With "Baekjoon only" in the survey, new problems and reviews all come from Baekjoon.</li>
+    <li>Problems are fetched by a solved.ac search when you press <b>Refresh picks</b> or <b>Fetch a month of Baekjoon problems</b>.</li>
+  </ul>
+  </div>
+</section>
+
+<section class="section wrap" id="evidence">
+  <h2>Results</h2>
+  <p class="section-lead">The profile, the picks and the placement test are calculated with simulated learners; the practice records are real ones from Codeforces.
+    Baekjoon has no public records that include missed problems, so checking on Baekjoon needs <a href="#records">your records</a>.</p>
+
+  <article class="result" id="profile-tier">
+  <h3>Five made-up learners rose 2–5 steps in their Baekjoon profile in three months</h3>
+  <p>Five learners with different starting tiers solve what the app picks. How hard each pick is depends on the level and the type at that time.</p>
+  %PROFILE_SCENE%
+  <ul class="points">
+    <li><b>The profile tier comes from your 100 hardest solves.</b><span>Solving a problem again changes nothing, and problems easier than those you already have hardly raise it.</span></li>
+    <li><b>The profile tier can rise faster than contest skill.</b><span>It also counts problems solved with help. Contest skill comes from what you solve alone in contests.</span></li>
+    <li><b>ALDY uses the profile tier only as the starting point.</b><span>From then on it works out your level from the problems you solved alone and those you could not solve.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="engine-chance">
+  <h3>Practice problems given a 50% chance were right on the first try 53% of the time</h3>
+  <p>Records of Codeforces problems solved outside contests. The closer a point is to the dashed line, the better the chance fits.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/chance-practice-en.svg" width="960" height="430" loading="lazy"
+      alt="Practice problems given 45% were right on the first try 51% of the time and solved in the end 74% of the time">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <ul class="points">
+    <li><b>First tries were at 52–53% for every rating.</b><span>These are problems given about 50%. After any number of tries, 77% were solved.</span></li>
+    <li><b>For easy and hard problems the gap grows.</b><span>It is up to 23 points for first tries and up to 40 for problems solved in the end.</span></li>
+    <li><b>Recommended problems may be solved less often.</b><span>These records hold only problems people chose and submitted themselves.</span><span>A problem opened and given up leaves no trace.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="engine-methods">
+  <h3>For simulated learners, 84% of picks fitted their level</h3>
+  <p>We picked problems for 50,000 simulated learners in four ways. The learners follow the practice days and the number of practice problems of 5,909 real Codeforces users. Problems solved in contests are not counted.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/methods-en.svg" width="960" height="240" loading="lazy"
+      alt="Share of picks that fit the learner: ALDY 84%, Thompson sampling 69%, UCB 64%, method of v0.1.6 57%">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <p class="figure-note"><b>Matching the present level did better than mixing difficulties.</b> A problem fits when the learner solves it with a chance of 30–70%. Every 95% interval is within ±0.7 points.</p>
+  <p class="figure-note"><b>ALDY stays the highest when the learners’ real slope differs.</b> With the app’s slope of 0.45 the share is 84%, with 0.3 it is 92%, and with 0.7 it is 78%.</p>
+  </article>
+
+  <article class="result" id="engine-levels">
+  <h3>With only 10–20 problems in three months, the average pick still fits</h3>
+  <p>After three months of 4,000 simulated learners at each start level, we computed the distance between pick and real level. They solved 5 new problems a day at Bronze 1, 3 at Silver 3, 2 at Gold 3, and 10–20 in three months from Platinum up.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/levels-en.svg" width="960" height="420" loading="lazy"
+      alt="Pick minus real level after three months: Bronze I +0.51, Silver III 0, Gold III −0.08, Platinum V −0.02, Platinum II +0.01, Diamond V +0.02">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <p class="figure-note"><b>The average distance is 0.5 levels for Bronze 1 and within 0.1 for the others.</b> With fewer problems, the estimates of single learners spread wider. 8 of 10 are within about ±0.6 levels at Gold 3 and ±1.6 at Diamond 5.</p>
+  <details class="more"><summary>All conditions</summary>
+  <dl class="checks conditions">
+    <div><dt>Real records</dt>
+      <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>, from people who were not used to choose the engine’s values. One level is taken as 116 points.</dd></div>
+    <div><dt>Simulated learners</dt>
+      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than the <a href="%HOME%research/#engine-versions">five groups</a>, which follow only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.06 levels. Someone who solves few problems and gains a whole level gets picks about 0.5 levels too easy.</dd></div>
+    <div><dt>Records needed</dt>
+      <dd>These values hold when solved and unsolved problems are both recorded. With half of the unsolved ones missing, picks are 0.9–1.5 levels too hard.</dd></div>
+    <div><dt>Baekjoon</dt>
+      <dd>The hypotheses built on Codeforces and AtCoder records are applied there. <a href="#records">Checking them on Baekjoon needs your records</a>.</dd></div>
+  </dl></details>
+  </article>
+
+  <article class="result" id="placement">
+  <h3>Placement test (simulation)</h3>
+  <p>We had 4,000 simulated learners take the placement test the way the app runs it. These are not real learners'
+    records, so the results hold only if the assumptions under "How far to trust this" hold.</p>
+  %PLACEMENT_SCENE%
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/solve-curve-en.svg" width="960" height="400" loading="lazy"
+      alt="Solve chance with slope 0.45: 50% at one’s level, 79% three levels easier, 21% three levels harder. The slope of contests is 0.41–0.55">
+  </div>
+  <p class="figure-note"><b>A problem 3 levels easier is solved with a chance of 79%.</b> The gap between your level and the problem’s is multiplied by a slope of 0.45. <span class="nobr">1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%</span></p>
+  <p class="figure-note"><b>0.45 lies between contests and practice.</b> The slope was computed from the contest records in a <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces dataset (Hugging Face) <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>. It is 0.41–0.43 if one level is 92 points and 0.51–0.55 if it is 116. Practice records are flatter.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-en-light.svg" width="1080" height="606" loading="lazy"
+      alt="With real slope 0.45, survey error ±2: 80% after 5, 85% after 8. Survey error ±4: 67% after 5, 77% after 8">
+  </div>
+  </div>
+  <p class="figure-note"><b>If the survey tier is within ±2, five problems place 80% and eight place 85%.</b> These are the values of the orange line, with a real slope of 0.45. If the survey is off by up to ±4, five problems give 67% and eight give 77%.</p>
+  <p class="figure-note"><b>So the test can be finished from the 5th problem, and ends by itself at the 8th.</b> After the 8th, each problem adds only 1–2 points.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-en-light.svg" width="1080" height="420" loading="lazy"
+      alt="Accuracy by tier: 78–80% after 5 and 85–86% after 8 in every tier">
+  </div>
+  </div>
+  <p class="figure-note"><b>Tier makes no difference.</b> From Bronze to Platinum it is 78–80% after 5 and 85–86% after 8, and the intervals overlap.</p>
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/slope-compare-en.svg" width="960" height="400" loading="lazy"
+      alt="With real slopes set to 0.41, 0.47 and 0.55, app slopes 0.40–0.70 give nearly the same accuracy after 8: 83%, 87% and 90%">
+  </div>
+  <p class="figure-note"><b>With app slopes from 0.40 to 0.70 the placement test was almost equally accurate.</b> With real slopes set to
+    0.41, 0.47 and 0.55 the app calculated with 0.40–0.70 on the same learners and answers. Accuracy after 8
+    differed by 0.4 points at most. What sets accuracy is the learners' real slope: 83% after 8 at 0.41, 90% at 0.55.</p>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <dl class="checks">
+    <div><dt>Chance</dt>
+      <dd><b>Checked.</b> The bands and lines in the figures are 95% intervals, ±1–2 points: too small to change a conclusion.</dd></div>
+    <div><dt>Calculation</dt>
+      <dd><b>Checked.</b> Same values as the app (problem choice, slope 0.45, starting SD 3).</dd></div>
+    <div><dt>Real slope</dt>
+      <dd><b>Partly checked.</b> Codeforces contests give 0.41–0.43 (92 points a level) or 0.51–0.55 (116 points). Practice records are flatter, and Baekjoon records have not been measured.</dd></div>
+    <div><dt>Survey error</dt>
+      <dd><b>Assumed.</b> We set the survey tier to differ from the truth by ±2 and ±4. The real error is unknown.</dd></div>
+    <div><dt>Learners</dt>
+      <dd><b>Assumed.</b> Spread evenly from Bronze V to Platinum I.</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">Level estimates, the placement test and the recommendation range include values that cannot be
+    determined until data accumulates. We measured those values on public records first, and set only the ones we could not
+    measure from the developer's experience and community material.</p>
+
+  <article class="result records" id="records">
+  <h3>For Baekjoon, we need your records</h3>
+  <p>Baekjoon has no public records that include the problems people could not solve. So the Baekjoon picks use research hypotheses built on AtCoder and Codeforces records. To check whether they hold on Baekjoon, we need your records.</p>
+  <p class="records-ask">What the records will let us check</p>
+  <ul class="facts">
+    <li>Whether Baekjoon problems are solved as often as the engine says. Below Bronze II we could not compare at all: Codeforces has no problems that easy</li>
+    <li>Whether the <a href="#set-values">values set without measurement</a> are right</li>
+    <li>Whether skill rises more after solving the recommended problems</li>
+  </ul>
+  <p>You can take part in <b>Settings › About the app › Recommendation feedback</b>. You see what will be sent first.</p>
+  </article>
+
+  <article class="result">
+  <h3>What we could not do</h3>
+  <ul class="facts">
+    <li>We could not check the placement test with real learners. Every accuracy above is from simulated learners.</li>
+    <li>We could not measure the slope on Baekjoon records. We borrowed Codeforces records and a community table (one solved.ac level ≈ 92 Codeforces points). Measured on problems that are on both sites, one level is 116 points.</li>
+    <li>We could not put topic-dependent difficulty into the engine. It looks only at the problem level.</li>
+    <li>We could not measure the effect of a break on Baekjoon learners. On Codeforces records it made almost no difference (−0.2 to +0.1 levels).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>What we cannot prove</h3>
+  <ul class="facts">
+    <li>We cannot prove how far a survey tier is from real skill. Depending on it, accuracy after 5 problems ranges from 67% to 80%.</li>
+    <li>We cannot prove the community table is right. With the measured 116 points instead of its 92, the slope of contests is 0.51–0.55, not 0.41–0.43.</li>
+    <li>For breaks over 6 months there are too few records to prove any difference smaller than 0.7 levels.</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>Values set by measuring data</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Slope the app calculates with: 0.45</th>
+        <td data-label="Basis"><b>0.40–0.70 gave nearly the same placement accuracy after 8 (within 0.4 points, figure above).</b> Codeforces contests are steeper than 0.45 and practice is flatter, so the app uses a value between them</td>
+        <td data-label="Limit">A compromise between contests and practice, not measured on Baekjoon records. With one level taken as 116 points, 0.7 fitted contests best and 0.2–0.4 fitted practice best. Once placement answers accumulate, it is calculated again from them</td></tr>
+      <tr><th scope="row">Break length, date of the last solve without AI help</th>
+        <td data-label="Basis"><b>People back from a break performed almost the same.</b> On Codeforces contests, under 1 month was −0.2 levels and 1–6 months +0.1. So the start level is not lowered; both are stored with the placement test. A blank date uses the break-length answer; if both are blank, "no break" is used</td>
+        <td data-label="Limit">Breaks over six months are rare in the data, so differences under 0.7 levels cannot be seen. These are people who chose to return to a contest</td></tr>
+      <tr><th scope="row">Start level = 75th percentile of past solves</th>
+        <td data-label="Basis"><b>Of the values past solves give, it was closest to skill (on average 1 level low).</b> 688 Codeforces users back after more than 6 months were compared: the median was 4 levels low, the 25th percentile 7 levels low and the highest level 6.5 levels high</td>
+        <td data-label="Limit">Codeforces records, not Baekjoon, from people who chose to come back to contests. The skill estimate after the return also varies by about 2 levels</td></tr>
+      <tr><th scope="row">Baekjoon range: estimate <span class="nobr">−4 … +2</span> levels</th>
+        <td data-label="Basis"><b>The 70% target solve chance lies inside this range.</b> With the app’s slope of 0.45, −4 levels is a solve chance of 86% and +2 levels 29%</td>
+        <td data-label="Limit">Whether this range raises skill faster was not measured</td></tr>
+      <tr><th scope="row">Coding-test range (Baekjoon): Silver 2 – Platinum 5</th>
+        <td data-label="Basis"><b>The middle 80% of a prep list, raised by 2 levels.</b> The middle 80% of the 1,049 problems in the <a href="https://github.com/tony9402/baekjoon">tony9402 coding-test list</a> is Silver 4 – Gold 2. The 2 levels are how much higher 37 Samsung SW test problems and the 7 problems of Kakao’s 2025 second-half round 1 (together, median Gold 3) sit than that list (median Gold 5). Kakao problems were rated by Baekjoon problems with the same algorithm and similar input sizes</td>
+        <td data-label="Limit">Kakao ratings can be off by 1–2 levels each; Naver is not included. Whether practising in this range leads to passing cannot be measured</td></tr>
+      <tr><th scope="row">Baekjoon level: the start level may be off by 2.7 levels (v0.1.7)</th>
+        <td data-label="Basis"><b>Of 2, 2.7 and 3.8 levels, it foretold the next test best.</b> Chosen on 9,000 people who sat several AtCoder contests, and the same on 9,483 other people. It also did better than the way of v0.1.6, the middle level of recent solves</td>
+        <td data-label="Limit">AtCoder records, not Baekjoon ones: Baekjoon has no public records with unsolved problems. When only half of the unsolved problems were recorded, the level came out <span class="nobr">1.2 levels</span> too high after 13 weeks of a simulation and the picks got too hard. The engine cannot tell this from the records. Pressing "Not solved" keeps the picks at your level. For people who need 60 minutes for a problem of their level (33 is usual), the level came out <span class="nobr">3 levels</span> too low in a 90-day simulation</td></tr>
+      <tr><th scope="row">How fast the level changes: it drifts by 0.05 levels a week, its speed by 0.03, and the speed fades over 26 weeks (v0.1.7)</th>
+        <td data-label="Basis"><b>These values foretold the next results of 2,656 Codeforces users best.</b> In the next contests of 1,898 other users they were also more accurate than an engine that does not estimate speed. During a break the speed is carried on for four weeks at most</td>
+        <td data-label="Limit">It follows less at higher ratings and in a fall. At 1900 and up the rating rose by 252 points in three months and the estimate by 136; at 1600–1899 the rating fell by 169 and the estimate by only 56. On practice problems an engine without speed, whose level drifts more, was slightly more accurate (Brier difference 0.0004–0.0009). Not measured on Baekjoon learners</td></tr>
+    </tbody>
+  </table>
+  <h3 id="set-values">Values set without a measurement</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Concept order</th>
+        <td data-label="Basis">Baekjoon's "단계별로 풀어보기" (step-by-step) list</td>
+        <td data-label="Limit">Not checked to fit every learner</td></tr>
+      <tr><th scope="row">Baekjoon score weights (type 1, level 0.5, solvers 0.6)</th>
+        <td data-label="Basis">Set by the developer so that type, level and solvers change the score in this order</td>
+        <td data-label="Limit">Not chosen by comparing other weights</td></tr>
+      <tr><th scope="row">An unsolved problem and one solved with help both count as "not solved alone" (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer</td>
+        <td data-label="Limit">How differently the two should affect the level estimate was not measured</td></tr>
+      <tr><th scope="row">One, three, then six problems per type (v0.1.7)</th>
+        <td data-label="Basis">Set by the developer. In Codeforces records, people solved more problems of a type in contests when they had practised it before, and each further problem added less. So the types with the fewest solves come first</td>
+        <td data-label="Limit">Whether this order helps to pass a test was not measured</td></tr>
+      <tr><th scope="row">Which types come first when time is short (v0.1.7)</th>
+        <td data-label="Basis">Their share in 29 published company tests (11 companies)</td>
+        <td data-label="Limit">Tests up to 2021. Three types first appeared later, so no type is left out</td></tr>
+    </tbody>
+  </table>
+  </article>
+</section>
+<script type="module" src="%ROOT%scenes.js"></script>
+</div>

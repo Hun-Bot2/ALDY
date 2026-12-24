@@ -1,0 +1,256 @@
+<div class="with-toc">
+<section class="page-head wrap">
+  <h1>推薦の仕組みと検証</h1>
+  %TABS%
+  <p class="lead">コンテストと Baekjoon のおすすめが共通で使う入力、概念、1日の量と復習、問題カタログ、再現方法です。</p>
+</section>
+
+<nav class="toc" aria-label="このページの内容">
+  <a href="#method">共通の計算</a>
+  <a href="#catalog">問題カタログ</a>
+  <a href="#evidence">検証した結果</a>
+  <a href="#limits">Limitations</a>
+  <a href="#reproduce">再現方法</a>
+</nav>
+
+<section class="section wrap" id="method">
+  <h2>共通の計算</h2>
+  <p class="section-lead">日付ごとの Markdown の記録から、解いた問題と概念を読みます。1日の量と復習もこの記録で決めます。</p>
+
+  <div class="steps-detail">
+  <h3>入力</h3>
+  <ul class="facts">
+    <li>学習者の Git リポジトリにある日付ごとの Markdown ファイルから、表 <code>Problem | Result | Time | Review | Memo</code>
+      を読みます。</li>
+    <li>Result が数字 <code>1</code> または英字 <code>O</code> の行が正解、<code>X</code> の行が自力で解けなかった問題です。
+      <code>X</code> は学習者が「解けなかった」を押すか自分で書いたときだけ残り、エンジンが推測して入れることはありません。</li>
+    <li>Time は自分で記録した時間です。空欄なら不明な値として扱います。</li>
+    <li>Review <code>1</code> は AI や検索の助けを借りて解いた解答、<code>0</code> は自力で解いた解答です。</li>
+    <li>Memo の <code>tags:</code> が学習者の確定した概念です。</li>
+    <li>Git のコミット時刻は同期時刻としてだけ使い、解答時刻としては使いません。</li>
+  </ul>
+
+  <h3>概念</h3>
+  <ul class="facts">
+    <li>解答を保存するとき、メモとコードから概念を最大5件提案します。学習済みモデルを使わず、ルールで動きます。</li>
+    <li>メモのキーワードが一致すると +0.5、コードのキーワードや標準ライブラリ名が一致すると +0.5 です。
+      コード側のスコアは、メモに具体的な概念の語がないときだけ足します。残りの枠は公式タグの頻度で埋めます。</li>
+    <li>提案は自動では適用されません。学習者が選んだ概念だけが <code>tags:</code> に入ります。</li>
+    <li>エンジンは Memo の <code>tags:</code> と検証済みのカタログ対応だけを概念として使います。</li>
+  </ul>
+
+  <h3>概念の習熟度</h3>
+  <p>0から1の値で、下の項目のうち値があるものの平均です。</p>
+  <table class="table">
+    <thead><tr><th scope="col">項目</th><th scope="col">計算</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">正解数</th><td><code>n / (n + 3)</code>、n はその概念を解いた回数</td></tr>
+      <tr><th scope="row">難易度</th><td>解いた問題の難易度が、そのプラットフォームのカタログで占める分位</td></tr>
+      <tr><th scope="row">速さ</th><td><code>1 / (1 + 自分の時間 / 同じプラットフォーム・難易度の平均時間)</code>。
+        時間の記録があるときだけ使います</td></tr>
+      <tr><th scope="row">復習</th><td><code>1 − 復習の印がある行の割合</code>。印があるときだけ使います</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1日の量と復習</h3>
+  <ul class="facts">
+    <li>1日の量は、直近28日のうち勉強した日に解いた問題数の平均です。</li>
+    <li>解けなかった問題は翌日にまた出ます。自力で解くと、3日後に似た問題が出ます。</li>
+    <li>自動の復習は、1日の量の3分の2までです。</li>
+  </ul>
+  <div class="pair one"><div><h4>復習の数を決めておくと、溜まりません</h4><p>1日5問を解く仮想の学習者で、13週後に溜まった復習</p>
+    <table class="bars"><tbody>
+      <tr><th scope="row">基準がないとき</th><td><i style="width:100.0%;background:#c3c7cc"></i></td><td>93</td></tr>
+      <tr><th scope="row">3分の2まで</th><td><i style="width:1.1%;background:#1f2328"></i></td><td>1</td></tr>
+    </tbody></table></div></div>
+  </div>
+</section>
+
+<section class="section wrap" id="catalog">
+  <h2>問題カタログ</h2>
+  <p class="section-lead">アプリには 25,388 問の識別情報が入っています。問題文は入れず、公式リンクで開きます。</p>
+  <table class="table catalog">
+    <thead><tr><th scope="col">プラットフォーム</th><th scope="col">問題数</th><th scope="col">出典</th><th scope="col">含まれる項目</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Codeforces</th><td>11,457</td><td>Codeforces 公式 API</td>
+        <td>問題番号、タイトル、公式リンク、レーティング、公式タグ、コンテスト情報</td></tr>
+      <tr><th scope="row">AtCoder</th><td>9,793</td><td>AtCoder Problems (kenkoooo)</td>
+        <td>問題番号、タイトル、公式リンク、推定難易度、コンテスト情報</td></tr>
+      <tr><th scope="row">LeetCode</th><td>4,138</td><td>noworneverev/leetcode-api (MIT)</td>
+        <td>番号、タイトル、公式リンク、Easy/Medium/Hard、有料かどうか、分類、タグ名</td></tr>
+      <tr><th scope="row">Baekjoon</th><td>端末で取得</td><td>solved.ac API</td>
+        <td>ユーザー自身の solved.ac キーで、各自のパソコンでタイトル、レベル、タグを取得します</td></tr>
+    </tbody>
+  </table>
+  <ul class="facts">
+    <li>データセット名は aldy-cfatbjlc-v1 です。すべてのプラットフォームの問題に、ALDY が作った概念ラベルと概念どうしの
+      つながりが付いています。</li>
+    <li>企業別の過去問リスト aldy-company-lc-v1 には、企業 470 社と LeetCode の問題 3,396 問の問題キー、順位、頻度が
+      あります。</li>
+    <li>どのプラットフォームの問題文、入出力例、テストデータ、解説も入っていません。</li>
+    <li>スコア B で推薦する候補は Codeforces と AtCoder の問題です。LeetCode の問題は問題を探すと企業別の過去問リストに
+      使われます。</li>
+  </ul>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/docs/legal/distribution.md">カタログの出典と配布の判断（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+
+<section class="section wrap" id="evidence">
+  <h2>検証した結果</h2>
+  <p class="section-lead">概念タグの提案は公開されている解答記事で、おすすめの計算時間はインストールしたアプリの記録で測定しました。</p>
+
+  <article class="result">
+  <h3>解答保存時の概念タグの提案</h3>
+  <p>解答を保存すると、メモとコードを読んでアルゴリズムのタグを5件提案します。87.6% はこの提案の段階の正確さです。
+    選んだタグは概念ごとの習熟度になり、次の推薦に使われます。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:492">
+    <img src="%ROOT%assets/concept-benchmark-ja-light.svg" width="1080" height="560" loading="lazy"
+      alt="提案タグ5件に正解の概念が入った割合 87.6%">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="checks">
+    <div><dt>データ</dt>
+      <dd>公開解答記事 97 件（著者 32 人、Baekjoon の問題 87 問）。中心の概念が1つの記事です。</dd></div>
+    <div><dt>正解の基準</dt>
+      <dd>問題の solved.ac 公式タグを ALDY の概念に変換した値です。</dd></div>
+    <div><dt>指標</dt>
+      <dd>正解の概念が提案5件に入った記事の割合です。85 / 97 = 87.6%。</dd></div>
+    <div><dt>信頼区間</dt>
+      <dd>95%区間 81–95%。著者単位のブートストラップ 2,000 回で計算しました。</dd></div>
+    <div><dt>提案の方法</dt>
+      <dd>手で書いたキーワードのルールと solved.ac のタグ頻度で提案します（concept-suggest-v3）。学習済みモデルなしで
+        動きます。</dd></div>
+    <div><dt>評価の分離</dt>
+      <dd>提案のルールを固定した後に集めた記事です。ルールを作るときに使った記事と重なる著者と記事は 0 です。問題が重なる
+        38 件中 34 件、残りの 59 件中 51 件で当たりました。</dd></div>
+    <div><dt>再実行</dt>
+      <dd>再実行した結果が保存した結果と完全に一致します。</dd></div>
+  </dl>
+  </article>
+
+  <article class="result">
+  <h3>推薦の計算時間</h3>
+  <p>新規プロセスで推薦1回を計算するのにかかった時間です。中央値 327.9 ms、p90 341.7 ms です。</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:202">
+    <img src="%ROOT%assets/performance-ja-light.svg" width="1080" height="270" loading="lazy"
+      alt="新規プロセスでの推薦1回の中央値 327.9 ms">
+  </div>
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <dl class="checks">
+    <div><dt>環境</dt>
+      <dd>Apple M4 Pro、Node v26.8.1。毎回新規プロセスで20回測定しました。</dd></div>
+    <div><dt>データ</dt>
+      <dd>インストールしたアプリの学習記録のコピー（記録 31 件）、問題カタログ 25,388 問、取得済みの Baekjoon の問題 1,375 問です。</dd></div>
+    <div><dt>段階ごとの中央値</dt>
+      <dd>問題カタログの読み込み 271.1 ms、エンジンの計算 36.3 ms、エンジンの読み込み 18.9 ms、記録DBの読み取り
+        2.2 ms。</dd></div>
+    <div><dt>測定の範囲</dt>
+      <dd>推薦の計算までを測った値です。ウィンドウの描画とアプリの起動時間は含まれていません。</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">1日の量、復習、時間のお知らせには、記録が集まるまで確かめられない値があります。測定した値と決めた値を分けて書きました。</p>
+
+  <article class="result">
+  <h3>証明できないこと</h3>
+  <ul class="facts">
+    <li>ALDYで勉強すると実力やレーティングがより上がるかは、まだ証明できません。<a href="%HOME%research/baekjoon/#records">確かめるには皆さんの参加が必要です</a></li>
+    <li>アルディ（キャラクター）が学習意欲を高めるかは証明できません。測っておらず、正規の授業ではない独学では
+      ゲーミフィケーションの効果が有意でなかったというメタ分析があります<span class="nobr">（Sailer &amp; Homner, 2020）</span>。</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>データを測定して決めた値</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">値</th><th scope="col">根拠</th><th scope="col">限界</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1日の量を決めるときに見る期間：直近28日（v0.1.7）</th>
+        <td data-label="根拠"><b>14、28、56日のうち、その後の14日間の1日の問題数を最もよく当てました。</b>直近14日だけを見ていた規則と比べて、予測の誤差が1日0.83問から0.45問に減りました（Codeforces ユーザー679人）</td>
+        <td data-label="限界">Codeforces の記録で、休んだ日も入れた1日の平均で比べました。復習の数を決める「勉強した日の平均」は、基準を先に決めて試したものではありません。Baekjoon で1日に解く量は測定できていません</td></tr>
+      <tr><th scope="row">時間のお知らせ：1回目は40分、2回目はその問題を解いた人の10人中8人が終える時間（v0.1.7）</th>
+        <td data-label="根拠"><b>企業試験が1問にかける時間は平均40分ほどです</b>（Kakao 43分、LINE と HSAT 40分）。AtCoder のコンテストで自分のレベルの問題を解いた人の80%は、63–69分以内に終えました。3レベル以上やさしい問題は40分より前に終わるため、35分か25分に1回だけ知らせます</td>
+        <td data-label="限界">企業試験の時間は、受験者の体験談と案内文から集めました。Baekjoon でかかる時間は測定できていません</td></tr>
+    </tbody>
+  </table>
+  </article>
+
+  <article class="result">
+  <h3>測定できずに決めた値</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">値</th><th scope="col">根拠</th><th scope="col">限界</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">復習の間隔：翌日に同じ問題、3日後に似た問題（v0.1.7）</th>
+        <td data-label="根拠">開発者が決定。学習者が1〜14日、3〜30日の範囲で変えられます</td>
+        <td data-label="限界">この間隔が他の間隔より良いかは測定していません</td></tr>
+      <tr><th scope="row">似た問題：概念の半分以上が同じで、難易度の差がsolved.acで2レベル、またはレーティング200以内（v0.1.7）</th>
+        <td data-label="根拠">開発者が決定</td>
+        <td data-label="限界">他の基準と比べて選んではいません</td></tr>
+      <tr><th scope="row">自動の復習数：1日の量の3分の2、少なくとも2個（v0.1.7）</th>
+        <td data-label="根拠">自力で半分を解ける難易度のときの、新しい問題と復習の割合から計算した値です。「少なくとも2個」は開発者が決めました</td>
+        <td data-label="限界">復習1問にかかる時間は測定していません。ゴールドで1日10問を解く仮想の学習者は、13週後に復習が14個溜まりました</td></tr>
+      <tr><th scope="row">記録がないときの1日の量：平日の目標1時間につき、ブロンズ5問、シルバー3問、ゴールド2問、プラチナ以上1問（v0.1.7）</th>
+        <td data-label="根拠">開発者が決定。Codeforces でも、レーティングが高いほど自分のレベルの問題を1日に解く数は少なくなりました（2.2問から1.3問へ）</td>
+        <td data-label="限界">ティアごとの数は測定していません。解いた記録がたまると、その記録が代わりになります</td></tr>
+      <tr><th scope="row">アルディの抽選券：自分のレベルより高い問題を解くと1枚</th>
+        <td data-label="根拠">開発者が決定。「自分のレベル」は、その解答より前の記録からエンジンが推定した値です</td>
+        <td data-label="限界">AIや検索の助けは確認しません。学習者の良心に任せます</td></tr>
+    </tbody>
+  </table>
+  </article>
+</section>
+
+<section class="section wrap" id="reproduce">
+  <h2>再現方法</h2>
+  <p class="section-lead">評価スクリプトと集計結果（JSON）は公開リポジトリにあります。元データである公開解答記事の一覧と
+    学習記録には著者の情報があるため、リポジトリには入れていません。</p>
+  <dl class="checks">
+    <div><dt>環境</dt>
+      <dd>Node v26.8.1、Python 3.15.2</dd></div>
+    <div><dt>公開しているもの</dt>
+      <dd>評価スクリプト（<code>research/korean_solutions</code>、<code>research/evidence</code>）と
+        集計ファイル（<code>research/evidence/viz/*.json</code>）</dd></div>
+    <div><dt>データの場所</dt>
+      <dd>スクリプトは <code>private-learning/</code> の下のデータを読みます。同じ形式のデータをそこに置くと、
+        下のコマンドで計算し直します。</dd></div>
+  </dl>
+<pre class="code"><code>O=private-learning/evidence-v1
+CAT=private-learning/mastery/catalog-v4/catalog-v4.sqlite3
+
+# 概念タグの提案（Hit@5 と信頼区間）
+python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-solutions-v3 \
+  $CAT hosted/mastery/solvedac-tag-map.v2.json $O/items-v3.json
+node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
+  $O/concept-v3.json $O/concept-v3-items.jsonl
+
+# 推薦の計算時間（新規プロセス 20 回、$APP はアプリのデータフォルダー）
+sh research/evidence/run_phases.sh "$APP" $O/phases-engine4.jsonl 20
+
+# おすすめのエンジン：解ける確率と実際、方法の比較、図
+export ALDY_PL=private-learning
+python3 research/level_follow/evidence.py
+python3 research/level_follow/weeks.py policies > $ALDY_PL/level-follow-v1/policies.json
+python3 research/level_follow/engine_figures.py collect
+python3 research/level_follow/profile_learners.py
+python3 research/level_follow/engine_figures.py site/media/research
+
+# 集計ファイルと図を作り直す
+python3 research/evidence/build_viz.py
+python3 research/evidence/figures.py</code></pre>
+  <p class="links">
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">評価データ、指標、再現方法の原文（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/level_follow/README.md">おすすめのエンジンの実験と数式の原文（韓国語）
+      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+  </p>
+</section>
+</div>

@@ -87,6 +87,18 @@ export function pagePath(lang, section) {
   return `${PREFIX[lang]}${section ? `${section}/` : ''}`;
 }
 
+// The research pages: contests, Baekjoon, and what the two share. One row of tabs under the title; the header keeps one entry.
+const RESEARCH = [
+  ['research', { ko: ['대회', 'Codeforces · AtCoder'], en: ['Contests', 'Codeforces · AtCoder'], ja: ['コンテスト', 'Codeforces · AtCoder'] }],
+  ['research/baekjoon', { ko: ['백준', '레벨 · 프로필 · 배치 테스트'], en: ['Baekjoon', 'level · profile · placement test'], ja: ['Baekjoon', 'レベル · プロフィール · レベル診断'] }],
+  ['research/data', { ko: ['공통', '기록 · 복습 · 카탈로그 · 재현'], en: ['Shared', 'records · reviews · catalog · reproduce'], ja: ['共通', '記録 · 復習 · カタログ · 再現'] }],
+];
+export function researchTabs(lang, section) {
+  return `<nav class="tabs" aria-label="${TEXT[lang].research}">
+${RESEARCH.map(([name, words]) => `    <a href="%HOME%${name}/"${name === section ? ' aria-current="page"' : ''}><b>${words[lang][0]}</b><span>${words[lang][1]}</span></a>`).join('\n')}
+  </nav>`;
+}
+
 export function page({ lang = 'ko', section = '', title, description, body }) {
   const t = TEXT[lang];
   const path = pagePath(lang, section);
@@ -94,7 +106,7 @@ export function page({ lang = 'ko', section = '', title, description, body }) {
   const url = `https://${DOMAIN}/${path}`;
   const base = `${root}${PREFIX[lang]}`; // this language's home, relative to the page
   const home = base || './';
-  const current = name => (section === name ? ' aria-current="page"' : '');
+  const current = name => (section === name ? ' aria-current="page"' : section.startsWith(`${name}/`) ? ' aria-current="true"' : '');
   const alternates = LANGS.map(other => `<link rel="alternate" hreflang="${other}" href="https://${DOMAIN}/${pagePath(other, section)}">`)
     .concat(`<link rel="alternate" hreflang="x-default" href="https://${DOMAIN}/${pagePath('ko', section)}">`).join('\n');
   const switcher = LANGS.map(other => {

@@ -1,4 +1,4 @@
-// The research page's played scenes: a goal out of reach, five groups of learners who get better, and the placement test.
+// The research pages' played scenes: a goal out of reach, five groups of learners who get better, five Baekjoon profiles, and the placement test.
 // The build draws each scene's last step into the page; in the browser the same functions draw every step.
 // Every number is a saved result (research/evidence/viz) or the app's own function. Between two steps only the drawing moves.
 // A diamond is the problem the engine picked. Blue = the learner's own level, except with several learners: there a colour is a person.
@@ -64,7 +64,8 @@ export function climber({ level, colour, weeks, some }, week, words) {
     return `<path d="M${left} ${at}H${EDGE}" stroke="${RULE}"${k ? ' stroke-dasharray="2 4"' : ''}/>`
       + text(left - 8, Number(at) + 4, words.levels[level + k], { size: 12, anchor: 'end', fill: here ? INK : MUTED, weight: here ? 700 : 400 });
   }).join('');
-  return `<svg viewBox="0 -20 192 382" role="img" aria-label="${words.skill.replace('%', words.levels[level])}: ${fill(words.week, now.week)}, ${words.pick} ${words.levels[Math.round(now.at)]}, ${words.solved} ${solved}">`
+  return `<svg viewBox="0 -20 192 382" role="img" aria-label="${words.skill.replace('%', words.levels[level])}: `
+    + `${fill(words.week, now.week)}, ${words.pick} ${words.levels[Math.round(now.at)]}, ${words.solved} ${solved}">`
     + text(0, -5, words.skill.replace('%', words.levels[level]), { size: 15, fill: INK, weight: 700 })
     + text(0, 14, `Codeforces ${[...new Set([weeks[0].real, between(weeks, week, 'real')].map(rating))].join(' → ')}`, { size: 12.5 }) + lines
     + `<path d="M${single.join('M')}" stroke="${colour}" stroke-opacity=".34" stroke-width="1.1" fill="none" stroke-linejoin="round"/>`
@@ -74,6 +75,38 @@ export function climber({ level, colour, weeks, some }, week, words) {
     + text(0, 292, words.solved, { size: 13 }) + text(0, 320, solved, { size: 26, fill: INK, weight: 700 })
     + text(0, 340, words.alone.replace('%', first).replace('%', same), { size: 12.5 })
     + text(0, 358, words.pace.replace('%', aWeek).replace('%', fresh), { size: 12.5 }) + '</svg>';
+}
+
+// Five learners' Baekjoon profiles. A row is a tier: a dot is a problem solved that day, in the row and the colour of its own tier; the line is the tier
+// of the profile, which adds up the hardest hundred. The two share the axis because both are solved.ac tiers.
+const TIERS = ['#ad5600', '#435f7a', '#ec9a00', '#27e2a4', '#00b4fc', '#ff0062'], ROWS = 9, ROW = 27;
+/** Least points of each tier: Bronze 5 to Ruby 5, the last one only to end Diamond 1. */
+const LEAST = [30, 60, 90, 120, 150, 200, 300, 400, 500, 650, 800, 950, 1100, 1250, 1400, 1600, 1750, 1900, 2000, 2100, 2200, 2300, 2400, 2500, 2600, 2700];
+export const tierAt = points => LEAST.findLastIndex(least => points >= least) + 1;
+/** Where the points are inside their tier's row: 8 is the middle of Silver 3. */
+const height = points => { const k = tierAt(points); return k - 0.5 + (points - LEAST[k - 1]) / (LEAST[k] - LEAST[k - 1]); };
+export function profile({ level, colour, points, days }, week, words) {
+  const left = words.labels, bottom = 30 + ROWS * ROW, low = level - 2, x = d => left + 4 + d / days.length * (EDGE - left - 14);
+  const y = v => bottom - (v - low + 0.5) * ROW, day = Math.min(days.length, week * 7), whole = Math.floor(day);
+  const now = points[whole] + ((points[whole + 1] ?? points[whole]) - points[whole]) * (day - whole), tier = tierAt(now), py = y(height(now));
+  const rows = Array.from({ length: ROWS }, (_, i) => low + i).filter(k => k > 0 && k <= 25).map(k =>
+    `<path d="M${left} ${y(k - 0.5)}H${EDGE}" stroke="${RULE}"/>`
+    + text(left - 8, y(k) + 4, words.levels[k], { size: 12, anchor: 'end', fill: k === tier ? INK : MUTED, weight: k === tier ? 700 : 400 })).join('');
+  let n = 0; // each problem a little above or below the middle of its row, so that neighbours stay apart
+  const dots = days.slice(0, whole).flatMap((got, d) => got.map(k =>
+    `<circle cx="${fixed(x(d + 0.5))}" cy="${fixed(y(k) + ((n++ * 7) % 17 - 8))}" r="2.1" fill="${TIERS[Math.floor((k - 1) / 5)]}"/>`));
+  const line = [...points.slice(0, whole + 1).map((p, d) => `${fixed(x(d))} ${fixed(y(height(p)))}`), `${fixed(x(day))} ${fixed(py)}`].join('L');
+  const first = 7 * (Math.max(1, Math.ceil(week - 1e-6)) - 1), chips = days.slice(first, whole).flat().map((k, i) => {
+    const cx = i % 12 * 16, cy = 306 + Math.floor(i / 12) * 17, dark = k <= 10;
+    return `<rect x="${cx}" y="${cy}" width="14" height="14" rx="3" fill="${TIERS[Math.floor((k - 1) / 5)]}"/>`
+      + text(cx + 7, cy + 11, 5 - (k - 1) % 5, { size: 11, weight: 700, anchor: 'middle', fill: dark ? '#fff' : INK });
+  }).join('');
+  const heading = `${words.levels[level]} → ${words.levels[tier]}`, said = words.points.replace('%', points[0].toLocaleString('en-US')).replace('%', Math.round(now).toLocaleString('en-US'));
+  return `<svg viewBox="0 -20 192 360" role="img" aria-label="${fill(words.week, Math.floor(week))}: ${heading}, ${said}">`
+    + text(0, -5, heading, { size: 15, fill: INK, weight: 700 }) + text(0, 14, said, { size: 12.5 }) + rows + `<path d="M${left} ${bottom}H${EDGE}" stroke="${RULE}"/>` + dots.join('')
+    + `<path d="M${line}" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/>`
+    + `<path d="M${line}" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`
+    + `<g transform="translate(${fixed(x(day))} ${fixed(py - 1)}) scale(.8)">${learner(0, 0, colour)}</g>` + text(0, 298, words.thisWeek, { size: 12.5 }) + chips + '</svg>';
 }
 
 // The placement test: what the engine believes after each answer
@@ -163,6 +196,10 @@ const SCENES = {
   climbers(scene, { people, words }) {
     play(scene, { first: 1, last: 13, msPerStep: 620, says: week => fill(words.week, week),
       draw: week => boxes(scene, 'panel').forEach((box, i) => { box.innerHTML = climber(people[i], week, words); }) });
+  },
+  profiles(scene, { people, words }) {
+    play(scene, { first: 0, last: 13, msPerStep: 900, says: week => fill(words.week, week),
+      draw: week => boxes(scene, 'panel').forEach((box, i) => { box.innerHTML = profile(people[i], week, words); }) });
   },
   placement(scene, { people, words }) {
     const rows = boxes(scene, 'panel'), lines = boxes(scene, 'says');

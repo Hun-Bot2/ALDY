@@ -40,7 +40,7 @@ test('the homepage builds with every referenced file and every character in its 
       assert.ok(html.includes(`<html lang="${lang}">`), `${path || 'home'}: page language`);
     }
     // The contents sit beside the sections, not inside the page head, so they can stay on screen for the whole page.
-    for (const { path } of PAGES.filter(page => ['guide', 'research', 'updates'].includes(page.section))) {
+    for (const { path } of PAGES.filter(page => ['guide', 'research', 'updates'].includes(page.section.split('/')[0]))) {
       const html = await readFile(join(out, path, 'index.html'), 'utf8');
       assert.match(html, /<div class="with-toc">\s*<section class="page-head[^]*?<\/section>\s*<nav class="toc"/, `${path}: contents`);
       const targets = [...html.match(/<nav class="toc"[^]*?<\/nav>/)[0].matchAll(/href="#([^"]+)"/g)].map(match => match[1]);

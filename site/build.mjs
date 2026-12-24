@@ -8,9 +8,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOMAIN, LANGS, page, pagePath } from './layout.mjs';
+import { DOMAIN, LANGS, page, pagePath, researchTabs } from './layout.mjs';
 import { designPage } from './render-design.mjs';
-import { climbScene, goalScene, placementScene } from './render-scenes.mjs';
+import { climbScene, goalScene, placementScene, profileScene } from './render-scenes.mjs';
 import { readable } from './lines.mjs';
 import { latestUpdate, updatesPage } from './render-updates.mjs';
 
@@ -28,7 +28,9 @@ const META = {
         + 'Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.'],
     guide: ['사용 안내서 · ALDY', '설치한 뒤 설문, 저장소 연결, solved.ac 키 등록, 첫 풀이 기록까지의 순서.'],
     research: ['추천 방식과 검증 · ALDY',
-      'ALDY가 문제를 추천하는 방식, 점수 계산식, 문제 카탈로그 규모, 평가 데이터와 지표, 재현 방법.'],
+      'ALDY가 Codeforces와 AtCoder 문제를 고르는 방식, 점수 계산식, 실제 대회 기록으로 확인한 결과.'],
+    'research/baekjoon': ['백준 추천과 검증 · ALDY', 'ALDY가 백준 문제를 고르는 방식, 레벨 계산식, 백준 프로필과 배치 테스트의 모의실험, 한계.'],
+    'research/data': ['공통 계산과 데이터 · ALDY', '두 추천이 함께 쓰는 입력, 개념, 하루 양과 복습, 문제 카탈로그 규모, 평가 데이터와 재현 방법.'],
     design: ['화면 설계 · ALDY', 'ALDY의 화면에서 위치, 크기, 모양, 색이 무엇을 뜻하는지와 그렇게 정한 이유.'],
     updates: ['업데이트 · ALDY', 'ALDY 버전마다 새로 생긴 기능, 바뀐 점, 고친 문제를 화면과 함께 정리한 목록.'],
     privacy: ['개인정보 처리방침 · ALDY', 'ALDY 데스크톱 앱과 홈페이지가 다루는 정보, 저장 위치, 외부 서비스 연결, 문의처.'],
@@ -42,7 +44,11 @@ const META = {
       'From installation to your first recorded solve: survey, repository, solved.ac key and commit.'],
     design: ['Design · ALDY', 'What position, size, shape and colour mean on the screens of ALDY, and why.'],
     research: ['Method and results · ALDY',
-      'How ALDY picks problems: score formulas, catalog size, evaluation data and metrics, and how to reproduce them.'],
+      'How ALDY picks Codeforces and AtCoder problems: score formulas, and what real contest records say about them.'],
+    'research/baekjoon': ['Baekjoon: method and results · ALDY',
+      'How ALDY picks Baekjoon problems: level formulas, simulations of the Baekjoon profile and the placement test, and limits.'],
+    'research/data': ['Shared calculations and data · ALDY',
+      'What both kinds of picks share: input, concepts, daily amount and reviews, catalog size, evaluation data, and how to reproduce it.'],
     updates: ['Updates · ALDY', 'What each version of ALDY added, changed and fixed, with pictures of the screens.'],
     privacy: ['Privacy policy · ALDY',
       'What the ALDY desktop app and website handle, where it is stored, which services they connect to, and whom to contact.'],
@@ -55,7 +61,10 @@ const META = {
     guide: ['使い方ガイド · ALDY', 'アンケート、リポジトリの接続、solved.ac キーの登録、最初の解答の記録までの手順。'],
     design: ['画面設計 · ALDY', 'ALDY の画面で位置、大きさ、形、色が何を意味するかと、そう決めた理由。'],
     research: ['推薦の仕組みと検証 · ALDY',
-      'ALDY が問題を推薦する仕組み、スコアの計算式、問題カタログの規模、評価データと指標、再現方法。'],
+      'ALDY が Codeforces と AtCoder の問題を選ぶ仕組み、スコアの計算式、実際のコンテストの記録で確かめた結果。'],
+    'research/baekjoon': ['Baekjoon の推薦と検証 · ALDY',
+      'ALDY が Baekjoon の問題を選ぶ仕組み、レベルの計算式、プロフィールとレベル診断のシミュレーション、限界。'],
+    'research/data': ['共通の計算とデータ · ALDY', '2つのおすすめが共通で使う入力、概念、1日の量と復習、問題カタログの規模、評価データと再現方法。'],
     updates: ['アップデート · ALDY', 'ALDY のバージョンごとの新機能、変わった点、直した問題を画面と一緒にまとめた一覧。'],
     privacy: ['プライバシーポリシー · ALDY',
       'ALDY デスクトップアプリとウェブサイトが扱う情報、保存場所、外部サービスとの接続、問い合わせ先。'],
@@ -156,7 +165,8 @@ export async function build(outDir = join(SITE, 'dist')) {
     let body = await readFile(join(SITE, 'pages', `${source}.html`), 'utf8');
     // The list of versions is written once, in site/updates.mjs.
     body = body.replace('%UPDATES%', () => updatesPage(lang)).replace('%LATEST%', () => latestUpdate(lang))
-      .replace('%GOAL_SCENE%', () => goalScene(lang)).replace('%CLIMB_SCENE%', () => climbScene(lang)).replace('%PLACEMENT_SCENE%', () => placementScene(lang))
+      .replace('%GOAL_SCENE%', () => goalScene(lang)).replace('%CLIMB_SCENE%', () => climbScene(lang))
+      .replace('%PROFILE_SCENE%', () => profileScene(lang)).replace('%TABS%', () => researchTabs(lang, section)).replace('%PLACEMENT_SCENE%', () => placementScene(lang))
       .replace('%DESIGN%', () => designPage(lang, { width: 797, height: 440 }));
     // Japanese puts no space between words, so a line break inside a sentence would show as one. Join those lines.
     if (lang === 'ja') body = body.replace(JAPANESE_BREAK, '$1$2');

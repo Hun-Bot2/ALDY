@@ -1,0 +1,255 @@
+<div class="with-toc">
+<section class="page-head wrap">
+  <h1>추천 방식과 검증</h1>
+  %TABS%
+  <p class="lead">백준 문제를 고르는 방법과, 백준 프로필과 배치 테스트를 가상 학습자로 계산한 결과입니다.</p>
+</section>
+
+<nav class="toc" aria-label="이 페이지의 내용">
+  <a href="#method">추천 방식</a>
+  <a href="#evidence">검증 결과</a>
+  <a href="#limits">Limitations</a>
+</nav>
+
+<section class="section wrap" id="method">
+  <h2>추천 방식</h2>
+  <p class="section-lead">내 레벨에 맞는 백준 문제를 유형 순서대로 고릅니다. 백준 문제는 <span class="nobr">boj-lane-v5</span>가 고르고, 실력은 solved.ac 레벨 1–30으로 계산합니다.</p>
+
+  <div class="steps-detail">
+  <h3>목적마다 고르는 순서</h3>
+  <table class="table purposes">
+    <thead><tr><th scope="col">설문의 목적</th><th scope="col">새 문제</th><th scope="col">백준에서 고르는 순서</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">코딩 테스트</th><td data-label="새 문제">백준</td><td data-label="백준에서 고르는 순서">시험 날짜에서 거꾸로 세어 27개 유형을 채웁니다</td></tr>
+      <tr><th scope="row">대회, 기초</th><td data-label="새 문제">백준 1문제, 이어서 Codeforces와 AtCoder</td><td data-label="백준에서 고르는 순서">백준 "단계별로 풀어보기" 순서</td></tr>
+    </tbody>
+  </table>
+  <p>받아 둔 백준 문제가 없으면 Codeforces와 AtCoder에서 고릅니다. 시험 날짜가 없는 코딩 테스트도 "단계별로 풀어보기" 순서를 따릅니다.</p>
+  <h3>레벨</h3>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-p%</p><p>혼자 풀 확률 p는 내 레벨 θ와 문제 레벨 d의 차이로 계산합니다.</p></div>
+  <p>기록을 읽을 때마다 결과를 가장 잘 설명하는 레벨로 옮깁니다. 전의 레벨에서 너무 멀어지지는 않게 합니다.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-learn%</p><dl class="symbols"><dt>θ<sub>0</sub></dt><dd>전의 레벨</dd><dt>y</dt><dd>혼자 풀면 1, 도움을 받았거나 못 풀면 0</dd><dt>s</dt><dd>전의 레벨이 틀릴 수 있는 폭</dd></dl></div>
+  <p>1주에 느는 빠르기도 함께 계산합니다. 기록이 없는 동안 레벨은 4주까지만 이어서 올립니다.</p>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-step%</p><dl class="symbols"><dt>v</dt><dd>1주에 느는 레벨</dd><dt>Δt</dt><dd>마지막 기록 뒤로 지난 주 수</dd></dl></div>
+  <ul class="facts">
+    <li>혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다.</li>
+    <li>쉬운 문제를 못 풀면 많이, 어려운 문제를 못 풀면 조금 내립니다.</li>
+    <li>같은 문제를 여러 번 풀어도 처음 결과만 레벨에 반영합니다. 복습에서 맞혀도 레벨은 그대로입니다.</li>
+  </ul>
+  <h3>고르는 순서</h3>
+  <p>후보 문제에 점수를 매기고, 점수가 가장 높은 문제를 추천합니다. 점수는 난이도가 아니라 지금 풀기에 알맞은 정도입니다.</p>
+  <p>가중치는 직접 정한 값이고, 기준은 세 가지입니다. 앞에 있을수록 점수를 크게 바꿉니다.</p>
+  <ol class="facts">
+    <li><b>먼저 채울 유형인가.</b> 그다음 유형의 문제는 0.5점 낮습니다.</li>
+    <li><b>이번 주에 풀 레벨에 가까운가.</b> 한 레벨 멀어질 때마다 0.08점 낮아집니다.</li>
+    <li><b>많은 사람이 푼 문제인가.</b> 푼 사람이 10배면 0.1점 높습니다.</li>
+  </ol>
+  <div class="eq-row"><p class="eq-block">%EQ:boj-score%</p><dl class="symbols"><dt>S</dt><dd>먼저 채울 유형이면 1, 그다음 유형이면 0.5</dd><dt>d*</dt><dd>이번 주에 풀 레벨</dd><dt>w</dt><dd>추천 범위의 폭. 보통 6레벨</dd><dt>n</dt><dd>그 문제를 푼 사람 수</dd><dt>P</dt><dd>1을 넘지 않습니다</dd></dl></div>
+  <ul class="facts">
+    <li>설문에서 "백준만"을 고르면 새 문제와 복습이 모두 백준에서 나옵니다.</li>
+    <li>문제는 <b>추천 새로 받기</b>나 <b>한 달치 백준 문제 받기</b>를 누를 때 solved.ac 검색으로 받습니다.</li>
+  </ul>
+  </div>
+</section>
+
+<section class="section wrap" id="evidence">
+  <h2>검증 결과</h2>
+  <p class="section-lead">프로필, 추천, 배치 테스트는 가상 학습자로 계산했고, 연습 기록은 Codeforces의 실제 기록입니다.
+    백준에는 못 푼 문제까지 담긴 공개 기록이 없어서, 백준에서 확인하려면 <a href="#records">여러분의 기록</a>이 필요합니다.</p>
+
+  <article class="result" id="profile-tier">
+  <h3>가상 학습자 다섯 명의 백준 프로필은 석 달 동안 2–5단계 올랐습니다</h3>
+  <p>시작 티어가 다른 다섯 명이 앱의 추천을 풉니다. 추천 문제의 난이도는 그때의 실력과 유형에 따라 달라집니다.</p>
+  %PROFILE_SCENE%
+  <ul class="points">
+    <li><b>프로필 티어는 푼 문제 가운데 가장 어려운 100개로 정해집니다.</b><span>같은 문제를 다시 풀면 그대로이고, 이미 푼 문제보다 쉬운 문제는 거의 올리지 못합니다.</span></li>
+    <li><b>프로필 티어는 대회 실력보다 빨리 오를 수 있습니다.</b><span>도움을 받아 제출한 문제도 푼 문제로 세기 때문입니다. 대회 실력은 대회에서 혼자 푼 결과로 정해집니다.</span></li>
+    <li><b>ALDY는 프로필 티어를 시작점으로만 씁니다.</b><span>그다음부터는 혼자 푼 문제와 못 푼 문제로 레벨을 계산합니다.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="engine-chance">
+  <h3>풀 확률 50%로 계산한 연습 문제를 첫 제출에 53% 맞혔습니다</h3>
+  <p>대회가 아닌 때에 푼 Codeforces 연습 문제의 기록입니다. 점이 점선에 가까울수록 계산이 맞습니다.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/chance-practice-ko.svg" width="960" height="430" loading="lazy"
+      alt="45%로 계산한 연습 문제를 첫 제출에 51% 맞혔고, 여러 번 제출해 결국 74% 풀었습니다">
+  </div>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <ul class="points">
+    <li><b>첫 제출은 모든 레이팅에서 52–53%였습니다.</b><span>50%쯤으로 계산한 문제의 값입니다. 여러 번 제출한 끝에 푼 비율은 77%입니다.</span></li>
+    <li><b>쉬운 문제와 어려운 문제에서는 차이가 커집니다.</b><span>첫 제출은 23%p, 결국 푼 비율은 40%p까지 벌어집니다.</span></li>
+    <li><b>추천받은 문제는 이보다 덜 풀릴 수 있습니다.</b><span>이 기록에는 사람들이 스스로 골라 제출한 문제만 있습니다. 열어 보고 포기한 문제는 남지 않습니다.</span></li>
+  </ul>
+  </article>
+
+  <article class="result" id="engine-methods">
+  <h3>가상 학습자에게 추천한 문제의 84%가 실력에 맞았습니다</h3>
+  <p>가상 학습자 50,000명에게 네 가지 방법으로 문제를 추천했습니다. 가상 학습자는 실제 Codeforces 사용자 5,909명이 연습한 날과 연습 문제 수를 따릅니다. 대회에서 푼 문제는 세지 않았습니다.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/methods-ko.svg" width="960" height="240" loading="lazy"
+      alt="실력에 맞는 문제의 비율: ALDY 84%, Thompson sampling 69%, UCB 64%, v0.1.6의 방법 57%">
+  </div>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <p class="figure-note"><b>지금 실력에 맞추는 방법이 난이도를 섞는 방법보다 나았습니다.</b> 풀 확률이 30–70%인 문제를 실력에 맞는 문제로 셌습니다. 95% 구간은 모두 ±0.7%p 안입니다.</p>
+  <p class="figure-note"><b>학습자의 실제 기울기가 달라도 ALDY가 가장 높았습니다.</b> 기울기가 앱과 같은 0.45이면 84%, 0.3이면 92%, 0.7이면 78%입니다.</p>
+  </article>
+
+  <article class="result" id="engine-levels">
+  <h3>석 달에 10–20문제만 풀어도 추천의 평균은 실력에 맞습니다</h3>
+  <p>시작 레벨마다 가상 학습자 4,000명이 석 달 동안 푼 뒤, 추천한 문제와 실력의 차이를 계산했습니다. 새 문제를 브론즈 1은 하루 5개, 실버 3은 3개, 골드 3은 2개, 플래티넘부터는 석 달에 10–20개 풀게 했습니다.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/levels-ko.svg" width="960" height="420" loading="lazy"
+      alt="석 달 뒤 추천과 실력의 차이: 브론즈 1 +0.51, 실버 3 0, 골드 3 −0.08, 플래티넘 5 −0.02, 플래티넘 2 +0.01, 다이아 5 +0.02레벨">
+  </div>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <p class="figure-note"><b>평균 차이는 브론즈 1만 0.5레벨이고, 나머지는 0.1레벨 안입니다.</b> 문제를 적게 풀수록 한 사람의 추정은 넓게 흩어집니다. 10명 중 8명이 골드 3은 약 ±0.6레벨, 다이아 5는 약 ±1.6레벨 안에 있습니다.</p>
+  <details class="more"><summary>실험 조건 자세히</summary>
+  <dl class="checks conditions">
+    <div><dt>실제 기록</dt>
+      <dd><a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces 공개 제출 기록</a>의 2023–2024년입니다. 엔진의 값을 고를 때 쓰지 않은 사람들로 확인했습니다. 한 레벨은 116점으로 놓았습니다.</dd></div>
+    <div><dt>가상 학습자</dt>
+      <dd>한 분기에 대회를 세 번 이상 치른 AtCoder 사용자의 평균대로 오르게 했습니다. 레이팅이 오른 사람만 모은 <a href="%HOME%research/#engine-versions">다섯 그룹</a>보다 느립니다. 석 달 동안 브론즈 1은 0.52, 실버 3은 0.27, 골드 3은 0.14레벨 오르고, 플래티넘부터는 0으로 놓았습니다. 시작 레벨은 정확하다고 놓았고, 설문이 2레벨쯤 틀려도 석 달 뒤의 평균은 0.06레벨 안에서 같았습니다. 문제를 적게 풀면서 1레벨 오르는 사람에게는 0.5레벨쯤 쉬운 문제가 나왔습니다.</dd></div>
+    <div><dt>기록 조건</dt>
+      <dd>푼 문제와 못 푼 문제를 모두 기록했을 때의 값입니다. 못 푼 문제를 절반만 기록하면 0.9–1.5레벨 어려운 문제가 나옵니다.</dd></div>
+    <div><dt>백준</dt>
+      <dd>Codeforces와 AtCoder 기록으로 세운 가설을 적용했습니다. <a href="#records">백준에서 확인하려면 기록이 필요합니다</a>.</dd></div>
+  </dl></details>
+  </article>
+
+  <article class="result" id="placement">
+  <h3>배치 테스트 (시뮬레이션)</h3>
+  <p>가상 학습자 4,000명에게 앱과 같은 방식으로 배치 테스트를 풀게 했습니다. 실제 학습자의 기록이 아니므로, 아래 "믿을 수 있는 정도"의 가정이 맞을 때만 성립합니다.</p>
+  %PLACEMENT_SCENE%
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/solve-curve-ko.svg" width="960" height="400" loading="lazy"
+      alt="기울기 0.45일 때 풀 확률: 같은 레벨 50%, 3레벨 쉬우면 79%, 3레벨 어려우면 21%. 대회 기록의 기울기는 0.41–0.55">
+  </div>
+  <p class="figure-note"><b>3레벨 쉬운 문제를 풀 확률은 79%입니다.</b> 실력과 문제 레벨의 차이에 기울기 0.45를 곱해 계산합니다. <span class="nobr">1 / (1 + e<sup>−0.45 × 3</sup>) ≈ 79%</span></p>
+  <p class="figure-note"><b>0.45는 대회와 연습 사이의 값입니다.</b> <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces 공개 자료 (Hugging Face) <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>의 대회 기록으로 계산했습니다. 기울기는 한 레벨을 92점으로 보면 0.41–0.43, 116점으로 보면 0.51–0.55입니다. 연습 기록은 이보다 완만합니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:538">
+    <img src="%ROOT%assets/placement-accuracy-ko-light.svg" width="1080" height="606" loading="lazy"
+      alt="실제 기울기 0.45일 때 설문 오차 ±2: 5문제 뒤 80%, 8문제 뒤 85%. 설문 오차 ±4: 5문제 뒤 67%, 8문제 뒤 77%">
+  </div>
+  </div>
+  <p class="figure-note"><b>설문 티어가 ±2 안으로 맞으면 5문제로 80%, 8문제로 85%가 정해집니다.</b> 실제 기울기를 0.45로 놓은 주황 선의 값입니다. 설문이 ±4까지 틀리면 5문제로 67%, 8문제로 77%입니다.</p>
+  <p class="figure-note"><b>그래서 5문제부터 끝낼 수 있고, 8문제에서 자동으로 끝납니다.</b> 8문제 뒤로는 한 문제마다 1–2%p만 오릅니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:352">
+    <img src="%ROOT%assets/placement-tiers-ko-light.svg" width="1080" height="420" loading="lazy"
+      alt="티어별 정확도: 모든 티어에서 5문제 뒤 78–80%, 8문제 뒤 85–86%">
+  </div>
+  </div>
+  <p class="figure-note"><b>티어에 따른 차이는 없습니다.</b> 브론즈부터 플래티넘까지 5문제 뒤 78–80%, 8문제 뒤 85–86%이고, 구간이 서로 겹칩니다.</p>
+  <div class="figure-scroll">
+  <img class="chart" src="%ROOT%media/research/slope-compare-ko.svg" width="960" height="400" loading="lazy"
+      alt="실제 기울기를 0.41, 0.47, 0.55로 놓았을 때 앱 기울기 0.40–0.70의 8문제 뒤 정확도는 각각 83%, 87%, 90%로 거의 같습니다">
+  </div>
+  <p class="figure-note"><b>앱의 기울기를 0.40–0.70으로 바꿔도 배치 테스트의 정확도는 거의 같았습니다.</b> 실제 기울기를 0.41, 0.47, 0.55로 놓고 앱이 0.40–0.70으로 계산하게 한 뒤,
+    같은 학습자·같은 답으로 비교했습니다. 8문제 뒤 정확도 차이는 0.4%p 이내였습니다. 정확도를 정하는 것은 학습자들의 실제 기울기이고, 0.41이면 8문제 뒤 83%, 0.55이면 90%입니다.</p>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <dl class="checks">
+    <div><dt>우연 오차</dt>
+      <dd><b>확인함.</b> 그림의 음영과 선이 95% 신뢰구간이며 ±1–2%p입니다. 결론을 바꿀 만큼 크지 않습니다.</dd></div>
+    <div><dt>계산 방식</dt>
+      <dd><b>확인함.</b> 앱과 같은 값(문제 선택 방식, 기울기 0.45, 시작 추정의 표준편차 3)으로 계산했습니다.</dd></div>
+    <div><dt>실제 기울기</dt>
+      <dd><b>일부 확인.</b> Codeforces 대회 기록으로 0.41–0.43(한 레벨 92점) 또는 0.51–0.55(116점)를 계산했습니다. 연습 기록은 이보다 완만했고, 백준 기록으로는 측정하지 못했습니다.</dd></div>
+    <div><dt>설문 오차</dt>
+      <dd><b>가정.</b> 설문 티어가 실제와 ±2, ±4 다르다고 놓았습니다. 실제 오차는 모릅니다.</dd></div>
+    <div><dt>학습자 분포</dt>
+      <dd><b>가정.</b> 브론즈 V – 플래티넘 I에 고르게 있다고 놓았습니다.</dd></div>
+  </dl>
+  </article>
+</section>
+
+<section class="section wrap" id="limits">
+  <h2>Limitations</h2>
+  <p class="section-lead">레벨 추정, 배치 테스트, 추천 범위에는 데이터가 쌓이기 전에는 밝혀낼 수 없는 값이 있습니다.
+    그런 값은 공개된 기록으로 먼저 측정했고, 측정하지 못한 값만 개발자의 경험과 커뮤니티 자료로 정했습니다.</p>
+
+  <article class="result records" id="records">
+  <h3>백준에는 여러분의 기록이 필요합니다</h3>
+  <p>백준에는 못 푼 문제까지 담긴 공개 기록이 없습니다. 그래서 AtCoder와 Codeforces 기록으로 세운 연구 가설을 백준 추천에 적용했습니다. 이 가설이 백준에서도 맞는지 확인하려면 여러분의 기록이 필요합니다.</p>
+  <p class="records-ask">기록이 모이면 확인할 것</p>
+  <ul class="facts">
+    <li>백준에서도 계산한 풀 확률만큼 실제로 풀리는지. 특히 브론즈 2 아래는 Codeforces에 그만큼 쉬운 문제가 없어서 비교하지 못했습니다</li>
+    <li><a href="#set-values">측정하지 못하고 정한 값</a>이 알맞은지</li>
+    <li>추천받은 문제를 푼 뒤 실력이 더 오르는지</li>
+  </ul>
+  <p><b>설정 › 앱 정보 › 추천 피드백</b>에서 참여할 수 있습니다. 보낼 내용은 먼저 보여 드립니다.</p>
+  </article>
+
+  <article class="result">
+  <h3>하지 못한 것</h3>
+  <ul class="facts">
+    <li>실제 학습자로 배치 테스트를 검증하지 못했습니다. 위의 정확도는 모두 가상 학습자의 값입니다.</li>
+    <li>백준 기록으로 기울기를 측정하지 못했습니다. Codeforces 기록과 커뮤니티 표(solved.ac 한 레벨 ≈ Codeforces 92점)를 빌려 계산했습니다. 두 사이트에 함께 있는 문제로 측정하면 한 레벨은 116점입니다.</li>
+    <li>알고리즘 유형에 따른 난이도 차이를 엔진에 넣지 못했습니다. 지금 엔진은 문제 레벨만 봅니다.</li>
+    <li>쉰 기간의 영향을 백준 학습자로 측정하지 못했습니다. Codeforces 기록에서는 거의 차이가 없었습니다 (−0.2 – +0.1레벨).</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>증명할 수 없는 것</h3>
+  <ul class="facts">
+    <li>설문 티어가 실제 실력과 얼마나 다른지 증명할 수 없습니다. 이 차이에 따라 5문제 뒤 정확도가 67%에서 80%까지 달라집니다.</li>
+    <li>커뮤니티 표가 맞는지 증명할 수 없습니다. 표의 92점 대신 측정한 116점을 쓰면 대회의 기울기는 0.41–0.43이 아니라 0.51–0.55입니다.</li>
+    <li>6개월 넘게 쉰 경우의 영향은 기록이 적어, 0.7레벨보다 작은 차이를 증명할 수 없습니다.</li>
+  </ul>
+  </article>
+
+  <article class="result">
+  <h3>데이터로 측정해 정한 값</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">값</th><th scope="col">근거</th><th scope="col">한계</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">앱이 계산에 쓰는 기울기 0.45</th>
+        <td data-label="근거"><b>0.40–0.70은 배치 테스트 8문제 뒤 정확도가 거의 같았습니다 (차이 0.4%p 이내, 위 그림).</b> Codeforces 대회 기록은 0.45보다 가파르고 연습 기록은 완만해서, 그 사이의 값을 씁니다</td>
+        <td data-label="한계">대회와 연습 사이의 절충값이고, 백준 기록으로 측정한 값이 아닙니다. 한 레벨을 116점으로 놓고 여러 기울기를 비교하면 대회는 0.7, 연습은 0.2–0.4에서 가장 잘 맞았습니다. 배치 테스트 답안이 쌓이면 그 답안으로 다시 계산합니다</td></tr>
+      <tr><th scope="row">쉰 기간, 마지막으로 AI 없이 푼 날짜</th>
+        <td data-label="근거"><b>쉬었다 돌아와도 성적은 거의 같았습니다.</b> Codeforces 대회 기록에서 1개월 미만은 −0.2레벨, 1–6개월은 +0.1레벨이었습니다. 그래서 시작 레벨을 낮추지 않고 배치 테스트 기록에 함께 저장합니다. 날짜를 비워 두면 쉰 기간 답을, 둘 다 비워 두면 "쉬지 않음"으로 봅니다</td>
+        <td data-label="한계">6개월 이상 쉰 경우는 기록이 적어 0.7레벨보다 작은 차이는 알 수 없습니다. 스스로 대회에 돌아온 사람들의 기록입니다</td></tr>
+      <tr><th scope="row">시작 레벨 = 예전 풀이의 상위 25% 레벨</th>
+        <td data-label="근거"><b>예전 풀이로 고를 수 있는 값 중 실력에 가장 가까웠습니다 (평균 1레벨 낮음).</b> Codeforces에서 6개월 넘게 쉬고 돌아온 688명을 비교했습니다. 가운데는 4레벨, 하위 25%는 7레벨 낮았고, 최고 레벨은 6.5레벨 높았습니다</td>
+        <td data-label="한계">백준이 아니라 Codeforces 기록이고, 스스로 대회에 돌아온 사람들입니다. 돌아온 뒤 실력 추정에도 약 2레벨의 흔들림이 있습니다</td></tr>
+      <tr><th scope="row">백준 추천 범위: 추정 레벨 <span class="nobr">−4 … +2</span></th>
+        <td data-label="근거"><b>목표 풀 확률 70%가 이 범위 안에 있습니다.</b> 앱의 기울기 0.45로 계산하면 −4레벨은 풀 확률 86%, +2레벨은 29%입니다</td>
+        <td data-label="한계">이 범위가 실력을 더 빨리 올리는지는 측정하지 않았습니다</td></tr>
+      <tr><th scope="row">코딩테스트 범위 (백준): 실버 2 – 플래티넘 5</th>
+        <td data-label="근거"><b>대비 문제집의 가운데 80%에 2레벨을 더했습니다.</b> <a href="https://github.com/tony9402/baekjoon">tony9402 코딩테스트 문제집</a> 1,049문제의 가운데 80%는 실버 4 – 골드 2입니다. 2레벨은 삼성 SW 역량 테스트 기출 37문제와 카카오 2025 하반기 1차 7문제(합쳐서 가운데 골드 3)가 이 문제집(가운데 골드 5)보다 높은 만큼입니다. 카카오 문제는 같은 알고리즘, 비슷한 입력 크기의 백준 문제 레벨로 매겼습니다</td>
+        <td data-label="한계">카카오 난이도는 문제마다 1–2레벨 흔들릴 수 있고, 네이버는 들어가지 않았습니다. 이 범위로 연습하면 합격하는지는 측정할 수 없습니다</td></tr>
+      <tr><th scope="row">백준 레벨: 시작 레벨이 틀릴 수 있는 폭 2.7레벨 (v0.1.7)</th>
+        <td data-label="근거"><b>2, 2.7, 3.8레벨 중 다음 시험의 결과를 가장 잘 맞혔습니다.</b> AtCoder에서 시험을 여러 번 본 9,000명으로 골랐고, 다른 9,483명에서도 같았습니다. 최근 푼 문제의 가운데 레벨만 쓰던 v0.1.6의 방식보다도 잘 맞혔습니다</td>
+        <td data-label="한계">백준이 아니라 AtCoder 기록입니다. 백준에는 못 푼 문제가 담긴 공개 기록이 없습니다. 풀지 못한 문제를 절반만 기록하면, 모의 실행에서 13주 뒤 레벨이 <span class="nobr">1.2레벨</span> 높게 나와 추천이 어려워졌습니다. 엔진은 기록만으로 이것을 알 수 없습니다. "못 풀었어요"를 누르면 추천이 실력에 맞습니다. 자기 레벨의 문제를 푸는 데 60분이 걸리는 사람(보통은 33분)은 90일 모의 실행에서 <span class="nobr">3레벨</span> 낮게 나왔습니다</td></tr>
+      <tr><th scope="row">레벨이 바뀌는 빠르기: 1주에 레벨 0.05, 빠르기 0.03씩 흔들리고, 빠르기는 26주에 걸쳐 줄어듦 (v0.1.7)</th>
+        <td data-label="근거"><b>Codeforces 사용자 2,656명의 다음 결과를 가장 잘 맞힌 값입니다.</b> 다른 1,898명의 다음 대회에서도 빠르기를 추정하지 않는 엔진보다 정확했습니다. 쉬는 동안에는 빠르기를 4주까지만 잇습니다</td>
+        <td data-label="한계">레이팅이 높을수록, 그리고 떨어질 때 덜 따라갑니다. 1900점 이상은 석 달에 252점 오르는 동안 추정이 136점 올랐고, 1600–1899점은 169점 떨어지는 동안 56점만 내려갔습니다. 연습 문제에서는 빠르기 없이 레벨의 흔들림만 키운 엔진이 조금 더 정확했습니다 (Brier 차이 0.0004–0.0009). 백준 학습자로는 측정하지 못했습니다</td></tr>
+    </tbody>
+  </table>
+  <h3 id="set-values">측정하지 못하고 정한 값</h3>
+  <table class="table values">
+    <thead><tr><th scope="col">값</th><th scope="col">근거</th><th scope="col">한계</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">개념 순서</th>
+        <td data-label="근거">백준 "단계별로 풀어보기"</td>
+        <td data-label="한계">학습자마다 이 순서가 맞는지는 확인하지 않았습니다</td></tr>
+      <tr><th scope="row">백준 점수 가중치 (유형 1, 레벨 0.5, 푼 사람 수 0.6)</th>
+        <td data-label="근거">개발자가 정함. 유형, 레벨, 푼 사람 수의 순서로 점수를 크게 바꾸게 했습니다</td>
+        <td data-label="한계">다른 가중치와 비교해 고르지 않았습니다</td></tr>
+      <tr><th scope="row">못 푼 문제와 도움을 받은 문제를 똑같이 "혼자 풀지 못함"으로 계산 (v0.1.7)</th>
+        <td data-label="근거">개발자가 정함</td>
+        <td data-label="한계">둘이 실력 추정에 얼마나 다르게 작용하는지 측정하지 않았습니다</td></tr>
+      <tr><th scope="row">유형마다 1문제, 3문제, 6문제 (v0.1.7)</th>
+        <td data-label="근거">개발자가 정함. Codeforces 기록에서 먼저 풀어 본 유형은 대회에서 더 많이 풀렸고, 한 문제를 더 풀 때 느는 폭은 점점 줄었습니다. 그래서 적게 푼 유형부터 채웁니다</td>
+        <td data-label="한계">이 순서로 풀면 시험에 더 잘 붙는지는 측정하지 않았습니다</td></tr>
+      <tr><th scope="row">시간이 모자랄 때 먼저 낼 유형 (v0.1.7)</th>
+        <td data-label="근거">공개된 기업 시험 29개(11개 회사)에 나온 비율</td>
+        <td data-label="한계">2021년까지의 시험입니다. 그 뒤에 처음 나온 유형이 3개 있어, 빼는 유형은 없습니다</td></tr>
+    </tbody>
+  </table>
+  </article>
+</section>
+<script type="module" src="%ROOT%scenes.js"></script>
+</div>
