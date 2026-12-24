@@ -96,8 +96,10 @@ export function profile({ level, colour, points, days }, week, words) {
   const dots = days.slice(0, whole).flatMap((got, d) => got.map(k =>
     `<circle cx="${fixed(x(d + 0.5))}" cy="${fixed(y(k) + ((n++ * 7) % 17 - 8))}" r="2.1" fill="${TIERS[Math.floor((k - 1) / 5)]}"/>`));
   const line = [...points.slice(0, whole + 1).map((p, d) => `${fixed(x(d))} ${fixed(y(height(p)))}`), `${fixed(x(day))} ${fixed(py)}`].join('L');
-  const first = 7 * (Math.max(1, Math.ceil(week - 1e-6)) - 1), chips = days.slice(first, whole).flat().map((k, i) => {
-    const cx = i % 12 * 16, cy = 306 + Math.floor(i / 12) * 17, dark = k <= 10;
+  const first = 7 * (Math.max(1, Math.ceil(week - 1e-6)) - 1), solved = days.slice(first, whole).flat();
+  const wide = solved.length > 12 ? Math.ceil(solved.length / Math.ceil(solved.length / 12)) : 12; // two even rows, never one left alone
+  const chips = solved.map((k, i) => {
+    const cx = i % wide * 16, cy = 306 + Math.floor(i / wide) * 17, dark = k <= 10;
     return `<rect x="${cx}" y="${cy}" width="14" height="14" rx="3" fill="${TIERS[Math.floor((k - 1) / 5)]}"/>`
       + text(cx + 7, cy + 11, 5 - (k - 1) % 5, { size: 11, weight: 700, anchor: 'middle', fill: dark ? '#fff' : INK });
   }).join('');
