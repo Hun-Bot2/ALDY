@@ -60,12 +60,15 @@ export const UPDATES = [
         area: 'engine', kind: 'new', main: true,
         ko: ['여러 사이트에서 코딩 테스트 준비.',
           '"여러 사이트 함께"를 고르면 백준, Codeforces, AtCoder 문제가 섞여 나옵니다.<br>'
+          + '브론즈에서는 백준 문제만 나오고, 실버 5부터 섞입니다.<br>'
           + '지금 채울 유형이고 내 레벨에 맞는 문제입니다. 비슷한 복습 문제도 세 사이트에서 나옵니다.'],
         en: ['Coding tests on several sites.',
           'With coding tests as your purpose and "Several sites", you get a mix of Baekjoon, Codeforces and AtCoder problems.<br>'
+          + 'In Bronze you get Baekjoon problems only; the mix starts at Silver 5.<br>'
           + 'They are of a type you still need, at your level. Similar review problems come from all three sites too.'],
         ja: ['複数のサイトでコーディングテストの準備。',
           '目的がコーディングテストで「複数のサイト」を選ぶと、Baekjoon、Codeforces、AtCoder の問題が混ざって出ます。<br>'
+          + 'ブロンズでは Baekjoon の問題だけが出て、シルバー5から混ざります。<br>'
           + 'まだ必要なタイプで、自分のレベルに合う問題です。似た復習問題も3つのサイトから出ます。'],
       },
       {
