@@ -118,6 +118,52 @@
   <p class="figure-note"><b>学習者の実際の傾きが違っても、ALDY が最も高い値でした。</b>傾きがアプリと同じ0.45なら84%、0.3なら92%、0.7なら78%です。</p>
   </article>
 
+  <article class="result" id="engine-by-level">
+  <h3>難易度の合う Baekjoon のおすすめは、ゴールドで約90%以上、ブロンズで65–75%です</h3>
+  <p>レベルの範囲ごとに、仮想の学習者300人が3か月間アプリのおすすめを受けました。解ける確率が30–70%の問題を、難易度の合うおすすめと数えました。</p>
+  <p>大きい値は、solved.ac のタイプ別、ティア別の問題数に合わせて作った Baekjoon のリストで計算しました。「実際」は、アプリが取得した Baekjoon の1,375問で計算した値です。</p>
+  <table class="table by-level">
+    <thead><tr><th scope="col">自分のレベル</th><th scope="col">コーディングテスト、Baekjoonだけ</th><th scope="col">コーディングテスト、複数のサイト</th><th scope="col">コンテストの Baekjoon の問題</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">ブロンズ5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">75%</b> <span class="nobr">(実際 66%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">75%</b> <span class="nobr">(実際 67%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">74%</b> <span class="nobr">(実際 72%)</span></td></tr>
+      <tr><th scope="row">ブロンズ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">71%</b> <span class="nobr">(実際 65%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">69%</b> <span class="nobr">(実際 63%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">71%</b> <span class="nobr">(実際 73%)</span></td></tr>
+      <tr><th scope="row">シルバー5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">88%</b> <span class="nobr">(実際 76%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">71%</b> <span class="nobr">(実際 63%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">86%</b> <span class="nobr">(実際 81%)</span></td></tr>
+      <tr><th scope="row">シルバー2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">89%</b> <span class="nobr">(実際 83%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">73%</b> <span class="nobr">(実際 68%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">87%</b> <span class="nobr">(実際 81%)</span></td></tr>
+      <tr><th scope="row">ゴールド5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">94%</b> <span class="nobr">(実際 90%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">75%</b> <span class="nobr">(実際 71%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b> <span class="nobr">(実際 90%)</span></td></tr>
+      <tr><th scope="row">ゴールド2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">97%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">78%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b></td></tr>
+      <tr><th scope="row">プラチナ5–4</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">97%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">77%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b></td></tr>
+      <tr><th scope="row">プラチナ3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">42%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">42%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">93%</b></td></tr>
+      <tr><th scope="row">プラチナ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">0%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">11%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">89%</b></td></tr>
+    </tbody>
+  </table>
+  <p class="figure-note"><b>作ったリストの値は、たいてい実際より高く出ます。</b>同じ条件で比べるとシルバー5–3が10.8ポイント高く、先に決めた基準の10ポイントを超えました。ゴールド2以上は、取得した問題が足りず比べられませんでした。</p>
+  <ul class="facts">
+    <li><b>ブロンズ。</b>合わないおすすめの多くは難しい問題です。試験の27タイプのうち15は、solved.ac にブロンズの問題が2問以下です。</li>
+    <li><b>複数のサイト。</b>シルバーとゴールドで12–19ポイント低くなります。換算したレベルは Baekjoon のティアほど正確ではないと置いたためです。</li>
+    <li><b>プラチナのコーディングテスト。</b>新しい問題はプラチナ5までです。プラチナ3にはやさしい問題が多く、2–1にはすべてやさしい問題です。コンテストではもっと難しい問題も出ます。</li>
+    <li><b>上の84%と違う理由。</b>84%は休む日のある実際の練習記録に従い、どのレベルにも合う問題がいつもあると置きました。この表では毎日解き、リストにある問題だけが出ます。</li>
+  </ul>
+  <details class="more"><summary>実験の条件を詳しく</summary>
+  <dl class="checks conditions">
+    <div><dt>新しい問題の数</dt>
+      <dd>1日にブロンズ5問、シルバー3問、ゴールド2問、プラチナ1問です。「実際」は全員1日1問で計算しました。</dd></div>
+    <div><dt>仮想の学習者</dt>
+      <dd>実力は3か月間変わらないと置きました。アンケートのティアは実力と2.7レベル（標準偏差）ほど違い、解けなかった問題もすべて記録します。</dd></div>
+    <div><dt>ほかのサイト</dt>
+      <dd>換算したレベルは、問題ごとに2.4レベル（標準偏差）ほどずれると置きました。</dd></div>
+    <div><dt>95%区間</dt>
+      <dd>プラチナ3のコーディングテストは±10ポイント（Baekjoonだけ）と±6ポイント（複数のサイト）です。残りはすべて±2.1ポイント以内です。</dd></div>
+    <div><dt>人による違い</dt>
+      <dd>「Baekjoonだけ」で、10人のうち8人が入る範囲です。ブロンズ2–1は53–91%、シルバー2–1は80–97%、ゴールド2–1は91–100%です。</dd></div>
+    <div><dt>実際の傾き</dt>
+      <dd>「Baekjoonだけ」は、傾きが0.3ならブロンズ88–89%、ゴールド98–99%です。0.7ならブロンズ48–59%、ゴールド85–91%です。</dd></div>
+    <div><dt>ほかの条件</dt>
+      <dd>4つの条件を1つずつ変えても、「Baekjoonだけ」はブロンズ、シルバー、ゴールドの順に高くなりました。アンケートが正確なとき、実力が1レベル上がるとき、問題数が半分のとき、全員が1日1問のときです。</dd></div>
+    <div><dt>プラチナの行</dt>
+      <dd>プラチナ5–3の300人を、結果を見た後に5–4（207人）と3（93人）に分けました。まとめると「Baekjoonだけ」が80%になり、どちらにも合いません。</dd></div>
+  </dl></details>
+  </article>
+
   <article class="result" id="engine-levels">
   <h3>3か月に10–20問だけでも、おすすめの平均は実力に合います</h3>
   <p>開始レベルごとに仮想の学習者4,000人が3か月解いたあと、おすすめと実力の差を計算しました。新しい問題を、ブロンズ1は1日5問、シルバー3は3問、ゴールド3は2問、プラチナ以上は3か月に10–20問解かせました。</p>
@@ -272,7 +318,7 @@
         <td data-label="限界">この順で解くと試験に受かりやすくなるかは測定していません</td></tr>
       <tr><th scope="row">Baekjoon とほかのサイトを半々の確率で混ぜる（v0.1.7）</th>
         <td data-label="根拠">開発者が決めた値。似たタイプを複数のサイトで解き、solved.ac の検索を減らすための規則です</td>
-        <td data-label="限界">シミュレーションでは、出会うタイプの数は減りませんでした。難易度の合うおすすめは減りました。ブロンズ1で67%が62%に、シルバー3で73%が66%に、ゴールド4で90%が70%になりました。換算したレベルは Baekjoon のティアほど正確ではないためです</td></tr>
+        <td data-label="限界">シミュレーションでは、出会うタイプの数は減りませんでした。難易度の合うおすすめは、シルバーとゴールドで<a href="#engine-by-level"><span class="nobr">12–19ポイント</span>減りました</a>。換算したレベルは Baekjoon のティアほど正確ではないためです</td></tr>
       <tr><th scope="row">時間が足りないときに先に出すタイプ（v0.1.7）</th>
         <td data-label="根拠">公開されている企業試験29件（11社）に出た割合</td>
         <td data-label="限界">2021年までの試験です。その後に初めて出たタイプが3つあるため、外すタイプはありません</td></tr>

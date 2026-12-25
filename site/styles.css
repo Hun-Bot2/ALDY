@@ -291,6 +291,8 @@ code { overflow-wrap: anywhere; }
 .table.values tbody th { width: 15em; }
 .table.values td b { display: block; margin-bottom: 3px; color: var(--ink); font-weight: 650; }
 .table.values td b.word { display: inline; white-space: nowrap; }
+.table.by-level b { color: var(--ink); }
+.table.by-level tbody th { width: 9em; }
 .table.values td:last-child { width: 30%; }
 .table.values + h3 { margin-top: var(--space-5); }
 .table.purposes { table-layout: fixed; }

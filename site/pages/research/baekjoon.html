@@ -118,6 +118,52 @@
   <p class="figure-note"><b>학습자의 실제 기울기가 달라도 ALDY가 가장 높았습니다.</b> 기울기가 앱과 같은 0.45이면 84%, 0.3이면 92%, 0.7이면 78%입니다.</p>
   </article>
 
+  <article class="result" id="engine-by-level">
+  <h3>난이도가 맞는 백준 추천은 골드에서 <span class="nobr">약 90%</span> 이상, 브론즈에서 65–75%입니다</h3>
+  <p>레벨 구간마다 가상 학습자 300명이 석 달 동안 앱의 추천을 받았습니다. 풀 확률이 30–70%인 문제를 난이도가 맞는 추천으로 셌습니다.</p>
+  <p>큰 값은 solved.ac의 유형별, 티어별 문제 수에 맞춰 만든 백준 목록으로 계산했습니다. "실제 문제"는 앱이 받은 백준 문제 1,375개로 계산한 값입니다.</p>
+  <table class="table by-level">
+    <thead><tr><th scope="col">내 레벨</th><th scope="col">코딩 테스트, 백준만</th><th scope="col">코딩 테스트, 여러 사이트 함께</th><th scope="col">대회의 백준 문제</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">브론즈 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">75%</b> <span class="nobr">(실제 문제 66%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">75%</b> <span class="nobr">(실제 문제 67%)</span></td><td data-label="대회의 백준 문제"><b class="word">74%</b> <span class="nobr">(실제 문제 72%)</span></td></tr>
+      <tr><th scope="row">브론즈 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">71%</b> <span class="nobr">(실제 문제 65%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">69%</b> <span class="nobr">(실제 문제 63%)</span></td><td data-label="대회의 백준 문제"><b class="word">71%</b> <span class="nobr">(실제 문제 73%)</span></td></tr>
+      <tr><th scope="row">실버 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">88%</b> <span class="nobr">(실제 문제 76%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">71%</b> <span class="nobr">(실제 문제 63%)</span></td><td data-label="대회의 백준 문제"><b class="word">86%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
+      <tr><th scope="row">실버 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">89%</b> <span class="nobr">(실제 문제 83%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">73%</b> <span class="nobr">(실제 문제 68%)</span></td><td data-label="대회의 백준 문제"><b class="word">87%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
+      <tr><th scope="row">골드 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">94%</b> <span class="nobr">(실제 문제 90%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">75%</b> <span class="nobr">(실제 문제 71%)</span></td><td data-label="대회의 백준 문제"><b class="word">91%</b> <span class="nobr">(실제 문제 90%)</span></td></tr>
+      <tr><th scope="row">골드 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">97%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">78%</b></td><td data-label="대회의 백준 문제"><b class="word">91%</b></td></tr>
+      <tr><th scope="row">플래티넘 5–4</th><td data-label="코딩 테스트, 백준만"><b class="word">97%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">77%</b></td><td data-label="대회의 백준 문제"><b class="word">91%</b></td></tr>
+      <tr><th scope="row">플래티넘 3</th><td data-label="코딩 테스트, 백준만"><b class="word">42%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">42%</b></td><td data-label="대회의 백준 문제"><b class="word">93%</b></td></tr>
+      <tr><th scope="row">플래티넘 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">0%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">11%</b></td><td data-label="대회의 백준 문제"><b class="word">89%</b></td></tr>
+    </tbody>
+  </table>
+  <p class="figure-note"><b>만든 목록의 값은 대체로 실제보다 높게 나옵니다.</b> 같은 조건으로 비교하면 실버 5–3이 10.8%p 높아, 미리 정한 기준 10%p를 넘었습니다. 골드 2 이상은 받은 문제가 모자라 비교하지 못했습니다.</p>
+  <ul class="facts">
+    <li><b>브론즈.</b> 맞지 않는 추천은 대부분 어려운 문제입니다. 시험 유형 27개 중 15개는 solved.ac에 브론즈 문제가 2개 이하입니다.</li>
+    <li><b>여러 사이트 함께.</b> 실버와 골드에서 12–19%p 낮습니다. 환산한 레벨이 백준 티어보다 덜 정확하다고 놓았기 때문입니다.</li>
+    <li><b>플래티넘의 코딩 테스트.</b> 새 문제가 플래티넘 5까지만 나와, 플래티넘 3부터는 쉬운 문제가 많고 2–1에게는 모두 쉽습니다. 대회에서는 더 어려운 문제도 나옵니다.</li>
+    <li><b>위의 84%와 다른 이유.</b> 84%는 쉬는 날이 있는 실제 연습 기록을 따랐고, 어느 레벨이든 맞는 문제가 늘 있다고 놓았습니다. 이 표는 날마다 풀고, 목록에 있는 문제만 나옵니다.</li>
+  </ul>
+  <details class="more"><summary>실험 조건 자세히</summary>
+  <dl class="checks conditions">
+    <div><dt>새 문제 수</dt>
+      <dd>하루에 브론즈 5개, 실버 3개, 골드 2개, 플래티넘 1개입니다. "실제 문제"는 모두 하루 1개로 계산했습니다.</dd></div>
+    <div><dt>가상 학습자</dt>
+      <dd>실력은 석 달 동안 그대로라고 놓았습니다. 설문 티어는 실제 실력과 2.7레벨(표준편차)쯤 다르고, 못 푼 문제도 모두 기록합니다.</dd></div>
+    <div><dt>다른 사이트</dt>
+      <dd>환산한 레벨이 문제마다 2.4레벨(표준편차)쯤 어긋난다고 놓았습니다.</dd></div>
+    <div><dt>95% 구간</dt>
+      <dd>플래티넘 3의 코딩 테스트는 ±10%p(백준만)와 ±6%p(여러 사이트 함께)입니다. 나머지는 모두 ±2.1%p 안입니다.</dd></div>
+    <div><dt>사람마다의 차이</dt>
+      <dd>"백준만"에서 10명 중 8명은 브론즈 2–1이 53–91%, 실버 2–1이 80–97%, 골드 2–1이 91–100% 안에 있습니다.</dd></div>
+    <div><dt>실제 기울기가 다를 때</dt>
+      <dd>"백준만"은 기울기가 0.3이면 브론즈 88–89%, 골드 98–99%입니다. 0.7이면 브론즈 48–59%, 골드 85–91%입니다.</dd></div>
+    <div><dt>다른 조건을 바꿨을 때</dt>
+      <dd>네 조건을 하나씩 바꿔도 "백준만"의 비율은 브론즈, 실버, 골드 순서로 높아졌습니다. 설문이 정확할 때, 실력이 1레벨 오를 때, 문제 수가 절반일 때, 모두 하루 1문제일 때입니다.</dd></div>
+    <div><dt>플래티넘을 나눈 이유</dt>
+      <dd>플래티넘 5–3의 300명을 결과를 본 뒤에 5–4(207명)와 3(93명)으로 나눴습니다. 묶으면 "백준만"이 80%가 되어, 어느 쪽에도 맞지 않습니다.</dd></div>
+  </dl></details>
+  </article>
+
   <article class="result" id="engine-levels">
   <h3>석 달에 10–20문제만 풀어도 추천의 평균은 실력에 맞습니다</h3>
   <p>시작 레벨마다 가상 학습자 4,000명이 석 달 동안 푼 뒤, 추천한 문제와 실력의 차이를 계산했습니다. 새 문제를 브론즈 1은 하루 5개, 실버 3은 3개, 골드 3은 2개, 플래티넘부터는 석 달에 10–20개 풀게 했습니다.</p>
@@ -272,7 +318,7 @@
         <td data-label="한계">이 순서로 풀면 시험에 더 잘 붙는지는 측정하지 않았습니다</td></tr>
       <tr><th scope="row">백준과 다른 사이트를 반반의 확률로 섞음 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함. 비슷한 유형을 여러 사이트에서 풀고, solved.ac 검색을 줄이려는 규칙입니다</td>
-        <td data-label="한계">모의실험에서 만나는 유형은 줄지 않았습니다. 난이도가 맞는 추천은 줄었습니다. 브론즈 1에서 67%가 62%로, 실버 3에서 73%가 66%로, 골드 4에서 90%가 70%로 바뀌었습니다. 환산한 레벨이 백준 티어보다 덜 정확하기 때문입니다</td></tr>
+        <td data-label="한계">모의실험에서 만나는 유형은 줄지 않았습니다. 난이도가 맞는 추천은 실버와 골드에서 <a href="#engine-by-level"><span class="nobr">12–19%p</span> 줄었습니다</a>. 환산한 레벨이 백준 티어보다 덜 정확하기 때문입니다</td></tr>
       <tr><th scope="row">시간이 모자랄 때 먼저 낼 유형 (v0.1.7)</th>
         <td data-label="근거">공개된 기업 시험 29개(11개 회사)에 나온 비율</td>
         <td data-label="한계">2021년까지의 시험입니다. 그 뒤에 처음 나온 유형이 3개 있어, 빼는 유형은 없습니다</td></tr>
