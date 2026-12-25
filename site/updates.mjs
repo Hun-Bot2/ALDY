@@ -40,12 +40,12 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'new', image: 'skip', main: true,
         ko: ['어려운 문제 넘기기.',
-          '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천합니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있습니다.'],
+          '추천 문제가 너무 어려우면 기록 바에서 "어려워서 넘길래요"를 누르세요. 바로 다음 문제를 추천하고, 백준 레벨도 내려갑니다.<br>넘긴 문제는 30일 뒤부터 다시 나올 수 있습니다.'],
         en: ['Skip a hard problem.',
-          'Press "Too hard, skip it" in the record bar, and the next problem is recommended.<br>'
+          'Press "Too hard, skip it" in the record bar, and the next problem is recommended. Your Baekjoon level goes down too.<br>'
           + 'The skipped problem can come back after 30 days.'],
         ja: ['難しい問題を見送る。',
-          'おすすめの問題が難しすぎるときは、「難しいので見送る」を押してください。すぐに次の問題をおすすめします。<br>見送った問題は30日後からまた出ることがあります。'],
+          'おすすめの問題が難しすぎるときは、「難しいので見送る」を押してください。すぐに次の問題をおすすめし、Baekjoon のレベルも下がります。<br>見送った問題は30日後からまた出ることがあります。'],
       },
       {
         area: 'engine', kind: 'new',
@@ -83,15 +83,27 @@ export const UPDATES = [
       {
         area: 'engine', kind: 'changed', main: true,
         ko: ['백준 레벨.',
-          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나 못 푼 문제는 내립니다. 맞힐수록 어려운 문제를 추천합니다.<br>'
+          '혼자 푼 문제는 레벨을 올리고, 도움을 받았거나, 못 풀었거나, 넘긴 문제는 내립니다. 맞힐수록 어려운 문제를 추천합니다.<br>'
           + 'v0.1.6까지는 최근에 푼 10문제의 가운데 레벨이었습니다. <a href="%HOME%research/baekjoon/#engine-versions">다섯 그룹의 석 달</a>'],
         en: ['Baekjoon level.',
-          'Problems you solve alone raise it; problems solved with help or not solved lower it. The more you solve, the harder the picks.<br>'
+          'Problems you solve alone raise it; problems solved with help, not solved or skipped lower it. The more you solve, the harder the picks.<br>'
           + 'Up to v0.1.6 it was the middle level of your last 10 solves. '
           + '<a href="%HOME%research/baekjoon/#engine-versions">Three months of five groups</a>'],
         ja: ['Baekjoon のレベル。',
-          '自力で解いた問題はレベルを上げ、助けを借りた問題と解けなかった問題は下げます。解けるほど難しい問題をおすすめします。<br>'
+          '自力で解いた問題はレベルを上げ、助けを借りた問題、解けなかった問題、見送った問題は下げます。解けるほど難しい問題をおすすめします。<br>'
           + 'v0.1.6 までは、最近解いた10問の中央のレベルでした。<a href="%HOME%research/baekjoon/#engine-versions">5つのグループの3か月</a>'],
+      },
+      {
+        area: 'engine', kind: 'changed',
+        ko: ['백준 목표 티어.',
+          '목표 티어는 화면에 목표로 보이고, 문제는 지금 실력에 맞춰 나옵니다.<br>'
+          + 'v0.1.6까지는 목표가 높으면 지금 레벨보다 최대 2레벨 어려운 문제를 추천했습니다.'],
+        en: ['Baekjoon target tier.',
+          'It is shown as your goal, and the picks match your present skill.<br>'
+          + 'Up to v0.1.6, a high goal moved the picks up to 2 levels above your level.'],
+        ja: ['Baekjoon の目標ティア。',
+          '目標として画面に表示され、問題は今の実力に合わせて出ます。<br>'
+          + 'v0.1.6 までは、目標が高いと今のレベルより最大2レベル難しい問題をおすすめしていました。'],
       },
       {
         area: 'engine', kind: 'changed',
