@@ -1,11 +1,11 @@
 {
- "generated_from_commit": "acc3a99",
+ "generated_from_commit": "a0360a6",
  "id": "latency",
  "title": "로컬 추론과 추천 응답 시간",
  "status": "verified_research",
  "machine": "Apple M4 Pro, Node v26.8.1",
  "runs": 20,
- "setup": "새 프로세스마다 한 번: 엔진 import → 학습자 DB 읽기 → 카탈로그 적재 → engine-4와 boj-lane-v4의 추천 계산. 설치된 앱의 학습자 DB 복사본",
+ "setup": "새 프로세스마다 한 번: 엔진 import → 학습자 DB 읽기 → 카탈로그 적재 → engine-4와 boj-lane-v4(다른 사이트 문제 포함)의 추천 계산. 설치된 앱의 학습자 DB 복사본",
  "concept_suggestion_ms_per_solve": {
   "median": 0.085958,
   "p90": 0.150792,
@@ -13,10 +13,10 @@
  },
  "learner_success_records": 31,
  "catalog_problems_loaded": 25388,
- "reading": "추천 한 번의 대부분은 카탈로그 적재(중앙값 258.5 ms)이고 엔진 계산은 36.5 ms(첫 호출)다",
+ "reading": "추천 한 번의 대부분은 카탈로그 적재(중앙값 256.5 ms)이고 엔진 계산은 44.5 ms(첫 호출)다",
  "sources": {
   "scripts": "research/evidence/phases.mjs, run_phases.sh",
-  "outputs": "$ALDY_PL/evidence-v1/phases-v4-corrected.jsonl",
+  "outputs": "$ALDY_PL/evidence-v1/phases-2026-12-25.jsonl",
   "earlier": "phases-app.jsonl (2026-12-14, engine-1: 348.9 ms)"
  },
  "caveats": [
@@ -25,28 +25,28 @@
  ],
  "cold_phases_ms": {
   "import_ms": {
-   "median": 17.7,
-   "p90": 19.3
+   "median": 18.2,
+   "p90": 19.6
   },
   "db_ledger_ms": {
    "median": 2.1,
    "p90": 2.3
   },
   "catalog_ms": {
-   "median": 258.5,
-   "p90": 270.2
+   "median": 256.5,
+   "p90": 266.8
   },
   "engine_plan_ms": {
-   "median": 36.5,
-   "p90": 38.9
+   "median": 44.5,
+   "p90": 45.8
   },
   "boj_lane_ms": {
-   "median": 10.6,
-   "p90": 11.1
+   "median": 21.9,
+   "p90": 22.5
   },
   "total_ms": {
-   "median": 314.8,
-   "p90": 327.8
+   "median": 321.4,
+   "p90": 334.1
   }
  },
  "cold_phases_runs": 20,
