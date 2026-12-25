@@ -254,6 +254,15 @@ export const UPDATES = [
           '内部の名前がそのまま出ていた問題を直しました。どのファイルの何行目をどう直すかを、アプリの言語でお知らせします。'],
       },
       {
+        area: 'record', kind: 'fixed',
+        ko: ['커밋을 바꾼 뒤의 기록.',
+          '앱이 읽은 커밋을 amend나 rebase로 바꾸면 새 기록을 읽지 않던 문제를 고쳤습니다. 같은 풀이는 한 번만 셉니다.'],
+        en: ['Records after you change a commit.',
+          'Fixed new records not being read once you amend or rebase a commit the app has read. Each solve counts once.'],
+        ja: ['コミットを変えた後の記録。',
+          'アプリが読み込んだコミットを amend や rebase で変えると、新しい記録を読み込まなくなる問題を直しました。同じ解答は一度だけ数えます。'],
+      },
+      {
         area: 'ui', kind: 'new',
         ko: ['문제 아이콘.',
           '오늘 복습, 밀린 문제, 추천을 이름 옆 아이콘으로 구분합니다.'],
