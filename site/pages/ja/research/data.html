@@ -210,9 +210,10 @@
     学習記録には著者の情報があるため、リポジトリには入れていません。</p>
   <dl class="checks">
     <div><dt>環境</dt>
-      <dd>Node v26.8.1、Python 3.15.2</dd></div>
+      <dd>Node v26.8.1、Python 3.15.2（numpy、scipy）</dd></div>
     <div><dt>公開しているもの</dt>
-      <dd>評価スクリプト（<code>research/korean_solutions</code>、<code>research/evidence</code>）と
+      <dd>評価スクリプト（<code>research/korean_solutions</code>、<code>research/evidence</code>、
+        <code>research/boj_lane_v4</code>、<code>research/level_follow</code>、<code>research/site_mix</code>）と
         集計ファイル（<code>research/evidence/viz/*.json</code>）</dd></div>
     <div><dt>データの場所</dt>
       <dd>スクリプトは <code>private-learning/</code> の下のデータを読みます。同じ形式のデータをそこに置くと、
@@ -228,15 +229,18 @@ node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
   $O/concept-v3.json $O/concept-v3-items.jsonl
 
 # 推薦の計算時間（新規プロセス 20 回、$APP はアプリのデータフォルダー）
-sh research/evidence/run_phases.sh "$APP" $O/phases-engine4.jsonl 20
+sh research/evidence/run_phases.sh "$APP" $O/phases-2026-12-25.jsonl 20
 
 # おすすめのエンジン：解ける確率と実際、方法の比較、図
 export ALDY_PL=private-learning
-python3 research/level_follow/evidence.py
-python3 research/level_follow/weeks.py policies > $ALDY_PL/level-follow-v1/policies.json
+python3 research/boj_lane_v4/page.py records
+python3 research/boj_lane_v4/page.py methods
 python3 research/level_follow/engine_figures.py collect
 python3 research/level_follow/profile_learners.py
 python3 research/level_follow/engine_figures.py site/media/research
+
+# レベルごとの難易度が合うおすすめの割合（保存した結果から描画）
+python3 research/site_mix/figure.py site/media/research
 
 # 集計ファイルと図を作り直す
 python3 research/evidence/build_viz.py
@@ -244,7 +248,7 @@ python3 research/evidence/figures.py</code></pre>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">評価データ、指標、再現方法の原文（韓国語）
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/level_follow/README.md">おすすめのエンジンの実験と数式の原文（韓国語）
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/boj_lane_v4/README.md">おすすめのエンジンの実験と数式の原文（韓国語）
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>

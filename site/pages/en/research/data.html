@@ -218,9 +218,10 @@
     repository.</p>
   <dl class="checks">
     <div><dt>Setup</dt>
-      <dd>Node v26.8.1, Python 3.15.2</dd></div>
+      <dd>Node v26.8.1, Python 3.15.2 (numpy, scipy)</dd></div>
     <div><dt>Public</dt>
-      <dd>Evaluation scripts (<code>research/korean_solutions</code>, <code>research/evidence</code>) and aggregated
+      <dd>Evaluation scripts (<code>research/korean_solutions</code>, <code>research/evidence</code>,
+        <code>research/boj_lane_v4</code>, <code>research/level_follow</code>, <code>research/site_mix</code>) and aggregated
         files (<code>research/evidence/viz/*.json</code>)</dd></div>
     <div><dt>Data location</dt>
       <dd>The scripts read data under <code>private-learning/</code>. Put data in the same format there and the commands
@@ -236,15 +237,18 @@ node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
   $O/concept-v3.json $O/concept-v3-items.jsonl
 
 # Time to compute a pick (20 fresh processes; $APP is the app data folder)
-sh research/evidence/run_phases.sh "$APP" $O/phases-engine4.jsonl 20
+sh research/evidence/run_phases.sh "$APP" $O/phases-2026-12-25.jsonl 20
 
 # The engine: solve chance against reality, methods compared, charts
 export ALDY_PL=private-learning
-python3 research/level_follow/evidence.py
-python3 research/level_follow/weeks.py policies > $ALDY_PL/level-follow-v1/policies.json
+python3 research/boj_lane_v4/page.py records
+python3 research/boj_lane_v4/page.py methods
 python3 research/level_follow/engine_figures.py collect
 python3 research/level_follow/profile_learners.py
 python3 research/level_follow/engine_figures.py site/media/research
+
+# Share of picks that fit, by level (drawn from the saved results)
+python3 research/site_mix/figure.py site/media/research
 
 # Rebuild the aggregated files and figures
 python3 research/evidence/build_viz.py
@@ -253,7 +257,7 @@ python3 research/evidence/figures.py</code></pre>
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">Evaluation data, metrics and
       reproduction, full text (Korean)
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/level_follow/README.md">Experiments and formulas of the engine (Korean)
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/boj_lane_v4/README.md">Experiments and formulas of the engine (Korean)
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>

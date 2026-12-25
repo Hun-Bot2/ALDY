@@ -202,9 +202,10 @@
     작성자 정보가 있어 저장소에 넣지 않았습니다.</p>
   <dl class="checks">
     <div><dt>환경</dt>
-      <dd>Node v26.8.1, Python 3.15.2</dd></div>
+      <dd>Node v26.8.1, Python 3.15.2 (numpy, scipy)</dd></div>
     <div><dt>공개된 것</dt>
-      <dd>평가 스크립트(<code>research/korean_solutions</code>, <code>research/evidence</code>)와
+      <dd>평가 스크립트(<code>research/korean_solutions</code>, <code>research/evidence</code>,
+        <code>research/boj_lane_v4</code>, <code>research/level_follow</code>, <code>research/site_mix</code>)와
         집계 파일(<code>research/evidence/viz/*.json</code>)</dd></div>
     <div><dt>데이터 위치</dt>
       <dd>스크립트는 <code>private-learning/</code> 아래의 데이터를 읽습니다. 같은 형식의 데이터를 그 자리에 두면
@@ -220,15 +221,18 @@ node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
   $O/concept-v3.json $O/concept-v3-items.jsonl
 
 # 추천 계산 시간 (새 프로세스 20회, $APP은 앱의 데이터 폴더)
-sh research/evidence/run_phases.sh "$APP" $O/phases-engine4.jsonl 20
+sh research/evidence/run_phases.sh "$APP" $O/phases-2026-12-25.jsonl 20
 
 # 추천 엔진: 풀 확률과 실제, 방법 비교, 그림
 export ALDY_PL=private-learning
-python3 research/level_follow/evidence.py
-python3 research/level_follow/weeks.py policies > $ALDY_PL/level-follow-v1/policies.json
+python3 research/boj_lane_v4/page.py records
+python3 research/boj_lane_v4/page.py methods
 python3 research/level_follow/engine_figures.py collect
 python3 research/level_follow/profile_learners.py
 python3 research/level_follow/engine_figures.py site/media/research
+
+# 레벨마다 난이도가 맞는 추천의 비율 (저장된 결과로 그림)
+python3 research/site_mix/figure.py site/media/research
 
 # 집계 파일과 그림 다시 만들기
 python3 research/evidence/build_viz.py
@@ -236,7 +240,7 @@ python3 research/evidence/figures.py</code></pre>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">평가 데이터, 지표, 재현 방법 원문
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/level_follow/README.md">추천 엔진의 실험과 수식 원문
+    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/boj_lane_v4/README.md">추천 엔진의 실험과 수식 원문
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>
