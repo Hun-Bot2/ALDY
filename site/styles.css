@@ -298,7 +298,10 @@ code { overflow-wrap: anywhere; }
 .table.purposes { table-layout: fixed; }
 .table.purposes th:first-child { width: 11em; }
 .table.purposes td:nth-child(2), .table.purposes th:nth-child(2) { width: 45%; }
+.table.buttons { max-width: 44rem; }
+.table.buttons tbody th { width: 11em; }
 .table + p, .steps-detail > .table + p { margin-top: var(--space-4); }
+.result > h4 { margin: var(--space-6, 2.5rem) 0 0; font-size: 1.0625rem; font-weight: 700; }
 .checks.conditions dd b { margin-right: .375rem; }
 .checks.conditions + .points { margin-top: var(--space-5); }
 .table.catalog td:nth-child(2) { color: var(--ink); font-weight: 650; white-space: nowrap; }
