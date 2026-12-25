@@ -121,7 +121,21 @@
   <article class="result" id="engine-by-level">
   <h3>About 90% or more of Baekjoon picks fit in Gold, and 65–75% in Bronze</h3>
   <p>In each range of levels, 300 simulated learners followed the app’s picks for three months. A pick fits when the learner solves it with a chance of 30–70%.</p>
-  <p>The main value uses a made-up Baekjoon list with as many problems of each type and tier as solved.ac has. "Real" uses the 1,375 Baekjoon problems the app has fetched.</p>
+  <p>The bars use a made-up Baekjoon list with as many problems of each type and tier as solved.ac has. The white dots use the 1,375 real Baekjoon problems the app has fetched.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/fit-levels-en.svg" width="960" height="460" loading="lazy"
+      alt="Share of picks that fit. Coding tests, Baekjoon only: Bronze 71–75%, Silver 88–89%, Gold 94–97%, Platinum 5–4 97%, Platinum 3 42%, Platinum 2–1 0%. Several sites: 69–78% from Bronze to Platinum 4, 42% in Platinum 3, 11% in 2–1. Baekjoon problems for contests: Bronze 71–74%, Silver 86–87%, Gold and Platinum 89–93%">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <p class="figure-note"><b>The made-up list mostly gives higher values than real problems.</b> Under equal conditions Silver 5–3 was 10.8 points higher, over the limit of 10 set before the run. From Gold 2 up, too few problems were fetched to compare.</p>
+  <ul class="facts">
+    <li><b>Bronze.</b> Most picks that do not fit are too hard. With Baekjoon only, the share is 7–20 points lower in the third month than in the first. Some of the hard picks are of types with almost no Bronze problems.</li>
+    <li><b>Several sites.</b> The share is 12–19 points lower in Silver and Gold. We assumed that a converted level is less exact than a Baekjoon tier.</li>
+    <li><b>Coding tests in Platinum.</b> New problems stop at Platinum 5. Many are too easy from Platinum 3 up, and nearly all are for Platinum 2–1. Contests also give harder problems.</li>
+    <li><b>Why this differs from the 84% above.</b> The 84% follows real practice records with days off. It also assumes a fitting problem at every level. Here learners solve every day, and only problems on the list can come up.</li>
+  </ul>
+  <details class="more"><summary>The values as a table</summary>
+  <p>The values in brackets are the white dots.</p>
   <table class="table by-level">
     <thead><tr><th scope="col">Your level</th><th scope="col">Coding tests, Baekjoon only</th><th scope="col">Coding tests, several sites</th><th scope="col">Baekjoon problems for contests</th></tr></thead>
     <tbody>
@@ -136,17 +150,11 @@
       <tr><th scope="row">Platinum 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">0%</b></td><td data-label="Coding tests, several sites"><b class="word">11%</b></td><td data-label="Baekjoon problems for contests"><b class="word">89%</b></td></tr>
     </tbody>
   </table>
-  <p class="figure-note"><b>The made-up list mostly gives higher values than real problems.</b> Under equal conditions Silver 5–3 was 10.8 points higher, over the limit of 10 set before the run. From Gold 2 up, too few problems were fetched to compare.</p>
-  <ul class="facts">
-    <li><b>Bronze.</b> Most picks that do not fit are too hard. With Baekjoon only, the share is 7–20 points lower in the third month than in the first. Some of the hard picks are of types with almost no Bronze problems.</li>
-    <li><b>Several sites.</b> The share is 12–19 points lower in Silver and Gold. We assumed that a converted level is less exact than a Baekjoon tier.</li>
-    <li><b>Coding tests in Platinum.</b> New problems stop at Platinum 5. Many are too easy from Platinum 3 up, and nearly all are for Platinum 2–1. Contests also give harder problems.</li>
-    <li><b>Why this differs from the 84% above.</b> The 84% follows real practice records with days off. It also assumes a fitting problem at every level. Here learners solve every day, and only problems on the list can come up.</li>
-  </ul>
+  </details>
   <details class="more"><summary>All conditions</summary>
   <dl class="checks conditions">
     <div><dt>New problems</dt>
-      <dd>5 a day in Bronze, 3 in Silver, 2 in Gold and 1 in Platinum. "Real" uses 1 a day for everyone.</dd></div>
+      <dd>5 a day in Bronze, 3 in Silver, 2 in Gold and 1 in Platinum. The white dots use 1 a day for everyone.</dd></div>
     <div><dt>Simulated learners</dt>
       <dd>Skill stays the same for three months. The survey tier is off by about 2.7 levels (standard deviation), and unsolved problems are all recorded.</dd></div>
     <div><dt>Other sites</dt>
