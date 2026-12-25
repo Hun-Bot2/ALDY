@@ -86,7 +86,7 @@
   <p>가상 학습자는 석 달 뒤 레이팅이 오른 사람의 기록을 따릅니다. 티어는 혼자 절반쯤 풀 수 있는 문제의 티어이고, 위의 프로필 티어와 다릅니다.</p>
   %CLIMB_SCENE%
   <ul class="points">
-    <li><b>추천 문제는 실력보다 조금 쉽습니다.</b><span>엔진은 푼 기록을 본 뒤에 레벨을 올립니다. 그래서 13주에는 실력보다 0.3–0.5레벨 쉬운 문제가 나옵니다. 빨리 오를수록 차이가 큽니다.</span></li>
+    <li><b>추천 문제는 실력보다 조금 쉽습니다.</b><span>엔진은 푼 기록을 본 뒤에 레벨을 올립니다. 그래서 13주에는 실력보다 0.3–0.5레벨 쉬운 문제가 나옵니다. 빨리 오를수록 차이가 큽니다.</span><span>미리 정한 기준은 0.5레벨 안이었습니다. 브론즈 1은 0.51레벨로 조금 넘었습니다.</span></li>
     <li><b>실력은 오르내리면서 오릅니다.</b><span>석 달 뒤 레이팅이 오른 사람도 전체 주의 16–25%에는 내려갔습니다. 굵은 선은 10,000명의 평균이라 곧게 보입니다.</span></li>
   </ul>
   </article>
@@ -115,60 +115,68 @@
   </div>
   <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
   <p class="figure-note"><b>지금 실력에 맞추는 방법이 난이도를 섞는 방법보다 나았습니다.</b> 풀 확률이 30–70%인 문제를 실력에 맞는 문제로 셌습니다. 95% 구간은 모두 ±0.7%p 안입니다.</p>
-  <p class="figure-note"><b>학습자의 실제 기울기가 달라도 ALDY가 가장 높았습니다.</b> 기울기가 앱과 같은 0.45이면 84%, 0.3이면 92%, 0.7이면 78%입니다.</p>
+  <p class="figure-note"><b>84%는 네 가지를 놓고 계산한 값입니다.</b> 백준 티어가 문제의 실제 난이도와 같고, 실력에 맞는 문제가 늘 있고, 못 푼 문제를 모두 기록한다고 놓았습니다. 설문 티어는 10명 중 7명이 2레벨 안에서 맞는다고 놓았습니다.</p>
+  <p class="figure-note"><b>티어가 실제와 달라도 순서는 같습니다.</b> 티어가 10문제 중 8문제만 3레벨 안에서 맞는다면, 식으로 계산한 값은 ALDY 약 51%, v0.1.6의 방법 약 42%입니다.</p>
+  <p class="figure-note"><b>난이도를 많이 타는 사람이든 덜 타는 사람이든 ALDY가 가장 높았습니다.</b> 앱은 2레벨 어려운 문제를 29% 푼다고 계산하고, 이때가 84%입니다. 실제로 35% 푸는 사람이면 92%, 20% 푸는 사람이면 78%입니다.</p>
   </article>
 
   <article class="result" id="engine-by-level">
-  <h3>난이도가 맞는 백준 추천은 골드에서 <span class="nobr">약 90%</span> 이상, 브론즈에서 65–75%입니다</h3>
-  <p>레벨 구간마다 가상 학습자 300명이 석 달 동안 앱의 추천을 받았습니다. 풀 확률이 30–70%인 문제를 난이도가 맞는 추천으로 셌습니다.</p>
+  <h3>코딩 테스트의 백준 추천은 골드에서 82–94%, 브론즈에서 72–82%가 난이도에 맞습니다</h3>
+  <p>시작 레벨마다 가상 학습자 300명이 석 달 동안 앱의 추천을 받았습니다. 풀 확률이 30–70%인 문제를 난이도가 맞는 추천으로 셌습니다.</p>
+  <p>백준 티어가 문제의 실제 난이도와 같다고 놓았습니다. 티어가 실제와 다르면 비율은 이보다 낮아집니다.</p>
   <p>막대는 solved.ac의 유형별, 티어별 문제 수에 맞춰 만든 백준 목록으로 계산한 값입니다. 흰 점은 앱이 받은 실제 백준 문제 1,375개로 계산한 값입니다.</p>
   <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/fit-levels-ko.svg" width="960" height="460" loading="lazy"
-      alt="난이도가 맞는 추천의 비율. 코딩 테스트 백준만: 브론즈 71–75%, 실버 88–89%, 골드 94–97%, 플래티넘 5–4 97%, 플래티넘 3 42%, 플래티넘 2–1 0%. 여러 사이트 함께: 브론즈에서 플래티넘 4까지 69–78%, 플래티넘 3 42%, 2–1 11%. 대회의 백준 문제: 브론즈 71–74%, 실버 86–87%, 골드와 플래티넘 89–93%">
+    <img class="chart" src="%ROOT%media/research/fit-levels-ko.svg" width="960" height="490" loading="lazy"
+      alt="난이도가 맞는 추천의 비율. 코딩 테스트, 백준만: 브론즈 5–3 79%, 브론즈 2–1 82%, 실버 5–3 87%, 실버 2–1 90%, 골드 5–3 92%, 골드 2–1 94%, 플래티넘 5 91%, 플래티넘 4 72%, 플래티넘 3 22%, 플래티넘 2–1 1%. 코딩 테스트, 여러 사이트 함께: 브론즈 5–3 79%, 브론즈 2–1 76%, 실버 5–3 72%, 실버 2–1 76%, 골드 5–3 73%, 골드 2–1 76%, 플래티넘 5 73%, 플래티넘 4 61%, 플래티넘 3 29%, 플래티넘 2–1 9%. 대회의 백준 문제: 브론즈 5–3 81%, 브론즈 2–1 83%, 실버 5–3 86%, 실버 2–1 88%, 골드 5–3 89%, 골드 2–1 90%, 플래티넘 5 90%, 플래티넘 4 89%, 플래티넘 3 89%, 플래티넘 2–1 88%.">
   </div>
   <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
-  <p class="figure-note"><b>만든 목록의 값은 대체로 실제보다 높게 나옵니다.</b> 같은 조건으로 비교하면 실버 5–3이 10.8%p 높아, 미리 정한 기준 10%p를 넘었습니다. 골드 2 이상은 받은 문제가 모자라 비교하지 못했습니다.</p>
+  <p class="figure-note"><b>만든 목록과 실제 문제의 차이는 같은 조건에서 <span class="nobr">1–8%p</span>입니다.</b> 계산하기 전에 정한 기준은 10%p 안이었습니다. 실제 문제는 실버 5에게 맞춰 받은 것이라, 골드에서는 쉬운 문제가 많고 골드 2부터는 비교하지 못했습니다.</p>
   <ul class="facts">
-    <li><b>브론즈.</b> 맞지 않는 추천은 대부분 어려운 문제입니다. "백준만"은 첫 달보다 셋째 달에 7–20%p 낮습니다. 어려운 문제의 일부는 브론즈 문제가 거의 없는 유형에서 나옵니다.</li>
-    <li><b>여러 사이트 함께.</b> 실버와 골드에서 12–19%p 낮습니다. 환산한 레벨이 백준 티어보다 덜 정확하다고 놓았기 때문입니다.</li>
-    <li><b>플래티넘의 코딩 테스트.</b> 새 문제가 플래티넘 5까지만 나와, 플래티넘 3부터는 쉬운 문제가 많고 2–1에게는 거의 모두 쉽습니다. 대회에서는 더 어려운 문제도 나옵니다.</li>
+    <li><b>브론즈.</b> 시험 유형 27개 중 15개는 solved.ac에 브론즈 문제가 2개 이하입니다. 너무 어려운 추천의 60%는 그때 채울 유형에 쉬운 문제가 남아 있지 않은 경우였습니다. 결과를 본 뒤에 세는 방법을 고친 값이고, 처음 정한 방법으로는 결론이 갈렸습니다.</li>
+    <li><b>여러 사이트 함께.</b> 실버와 골드에서 13–19%p 낮은 것은 가정에서 나온 차이입니다. 백준 티어는 정확하고 환산한 난이도만 틀린다고 놓았습니다. 실제로 어느 쪽이 더 잘 맞는지는 아직 모릅니다.</li>
+    <li><b>플래티넘의 코딩 테스트.</b> 새 문제가 플래티넘 5까지만 나와, 플래티넘 4부터 쉬운 문제가 늘고 2–1에게는 거의 모두 쉽습니다. 대회에서는 더 어려운 문제도 나옵니다.</li>
     <li><b>위의 84%와 다른 이유.</b> 84%는 쉬는 날이 있는 실제 연습 기록을 따랐고, 어느 레벨이든 맞는 문제가 늘 있다고 놓았습니다. 이 그림은 날마다 풀고, 목록에 있는 문제만 나온다고 놓았습니다.</li>
   </ul>
   <details class="more"><summary>값을 표로 보기</summary>
   <p>괄호 안은 흰 점의 값입니다.</p>
   <table class="table by-level">
-    <thead><tr><th scope="col">내 레벨</th><th scope="col">코딩 테스트, 백준만</th><th scope="col">코딩 테스트, 여러 사이트 함께</th><th scope="col">대회의 백준 문제</th></tr></thead>
+    <thead><tr><th scope="col">시작 레벨</th><th scope="col">코딩 테스트, 백준만</th><th scope="col">코딩 테스트, 여러 사이트 함께</th><th scope="col">대회의 백준 문제</th></tr></thead>
     <tbody>
-      <tr><th scope="row">브론즈 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">75%</b> <span class="nobr">(실제 문제 66%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">75%</b> <span class="nobr">(실제 문제 67%)</span></td><td data-label="대회의 백준 문제"><b class="word">74%</b> <span class="nobr">(실제 문제 72%)</span></td></tr>
-      <tr><th scope="row">브론즈 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">71%</b> <span class="nobr">(실제 문제 65%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">69%</b> <span class="nobr">(실제 문제 63%)</span></td><td data-label="대회의 백준 문제"><b class="word">71%</b> <span class="nobr">(실제 문제 73%)</span></td></tr>
-      <tr><th scope="row">실버 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">88%</b> <span class="nobr">(실제 문제 76%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">71%</b> <span class="nobr">(실제 문제 63%)</span></td><td data-label="대회의 백준 문제"><b class="word">86%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
-      <tr><th scope="row">실버 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">89%</b> <span class="nobr">(실제 문제 83%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">73%</b> <span class="nobr">(실제 문제 68%)</span></td><td data-label="대회의 백준 문제"><b class="word">87%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
-      <tr><th scope="row">골드 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">94%</b> <span class="nobr">(실제 문제 90%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">75%</b> <span class="nobr">(실제 문제 71%)</span></td><td data-label="대회의 백준 문제"><b class="word">91%</b> <span class="nobr">(실제 문제 90%)</span></td></tr>
-      <tr><th scope="row">골드 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">97%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">78%</b></td><td data-label="대회의 백준 문제"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">플래티넘 5–4</th><td data-label="코딩 테스트, 백준만"><b class="word">97%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">77%</b></td><td data-label="대회의 백준 문제"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">플래티넘 3</th><td data-label="코딩 테스트, 백준만"><b class="word">42%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">42%</b></td><td data-label="대회의 백준 문제"><b class="word">93%</b></td></tr>
-      <tr><th scope="row">플래티넘 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">0%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">11%</b></td><td data-label="대회의 백준 문제"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">브론즈 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">79%</b> <span class="nobr">(실제 문제 74%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">79%</b> <span class="nobr">(실제 문제 74%)</span></td><td data-label="대회의 백준 문제"><b class="word">81%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
+      <tr><th scope="row">브론즈 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">82%</b> <span class="nobr">(실제 문제 72%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">76%</b> <span class="nobr">(실제 문제 66%)</span></td><td data-label="대회의 백준 문제"><b class="word">83%</b> <span class="nobr">(실제 문제 79%)</span></td></tr>
+      <tr><th scope="row">실버 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">87%</b> <span class="nobr">(실제 문제 79%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">72%</b> <span class="nobr">(실제 문제 66%)</span></td><td data-label="대회의 백준 문제"><b class="word">86%</b> <span class="nobr">(실제 문제 82%)</span></td></tr>
+      <tr><th scope="row">실버 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">90%</b> <span class="nobr">(실제 문제 82%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">76%</b> <span class="nobr">(실제 문제 68%)</span></td><td data-label="대회의 백준 문제"><b class="word">88%</b> <span class="nobr">(실제 문제 82%)</span></td></tr>
+      <tr><th scope="row">골드 5–3</th><td data-label="코딩 테스트, 백준만"><b class="word">92%</b> <span class="nobr">(실제 문제 82%)</span></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">73%</b> <span class="nobr">(실제 문제 67%)</span></td><td data-label="대회의 백준 문제"><b class="word">89%</b> <span class="nobr">(실제 문제 81%)</span></td></tr>
+      <tr><th scope="row">골드 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">94%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">76%</b></td><td data-label="대회의 백준 문제"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">플래티넘 5</th><td data-label="코딩 테스트, 백준만"><b class="word">91%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">73%</b></td><td data-label="대회의 백준 문제"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">플래티넘 4</th><td data-label="코딩 테스트, 백준만"><b class="word">72%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">61%</b></td><td data-label="대회의 백준 문제"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">플래티넘 3</th><td data-label="코딩 테스트, 백준만"><b class="word">22%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">29%</b></td><td data-label="대회의 백준 문제"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">플래티넘 2–1</th><td data-label="코딩 테스트, 백준만"><b class="word">1%</b></td><td data-label="코딩 테스트, 여러 사이트 함께"><b class="word">9%</b></td><td data-label="대회의 백준 문제"><b class="word">88%</b></td></tr>
     </tbody>
   </table>
   </details>
   <details class="more"><summary>실험 조건 자세히</summary>
   <dl class="checks conditions">
-    <div><dt>새 문제 수</dt>
-      <dd>하루에 브론즈 5개, 실버 3개, 골드 2개, 플래티넘 1개입니다. 흰 점은 모두 하루 1개로 계산했습니다.</dd></div>
-    <div><dt>가상 학습자</dt>
-      <dd>실력은 석 달 동안 그대로라고 놓았습니다. 설문 티어는 실제 실력과 2.7레벨(표준편차)쯤 다르고, 못 푼 문제도 모두 기록합니다.</dd></div>
-    <div><dt>다른 사이트</dt>
-      <dd>환산한 레벨이 문제마다 2.4레벨(표준편차)쯤 어긋난다고 놓았습니다.</dd></div>
-    <div><dt>95% 구간</dt>
-      <dd>플래티넘 3의 코딩 테스트는 ±10%p(백준만)와 ±6%p(여러 사이트 함께)입니다. 나머지는 모두 ±2.1%p 안입니다.</dd></div>
-    <div><dt>사람마다의 차이</dt>
-      <dd>"백준만"에서 10명 중 8명은 브론즈 2–1이 53–91%, 실버 2–1이 80–97%, 골드 2–1이 91–100% 안에 있습니다.</dd></div>
-    <div><dt>실제 기울기가 다를 때</dt>
-      <dd>"백준만"은 기울기가 0.3이면 브론즈 88–89%, 골드 98–99%입니다. 0.7이면 브론즈 48–59%, 골드 85–91%입니다.</dd></div>
+    <div><dt>실력</dt>
+      <dd>가상 학습자마다 실제 Codeforces 사용자 한 명의 석 달을 따라 실력이 오르내립니다. 석 달 뒤 레이팅이 오른 사람들이고, 레이팅의 오르내림을 실력의 오르내림으로 보았습니다. 평균으로 브론즈는 2.0레벨, 실버는 1.6레벨, 골드는 0.9레벨, 플래티넘은 0.8레벨 오릅니다.</dd></div>
+    <div><dt>브론즈 5–3의 실력</dt>
+      <dd>그만큼 낮은 레이팅의 기록이 없어, 브론즈 1에 가까운 사람의 기록을 따른다고 놓았습니다.</dd></div>
+    <div><dt>레이팅이 떨어진 사람까지</dt>
+      <dd>모두 넣어도 비슷합니다. "백준만"은 브론즈 77–80%, 실버 85–90%, 골드 91–96%입니다.</dd></div>
+    <div><dt>푸는 문제</dt>
+      <dd>새 문제를 하루에 브론즈 5개, 실버 3개, 골드 2개, 플래티넘 1개 풉니다. 못 푼 문제의 절반쯤은 다음 날 다시 풀어 해결합니다. 흰 점은 모두 새 문제 하루 1개로 계산했습니다.</dd></div>
+    <div><dt>설문에 답한 티어</dt>
+      <dd>실제 실력과 다를 수 있습니다. 10명 중 7명만 3레벨 안에서 맞는다고 놓았습니다.</dd></div>
+    <div><dt>다른 사이트의 난이도</dt>
+      <dd>Codeforces와 AtCoder의 난이도를 백준 티어로 환산한 값입니다. 10문제 중 8문제는 3레벨 안에서 맞는다고 놓았습니다. 골드 5로 환산한 문제라면 실제로는 실버 3에서 골드 2 사이입니다.</dd></div>
+    <div><dt>난이도를 타는 정도</dt>
+      <dd>앱은 2레벨 어려운 문제를 29% 푼다고 계산합니다. 실제로 35% 푸는 사람이면 "백준만"은 브론즈 91–93%, 골드 97%입니다. 20% 푸는 사람이면 브론즈 58–61%, 골드 82–86%입니다.</dd></div>
     <div><dt>다른 조건을 바꿨을 때</dt>
-      <dd>네 조건을 하나씩 바꿔도 "백준만"의 비율은 브론즈, 실버, 골드 순서로 높아졌습니다. 설문이 정확할 때, 실력이 1레벨 오를 때, 문제 수가 절반일 때, 모두 하루 1문제일 때입니다.</dd></div>
-    <div><dt>플래티넘을 나눈 이유</dt>
-      <dd>플래티넘 5–3의 300명을 결과를 본 뒤에 5–4(207명)와 3(93명)으로 나눴습니다. 묶으면 "백준만"이 80%가 되어, 어느 쪽에도 맞지 않습니다.</dd></div>
+      <dd>설문이 정확해도, 문제 수가 절반이어도, 모두 하루 1문제여도 "백준만"은 실버와 골드보다 브론즈가 낮았습니다.</dd></div>
+    <div><dt>사람마다의 차이</dt>
+      <dd>"백준만"에서 10명 중 8명은 브론즈 2–1이 70–93%, 실버 2–1이 81–97%, 골드 2–1이 85–100% 안에 있습니다.</dd></div>
+    <div><dt>95% 구간</dt>
+      <dd>가상 학습자를 다시 뽑아도 값은 ±2%p 안에서 움직입니다. 플래티넘 4와 3의 코딩 테스트는 ±2–4%p입니다. 문제 목록과 환산 오차까지 다섯 번 새로 뽑으면 골드까지는 최대 4%p, 플래티넘은 최대 9%p 달랐습니다.</dd></div>
   </dl></details>
   </article>
 
@@ -181,14 +189,15 @@
   </div>
   <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
   <p class="figure-note"><b>평균 차이는 브론즈 1이 0.4레벨로 가장 크고, 나머지는 0.2레벨 안입니다.</b> 문제를 적게 풀수록 한 사람의 추정은 넓게 흩어집니다. 10명 중 8명이 골드 3은 약 ±0.5레벨, 다이아 5는 약 ±1.6레벨 안에 있습니다.</p>
+  <p class="figure-note"><b>미리 정한 기준은 0.5레벨 안이었고, 세 경우에 넘었습니다.</b> 실제 사람의 석 달을 따르게 하면 브론즈 1에게 0.7레벨 쉬운 문제가 나옵니다. 문제를 적게 풀면서 1레벨 오르는 사람에게는 0.5–0.6레벨 쉬운 문제가 나옵니다. 못 푼 문제를 절반만 기록하면 0.7–1.5레벨 어려운 문제가 나옵니다.</p>
   <details class="more"><summary>실험 조건 자세히</summary>
   <dl class="checks conditions">
     <div><dt>실제 기록</dt>
       <dd><a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces 공개 제출 기록</a>의 2023–2024년입니다. 엔진의 값을 고를 때 쓰지 않은 사람들로 확인했습니다. 한 레벨은 116점으로 놓았습니다.</dd></div>
     <div><dt>가상 학습자</dt>
-      <dd>한 분기에 대회를 세 번 이상 치른 AtCoder 사용자의 평균대로 오르게 했습니다. 레이팅이 오른 사람만 모은 <a href="#engine-versions">다섯 그룹</a>보다 느립니다. 석 달 동안 브론즈 1은 0.52, 실버 3은 0.27, 골드 3은 0.14레벨 오르고, 플래티넘부터는 0으로 놓았습니다. 시작 레벨은 정확하다고 놓았고, 설문이 2레벨쯤 틀려도 석 달 뒤의 평균은 0.03레벨 안에서 같았습니다. 문제를 적게 풀면서 1레벨 오르는 사람에게는 0.5–0.6레벨 쉬운 문제가 나왔습니다.</dd></div>
+      <dd>한 분기에 대회를 세 번 이상 치른 AtCoder 사용자의 평균대로 오르게 했습니다. 레이팅이 오른 사람만 모은 <a href="#engine-versions">다섯 그룹</a>보다 느립니다. 석 달 동안 브론즈 1은 0.52, 실버 3은 0.27, 골드 3은 0.14레벨 오르고, 플래티넘부터는 0으로 놓았습니다. 시작 레벨은 정확하다고 놓았고, 설문이 2레벨쯤 틀려도 석 달 뒤의 평균은 0.03레벨 안에서 같았습니다.</dd></div>
     <div><dt>기록 조건</dt>
-      <dd>푼 문제와 못 푼 문제를 모두 기록했을 때의 값입니다. 못 푼 문제를 절반만 기록하면 0.7–1.5레벨 어려운 문제가 나옵니다.</dd></div>
+      <dd>푼 문제와 못 푼 문제를 모두 기록했을 때의 값입니다.</dd></div>
     <div><dt>백준</dt>
       <dd>Codeforces와 AtCoder 기록으로 세운 가설을 적용했습니다. <a href="#records">백준에서 확인하려면 기록이 필요합니다</a>.</dd></div>
   </dl></details>
@@ -317,7 +326,7 @@
         <td data-label="한계">다른 가중치와 비교해 고르지 않았습니다</td></tr>
       <tr><th scope="row">시간이 지날 때 레벨이 틀릴 수 있는 폭: 1주에 0.22레벨 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함. Codeforces 실력 계산에 쓰는 1주 25점을 한 레벨 116점으로 나눴습니다</td>
-        <td data-label="한계">실력이 빨리 바뀌면 추정이 뒤처집니다. 석 달에 200점 넘게 오른 Codeforces 사용자는 오른 폭의 67%, 100점 넘게 떨어진 사용자는 17%만 따라갔습니다. 같은 기록에서는 0.5레벨이 다음 결과를 조금 더 정확하게 예측했습니다. 새 기록으로 다시 확인할 값입니다</td></tr>
+        <td data-label="한계">실력이 빨리 바뀌면 추정이 뒤처집니다. 석 달에 200점 넘게 오른 Codeforces 사용자는 오른 폭의 67%, 100점 넘게 떨어진 사용자는 17%만 따라갔습니다. 레이팅에는 운도 섞여 있어, 실제 실력의 변화로 따지면 이보다 높을 수 있습니다. 같은 기록에서는 0.5레벨이 다음 결과를 조금 더 정확하게 예측했습니다. 새 기록으로 다시 확인할 값입니다</td></tr>
       <tr><th scope="row">못 푼 문제와 도움을 받은 문제를 똑같이 "혼자 풀지 못함"으로 계산 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함</td>
         <td data-label="한계">둘이 실력 추정에 얼마나 다르게 작용하는지 측정하지 않았습니다</td></tr>
@@ -326,7 +335,7 @@
         <td data-label="한계">이 순서로 풀면 시험에 더 잘 붙는지는 측정하지 않았습니다</td></tr>
       <tr><th scope="row">백준과 다른 사이트를 반반의 확률로 섞음 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함. 비슷한 유형을 여러 사이트에서 풀고, solved.ac 검색을 줄이려는 규칙입니다</td>
-        <td data-label="한계">모의실험에서 만나는 유형은 줄지 않았습니다. 난이도가 맞는 추천은 실버와 골드에서 <a href="#engine-by-level"><span class="nobr">12–19%p</span> 줄었습니다</a>. 환산한 레벨이 백준 티어보다 덜 정확하기 때문입니다</td></tr>
+        <td data-label="한계">모의실험에서 만나는 유형은 줄지 않았습니다. 난이도가 맞는 추천은 실버와 골드에서 <a href="#engine-by-level"><span class="nobr">13–19%p</span> 줄었습니다</a>. 백준 티어는 정확하고 환산한 난이도만 틀린다고 놓은 결과라, 실제로도 줄어드는지는 모릅니다</td></tr>
       <tr><th scope="row">시간이 모자랄 때 먼저 낼 유형 (v0.1.7)</th>
         <td data-label="근거">공개된 기업 시험 29개(11개 회사)에 나온 비율</td>
         <td data-label="한계">2021년까지의 시험입니다. 그 뒤에 처음 나온 유형이 3개 있어, 빼는 유형은 없습니다</td></tr>

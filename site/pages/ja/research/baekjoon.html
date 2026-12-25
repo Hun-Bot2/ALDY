@@ -86,7 +86,7 @@
   <p>仮想の学習者は、3か月後にレーティングが上がった人の記録に従います。ここでのティアは、自力で半分ほど解ける問題のティアで、上のプロフィールのティアとは違います。</p>
   %CLIMB_SCENE%
   <ul class="points">
-    <li><b>おすすめの問題は、実力より少しやさしくなります。</b><span>エンジンは、解いた記録を見てからレベルを上げます。</span><span>そのため13週目には、実力より0.3–0.5レベルやさしい問題が出ます。速く上がるほど差が大きくなります。</span></li>
+    <li><b>おすすめの問題は、実力より少しやさしくなります。</b><span>エンジンは、解いた記録を見てからレベルを上げます。</span><span>そのため13週目には、実力より0.3–0.5レベルやさしい問題が出ます。速く上がるほど差が大きくなります。</span><span>計算の前に決めた基準は0.5レベル以内でした。ブロンズ1は0.51レベルで、少し超えました。</span></li>
     <li><b>実力は上がり下がりしながら上がります。</b><span>3か月後にレーティングが上がった人も、全体の週の16–25%では下がりました。</span><span>太い線は10,000人の平均なので、まっすぐに見えます。</span></li>
   </ul>
   </article>
@@ -115,60 +115,68 @@
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
   <p class="figure-note"><b>今の実力に合わせる方法が、難易度を混ぜる方法より良い結果でした。</b>解ける確率が30–70%の問題を、実力に合う問題と数えました。95%区間はすべて±0.7ポイント以内です。</p>
-  <p class="figure-note"><b>学習者の実際の傾きが違っても、ALDY が最も高い値でした。</b>傾きがアプリと同じ0.45なら84%、0.3なら92%、0.7なら78%です。</p>
+  <p class="figure-note"><b>84%は、4つのことを置いて計算した値です。</b>Baekjoon のティアは問題の実際の難易度と同じで、実力に合う問題がいつもあり、解けなかった問題をすべて記録すると置きました。アンケートのティアは、10人のうち7人が2レベル以内で合うと置きました。</p>
+  <p class="figure-note"><b>ティアが実際と違っても、順番は同じです。</b>10問のうち8問だけが3レベル以内で合うなら、式で計算した値は ALDY が約51%、v0.1.6 の方法が約42%です。</p>
+  <p class="figure-note"><b>難易度の影響を強く受ける人でも弱く受ける人でも、ALDY が最も高い値でした。</b>アプリは2レベル難しい問題を29%解けると計算し、このときが84%です。実際に35%解く人なら92%、20%解く人なら78%です。</p>
   </article>
 
   <article class="result" id="engine-by-level">
-  <h3>難易度の合う Baekjoon のおすすめは、ゴールドで約90%以上、ブロンズで65–75%です</h3>
-  <p>レベルの範囲ごとに、仮想の学習者300人が3か月間アプリのおすすめを受けました。解ける確率が30–70%の問題を、難易度の合うおすすめと数えました。</p>
+  <h3>難易度の合うおすすめは、ゴールドで82–94%、ブロンズで72–82%です</h3>
+  <p>開始レベルごとに、仮想の学習者300人が3か月間アプリのおすすめを受けました。解ける確率が30–70%の問題を、難易度の合うおすすめと数えました。見出しはコーディングテストの「Baekjoonだけ」の値です。</p>
+  <p>Baekjoon のティアが問題の実際の難易度と同じだと置きました。ティアが実際と違えば、割合はこれより低くなります。</p>
   <p>棒は、solved.ac のタイプ別、ティア別の問題数に合わせて作った Baekjoon のリストで計算した値です。白い点は、アプリが取得した実際の Baekjoon の1,375問で計算した値です。</p>
   <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/fit-levels-ja.svg" width="960" height="460" loading="lazy"
-      alt="難易度の合うおすすめの割合。コーディングテスト、Baekjoonだけ：ブロンズ71–75%、シルバー88–89%、ゴールド94–97%、プラチナ5–4 97%、プラチナ3 42%、プラチナ2–1 0%。複数のサイト：ブロンズからプラチナ4まで69–78%、プラチナ3 42%、2–1 11%。コンテストの Baekjoon の問題：ブロンズ71–74%、シルバー86–87%、ゴールドとプラチナ89–93%">
+    <img class="chart" src="%ROOT%media/research/fit-levels-ja.svg" width="960" height="490" loading="lazy"
+      alt="難易度の合うおすすめの割合。コーディングテスト、Baekjoonだけ: ブロンズ5–3 79%, ブロンズ2–1 82%, シルバー5–3 87%, シルバー2–1 90%, ゴールド5–3 92%, ゴールド2–1 94%, プラチナ5 91%, プラチナ4 72%, プラチナ3 22%, プラチナ2–1 1%. コーディングテスト、複数のサイト: ブロンズ5–3 79%, ブロンズ2–1 76%, シルバー5–3 72%, シルバー2–1 76%, ゴールド5–3 73%, ゴールド2–1 76%, プラチナ5 73%, プラチナ4 61%, プラチナ3 29%, プラチナ2–1 9%. コンテストの Baekjoon の問題: ブロンズ5–3 81%, ブロンズ2–1 83%, シルバー5–3 86%, シルバー2–1 88%, ゴールド5–3 89%, ゴールド2–1 90%, プラチナ5 90%, プラチナ4 89%, プラチナ3 89%, プラチナ2–1 88%.">
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
-  <p class="figure-note"><b>作ったリストの値は、たいてい実際より高く出ます。</b>同じ条件で比べるとシルバー5–3が10.8ポイント高く、先に決めた基準の10ポイントを超えました。ゴールド2以上は、取得した問題が足りず比べられませんでした。</p>
+  <p class="figure-note"><b>作ったリストと実際の問題の差は、同じ条件で<span class="nobr">1–8ポイント</span>です。</b>計算の前に決めた基準は10ポイント以内でした。実際の問題はシルバー5に合わせて取得しました。そのためゴールドではやさしい問題が多く、ゴールド2からは比べられませんでした。</p>
   <ul class="facts">
-    <li><b>ブロンズ。</b>合わないおすすめの多くは難しい問題です。「Baekjoonだけ」は、最初の月より3か月目が7–20ポイント低くなります。難しい問題の一部は、ブロンズの問題がほとんどないタイプから出ます。</li>
-    <li><b>複数のサイト。</b>シルバーとゴールドで12–19ポイント低くなります。換算したレベルは Baekjoon のティアほど正確ではないと置いたためです。</li>
-    <li><b>プラチナのコーディングテスト。</b>新しい問題はプラチナ5までです。プラチナ3にはやさしい問題が多く、2–1にはほぼすべてやさしい問題です。コンテストではもっと難しい問題も出ます。</li>
+    <li><b>ブロンズ。</b>試験の27タイプのうち15は、solved.ac にブロンズの問題が2問以下です。難しすぎるおすすめの60%は、そのとき埋めるタイプにやさしい問題が残っていない場合でした。結果を見た後に数え方を直した値で、最初に決めた数え方では結論が分かれました。</li>
+    <li><b>複数のサイト。</b>シルバーとゴールドで<span class="nobr">13–19ポイント</span>低いのは、仮定から出た差です。Baekjoon のティアは正確で、換算した難易度だけがずれると置きました。実際にどちらがよく合うかは、まだわかりません。</li>
+    <li><b>プラチナのコーディングテスト。</b>新しい問題はプラチナ5までです。プラチナ4からやさしい問題が増え、2–1にはほぼすべてやさしい問題です。コンテストではもっと難しい問題も出ます。</li>
     <li><b>上の84%と違う理由。</b>84%は休む日のある実際の練習記録に従い、どのレベルにも合う問題がいつもあると置きました。この図では毎日解き、リストにある問題だけが出ます。</li>
   </ul>
   <details class="more"><summary>値を表で見る</summary>
   <p>かっこの中は白い点の値です。</p>
   <table class="table by-level">
-    <thead><tr><th scope="col">自分のレベル</th><th scope="col">コーディングテスト、Baekjoonだけ</th><th scope="col">コーディングテスト、複数のサイト</th><th scope="col">コンテストの Baekjoon の問題</th></tr></thead>
+    <thead><tr><th scope="col">開始レベル</th><th scope="col">コーディングテスト、Baekjoonだけ</th><th scope="col">コーディングテスト、複数のサイト</th><th scope="col">コンテストの Baekjoon の問題</th></tr></thead>
     <tbody>
-      <tr><th scope="row">ブロンズ5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">75%</b> <span class="nobr">(実際 66%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">75%</b> <span class="nobr">(実際 67%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">74%</b> <span class="nobr">(実際 72%)</span></td></tr>
-      <tr><th scope="row">ブロンズ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">71%</b> <span class="nobr">(実際 65%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">69%</b> <span class="nobr">(実際 63%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">71%</b> <span class="nobr">(実際 73%)</span></td></tr>
-      <tr><th scope="row">シルバー5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">88%</b> <span class="nobr">(実際 76%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">71%</b> <span class="nobr">(実際 63%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">86%</b> <span class="nobr">(実際 81%)</span></td></tr>
-      <tr><th scope="row">シルバー2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">89%</b> <span class="nobr">(実際 83%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">73%</b> <span class="nobr">(実際 68%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">87%</b> <span class="nobr">(実際 81%)</span></td></tr>
-      <tr><th scope="row">ゴールド5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">94%</b> <span class="nobr">(実際 90%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">75%</b> <span class="nobr">(実際 71%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b> <span class="nobr">(実際 90%)</span></td></tr>
-      <tr><th scope="row">ゴールド2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">97%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">78%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">プラチナ5–4</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">97%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">77%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">プラチナ3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">42%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">42%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">93%</b></td></tr>
-      <tr><th scope="row">プラチナ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">0%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">11%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">ブロンズ5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">79%</b> <span class="nobr">(実際 74%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">79%</b> <span class="nobr">(実際 74%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">81%</b> <span class="nobr">(実際 81%)</span></td></tr>
+      <tr><th scope="row">ブロンズ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">82%</b> <span class="nobr">(実際 72%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">76%</b> <span class="nobr">(実際 66%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">83%</b> <span class="nobr">(実際 79%)</span></td></tr>
+      <tr><th scope="row">シルバー5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">87%</b> <span class="nobr">(実際 79%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">72%</b> <span class="nobr">(実際 66%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">86%</b> <span class="nobr">(実際 82%)</span></td></tr>
+      <tr><th scope="row">シルバー2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">90%</b> <span class="nobr">(実際 82%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">76%</b> <span class="nobr">(実際 68%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">88%</b> <span class="nobr">(実際 82%)</span></td></tr>
+      <tr><th scope="row">ゴールド5–3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">92%</b> <span class="nobr">(実際 82%)</span></td><td data-label="コーディングテスト、複数のサイト"><b class="word">73%</b> <span class="nobr">(実際 67%)</span></td><td data-label="コンテストの Baekjoon の問題"><b class="word">89%</b> <span class="nobr">(実際 81%)</span></td></tr>
+      <tr><th scope="row">ゴールド2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">94%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">76%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">プラチナ5</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">91%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">73%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">プラチナ4</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">72%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">61%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">プラチナ3</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">22%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">29%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">プラチナ2–1</th><td data-label="コーディングテスト、Baekjoonだけ"><b class="word">1%</b></td><td data-label="コーディングテスト、複数のサイト"><b class="word">9%</b></td><td data-label="コンテストの Baekjoon の問題"><b class="word">88%</b></td></tr>
     </tbody>
   </table>
   </details>
   <details class="more"><summary>実験の条件を詳しく</summary>
   <dl class="checks conditions">
-    <div><dt>新しい問題の数</dt>
-      <dd>1日にブロンズ5問、シルバー3問、ゴールド2問、プラチナ1問です。白い点は全員1日1問で計算しました。</dd></div>
-    <div><dt>仮想の学習者</dt>
-      <dd>実力は3か月間変わらないと置きました。アンケートのティアは実力と2.7レベル（標準偏差）ほど違い、解けなかった問題もすべて記録します。</dd></div>
-    <div><dt>ほかのサイト</dt>
-      <dd>換算したレベルは、問題ごとに2.4レベル（標準偏差）ほどずれると置きました。</dd></div>
-    <div><dt>95%区間</dt>
-      <dd>プラチナ3のコーディングテストは±10ポイント（Baekjoonだけ）と±6ポイント（複数のサイト）です。残りはすべて±2.1ポイント以内です。</dd></div>
-    <div><dt>人による違い</dt>
-      <dd>「Baekjoonだけ」で、10人のうち8人が入る範囲です。ブロンズ2–1は53–91%、シルバー2–1は80–97%、ゴールド2–1は91–100%です。</dd></div>
-    <div><dt>実際の傾き</dt>
-      <dd>「Baekjoonだけ」は、傾きが0.3ならブロンズ88–89%、ゴールド98–99%です。0.7ならブロンズ48–59%、ゴールド85–91%です。</dd></div>
+    <div><dt>実力</dt>
+      <dd>仮想の学習者ごとに、実際の Codeforces ユーザー1人の3か月に沿って実力が上下します。3か月後にレーティングが上がった人たちで、レーティングの上下を実力の上下と見なしました。平均でブロンズは2.0レベル、シルバーは1.6、ゴールドは0.9、プラチナは0.8上がります。</dd></div>
+    <div><dt>ブロンズ5–3の実力</dt>
+      <dd>それほど低いレーティングの記録がないため、ブロンズ1に近い人の記録に従うと置きました。</dd></div>
+    <div><dt>下がった人も入れると</dt>
+      <dd>全員を入れても近い値です。「Baekjoonだけ」はブロンズ77–80%、シルバー85–90%、ゴールド91–96%です。</dd></div>
+    <div><dt>解く問題</dt>
+      <dd>新しい問題を1日にブロンズ5問、シルバー3問、ゴールド2問、プラチナ1問解きます。解けなかった問題の約半分は、次の日に解き直して解決します。白い点は全員、新しい問題1日1問で計算しました。</dd></div>
+    <div><dt>アンケートのティア</dt>
+      <dd>実際の実力と違うことがあります。10人のうち7人だけが3レベル以内で合うと置きました。</dd></div>
+    <div><dt>ほかのサイトの難易度</dt>
+      <dd>Codeforces と AtCoder の難易度を Baekjoon のティアに換算した値です。10問のうち8問は3レベル以内で合うと置きました。ゴールド5に換算した問題なら、実際はシルバー3からゴールド2の間です。</dd></div>
+    <div><dt>難易度の影響</dt>
+      <dd>アプリは、2レベル難しい問題を29%解けると計算します。実際に35%解く人なら、「Baekjoonだけ」はブロンズ91–93%、ゴールド97%です。20%解く人なら、ブロンズ58–61%、ゴールド82–86%です。</dd></div>
     <div><dt>ほかの条件</dt>
-      <dd>4つの条件を1つずつ変えても、「Baekjoonだけ」はブロンズ、シルバー、ゴールドの順に高くなりました。アンケートが正確なとき、実力が1レベル上がるとき、問題数が半分のとき、全員が1日1問のときです。</dd></div>
-    <div><dt>プラチナの行</dt>
-      <dd>プラチナ5–3の300人を、結果を見た後に5–4（207人）と3（93人）に分けました。まとめると「Baekjoonだけ」が80%になり、どちらにも合いません。</dd></div>
+      <dd>「Baekjoonだけ」は、次のどの条件でもブロンズが最も低い値でした。アンケートが正確なとき、問題数が半分のとき、全員が1日1問のときです。</dd></div>
+    <div><dt>人による違い</dt>
+      <dd>「Baekjoonだけ」で、10人のうち8人が入る範囲です。ブロンズ2–1は70–93%、シルバー2–1は81–97%、ゴールド2–1は85–100%です。</dd></div>
+    <div><dt>95%区間</dt>
+      <dd>仮想の学習者を選び直しても、値は±2ポイント以内で動きます。プラチナ4と3のコーディングテストは±2–4ポイントです。問題のリストと換算の誤差まで5回選び直すと、ゴールドまでは最大4、プラチナは最大9ポイント違いました。</dd></div>
   </dl></details>
   </article>
 
@@ -181,14 +189,15 @@
   </div>
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
   <p class="figure-note"><b>平均の差はブロンズ1が0.4レベルで最も大きく、ほかは0.2レベル以内です。</b>解く問題が少ないほど、一人ひとりの推定は広く散らばります。10人中8人が、ゴールド3は約±0.5レベル、ダイヤ5は約±1.6レベルの中にいます。</p>
+  <p class="figure-note"><b>計算の前に決めた基準は0.5レベル以内で、3つの場合に超えました。</b>実際の人の3か月に従うと、ブロンズ1には0.7レベルやさしい問題が出ます。少ない問題数で1レベル上がる人には、0.5–0.6レベルやさしい問題が出ます。解けなかった問題を半分しか記録しないと、0.7–1.5レベル難しい問題が出ます。</p>
   <details class="more"><summary>実験の条件を詳しく</summary>
   <dl class="checks conditions">
     <div><dt>実際の記録</dt>
       <dd><a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces の公開提出記録</a>の2023–2024年です。エンジンの値を選ぶときに使わなかった人たちで確認しました。1レベルは116点と置きました。</dd></div>
     <div><dt>仮想の学習者</dt>
-      <dd>1四半期に3回以上コンテストに出た AtCoder ユーザーの平均どおりに伸びると置きました。レーティングが上がった人だけを集めた<a href="#engine-versions">5つのグループ</a>より遅くなります。3か月でブロンズ1は0.52、シルバー3は0.27、ゴールド3は0.14レベル上がり、プラチナからは0と置きました。開始レベルは正しいと置きましたが、アンケートが2レベルほどずれても、3か月後の平均は0.03レベル以内で同じでした。少ない問題数で1レベル上がる人には、0.5–0.6レベルやさしい問題が出ました。</dd></div>
+      <dd>1四半期に3回以上コンテストに出た AtCoder ユーザーの平均どおりに伸びると置きました。レーティングが上がった人だけを集めた<a href="#engine-versions">5つのグループ</a>より遅くなります。3か月でブロンズ1は0.52、シルバー3は0.27、ゴールド3は0.14レベル上がり、プラチナからは0と置きました。開始レベルは正しいと置きましたが、アンケートが2レベルほどずれても、3か月後の平均は0.03レベル以内で同じでした。</dd></div>
     <div><dt>記録の条件</dt>
-      <dd>解いた問題と解けなかった問題をすべて記録したときの値です。解けなかった問題を半分しか記録しないと、0.7–1.5レベル難しい問題が出ます。</dd></div>
+      <dd>解いた問題と解けなかった問題をすべて記録したときの値です。</dd></div>
     <div><dt>Baekjoon</dt>
       <dd>Codeforces と AtCoder の記録で立てた仮説を当てはめました。<a href="#records">Baekjoon で確認するには記録が必要です</a>。</dd></div>
   </dl></details>
@@ -317,7 +326,7 @@
         <td data-label="限界">他の重みと比べて選んではいません</td></tr>
       <tr><th scope="row">時間がたつとレベルが外れうる幅：1週間に0.22レベル（v0.1.7）</th>
         <td data-label="根拠">開発者が決定。Codeforces の実力の計算で使う1週間25点を、1レベル116点で割りました</td>
-        <td data-label="限界">実力が速く変わると、推定が遅れます。3か月に200点を超えて上がった Codeforces ユーザーでは上がった幅の67%、100点を超えて下がったユーザーでは17%しかついていきませんでした。同じ記録では、0.5レベルのほうが次の結果を少し正確に予測しました。新しい記録で確かめ直す値です</td></tr>
+        <td data-label="限界">実力が速く変わると、推定が遅れます。3か月に200点を超えて上がった Codeforces ユーザーでは上がった幅の67%、100点を超えて下がったユーザーでは17%しかついていきませんでした。レーティングには運も混ざるため、実際の実力の変化で見ると、これより高い可能性があります。同じ記録では、0.5レベルのほうが次の結果を少し正確に予測しました。新しい記録で確かめ直す値です</td></tr>
       <tr><th scope="row">解けなかった問題と助けを借りた問題を、どちらも「自力で解けなかった」として計算（v0.1.7）</th>
         <td data-label="根拠">開発者が決定</td>
         <td data-label="限界">2つがレベルの推定にどれだけ違う影響を与えるかは測定していません</td></tr>
@@ -326,7 +335,7 @@
         <td data-label="限界">この順で解くと試験に受かりやすくなるかは測定していません</td></tr>
       <tr><th scope="row">Baekjoon とほかのサイトを半々の確率で混ぜる（v0.1.7）</th>
         <td data-label="根拠">開発者が決めた値。似たタイプを複数のサイトで解き、solved.ac の検索を減らすための規則です</td>
-        <td data-label="限界">シミュレーションでは、出会うタイプの数は減りませんでした。難易度の合うおすすめは、シルバーとゴールドで<a href="#engine-by-level"><span class="nobr">12–19ポイント</span>減りました</a>。換算したレベルは Baekjoon のティアほど正確ではないためです</td></tr>
+        <td data-label="限界">シミュレーションでは、出会うタイプの数は減りませんでした。難易度の合うおすすめは、シルバーとゴールドで<a href="#engine-by-level"><span class="nobr">13–19ポイント</span>減りました</a>。Baekjoon のティアは正確で、換算した難易度だけがずれると置いた結果なので、実際にも減るかはわかりません</td></tr>
       <tr><th scope="row">時間が足りないときに先に出すタイプ（v0.1.7）</th>
         <td data-label="根拠">公開されている企業試験29件（11社）に出た割合</td>
         <td data-label="限界">2021年までの試験です。その後に初めて出たタイプが3つあるため、外すタイプはありません</td></tr>

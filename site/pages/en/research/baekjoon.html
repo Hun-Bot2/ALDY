@@ -86,7 +86,7 @@
   <p>The learners follow records of people whose rating was higher after three months. A tier here is that of the problems they solve about half of alone, not the profile tier above.</p>
   %CLIMB_SCENE%
   <ul class="points">
-    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves. In week 13 the picks are 0.3–0.5 levels easier. The faster the rise, the larger the gap.</span></li>
+    <li><b>The picks are a little easier than the level.</b><span>The engine raises the level after it has seen your solves. In week 13 the picks are 0.3–0.5 levels easier. The faster the rise, the larger the gap.</span><span>The limit set before the run was 0.5 levels. Bronze 1 is just over it, at 0.51.</span></li>
     <li><b>A level goes up and down as it rises.</b><span>Even people whose rating was higher after three months went down in 16–25% of the weeks.</span><span>The thick lines look straight because they average 10,000 learners.</span></li>
   </ul>
   </article>
@@ -115,60 +115,68 @@
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
   <p class="figure-note"><b>Matching the present level did better than mixing difficulties.</b> A problem fits when the learner solves it with a chance of 30–70%. Every 95% interval is within ±0.7 points.</p>
-  <p class="figure-note"><b>ALDY stays the highest when the learners’ real slope differs.</b> With the app’s slope of 0.45 the share is 84%, with 0.3 it is 92%, and with 0.7 it is 78%.</p>
+  <p class="figure-note"><b>The 84% rests on four assumptions.</b> A Baekjoon tier is the real difficulty of a problem, a fitting problem always exists, and every missed problem is recorded. For the survey tier, 7 of 10 people are right within 2 levels.</p>
+  <p class="figure-note"><b>The order stays the same when tiers are off.</b> If only 8 of 10 problems have a tier right within 3 levels, the formula gives about 51% for ALDY and about 42% for the method of v0.1.6.</p>
+  <p class="figure-note"><b>ALDY stays the highest however much difficulty matters to a learner.</b> The app expects 29% of problems 2 levels harder to be solved, which gives 84%. For people who really solve 35% it is 92%, and for those who solve 20% it is 78%.</p>
   </article>
 
   <article class="result" id="engine-by-level">
-  <h3>About 90% or more of Baekjoon picks fit in Gold, and 65–75% in Bronze</h3>
-  <p>In each range of levels, 300 simulated learners followed the app’s picks for three months. A pick fits when the learner solves it with a chance of 30–70%.</p>
+  <h3>For coding tests, 82–94% of Baekjoon picks fit in Gold and 72–82% in Bronze</h3>
+  <p>At each start level, 300 simulated learners followed the app’s picks for three months. A pick fits when the learner solves it with a chance of 30–70%.</p>
+  <p>We assumed that a Baekjoon tier is the real difficulty of the problem. Where tiers are off, the share is lower.</p>
   <p>The bars use a made-up Baekjoon list with as many problems of each type and tier as solved.ac has. The white dots use the 1,375 real Baekjoon problems the app has fetched.</p>
   <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/fit-levels-en.svg" width="960" height="460" loading="lazy"
-      alt="Share of picks that fit. Coding tests, Baekjoon only: Bronze 71–75%, Silver 88–89%, Gold 94–97%, Platinum 5–4 97%, Platinum 3 42%, Platinum 2–1 0%. Several sites: 69–78% from Bronze to Platinum 4, 42% in Platinum 3, 11% in 2–1. Baekjoon problems for contests: Bronze 71–74%, Silver 86–87%, Gold and Platinum 89–93%">
+    <img class="chart" src="%ROOT%media/research/fit-levels-en.svg" width="960" height="490" loading="lazy"
+      alt="Share of picks that fit. Coding tests, Baekjoon only: Bronze 5–3 79%, Bronze 2–1 82%, Silver 5–3 87%, Silver 2–1 90%, Gold 5–3 92%, Gold 2–1 94%, Platinum 5 91%, Platinum 4 72%, Platinum 3 22%, Platinum 2–1 1%. Coding tests, several sites: Bronze 5–3 79%, Bronze 2–1 76%, Silver 5–3 72%, Silver 2–1 76%, Gold 5–3 73%, Gold 2–1 76%, Platinum 5 73%, Platinum 4 61%, Platinum 3 29%, Platinum 2–1 9%. Baekjoon problems for contests: Bronze 5–3 81%, Bronze 2–1 83%, Silver 5–3 86%, Silver 2–1 88%, Gold 5–3 89%, Gold 2–1 90%, Platinum 5 90%, Platinum 4 89%, Platinum 3 89%, Platinum 2–1 88%.">
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <p class="figure-note"><b>The made-up list mostly gives higher values than real problems.</b> Under equal conditions Silver 5–3 was 10.8 points higher, over the limit of 10 set before the run. From Gold 2 up, too few problems were fetched to compare.</p>
+  <p class="figure-note"><b>Under equal conditions, the made-up list and real problems differ by <span class="nobr">1–8 points</span>.</b> The limit set before the run was 10 points. The real problems were fetched for Silver 5, so many are easy in Gold, and from Gold 2 up there is nothing to compare.</p>
   <ul class="facts">
-    <li><b>Bronze.</b> Most picks that do not fit are too hard. With Baekjoon only, the share is 7–20 points lower in the third month than in the first. Some of the hard picks are of types with almost no Bronze problems.</li>
-    <li><b>Several sites.</b> The share is 12–19 points lower in Silver and Gold. We assumed that a converted level is less exact than a Baekjoon tier.</li>
-    <li><b>Coding tests in Platinum.</b> New problems stop at Platinum 5. Many are too easy from Platinum 3 up, and nearly all are for Platinum 2–1. Contests also give harder problems.</li>
+    <li><b>Bronze.</b> For 15 of the 27 test types, solved.ac has two Bronze problems or fewer. In 60% of the picks that were too hard, no easy problem was left of the type to fill next. We corrected this count after seeing the result; the count set before the run gave no clear answer.</li>
+    <li><b>Several sites.</b> The 13–19 points less in Silver and Gold come from an assumption: Baekjoon tiers are exact and only converted difficulties are off. Which choice really fits better is not known yet.</li>
+    <li><b>Coding tests in Platinum.</b> New problems stop at Platinum 5. Easy ones grow from Platinum 4 up, and nearly all are easy for Platinum 2–1. Contests also give harder problems.</li>
     <li><b>Why this differs from the 84% above.</b> The 84% follows real practice records with days off. It also assumes a fitting problem at every level. Here learners solve every day, and only problems on the list can come up.</li>
   </ul>
   <details class="more"><summary>The values as a table</summary>
   <p>The values in brackets are the white dots.</p>
   <table class="table by-level">
-    <thead><tr><th scope="col">Your level</th><th scope="col">Coding tests, Baekjoon only</th><th scope="col">Coding tests, several sites</th><th scope="col">Baekjoon problems for contests</th></tr></thead>
+    <thead><tr><th scope="col">Start level</th><th scope="col">Coding tests, Baekjoon only</th><th scope="col">Coding tests, several sites</th><th scope="col">Baekjoon problems for contests</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Bronze 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">75%</b> <span class="nobr">(real 66%)</span></td><td data-label="Coding tests, several sites"><b class="word">75%</b> <span class="nobr">(real 67%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">74%</b> <span class="nobr">(real 72%)</span></td></tr>
-      <tr><th scope="row">Bronze 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">71%</b> <span class="nobr">(real 65%)</span></td><td data-label="Coding tests, several sites"><b class="word">69%</b> <span class="nobr">(real 63%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">71%</b> <span class="nobr">(real 73%)</span></td></tr>
-      <tr><th scope="row">Silver 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">88%</b> <span class="nobr">(real 76%)</span></td><td data-label="Coding tests, several sites"><b class="word">71%</b> <span class="nobr">(real 63%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">86%</b> <span class="nobr">(real 81%)</span></td></tr>
-      <tr><th scope="row">Silver 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">89%</b> <span class="nobr">(real 83%)</span></td><td data-label="Coding tests, several sites"><b class="word">73%</b> <span class="nobr">(real 68%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">87%</b> <span class="nobr">(real 81%)</span></td></tr>
-      <tr><th scope="row">Gold 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">94%</b> <span class="nobr">(real 90%)</span></td><td data-label="Coding tests, several sites"><b class="word">75%</b> <span class="nobr">(real 71%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">91%</b> <span class="nobr">(real 90%)</span></td></tr>
-      <tr><th scope="row">Gold 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">97%</b></td><td data-label="Coding tests, several sites"><b class="word">78%</b></td><td data-label="Baekjoon problems for contests"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">Platinum 5–4</th><td data-label="Coding tests, Baekjoon only"><b class="word">97%</b></td><td data-label="Coding tests, several sites"><b class="word">77%</b></td><td data-label="Baekjoon problems for contests"><b class="word">91%</b></td></tr>
-      <tr><th scope="row">Platinum 3</th><td data-label="Coding tests, Baekjoon only"><b class="word">42%</b></td><td data-label="Coding tests, several sites"><b class="word">42%</b></td><td data-label="Baekjoon problems for contests"><b class="word">93%</b></td></tr>
-      <tr><th scope="row">Platinum 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">0%</b></td><td data-label="Coding tests, several sites"><b class="word">11%</b></td><td data-label="Baekjoon problems for contests"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">Bronze 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">79%</b> <span class="nobr">(real 74%)</span></td><td data-label="Coding tests, several sites"><b class="word">79%</b> <span class="nobr">(real 74%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">81%</b> <span class="nobr">(real 81%)</span></td></tr>
+      <tr><th scope="row">Bronze 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">82%</b> <span class="nobr">(real 72%)</span></td><td data-label="Coding tests, several sites"><b class="word">76%</b> <span class="nobr">(real 66%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">83%</b> <span class="nobr">(real 79%)</span></td></tr>
+      <tr><th scope="row">Silver 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">87%</b> <span class="nobr">(real 79%)</span></td><td data-label="Coding tests, several sites"><b class="word">72%</b> <span class="nobr">(real 66%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">86%</b> <span class="nobr">(real 82%)</span></td></tr>
+      <tr><th scope="row">Silver 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">90%</b> <span class="nobr">(real 82%)</span></td><td data-label="Coding tests, several sites"><b class="word">76%</b> <span class="nobr">(real 68%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">88%</b> <span class="nobr">(real 82%)</span></td></tr>
+      <tr><th scope="row">Gold 5–3</th><td data-label="Coding tests, Baekjoon only"><b class="word">92%</b> <span class="nobr">(real 82%)</span></td><td data-label="Coding tests, several sites"><b class="word">73%</b> <span class="nobr">(real 67%)</span></td><td data-label="Baekjoon problems for contests"><b class="word">89%</b> <span class="nobr">(real 81%)</span></td></tr>
+      <tr><th scope="row">Gold 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">94%</b></td><td data-label="Coding tests, several sites"><b class="word">76%</b></td><td data-label="Baekjoon problems for contests"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">Platinum 5</th><td data-label="Coding tests, Baekjoon only"><b class="word">91%</b></td><td data-label="Coding tests, several sites"><b class="word">73%</b></td><td data-label="Baekjoon problems for contests"><b class="word">90%</b></td></tr>
+      <tr><th scope="row">Platinum 4</th><td data-label="Coding tests, Baekjoon only"><b class="word">72%</b></td><td data-label="Coding tests, several sites"><b class="word">61%</b></td><td data-label="Baekjoon problems for contests"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">Platinum 3</th><td data-label="Coding tests, Baekjoon only"><b class="word">22%</b></td><td data-label="Coding tests, several sites"><b class="word">29%</b></td><td data-label="Baekjoon problems for contests"><b class="word">89%</b></td></tr>
+      <tr><th scope="row">Platinum 2–1</th><td data-label="Coding tests, Baekjoon only"><b class="word">1%</b></td><td data-label="Coding tests, several sites"><b class="word">9%</b></td><td data-label="Baekjoon problems for contests"><b class="word">88%</b></td></tr>
     </tbody>
   </table>
   </details>
   <details class="more"><summary>All conditions</summary>
   <dl class="checks conditions">
-    <div><dt>New problems</dt>
-      <dd>5 a day in Bronze, 3 in Silver, 2 in Gold and 1 in Platinum. The white dots use 1 a day for everyone.</dd></div>
-    <div><dt>Simulated learners</dt>
-      <dd>Skill stays the same for three months. The survey tier is off by about 2.7 levels (standard deviation), and unsolved problems are all recorded.</dd></div>
+    <div><dt>Skill</dt>
+      <dd>Each simulated learner’s skill rises and falls along three months of one real Codeforces user. These users had a higher rating after three months. We took the ups and downs of the rating as skill. On average Bronze rises 2.0 levels, Silver 1.6, Gold 0.9 and Platinum 0.8.</dd></div>
+    <div><dt>Skill in Bronze 5–3</dt>
+      <dd>No records exist for ratings that low. We assumed the records of people near Bronze 1.</dd></div>
+    <div><dt>With falling ratings too</dt>
+      <dd>Including everyone gives similar values. Baekjoon only is 77–80% in Bronze, 85–90% in Silver and 91–96% in Gold.</dd></div>
+    <div><dt>Problems solved</dt>
+      <dd>New problems a day: 5 in Bronze, 3 in Silver, 2 in Gold and 1 in Platinum. About half of the missed problems are solved the next day. The white dots use 1 new problem a day for everyone.</dd></div>
+    <div><dt>Tier in the survey</dt>
+      <dd>It can differ from real skill. We assumed that only 7 of 10 people are right within 3 levels.</dd></div>
     <div><dt>Other sites</dt>
-      <dd>A converted level is off by about 2.4 levels (standard deviation) for each problem.</dd></div>
-    <div><dt>95% interval</dt>
-      <dd>For coding tests in Platinum 3 it is ±10 points (Baekjoon only) and ±6 points (several sites). All others are within ±2.1 points.</dd></div>
-    <div><dt>Between people</dt>
-      <dd>Baekjoon only, 8 of 10 learners: 53–91% in Bronze 2–1, 80–97% in Silver 2–1, 91–100% in Gold 2–1.</dd></div>
-    <div><dt>Another real slope</dt>
-      <dd>With Baekjoon only and a slope of 0.3, Bronze is 88–89% and Gold 98–99%. With 0.7, Bronze is 48–59% and Gold 85–91%.</dd></div>
+      <dd>Codeforces and AtCoder difficulties are converted to Baekjoon tiers. We assumed that 8 of 10 problems are right within 3 levels. A problem converted to Gold 5 is then really between Silver 3 and Gold 2.</dd></div>
+    <div><dt>How much difficulty matters</dt>
+      <dd>The app expects 29% of problems 2 levels harder to be solved. For someone who really solves 35%, Baekjoon only is 91–93% in Bronze and 97% in Gold. For someone who solves 20%, it is 58–61% and 82–86%.</dd></div>
     <div><dt>Other changes</dt>
-      <dd>With each of four changes, the share for Baekjoon only still rose from Bronze to Silver to Gold. They are an exact survey, a rise of one level, half the problems, and 1 problem a day for everyone.</dd></div>
-    <div><dt>Platinum rows</dt>
-      <dd>After seeing the result, we split the 300 learners of Platinum 5–3 into 5–4 (207) and 3 (93). Together they give 80% for Baekjoon only, which is true of neither.</dd></div>
+      <dd>Bronze stayed below Silver and Gold for Baekjoon only with an exact survey, half the problems, or 1 problem a day for everyone.</dd></div>
+    <div><dt>Between people</dt>
+      <dd>Baekjoon only, 8 of 10 learners: 70–93% in Bronze 2–1, 81–97% in Silver 2–1, 85–100% in Gold 2–1.</dd></div>
+    <div><dt>95% interval</dt>
+      <dd>With other simulated learners the values move within ±2 points. For coding tests in Platinum 4 and 3 it is ±2–4 points. With five new draws of the list and the conversion errors, values differed by up to 4 points up to Gold and 9 in Platinum.</dd></div>
   </dl></details>
   </article>
 
@@ -181,14 +189,15 @@
   </div>
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
   <p class="figure-note"><b>The average distance is largest for Bronze 1, 0.4 levels, and within 0.2 for the others.</b> With fewer problems, the estimates of single learners spread wider. 8 of 10 are within about ±0.5 levels at Gold 3 and ±1.6 at Diamond 5.</p>
+  <p class="figure-note"><b>The limit set before the run was 0.5 levels, and three cases went over it.</b> Following three months of real people, Bronze 1 gets picks 0.7 levels too easy. Someone who solves few problems and gains a whole level gets picks 0.5–0.6 levels too easy. With half of the unsolved problems not recorded, picks are 0.7–1.5 levels too hard.</p>
   <details class="more"><summary>All conditions</summary>
   <dl class="checks conditions">
     <div><dt>Real records</dt>
       <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>, from people who were not used to choose the engine’s values. One level is taken as 116 points.</dd></div>
     <div><dt>Simulated learners</dt>
-      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than the <a href="#engine-versions">five groups</a>, which follow only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.03 levels. Someone who solves few problems and gains a whole level gets picks 0.5–0.6 levels too easy.</dd></div>
+      <dd>They improve like the average AtCoder user with three or more contests in a quarter, slower than the <a href="#engine-versions">five groups</a>, which follow only people whose rating rose. In three months Bronze 1 gains 0.52 levels, Silver 3 0.27 and Gold 3 0.14; from Platinum the gain is set to 0. The start level is taken to be right; when the survey was off by about 2 levels, the average after three months stayed within 0.03 levels.</dd></div>
     <div><dt>Records needed</dt>
-      <dd>These values hold when solved and unsolved problems are both recorded. With half of the unsolved ones missing, picks are 0.7–1.5 levels too hard.</dd></div>
+      <dd>These values hold when solved and unsolved problems are both recorded.</dd></div>
     <div><dt>Baekjoon</dt>
       <dd>The hypotheses built on Codeforces and AtCoder records are applied there. <a href="#records">Checking them on Baekjoon needs your records</a>.</dd></div>
   </dl></details>
@@ -320,7 +329,7 @@
         <td data-label="Limit">Not chosen by comparing other weights</td></tr>
       <tr><th scope="row">How much the level may drift with time: 0.22 levels a week (v0.1.7)</th>
         <td data-label="Basis">Set by the developer: the 25 points a week of the Codeforces estimate, divided by 116 points a level</td>
-        <td data-label="Limit">When skill changes fast, the estimate falls behind. It followed 67% of the rise of Codeforces users who gained over 200 points in three months, and 17% of the fall of those who lost over 100. On the same records 0.5 levels foretold the next results a little better. It is a value to check again on new records</td></tr>
+        <td data-label="Limit">When skill changes fast, the estimate falls behind. It followed 67% of the rise of Codeforces users who gained over 200 points in three months, and 17% of the fall of those who lost over 100. Ratings hold luck too, so measured against real skill the shares may be higher. On the same records 0.5 levels foretold the next results a little better. It is a value to check again on new records</td></tr>
       <tr><th scope="row">An unsolved problem and one solved with help both count as "not solved alone" (v0.1.7)</th>
         <td data-label="Basis">Set by the developer</td>
         <td data-label="Limit">How differently the two should affect the level estimate was not measured</td></tr>
@@ -329,7 +338,7 @@
         <td data-label="Limit">Whether this order helps to pass a test was not measured</td></tr>
       <tr><th scope="row">Baekjoon and other sites mixed half and half (v0.1.7)</th>
         <td data-label="Basis">Set by the developer, to practise a type on several sites and to search solved.ac less</td>
-        <td data-label="Limit">In a simulation learners met as many types. In Silver and Gold, <a href="#engine-by-level"><span class="nobr">12–19</span> points fewer picks</a> were at the right difficulty. A converted level is less exact than a Baekjoon tier</td></tr>
+        <td data-label="Limit">In a simulation learners met as many types. In Silver and Gold, <a href="#engine-by-level"><span class="nobr">13–19</span> points fewer picks</a> were at the right difficulty. This assumes that Baekjoon tiers are exact and only converted difficulties are off, so whether it really drops is not known</td></tr>
       <tr><th scope="row">Which types come first when time is short (v0.1.7)</th>
         <td data-label="Basis">Their share in 29 published company tests (11 companies)</td>
         <td data-label="Limit">Tests up to 2021. Three types first appeared later, so no type is left out</td></tr>
