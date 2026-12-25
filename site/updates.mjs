@@ -245,6 +245,15 @@ export const UPDATES = [
           'Baekjoon の記録が名前ではなく番号で出ていた問題を直しました。'],
       },
       {
+        area: 'record', kind: 'fixed',
+        ko: ['기록 확인 알림.',
+          '내부 이름이 그대로 보이던 문제를 고쳤습니다. 어느 파일의 몇 번째 줄을 어떻게 고칠지 앱의 언어로 알려 드립니다.'],
+        en: ['Notices about your records.',
+          'Fixed internal names showing in them. They now say which line of which file to change and how, in the language of the app.'],
+        ja: ['記録の確認のお知らせ。',
+          '内部の名前がそのまま出ていた問題を直しました。どのファイルの何行目をどう直すかを、アプリの言語でお知らせします。'],
+      },
+      {
         area: 'ui', kind: 'new',
         ko: ['문제 아이콘.',
           '오늘 복습, 밀린 문제, 추천을 이름 옆 아이콘으로 구분합니다.'],
