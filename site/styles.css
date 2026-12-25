@@ -467,14 +467,14 @@ code { font-family: var(--font-code); font-size: .92em; }
 .cautions li p b { color: var(--ink); }
 .records p { margin-top: .75rem; }
 .records .records-ask { margin-top: var(--space-4); font-weight: 700; }
-#set-values, #test-band { scroll-margin-top: 5.625rem; }
+#set-values { scroll-margin-top: 5.625rem; }
 /* User guide: numbered steps with one screen each. */
 .guide-step h2 { display: flex; align-items: center; gap: .875rem; }
 .guide-step h2 .step-no { flex: none; width: 2.125rem; height: 2.125rem; font-size: 1.0625rem; letter-spacing: 0; }
 .guide-step .facts code { overflow-wrap: anywhere; }
 .guide-shot { width: 100%; max-width: 55rem; height: auto; margin-top: var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius); }
 /* How to write a goal: a coding test, then a contest, each with its part of the survey at its own size. */
-.goal-head { margin-top: var(--space-5); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; scroll-margin-top: 5.625rem; }
+.goal-head { margin-top: var(--space-5); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; }
 .goal-head + p { margin-top: .5rem; }
 .goal-ways { display: grid; gap: var(--space-5); margin-top: var(--space-4); }
 .goal-ways h4 { margin: 0; font-size: 1.125rem; font-weight: 700; }
