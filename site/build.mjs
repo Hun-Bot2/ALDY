@@ -92,6 +92,7 @@ const FILES = [
   ['site/media/updates', 'media/updates'],
   ['site/media/design', 'media/design'],
   ['site/media/research', 'media/research'],
+  ['site/media/guide', 'media/guide'],
   ['site/fonts/Pretendard-subset.woff2', 'fonts/Pretendard-subset.woff2'],
   ['hosted/public/fonts/Pretendard-LICENSE.txt', 'fonts/Pretendard-LICENSE.txt'],
   ['branding/aldy-icon.svg', 'favicon.svg'],

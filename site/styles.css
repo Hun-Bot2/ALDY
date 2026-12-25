@@ -473,6 +473,13 @@ code { font-family: var(--font-code); font-size: .92em; }
 .guide-step h2 .step-no { flex: none; width: 2.125rem; height: 2.125rem; font-size: 1.0625rem; letter-spacing: 0; }
 .guide-step .facts code { overflow-wrap: anywhere; }
 .guide-shot { width: 100%; max-width: 55rem; height: auto; margin-top: var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+/* How to write a goal: a coding test, then a contest, each with its part of the survey at its own size. */
+.goal-head { margin-top: var(--space-5); font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; scroll-margin-top: 5.625rem; }
+.goal-head + p { margin-top: .5rem; }
+.goal-ways { display: grid; gap: var(--space-5); margin-top: var(--space-4); }
+.goal-ways h4 { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.goal-ways img { width: 100%; max-width: 38.375rem; height: auto; margin-top: .5rem; }
+.goal-ways .facts li + li { margin-top: .625rem; }
 
 /* Contents that stay on screen while reading (main.js marks the part being read). Wide windows: a rail to the right of
    the text, which keeps its left edge in line with the header. Narrower ones: one line under the header. */
