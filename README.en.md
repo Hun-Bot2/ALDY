@@ -34,11 +34,11 @@ ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems 
 
 The app tour plays at 2× speed. The app is shown with its Korean interface.
 
-### App tour · v0.1.6
+### App tour · v0.1.8
 
-The dashboard, settings, recording a Baekjoon problem in the code workspace, the study calendar, contests, problem explorer (concept map and problem list) and progress page in turn.
+The dashboard shows why a problem was picked, and a Baekjoon problem opens in the code workspace with the timer. Then come the study calendar, contests, the problem explorer and the learning page with reviews and time limits.
 
-<p align="center"><img src="docs/assets/demo-tour.gif" alt="Screen recording of ALDY v0.1.6: dashboard, settings, code workspace, study calendar, contests, problem explorer and progress page in turn (2× speed)" width="88%"></p>
+<p align="center"><img src="docs/assets/demo-tour.gif" alt="Screen recording of ALDY v0.1.8: dashboard, code workspace, study calendar, contests, problem explorer and progress page in turn (2× speed)" width="88%"></p>
 
 ## Screens
 

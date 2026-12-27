@@ -37,16 +37,26 @@ done
 
 `workspace`는 저장소를 연결하기 전 화면, `record`는 문제를 풀며 기록하는 화면입니다. `explorer`는 홈페이지만 씁니다.
 
-## 데모 영상 (GIF)
+## 앱 둘러보기 영상
 
-화면 녹화(mp4)에서 아이디가 보이는 곳을 가린 뒤, 2배속·초당 12프레임·너비 1100px GIF로 만듭니다.
+화면 녹화를 2배속으로 줄여 README의 GIF와 홈페이지의 MP4를 만듭니다. 원본은 저장소에 넣지 않습니다.
+
+1. 녹화를 2배속, 초당 24장의 그림으로 나눕니다.
+2. 아이디, 저장소 이름, 목표 날짜가 보이는 곳을 바로 옆 배경색으로 덮습니다. 모자이크는 쓰지 않습니다.
+   창이 어두워지는 장면에서도 맞도록, 색은 그림마다 옆 칸에서 가져옵니다.
+3. 모든 그림을 글자 인식으로 다시 읽어 남은 곳이 없는지 확인하고, 스크롤하는 장면은 눈으로도 봅니다.
+4. 영상을 만든 뒤, 완성한 GIF와 MP4에서도 한 번 더 확인합니다.
 
 ```sh
-ffmpeg -i demo.mp4 -vf "setpts=0.5*PTS,fps=12,scale=1100:-1:flags=lanczos,palettegen=stats_mode=diff" palette.png
-ffmpeg -i demo.mp4 -i palette.png -lavfi "setpts=0.5*PTS,fps=12,scale=1100:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/assets/demo-<플랫폼>.gif
+ffmpeg -i <녹화> -an -vf "setpts=0.5*PTS,fps=24" frames/%04d.png
+# frames → covered: 2번
+ffmpeg -framerate 24 -i covered/%04d.png -vf "scale=1100:-2:flags=lanczos,format=yuv420p" -c:v libx264 -preset slow \
+  -crf 23 -movflags +faststart -an site/media/demo-tour.mp4
+G="fps=25/3,scale=880:-2:flags=lanczos"
+ffmpeg -framerate 24 -i covered/%04d.png -vf "$G,palettegen=stats_mode=diff" palette.png
+ffmpeg -framerate 24 -i covered/%04d.png -i palette.png \
+  -lavfi "$G[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" docs/assets/demo-tour.gif
 ```
-
-mp4 원본은 저장소에 넣지 않습니다.
 
 ## Pictures for the updates page (`update-shots.mjs`)
 

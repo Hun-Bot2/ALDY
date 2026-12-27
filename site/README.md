@@ -12,7 +12,7 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | `layout.mjs` | Head, header (with the language links) and footer shared by every page, in each language |
 | `styles.css`, `main.js` | Styles and behaviour. The contents (`.toc`) of the guide and research pages follow the reader: a rail on the right, or one line under the header below 1100px. Chrome is neutral ink, as in the app |
 | `build.mjs` | Wraps each page in the layout, copies the README assets the pages show, and checks the result |
-| `media/` | The two README demo GIFs as MP4 (about 0.5 MB each instead of 3 MB) with their first frames |
+| `media/` | The app tour as MP4 with its first picture, and the pictures of the updates, design and research pages |
 | `fonts/` | Pretendard cut down to the characters on the pages; `glyphs.txt` lists them. Pretendard has no kana or kanji, so Japanese text uses the visitor's Japanese system font |
 | `subset-font.mjs` | Rebuilds the font subset |
 | `og.html`, `og.png` | Link preview image (1200×630) and its source |
@@ -33,14 +33,7 @@ The download buttons read the latest release from the GitHub API in the visitor'
 ## When something changes
 
 - **Text**: edit the page in `pages/` and its English and Japanese versions, then run `node site/build.mjs`. If it reports characters missing from the font, run `node site/subset-font.mjs` (needs `pip install fonttools brotli`) and commit `fonts/`.
-- **Demo videos**: after replacing a README GIF, convert it again.
-
-  ```sh
-  for g in baekjoon codeforces; do
-    ffmpeg -y -i docs/assets/demo-$g.gif -movflags +faststart -pix_fmt yuv420p -c:v libx264 -preset slow -crf 27 -an site/media/demo-$g.mp4
-    ffmpeg -y -i docs/assets/demo-$g.gif -frames:v 1 -q:v 4 site/media/demo-$g.jpg
-  done
-  ```
+- **App tour**: make the GIF of the README and `media/demo-tour.mp4` from the same recording, as in `docs/assets/tools/README.md`.
 
 - **Link preview**: edit `og.html`, then render it with headless Chrome.
 
