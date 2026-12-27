@@ -4,6 +4,7 @@
 // (barycentre ordering), which keeps edge crossings low. Rows never overlap, so every label is shown, sits
 // beside its mark, never on top of another mark, and is part of the click target.
 import {icon} from '../../../hosted/public/ui.mjs';
+import {fill} from '../../../hosted/public/locale.mjs';
 import {decodeItem} from '../recommendation/model.ts';
 import {PLATFORM_LABELS,difficultyText,type Problem} from './discovery.ts';
 import {PLATFORM_LEVELS,levelOf} from '../../../hosted/public/platform-levels.mjs';
@@ -200,7 +201,7 @@ export function renderRecommendationGraph({root,plan,candidates,neighbors,limit=
  const count=(platform:string)=>marks.filter(p=>p.platform===platform).length;
  const platforms=line('graph-legend-platforms');
  for(const [platform,cls] of Object.entries(PLATFORM_CLASS)){
-  const d=row(platforms,cls,`${t(PLATFORM_LABELS[platform])} ${t('{value1}문제').replace('{value1}',String(count(platform)))}`);
+  const d=row(platforms,cls,`${t(PLATFORM_LABELS[platform])} ${fill(t('{value1}문제'),{value1:count(platform)})}`);
   if(platform==='baekjoon'&&!levelsHidden()){
    const img=document.createElement('img');img.src='/solvedac-tier/11.svg';img.alt='';img.className='legend-tier-icon';d.querySelector('i')!.replaceWith(img);}
   if(!count(platform))d.classList.add('is-absent');}

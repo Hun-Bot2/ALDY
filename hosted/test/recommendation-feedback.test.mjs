@@ -26,7 +26,7 @@ test('feedback requires consent, supersedes per snapshot/problem, and leaves the
     assert.ok(before.plan?.snapshot_id,'fixture produces a journal snapshot');
     const ref=before.plan.snapshot_id,answer={snapshot_ref:ref,problem_key:'leetcode:fixture-1-1',slot_kind:'candidate',verdict:'helpful',reason:null,policy_version:'journal-baseline-b'};
     let state=await(await request('/api/local/recommendation-feedback?snapshot_ref='+encodeURIComponent(ref))).json();
-    assert.equal(state.consent,null);assert.equal(state.notice_version,2);
+    assert.equal(state.consent,null);assert.equal(state.notice_version,3);
     assert.equal((await request('/api/local/recommendation-feedback','POST',answer)).status,409,'no feedback before consent');
     assert.equal((await request('/api/local/recommendation-feedback/consent','POST',{consent:'maybe'})).status,400);
     assert.equal((await(await request('/api/local/recommendation-feedback/consent','POST',{consent:'granted'})).json()).consent.state,'granted');

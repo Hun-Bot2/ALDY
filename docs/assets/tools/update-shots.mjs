@@ -87,7 +87,21 @@ try{
     await wait("Boolean(document.querySelector('#profile-tier-picker [data-value=silver3]'))");
     await shot('survey-tier-'+lang,['.rating-cards:not(.target-ratings)','#profile-tier-picker'],{pad:12});
     await press('profile-tier-button');
+    // How to write a goal, for the guide: a contest (target rating and date) and a coding test on Baekjoon alone (target tier and date).
+    const scope=v=>js(`document.querySelector('[name=platform_scope][value=${v}]').click()`);
+    for(const [purpose,rating,target,months] of [['contest','1300','1400',3],['coding_test','','',3]]){
+      await js(`document.querySelector('#profile-form [value=${purpose}]').click()`);await set('profile-cf',rating);await set('profile-target-cf',target);
+      await scope(purpose==='contest'?'all':'baekjoon');
+      if(purpose!=='contest'){
+        await press('profile-target-tier-button');await wait("Boolean(document.querySelector('#profile-target-tier-picker [data-value=gold3]'))");
+        await js("document.querySelector('#profile-target-tier-picker [data-value=gold3]').click()");
+      }
+      await js(`document.querySelector('.goal-grid [data-months="${months}"]').click();document.querySelector('.target-ratings').scrollIntoView({block:'center'})`);
+      await shot(`survey-goal-${purpose==='contest'?'contest':'exam'}-${lang}`,['.target-ratings','.goal-grid .date-field'],{pad:12});
+    }
+    await js("document.querySelector('#profile-target-tier').value=''");await scope('all');await set('profile-cf','');await set('profile-target-cf','');
   }
+  if(process.env.ONLY!=='survey'){ // ONLY=survey: the survey's pictures alone
   await js("document.querySelector('#profile-form [value=coding_test]').click()");await press('profile-tier-button');
   await wait("Boolean(document.querySelector('#profile-tier-picker [data-value=silver3]'))");
   await js("document.querySelector('#profile-tier-picker [data-value=silver3]').click()");await set('profile-date','2027-02-28');
@@ -111,7 +125,7 @@ try{
     await waitInside("/5\\/27|[1-9]\\d?\\/27/.test(d.querySelector('.boj-group')?.textContent??'')&&d.querySelector('.pipeline-region[data-region=today]')");
     await pause(1200);
     await resize(1500);await one('goal-types',['.boj-group'],{frame:true,maxHeight:420});
-    await one('today-map',['.learning-pipeline'],{frame:true,pad:8,maxHeight:520});
+    await one('today-map',['.learning-pipeline'],{frame:true,pad:8,maxHeight:502});
     await inside("d.querySelector('.pipeline-region[data-region=reviews]').click()");await pause(700);
     await one('review-today',['.recommendation-pipeline','.pipeline-explanation'],{frame:true});
     // 2 the window of one problem: the reason and the score at once
@@ -131,16 +145,26 @@ try{
     // 4 reviews are set on the progress page
     await resize(1500);await go('analytics');await pause(1500);await js("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");
     await waitInside("!!d.querySelector('#review-per-day')");
-    await pause(500);await one('review-settings',['.review-card'],{frame:true});await resize(800);
-    // 5 the timer: 40 minutes, then stopping. The clock of the page is moved, not the timer.
+    await pause(500);await one('review-settings',['.review-card'],{frame:true});
+    // Chosen on the screen only, never saved: the timer below still asks at its own times.
+    await inside("[['bronze',20],['silver',40],['gold',60]].forEach(([t,m])=>{const e=d.querySelector('#limit-'+t);e.value=m;e.dispatchEvent(new Event('change',{bubbles:true}))})");
+    await one('time-limits',['.limit-card .review-card-head','.limit-card form'],{frame:true});await resize(800);
     await js("window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};window.__now=Date.now.bind(Date)");
-    await go('workspace');await pause(500);await js("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
-    await set('problem-url','2178');await js("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");
-    await press('capture-open');
+    // 5 a recommended problem that is too hard: the button stands in the record bar before a first try. It is not pressed.
+    const open=async id=>{
+      await go('workspace');await pause(500);await js("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
+      await set('problem-url',id);await js("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");
+    };
+    await open(String((await ask('/api/local/boj')).candidates[0].id));await wait("!document.querySelector('#capture-skip').hidden");
+    await one('skip',['#capture-bar'],{pad:0,maxWidth:820});await press('capture-cancel');await pause(400);
+    // 6 the timer: 40 minutes, then stopping. The clock of the page is moved, not the timer.
+    await open('2178');
+    await press('capture-open');await press('capture-clock');
     await wait("Array.isArray(JSON.parse(localStorage.getItem('aldy.capture.v1')).checks)");await js("Date.now=()=>window.__now()+41*60000");
     await wait("!document.querySelector('#capture-check').hidden");
-    await one('time-check',['#capture-bar'],{pad:0,maxWidth:620});
+    await one('time-check',['#capture-bar'],{pad:0,maxWidth:760});
     await press('capture-check-stop');await wait("!document.querySelector('#capture-review').hidden");await one('not-solved',['#capture-bar'],{pad:0,maxHeight:114});
     await press('capture-cancel');await resize(800);
+  }
   }
 }finally{socket?.close();chrome.kill();await engine?.close?.();await desktop?.close();await pause(600);await rm(temp,{recursive:true,force:true,maxRetries:10,retryDelay:300});}

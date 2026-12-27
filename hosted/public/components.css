@@ -146,6 +146,9 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
 .tier-badge[data-tier=diamond]{--tier:#0086bd}
 .tier-badge[data-tier=ruby]{--tier:#c2004a}
 .tier-badge-mark{width:auto;height:16px;flex:none}
+/* "백준 · Bronze I": the middles stand level. By the baseline the name sinks 5px, because a badge that begins with an icon has its
+ * baseline at the foot of the icon. */
+.platform-difficulty{display:inline-flex;align-items:center;white-space:pre}
 .level-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--level);margin-right:4px}
 .tier-credit{flex-basis:100%;font-size:11px}
 .tier-badge[data-tier=unrated]{color:var(--text-secondary);font-weight:500}
@@ -331,18 +334,22 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
 .plan-main{display:grid;gap:32px;min-width:0}
 .plan-layout .plan-main>.card+.card{padding-top:24px;border-top:1px solid var(--border)}
 .review-card-head{display:flex;align-items:center;gap:6px}.review-card-head>h2{margin:0;font-size:15px}
-.review-card form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px;margin-top:14px}
+:is(.review-card,.limit-card) form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 20px;margin-top:14px}
 .review-card-row>select{width:100%;min-height:36px}
-.review-card-pace,.review-card .actions{grid-column:1/-1}
+.review-card-pace,:is(.review-card,.limit-card) .actions{grid-column:1/-1}
 .review-card-pace>p{margin:6px 0 0}
 .review-card-bar{display:block;height:8px;border-radius:4px;
   background:linear-gradient(90deg,var(--plan-review) calc(var(--share)*100%),color-mix(in srgb,var(--plan-review) 14%,var(--background)) 0)}
 .review-card-bar[hidden]{display:none}
-.review-card .actions{display:flex;align-items:center;gap:12px;margin:0}
-.review-card .button[aria-busy=true]{display:inline-flex;align-items:center;gap:8px;cursor:progress;opacity:1}
-.review-card .button[aria-busy=true]::before{content:'';width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;
+:is(.review-card,.limit-card) .actions{display:flex;align-items:center;gap:12px;margin:0}
+:is(.review-card,.limit-card) .button[aria-busy=true]{display:inline-flex;align-items:center;gap:8px;cursor:progress;opacity:1}
+:is(.review-card,.limit-card) .button[aria-busy=true]::before{content:'';width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;
   border-radius:50%;animation:sync-spin .8s linear infinite}
 @media (max-width:1180px){.review-card form{grid-template-columns:1fr 1fr}}
+.limit-card form{grid-template-columns:repeat(3,minmax(0,1fr))}
+.limit-card .plan-field-label{display:flex}
+/* Room under the last control, so 알디 on the status bar never covers it. */
+.embedded .plan-layout{padding-bottom:32px}
 .plan-empty{margin:8px 0 0;font-size:13px;color:var(--text-secondary)}
 .backup-row{margin-top:10px}.backup-row .actions{margin:0}.backup-row form{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.backup-row form .field{flex:1;min-width:0;margin:0}.backup-row form .actions{margin:0}
 @media (max-width:980px){.plan-layout{grid-template-columns:1fr}}
@@ -396,17 +403,16 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
 .pipeline-explanation .daily-issue-row:has(.dashboard-open+.dashboard-open) .daily-issue-actions{padding-left:26px}
 .daily-issue-row .row-origin{display:flex;align-items:center;min-width:0;font-size:11px;color:var(--text-secondary)}
 .dashboard-overview .daily-issue-row .row-origin>.is-kind::before{content:' · ';white-space:pre}
-:is(.row-origin,.net-problem-name) .platform-difficulty{display:inline-flex;align-items:center;white-space:pre}
 :root[data-hide-difficulty=true] .row-text :is(.row-origin,.meta) .difficulty-value:not(.is-revealed)::after{line-height:14px}
 :root[data-hide-difficulty=true] :is(.row-origin,.net-problem-name) span.difficulty-value:not(.is-revealed){min-width:0}
 .rhythm-row{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:36px;align-items:start}
-.rhythm-chart{position:relative;display:grid;grid-template-columns:96px repeat(7,minmax(36px,1fr));grid-template-rows:22px repeat(4,30px)}
+.rhythm-chart{position:relative;display:grid;grid-template-columns:minmax(96px,max-content) repeat(7,minmax(36px,1fr));grid-template-rows:22px repeat(4,30px)}
 .rhythm-summary{display:grid;gap:5px;padding-left:20px;border-left:1px solid var(--border)}.rhythm-summary-title{margin:0 0 2px;font-size:12px;font-weight:600;color:var(--text-secondary)}
 .rhythm-summary-row{white-space:nowrap;display:grid;grid-template-columns:104px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:12px}.rhythm-summary-row>i{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--plan) calc(var(--share)*100%),color-mix(in srgb,var(--plan) 12%,transparent) 0)}.rhythm-summary-row>strong{text-align:right;font-variant-numeric:tabular-nums}
 .rhythm-summary-total{margin:4px 0 0}
 .rhythm-day{grid-row:1;text-align:center;font-size:12px;font-weight:700;color:var(--text-primary)}.rhythm-day.sat{color:var(--weekend-sat)}.rhythm-day.sun{color:var(--weekend-sun)}
-.rhythm-type{grid-column:1;align-self:center;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
-.rhythm-type::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--plan)}
+.rhythm-type{grid-column:1;align-self:center;display:flex;align-items:center;gap:6px;padding-right:8px;white-space:nowrap;font-size:12px;color:var(--text-secondary)}
+.rhythm-type::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--plan)}
 :is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-practice{--plan:var(--plan-practice)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-review{--plan:var(--plan-review)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-virtual{--plan:var(--plan-virtual)}:is(.rhythm-type,.rhythm-cell,.rhythm-summary-row).plan-upsolve{--plan:var(--plan-upsolve)}
 .rhythm-line{grid-column:2/9;grid-row:2/6;width:100%;height:100%;pointer-events:none;overflow:visible}
 .rhythm-guide{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
@@ -453,26 +459,29 @@ body.desktop-app .desktop-status-footer #footer-update{flex:none;width:auto;min-
  :root:not([data-theme=light]):not([data-dashboard=true]):not([data-learning-white=true]){--role-fetch:#8cb0d9;--role-start:#7cbf72;--role-caution:#f0b35a;--role-danger:#f09a96}
 }
 :root[data-theme=dark]:not([data-dashboard=true]):not([data-learning-white=true]){--role-fetch:#8cb0d9;--role-start:#7cbf72;--role-caution:#f0b35a;--role-danger:#f09a96}
-body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
  .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open){
  display:inline-flex;align-items:center;gap:6px;width:auto;border:1px solid color-mix(in srgb,var(--role) 55%,var(--border));border-radius:6px;
  background:var(--background);color:var(--role);font-weight:600}
-body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
  .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open)[hidden]{
  display:none}
-body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
  .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open):hover:not(:disabled){
  background:color-mix(in srgb,var(--role) 8%,var(--background));border-color:var(--role)}
-body.desktop-app :is(#placement-start,#placement-resume,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock,#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset,#solvedac-key-delete,#placement-clear,
  .file-delete-dialog .destructive,.logout-action,#solvedac-signout,#start-point-import,#update-check,#update-open)::before{
  content:'';flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:var(--role-icon) center/contain no-repeat;mask:var(--role-icon) center/contain no-repeat}
-body.desktop-app :is(#placement-start,#placement-resume){--role:var(--role-start)}
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock){--role:var(--role-start)}
 body.desktop-app :is(#solvedac-key-form[data-stored=true] button[type=submit],#backlog-reset){--role:var(--role-caution)}
 body.desktop-app :is(#solvedac-key-delete,#placement-clear,.file-delete-dialog .destructive,.logout-action,#solvedac-signout){--role:var(--role-danger)}
 body.desktop-app :is(#start-point-import,#update-check,#update-open){--role:var(--role-fetch)}
-body.desktop-app :is(#placement-start,#placement-resume){
+body.desktop-app :is(#placement-start,#placement-resume,#capture-clock){
 --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
 %3Cpath d='M7 4v16l13-8z'/%3E%3C/svg%3E")}
+body.desktop-app .capture-bar[data-state=running] #capture-clock{--role:var(--text-primary);
+--role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E\
+%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E")}
 body.desktop-app :is(#solvedac-key-form button[type=submit]){
 --role-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E\
 %3Cpath d='M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z'/%3E%3Cpath d='M15 11a3 3 0 1 0-.6 2.6M15 8.6V11h-2.4'/%3E%3C/svg%3E")}

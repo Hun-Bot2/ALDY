@@ -101,14 +101,14 @@ test('merge commits: merged branch commits are observed once; merge diff is not 
   assert.deepEqual(keys,['leetcode:coin-change','leetcode:jump-game']);
 });
 
-test('force-push stops ingestion until an explicit anchor; legacy Baekjoon notes are read', async context => {
+test('a history without a shared commit stops ingestion until an explicit anchor; legacy Baekjoon notes are read', async context => {
   const r=repo(), db=createDatabase(); context.after(()=>{db.close();r.cleanup();});
   r.commit({'study/docs/Algorithm/Baekjoon/prefix-sum.mdx':'---\nid: bj-10986\ntitle: 나머지 합\ntags: [prefix-sum]\n---\n노트'},'notes');
   const keep=r.commit({'study/docs/Algorithm/Baekjoon/intro.mdx':'---\nid: algorithm-intro\n---'},'intro');
   await registerRepository(db,'owner',{repoId:'notes',path:r.dir});
   await ingestRepository(db,'owner','notes',{now:NOW});
   assert.deepEqual((await readLedger(db,'owner')).attempts.map(a=>[a.problem_key,a.recorded_outcome]),[['baekjoon:10986','reported_completion']]);
-  r.run('reset','-q','--hard','HEAD~1');
+  r.run('checkout','-q','--orphan','fresh');r.commit({'README.md':'b'},'another beginning');r.run('branch','-q','-M','main');
   r.commit({'baekjoon/1000.py':'a'},'rewritten');
   const stopped=await ingestRepository(db,'owner','notes',{now:new Date('2026-10-17T02:00:00Z')});
   assert.equal(stopped.status,'history_rewritten');

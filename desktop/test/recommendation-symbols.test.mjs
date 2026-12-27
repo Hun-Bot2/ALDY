@@ -1,3 +1,4 @@
+import {FACTOR_COLORS} from '../ui/recommendation/colors.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {REASON_SYMBOLS,reasonSymbols,GLYPH_HALO} from '../ui/recommendation/symbols.ts';
@@ -18,5 +19,5 @@ test('shared node/legend icon foregrounds have sufficient contrast without chang
   const a=luminance(GLYPH_HALO),b=luminance(symbol.ink),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
   assert.ok(ratio>=3,id+' glyph halo contrast');
  }
- assert.equal(REASON_SYMBOLS.D.color,'#4E79A7');assert.equal(REASON_SYMBOLS.F.color,'#76B7B2');
+ for(const [id,color]of Object.entries(FACTOR_COLORS))if(id in REASON_SYMBOLS)assert.equal(REASON_SYMBOLS[id].color,color);
 });

@@ -11,11 +11,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {catalogFromData} from '../mastery/catalog.mjs';
 import {planEngine4,CODING_TEST_ATCODER_MAX,GOAL_PACE_BAND} from '../mastery/engine-1.mjs';
-import {bojLevel,laneGoal,levelWindow,tierLevel,BOJ_STEPS,CONFIDENCE_OFFSET} from '../mastery/boj-lane.mjs';
+import {bojLevel,laneGoal,levelWindow,planBojLane as planBojLaneV3,tierLevel,BOJ_STEPS,CONFIDENCE_OFFSET} from '../mastery/boj-lane.mjs';
 import {bojLevelV4,planBojLaneV4 as planBojLane} from '../mastery/boj-lane-v4.mjs';
 import {gapAtStart} from '../mastery/placement.mjs';
 import {bojRecords,firstRecords,planBojDaily} from '../mastery/boj-plan.mjs';
 import {prefetchPlan} from '../mastery/boj-prefetch.mjs';
+import {skipEntry} from '../mastery/pick-skip.mjs';
+import {bojRecommendations} from '../solvedac-boj.mjs';
 import {conceptPlan} from '../mastery/goal-plan.mjs';
 import {ENGINE_POLICY_FILES,journalPlan} from '../mastery/journal.mjs';
 import {goalSummary} from '../public/learning-data.mjs';
@@ -48,13 +50,13 @@ const lane=(extra,date=TODAY)=>planBojLane({cache:boj.problems,profile:profile(e
 // Six solves the learner marked for review.
 const toReview=Array.from({length:6},(_,i)=>({id:'r'+i,problem_key:`codeforces:${2*i+1}A`,outcome:'independent',recorded_outcome:'independent',
   occurred_at:'2026-12-10T03:00:00Z',recorded_at:'2026-12-10T03:00:00Z',study:{concepts:[],completed_on:'2026-12-10',review_needed:true}}));
-const slots=(extra,{minutes=120,attempts=[]}={})=>journalPlan({date:TODAY,now:NOW,ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],
-  progressionVersion:'engine-4',preferences:{weekday_minutes:minutes,learner_profile:profile(extra)},boj}).slots;
+const planOf=(extra,{minutes=120,attempts=[]}={})=>journalPlan({date:TODAY,now:NOW,ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],
+  progressionVersion:'engine-4',preferences:{weekday_minutes:minutes,learner_profile:profile(extra)},boj}),slots=(...x)=>planOf(...x).slots;
 const day=extra=>slots(extra).map(s=>s.problem_key);
 const order=plan=>plan.recommendation_candidates.map(r=>[r.problem_key,r.benefit_proxy]);
 const picks=plan=>plan.candidates.map(r=>[r.problem_key,r.score]);
 const goalCf={self_ratings:{codeforces:1200},target_ratings:{codeforces:1800},target_date:'2027-12-21'};
-const goalBoj={solvedac_tier:'silver3',target_tier:'gold3',target_date:'2027-06-21'};
+const goalBoj={platform_scope:'baekjoon',solvedac_tier:'silver3',target_tier:'gold3',target_date:'2027-06-21'};
 
 // Every survey answer → what it must change ([one answer, another answer, what is compared]), or 'record' when it is kept only.
 const EFFECTS={
@@ -66,8 +68,9 @@ const EFFECTS={
   self_ratings:[{self_ratings:{codeforces:1000}},{self_ratings:{codeforces:1700}},x=>order(engine(x))],
   solvedac_tier:[{solvedac_tier:'silver5'},{solvedac_tier:'platinum3'},x=>[order(engine(x)),picks(lane(x))]],
   target_ratings:[{target_ratings:{codeforces:1300}},{target_ratings:{codeforces:2100}},x=>order(engine({...goalCf,...x}))],
-  target_tier:[{target_tier:'silver2'},{target_tier:'platinum1'},x=>picks(lane({...goalBoj,target_date:'2027-01-20',...x}))],
-  target_date:[{target_date:'2027-01-21'},{target_date:'2028-12-21'},x=>[order(engine({...goalCf,...x})),picks(lane({...goalBoj,...x}))]],
+  // Shown on the goal line; the problems follow the level of today (R38).
+  target_tier:[{target_tier:'silver2'},{target_tier:'platinum1'},x=>goalSummary(planOf({...goalBoj,...x}),TODAY).tier],
+  target_date:[{target_date:'2027-01-21'},{target_date:'2028-12-21'},x=>order(engine({...goalCf,...x}))],
   answered_at:[{answered_at:NOW},{answered_at:'2026-06-21T03:00:00.000Z'},x=>order(engine({...goalCf,target_date:'2027-03-21',...x}))],
   platform_scope:[{platform_scope:'all'},{platform_scope:'baekjoon'},x=>day(x)],
   break_length:[{break_length:'none'},{break_length:'gt1y'},x=>gapAtStart(profile(x),TODAY).category],
@@ -83,8 +86,11 @@ test('connection: every survey answer changes what it is for, or is declared as 
   }
   for(const kept of [{goal_text:'x'},{truthful_consent:true}])
     assert.deepEqual([order(engine({...goalCf,...kept})),picks(lane({...goalBoj,...kept}))],[order(engine(goalCf)),picks(lane(goalBoj))]);
+  const byTestDay=target_date=>lane({...goalBoj,purpose:'coding_test',target_date}).steps.map(s=>s.concepts);
+  assert.notDeepEqual(byTestDay('2026-12-28'),byTestDay('2027-12-21'),'before a coding test the date decides which types come first');
+  assert.deepEqual(picks(lane({...goalBoj,target_tier:'platinum1'})),picks(lane({...goalBoj,target_tier:null})),'a goal tier moves no pick');
   const reviews=minutes=>slots({},{minutes,attempts:toReview}).filter(s=>s.kind==='review').length;
-  assert.deepEqual([reviews(30),reviews(120)],[1,4],'the daily minutes decide how many reviews a day has');
+  assert.deepEqual([reviews(30),reviews(120)],[1,4],'the daily minutes set how many reviews fit');
 });
 
 // The review settings of 학습 관리 › 학습 계획 (R49), as the plan of a stored day sees them.
@@ -94,7 +100,7 @@ test('connection: every review setting changes the reviews of the day, and none 
   const attempts=[mark(0,'2026-12-16',true),mark(1,'2026-12-18',true),mark(2,'2026-12-20',true),mark(3,'2026-12-10',true),mark(3,'2026-12-17',false)];
   const planned=(review,keep=null)=>{
     const p=journalPlan({date:TODAY,now:NOW,ledger:{attempts,rating_observations:[]},catalog,priorPlans:[],progressionVersion:'engine-4',keep,
-      preferences:{weekday_minutes:120,learner_profile:profile({}),...(review?{review:normalizeReview(review)}:{})}});
+      preferences:{weekday_minutes:240,learner_profile:profile({}),...(review?{review:normalizeReview(review)}:{})}});
     return {plan:p,reviews:p.slots.filter(s=>s.kind==='review').map(s=>s.review_of),rest:p.slots.filter(s=>s.kind!=='review').map(s=>s.problem_key)};
   };
   const base=planned(null);assert.equal(base.reviews.length,4);
@@ -107,6 +113,34 @@ test('connection: every review setting changes the reviews of the day, and none 
   for(const bad of [{per_day:11},{per_day:-1},{per_day:1.5},{same_after:0},{similar_after:2},{order:'x'},{other:1},[],null])
     assert.throws(()=>normalizePreferences({review:bad}),/review settings/,JSON.stringify(bad));
   assert.deepEqual(normalizePreferences({review:{per_day:2}}).review,{...DEFAULT_REVIEW,per_day:2});assert.ok(!('review' in normalizePreferences({})));
+});
+
+// 어려워서 넘길래요 (R54).
+test('connection: a problem passed over gives way to another, lowers the level a little more than an X, and leaves the other pick alone',()=>{
+  const skip=key=>skipEntry({learnerId:'o',pick:{problem_key:key,snapshot_ref:'journal-a'},id:'s'+key,at:NOW});
+  const planned=(extra,skipped=[],attempts=[])=>journalPlan({date:TODAY,now:NOW,ledger:{attempts,rating_observations:[],practice_feedback:skipped.map(skip)},catalog,
+    priorPlans:[],progressionVersion:'engine-4',preferences:{weekday_minutes:120,learner_profile:profile(extra)},boj});
+  const keys=plan=>plan.slots.map(s=>s.problem_key),level=plan=>plan.forecast_log.level;
+  for(const extra of [{platform_scope:'baekjoon',solvedac_tier:'silver3'},{purpose:'coding_test',solvedac_tier:'gold5'}]){
+    const base=planned(extra),[first]=keys(base),rows=base.progression.recommendation_candidates.map(r=>r.problem_key),then=planned(extra,[first]);
+    assert.equal(rows[0],first);assert.ok(keys(then)[0]&&keys(then)[0]!==first);
+    assert.ok(!then.progression.recommendation_candidates.some(r=>r.problem_key===first));
+    let last=base;
+    for(let n=0,out=[];n<4;n++){
+      out.push(keys(last)[0]);const now=planned(extra,out);assert.ok(keys(now)[0]&&!out.includes(keys(now)[0]));
+      assert.ok(level(now).mean<level(last).mean,'press '+n);last=now;
+    }
+    const failed=[{id:'x',problem_key:first,outcome:'failed',recorded_outcome:'failed',occurred_at:NOW,recorded_at:NOW,study:{concepts:[],record_date:TODAY,completed_on:null,review_needed:null}}];
+    const missed=level(planned(extra,[],failed)).mean;assert.ok(level(then).mean<missed&&missed<level(base).mean,'R52, R54');
+  }
+  const both=planned({}),[bojPick,cfPick]=keys(both);assert.match(bojPick+cfPick,/^baekjoon:.*(codeforces|atcoder):/);
+  const noBoj=keys(planned({},[bojPick])),noCf=keys(planned({},[cfPick]));
+  assert.ok(noBoj[0]!==bojPick&&noBoj[1]===cfPick);assert.ok(noCf[0]===bojPick&&noCf[1]!==cfPick);
+  // The Baekjoon list of the dashboard agrees with the plan.
+  const list=exclude=>bojRecommendations({cache:{...boj,searches:{}},solves:[],profile:profile({solvedac_tier:'silver3'}),date:TODAY,exclude}),shown=list([]);
+  const less=list([shown.candidates[0].problem_key.slice(9)]);
+  assert.deepEqual(less.level,shown.level);assert.deepEqual(less.steps,shown.steps,'the types to fill stay');
+  assert.ok(!less.candidates.some(c=>c.problem_key===shown.candidates[0].problem_key));assert.equal(less.candidates.length,shown.candidates.length);
 });
 
 test('connection: the form sends every answer and offers exactly the values the engine knows',()=>{
@@ -133,7 +167,7 @@ test('agreement: the survey, the dashboard and both engines count the same days,
     const cf=engine({...goalCf,target_date,answered_at}).goal,b=lane({...goalBoj,target_date,answered_at}).goal,at=target_date+' saved '+answered_at;
     const shown=daysUntil(target_date,TODAY);
     assert.deepEqual([cf.days_left,b.days_left,goalSummary({progression:{profile:profile({target_date})}},TODAY).dday],[shown,shown,shown],at);
-    assert.deepEqual([cf.anchored_on,b.anchored_on],[TODAY,TODAY],at);
+    assert.equal(cf.anchored_on,TODAY,at);
   }
 });
 
@@ -158,7 +192,6 @@ test('logic: a goal starts where the learner is, and one already reached never l
   assert.ok(start({solvedac_tier:'gold1'}).start_common>start({solvedac_tier:'silver1'}).start_common);
   for(const date of [TODAY,'2027-06-21','2027-12-20'])
     assert.equal(engine({self_ratings:{codeforces:1800},target_ratings:{codeforces:1200},target_date:'2027-12-21'},{date}).goal.this_week_common,1800);
-  assert.ok(lane({solvedac_tier:'gold1',target_tier:'silver5',target_date:'2027-12-21'}).goal.week_level>=tierLevel('gold1'));
 });
 
 test('logic: a stronger answer never gives an easier level or easier problems',()=>{
@@ -238,14 +271,12 @@ test('the records: a placement test counts until three newer solves, and older o
   assert.equal(level(on(easy.slice(0,5),'2025-03-01')),'placement','solves from before the test');
   assert.equal(level(on(items.map(i=>i.problem_id),'2026-12-15')),'placement','the test\'s own problems, copied into the log');
   assert.equal(level(on(easy.slice(0,3),'2026-12-16')),'recorded_solves','three new solves (R37)');
-  const g=planBojLane({cache:boj.problems,startPoint,date:TODAY,profile:profile({solvedac_tier:'ruby1',target_tier:'master',target_date:'2028-12-21'})});
-  assert.equal(g.goal.start_level,g.level.level,'the goal path starts where the test placed the learner, not at the claimed tier');
 });
 
-test('the records: the Baekjoon goal path keeps its start when the learner improves',()=>{
+test('the records: the goal path of boj-lane-v3 keeps its start when the learner improves',()=>{
   const ids=Object.entries(boj.problems).filter(([,p])=>p.level===10).slice(0,4).map(([id])=>({id,date:'2027-06-01'}));
   const p=profile({target_tier:'gold1',target_date:'2027-12-21'});
-  const goal=planBojLane({cache:boj.problems,solves:ids,profile:p,date:'2027-06-20'}).goal;
+  const goal=planBojLaneV3({cache:boj.problems,solves:ids,profile:p,date:'2027-06-20'}).goal;
   assert.equal(goal.start_level,6,'the level on the day the goal was saved');assert.equal(goal.week_level,10,'half-way from 6 to 15, not from today\'s 10');
 });
 
@@ -293,8 +324,9 @@ test('the plan: a step with no problem at this level does not end the Baekjoon p
       for(const c of pick.concepts)counts[c]=(counts[c]??0)+1;
       delete cache[pick.id];
     }
-    const missing=planBojLane({cache:{},profile:profile({purpose,solvedac_tier:'silver1'}),date:TODAY});
-    assert.deepEqual(from.queries,missing.queries,`${purpose}: a search still asks for the next steps, not for those already here`);
+    // With problems of five types here, one search is for a type that has none.
+    const here=new Set(Object.values(problems).map(p=>p.tags[0])),asked=[...new Set(from.queries.map(q=>q.query.replace(/ .*/,'')))];
+    assert.equal(asked.length,2);assert.equal(asked.filter(q=>![...here].some(t=>q.includes('#'+t))).length,1,`${purpose}: ${asked}`);
   }
 });
 

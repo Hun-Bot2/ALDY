@@ -34,6 +34,20 @@ export function normalizeReview(input){
     throw new Error('invalid review settings');
   return r;
 }
+// Time limits (product R53): minutes the learner sets for each solved.ac tier, in 학습 관리 › 학습 계획. null = the timer's own
+// times (checkMinutes), 0 = the timer asks nothing. They reach the timer only: no plan, level or record reads them.
+export const TIME_LIMIT_TIERS=Object.freeze(['bronze','silver','gold','platinum','diamond','ruby']);
+export const DEFAULT_TIME_LIMITS=Object.freeze(Object.fromEntries(TIME_LIMIT_TIERS.map(tier=>[tier,null])));
+export function normalizeTimeLimits(input){
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!TIME_LIMIT_TIERS.includes(k)))throw new Error('invalid time limits');
+  const limits={...DEFAULT_TIME_LIMITS,...input};
+  if(Object.values(limits).some(v=>v!==null&&v!==0&&!(Number.isInteger(v)&&v>=5&&v<=300)))throw new Error('invalid time limits');
+  return limits;
+}
+/** The learner's limit for a problem of this solved.ac level (1–30); null when none is set or the level is unknown. */
+export function timeLimitOf(limits,level){
+  return Number.isInteger(level)&&level>=1&&level<=30?limits?.[TIME_LIMIT_TIERS[Math.floor((level-1)/5)]]??null:null;
+}
 // First-run survey (product R29). Every value is the learner's own answer, labelled self_report; none of it is
 // evidence of mastery, and platform scales stay separate (no CF/AtCoder/solved.ac conversion).
 export const PLATFORM_SCOPES=['all','baekjoon'];
@@ -78,8 +92,10 @@ export function normalizeProfile(input){
   if('last_unaided_solve' in p&&(!isDate(p.last_unaided_solve)||p.last_unaided_solve>seoulDate(new Date(p.answered_at))))throw new Error('invalid last unaided solve date');
   return p;
 }
+const PREFERENCE_KEYS=['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts',
+  'learner_profile','backlog_reset_on','start_point','review','time_limits'];
 export function normalizePreferences(input) {
-  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!['weekday_minutes','target_keys','weekly_rhythm','mastery','review_targets','platform_accounts','learner_profile','backlog_reset_on','start_point','review'].includes(k))) throw new Error('invalid preferences');
+  if (!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>!PREFERENCE_KEYS.includes(k))) throw new Error('invalid preferences');
   const next={...defaultPreferences(),...input};
   if(!Number.isInteger(next.weekday_minutes)||next.weekday_minutes<1||next.weekday_minutes>480||!Array.isArray(next.target_keys)||new Set(next.target_keys).size!==next.target_keys.length)throw new Error('invalid preferences');
   next.target_keys.forEach(problemKey);
@@ -106,5 +122,6 @@ export function normalizePreferences(input) {
   if ('learner_profile' in next && next.learner_profile!==null) next.learner_profile=normalizeProfile(next.learner_profile);
   if ('start_point' in next) next.start_point=normalizeStartPoint(next.start_point);
   if ('review' in next) next.review=normalizeReview(next.review);
+  if ('time_limits' in next) next.time_limits=normalizeTimeLimits(next.time_limits);
   return structuredClone(next);
 }

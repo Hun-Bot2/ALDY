@@ -17,7 +17,8 @@ try{
  // Enough problems of one concept for 개념 연결망 to draw it; far above the learner's level, so today's plan never takes them.
  const geometry=Array.from({length:12},(_,i)=>({key:`codeforces:${900+i}A`,platform:'codeforces',title:'Geo '+i,url:`https://codeforces.com/problemset/problem/${900+i}/A`,
   difficulty_kind:'cf_rating',difficulty_value:3500,concepts:[{id:'geometry',status:'ai_reviewed',via:'tag:geometry'}]}));
- const catalog=catalogFromData({problems:[...geometry,{key:'codeforces:1A',platform:'codeforces',title:'Core',url:'https://codeforces.com/problemset/problem/1/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]},{key:'codeforces:2A',platform:'codeforces',title:'FFT',url:'https://codeforces.com/problemset/problem/2/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'polynomials-fft',status:'ai_reviewed',via:'tag:fft'}]}],concepts:[{id:'greedy'},{id:'polynomials-fft'},{id:'geometry'}]});
+ // Core converts to Gold V, above this learner's window: with Baekjoon problems fetched, the random mix (R55) has only those.
+ const catalog=catalogFromData({problems:[...geometry,{key:'codeforces:1A',platform:'codeforces',title:'Core',url:'https://codeforces.com/problemset/problem/1/A',difficulty_kind:'cf_rating',difficulty_value:1500,concepts:[{id:'greedy',status:'ai_reviewed',via:'tag:greedy'}]},{key:'codeforces:2A',platform:'codeforces',title:'FFT',url:'https://codeforces.com/problemset/problem/2/A',difficulty_kind:'cf_rating',difficulty_value:1200,concepts:[{id:'polynomials-fft',status:'ai_reviewed',via:'tag:fft'}]}],concepts:[{id:'greedy'},{id:'polynomials-fft'},{id:'geometry'}]});
  engine=await startLocal({port:0,database:':memory:',curriculum:{schema_version:1,curriculum_version:'fixture',problems:[],relationships:[]},appToken:token,allowedOrigin:desktop.url,catalogProvider:()=>catalog,companyProvider:()=>({available:false}),autoGitSync:false,progressionVersion:'engine-4',solvedacGet:async(path,query)=>{solvedacCalls.push(path+' '+(query?.q??''));if(path==='/problems')return {total:2,problems:[{problemId:1874,titles:[{language:'ko',title:'스택 수열'}],level:9,tags:[{key:'ds'},{key:'stack'}],solvedUserCount:40000},{problemId:1000,titles:[{language:'ko',title:'A+B'}],level:8,tags:[{key:'impl'}],solvedUserCount:300000}]};return {problemId:Number(path.split('/').pop()),titles:[{language:'ko',title:'A+B'}],level:8,tags:[{key:'impl'},{key:'arithmetic'}],solvedUserCount:300000};}});connection.url=engine.url;
  const target=await(await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(desktop.launchUrl+'#dashboard')}`,{method:'PUT'})).json();socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((y,n)=>{socket.addEventListener('open',y,{once:true});socket.addEventListener('error',n,{once:true});});
  let seq=0;const pending=new Map();socket.addEventListener('message',event=>{const m=JSON.parse(event.data);if(m.id){const job=pending.get(m.id);pending.delete(m.id);m.error?job.reject(Error(m.error.message)):job.resolve(m.result);}if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description??m.params.exceptionDetails.text);});
@@ -74,7 +75,8 @@ try{
  const state=await(await fetch(engine.url+'/api/state',{headers:{Origin:desktop.url,'X-App-Token':token}})).json();
  assert.equal(state.preferences.learner_profile.purpose,'coding_test');assert.deepEqual(state.preferences.learner_profile.self_ratings,{codeforces:1400});assert.equal(state.preferences.learner_profile.self_level,3);assert.equal(state.preferences.weekday_minutes,90);checks.push('survey answers saved as learner_profile');
  const journal=await(await fetch(engine.url+'/api/journal',{headers:{Origin:desktop.url,'X-App-Token':token}})).json();
- const plan=JSON.stringify(journal);assert.ok(plan.includes('codeforces:1A'));assert.ok(!plan.includes('"problem_key":"codeforces:2A"'),'coding_test scope excludes FFT candidate');checks.push('coding_test purpose narrows the v3 recommendation');
+ const plan=JSON.stringify(journal.plan); // the plan of now: the day's history keeps the picks made before the survey
+ assert.ok(plan.includes('codeforces:1A'));assert.ok(!plan.includes('"problem_key":"codeforces:2A"'),'coding_test scope excludes FFT candidate');checks.push('coding_test purpose narrows the v3 recommendation');
  await click('open-settings');await wait("document.querySelector('#settings-drawer').open");
  await evaluate("document.querySelector('[data-settings-target=submission-sync]').click()");await wait("(()=>{const i=document.querySelector('#settings-solvedac .boj-credit img');return i.complete&&i.naturalWidth===524;})()");await shot('settings-boj-credit.png');
  assert.match(await evaluate("document.querySelector('#settings-solvedac .boj-credit').textContent"),/ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다\./,'the BOJ logo carries the not-official sentence');assert.match(await evaluate("document.querySelector('#settings-solvedac .boj-credit').textContent"),/티어 아이콘은 solved\.ac의 자산입니다\./,'the tier icon credit is on screen');checks.push('settings shows the bundled BOJ logo with the not-official sentence');
@@ -82,7 +84,18 @@ try{
  execFileSync('git',['-C',repo,'config','user.name','Fixture']);execFileSync('git',['-C',repo,'config','user.email','fixture@example.invalid']);
  await evaluate("document.querySelector('#open-problem')?.click()");await wait("document.querySelector('#problem-dialog').open");await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");
  await wait("!document.querySelector('#capture-bar').hidden");assert.match(await evaluate("document.querySelector('#capture-title').textContent"),/백준 1000/);checks.push('bare Baekjoon number adds a row and shows the capture bar');
- await evaluate("window.open=()=>null;HTMLAnchorElement.prototype.click=function(){window.__opened=this.href;}");await click('capture-open');await wait("window.__opened==='https://www.acmicpc.net/problem/1000'");await wait("/^0:00:0\\d$/.test(document.querySelector('#capture-timer').textContent)");checks.push('문제 열기 opens the official page and starts the timer');
+ await evaluate("window.open=()=>null;HTMLAnchorElement.prototype.click=function(){window.__opened=this.href;}");
+ await click('capture-open');await wait("window.__opened==='https://www.acmicpc.net/problem/1000'");
+ // R53: opening the problem starts nothing; the learner starts, pauses and resumes the clock.
+ const clock=()=>evaluate("[document.querySelector('#capture-timer').textContent,document.querySelector('#capture-clock').textContent.trim()].join('|')");
+ assert.equal(await clock(),'|타이머 시작');await shot('timer-ready.png');
+ await click('capture-clock');await wait("/^0:00:0[1-9]$/.test(document.querySelector('#capture-timer').textContent)");assert.match(await clock(),/\|일시정지$/);
+ await click('capture-clock');const stopped=await clock();assert.match(stopped,/^0:00:0\d\|이어서 재기$/);await pause(1200);assert.equal(await clock(),stopped,'a paused clock stands still');
+ // The name, the time and the words on the buttons stand on one line (they were 3px apart on the baseline of an icon button).
+ const middles=await evaluate(`['#capture-title','#capture-timer','#capture-clock-label','#capture-open>span'].map(q=>{
+  const r=document.createRange();r.selectNodeContents(document.querySelector(q));const b=r.getBoundingClientRect();return (b.top+b.bottom)/2;})`);
+ assert.ok(Math.max(...middles)-Math.min(...middles)<=1,'record bar: the words stand on one line '+middles);
+ await shot('timer-paused.png');await click('capture-clock');checks.push('문제 열기 opens the official page; 타이머 시작 starts, pauses and resumes the clock');
  await shot('capture.png');
  // R52: at 40 minutes one line asks whether to go on, without taking the focus or saving anything; once more later on.
  // The clock of the page is moved, not the timer.
@@ -96,7 +109,7 @@ try{
  await click('capture-check-stop');await wait("!document.querySelector('#capture-review').hidden");
  assert.equal(await evaluate("document.querySelector('#capture-stuck').hidden+'|'+document.querySelector('#capture-minutes').value"),'false|72');await shot('time-check-stop.png');
  await evaluate("Date.now=window.__now");await click('capture-cancel');await evaluate("document.querySelector('#open-problem')?.click()");await wait("document.querySelector('#problem-dialog').open");
- await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");await click('capture-open');
+ await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");await click('capture-clock');
  await wait("/^0:00:0\\d$/.test(document.querySelector('#capture-timer').textContent)");checks.push('the timer asks at 40 and 70 minutes, once each, and opens 못 풀었어요');
  await click('capture-solved');await wait("!document.querySelector('#capture-review').hidden");assert.equal(await evaluate("document.querySelector('#capture-minutes').value"),'1');await shot('review.png');
  assert.equal(await evaluate("document.querySelectorAll('#capture-concept-chips .capture-chip input[type=checkbox]').length"),37,'every concept is a checkbox');
@@ -115,7 +128,8 @@ try{
  assert.equal((await(await fetch(engine.url+'/api/local/boj',{headers:{Origin:desktop.url,'X-App-Token':token}})).json()).solves,1,'engine ingested the source-labelled row');checks.push('engine ingests the captured row');
  // Code Workspace: 풀이 이력 lists the open file's problems; a tab closes; refresh sits in the explorer footer.
  await evaluate("document.querySelector('[data-panel=record]').click()");
- await wait("document.querySelector('#code-history-content .code-history-row strong')?.title==='baekjoon:1000'");checks.push('풀이 이력 shows the records of the problems in the open file');
+ await wait("[...document.querySelectorAll('#code-history-content .code-history-row strong')].some(n=>n.textContent==='백준 1000')");
+ checks.push('풀이 이력 shows the records of the problems in the open file');
  assert.equal(await evaluate("Boolean(document.querySelector('.explorer-foot #refresh-files'))&&!document.querySelector('#file-explorer .text-control[data-ui-phrase=설정],#repository-settings')"),true,'refresh in the footer, no settings button in the explorer');
  const tabs=()=>evaluate("document.querySelectorAll('#buffer-tabs .buffer-tab').length");const openTabs=await tabs();assert.ok(openTabs>=1);
  await evaluate("document.querySelector('#buffer-tabs .buffer-tab-close').click()");await wait(`document.querySelectorAll('#buffer-tabs .buffer-tab').length===${openTabs-1}`);checks.push('a file tab closes with its × button');
@@ -365,11 +379,12 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  // 못 풀었어요 (R48): a wrong try asks whether to go on; stopping records X, commits it and brings the problem back.
  await evaluate("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
  await value('problem-url','1001');await evaluate("document.querySelector('#problem-form').requestSubmit()");
- await wait("/1001/.test(document.querySelector('#capture-title').textContent)&&!document.querySelector('#capture-bar').hidden");await click('capture-open');
+ await wait("/1001/.test(document.querySelector('#capture-title').textContent)&&!document.querySelector('#capture-bar').hidden");await click('capture-open');await click('capture-clock');
  const asked=()=>evaluate("[...document.querySelectorAll('#capture-review [data-capture-when]')].filter(n=>!n.hidden).map(n=>n.id||n.textContent.replace(/\\s+/g,' ').trim())");
  await pause(30);await click('capture-wrong');await wait("!document.querySelector('#capture-review').hidden");
  assert.deepEqual(await asked(),['계속 풀까요, 여기서 마칠까요? 못 푼 문제는 복습으로 다시 나와요','capture-stuck','capture-resume']);
  assert.equal(await evaluate("document.querySelector('#capture-note-label').textContent"),'어디서 막혔나요?');await shot('stuck.png');
+ assert.equal(await evaluate("document.querySelector('#capture-skip').offsetParent"),null,'a problem the learner chose has no skip button');
  for(const lang of ['en','ja','ko']){
   await evaluate(`document.querySelector('#language-menu [data-locale=${lang}]').click()`);await pause(120);await shot('stuck-'+lang+'.png');
   const [fits,level]=await evaluate("(()=>{const b=document.getElementById('capture-bar'),y=id=>document.getElementById(id).getBoundingClientRect().top;"
@@ -382,6 +397,8 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  const stuckLog=await readFile(join(repo,'baekjoon',today.slice(2)+'.md'),'utf8');
  assert.match(stuckLog,new RegExp(`\\| https://www\\.acmicpc\\.net/problem/1001 \\| X \\| 1m \\| \\| .*tried_at: ${today}; date_source: app`),stuckLog);
  assert.equal(execFileSync('git',['-C',repo,'log','-1','--format=%s'],{encoding:'utf8'}).trim(),'study: try baekjoon:1001');
+ // The recommended problem opened before keeps its own title; the one added after it by number does not take it.
+ assert.deepEqual([...stuckLog.matchAll(/^## (.+)\n+(https:\S+)/gm)].filter(m=>/18741?$|1001$/.test(m[2])).map(m=>m[1]),['스택 수열','1001'],stuckLog);
  const engineJournal=async()=>(await fetch(engine.url+'/api/journal',{headers:{Origin:desktop.url,'X-App-Token':token}})).json();
  const retry=(await engineJournal()).upcoming.find(r=>r.review_of==='baekjoon:1001');assert.equal(retry?.review_cause,'failed');
  checks.push('틀렸어요 asks 계속 풀기 / 못 풀었어요; 못 풀었어요 writes X, commits and the engine plans the review');
@@ -411,6 +428,56 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  assert.equal(pressed.shown[0],true);assert.ok(pressed.shown.slice(1).every(on=>!on));assert.ok(pressed.same,'the problem did not open');
  await toggle(true);
  checks.push('난이도 표시하기 in the learning view also hides and shows the levels of the workspace list; a press shows one of them');
+ // 어려워서 넘길래요 (R54): on a recommended problem only, before the first wrong try. The next one is offered in the same place.
+ const rowKeys=()=>evaluate("[...document.querySelectorAll('.remote-candidate')].map(n=>n.dataset.key)"),shown=id=>evaluate(`document.getElementById('${id}').offsetParent!==null`);
+ const passed=await evaluate("[...document.querySelectorAll('.remote-candidate')].find(n=>!n.querySelector('.problem-badge'))?.dataset.key");assert.ok(passed,(await rowKeys()).join());
+ const logBefore=execFileSync('git',['-C',repo,'log','--format=%H'],{encoding:'utf8'});
+ await evaluate(`document.querySelector('.remote-candidate[data-key="${passed}"]').click()`);
+ await wait("document.getElementById('capture-skip').offsetParent!==null&&!document.getElementById('capture-bar').hidden");
+ for(const lang of ['en','ja','ko']){
+  await evaluate(`document.querySelector('#language-menu [data-locale=${lang}]').click()`);await pause(150);await shot('skip-'+lang+'.png');
+  // R54: a Baekjoon problem passed over counts in the level, and the tooltip says so.
+  const hint=await evaluate("document.getElementById('capture-skip').title");assert.match(hint,{en:/counts this one in your level/,ja:/レベルに反映/,ko:/내 레벨에 반영/}[lang]);
+  // The history rows under the editor follow the language: result and time.
+  const word={en:'Solved|Unsolved',ja:'解決済み|未解決',ko:'해결|미해결'}[lang];
+  await wait(`(()=>{const rows=[...document.querySelectorAll('.code-history-row')];
+   return rows.length>0&&rows.every(r=>/^(${word})$/.test(r.children[2].textContent))&&('${lang}'==='ko'||rows.every(r=>!/[가-힣]/.test(r.children[3].textContent)))})()`);
+  // A problem is named in the app's language, never by its stored key.
+  const names=await evaluate("[...document.querySelectorAll('.code-history-row strong')].map(n=>n.textContent+'|'+n.title).join(',')");
+  assert.match(names,{en:/Baekjoon 1\d{3}/,ja:/Baekjoon 1\d{3}/,ko:/백준 1\d{3}/}[lang]);assert.doesNotMatch(names,/baekjoon:/);
+  // 알디 peeks over the status bar: the fold button is on top at every point, folded and open, while she says a notice.
+  const before=await evaluate("(n=>{const was=n.hidden;n.hidden=false;return was})(document.getElementById('notice'))");
+  for(const width of [1280,1000,900]){
+   await size(width,800);
+   for(const fold of [true,false]){
+    if(await evaluate("document.getElementById('code-layout').classList.contains('panel-collapsed')")!==fold)await click('toggle-panel');await pause(120);
+    const covered=await evaluate(`(()=>{const b=document.getElementById('toggle-panel'),r=b.getBoundingClientRect();let n=r.width>0?0:81;
+     for(let i=0;i<81;i++)if(!b.contains(document.elementFromPoint(r.left+r.width*(i%9+.5)/9,r.top+r.height*(Math.floor(i/9)+.5)/9)))n++;return n})()`);
+    if(fold)await shot(`fold-${lang}-${width}.png`);
+    assert.equal(covered,0,`${lang} ${width} ${fold?'folded':'open'}: points of the fold button under something else`);
+   }
+  }
+  await evaluate(`document.getElementById('notice').hidden=${before}`);await size(1280,800);
+  // 520 px: the editor's half when the Baekjoon page is open beside it at 1280.
+  for(const width of ['','520px']){
+   const fits=await evaluate(`(()=>{const w=document.querySelector('.editor-workbench');w.style.maxWidth='${width}';const bar=document.getElementById('capture-bar'),
+    tops=[...bar.querySelectorAll('.button-row button')].filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top));
+    return bar.scrollWidth<=bar.clientWidth+1&&tops.length===5&&tops.every(t=>tops.filter(x=>x===t).length>1)})()`);
+   if(width)await shot('skip-narrow-'+lang+'.png');await evaluate("document.querySelector('.editor-workbench').style.maxWidth=''");
+   assert.ok(fits,lang+' '+width+': the buttons fit, and none stands on a line alone');
+  }
+ }
+ await click('capture-open');await pause(30);await click('capture-wrong');assert.equal(await shown('capture-skip'),false,'after a wrong try 못 풀었어요 is the answer');
+ await click('capture-cancel');await evaluate(`document.querySelector('.remote-candidate[data-key="${passed}"]').click()`);
+ await wait("document.getElementById('capture-skip').offsetParent!==null");await click('capture-skip');
+ await wait("document.getElementById('capture-bar').hidden&&/넘겼어요/.test(document.getElementById('notice').textContent)");
+ for(let i=0;i<100&&(await rowKeys()).includes(passed);i++)await pause(80);
+ assert.ok(!(await rowKeys()).includes(passed),'the list goes on without it');await pause(200);await shot('skipped.png');
+ assert.equal(await shown('next-problem'),(await rowKeys()).length>0,'and the next one is offered');
+ assert.ok(await evaluate("document.getElementById('editor').getBoundingClientRect().height>=120"),'above an editor that keeps its height');
+ assert.equal((await engineJournal()).skipped[0].problem_key,passed);
+ assert.equal(execFileSync('git',['-C',repo,'log','--format=%H'],{encoding:'utf8'}),logBefore,'nothing is committed');
+ checks.push('어려워서 넘길래요 on a recommended problem: kept locally, the next one is offered, no result is written');
  // 학습 관리 › 학습 계획 › 복습 (R49): saving shows it is working and says it is applied once the engine's plan carries it.
  await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");
  for(let i=0;i<120&&!await bx("Boolean(d.querySelector('#review-per-day'))");i++)await pause(80);
@@ -448,6 +515,129 @@ assert.equal(solvedacCalls.filter((c,i)=>i>=before&&c.startsWith('/problems ')).
  assert.deepEqual([await bx("d.querySelector('#review-per-day').value"),/엔진에 반영되었습니다/.test(await result())],['6',true],'the older answer does not replace the saved value');
  const applied=(await engineJournal()).review_load;assert.deepEqual([applied.settings.per_day,applied.per_day,applied.open],[6,6,2]);
  checks.push('review settings: busy while saving, then 엔진에 반영되었습니다 with the engine using them');
+ // 제한 시간 (R53): set per tier here; the timer that is already running follows, and today's plan stays the one it was.
+ const limitCard=async()=>{for(let i=0;i<120&&!await bx("Boolean(d.querySelector('#limit-bronze'))");i++)await pause(50);};
+ const planOf=async()=>{const p=(await engineJournal()).plan;return [p.snapshot_id,p.slots.map(s=>s.problem_key)];},planBefore=await planOf();
+ const limitOf=q=>bx(`d.querySelector('${q}')?.value`);assert.deepEqual([await limitOf('#limit-bronze'),await limitOf('#limit-ruby')],['auto','auto']);
+ await evaluate("document.querySelector('[data-dashboard-route=dashboard]').click()");await pause(400);
+ await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");
+ await limitCard();
+ for(const lang of ['en','ja','ko']){
+  await evaluate(`document.querySelector('#language-menu [data-locale=${lang}]').click()`);
+  await pause(400);await limitCard();await bx("d.querySelector('.limit-card').scrollIntoView({block:'end'})");await shot('limits-'+lang+'.png');
+  assert.equal(await bx("[...d.querySelectorAll('.limit-card,.limit-card .review-card-row')].filter(n=>n.scrollWidth>n.clientWidth+1).length"),0,lang+': the limits fit');
+ }
+ // The problem solved here is Silver: its clock runs while the limits change.
+ await evaluate("document.querySelector('[data-dashboard-route=workspace]').click()");
+ await evaluate("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
+ await value('problem-url','1000');await evaluate("document.querySelector('#problem-form').requestSubmit()");await wait("!document.querySelector('#capture-bar').hidden");await click('capture-clock');
+ const timer=()=>evaluate("(({ownLimit,checks})=>[Boolean(ownLimit),checks])(JSON.parse(localStorage.getItem('aldy.capture.v1')))");
+ for(let i=0;i<60&&!(await timer())[1];i++)await pause(50);assert.equal((await timer())[0],false,'automatic until the learner sets one');
+ const setLimit=async(tier,minutes)=>{
+  await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");
+  await limitCard();
+  await bx(`(()=>{const s=d.querySelector('#limit-${tier}');s.value='${minutes}';s.dispatchEvent(new Event('change',{bubbles:true}));d.querySelector('.limit-card form').requestSubmit();})()`);
+  for(let i=0;i<120&&!/저장했어요/.test(await bx("d.querySelector('.limit-card .review-card-result')?.textContent??''"));i++)await pause(50);
+  assert.match(await bx("d.querySelector('.limit-card .review-card-result').textContent"),/제한 시간을 저장했어요/);
+ };
+ await setLimit('silver',15);await shot('limits-saved.png');for(let i=0;i<60&&!(await timer())[0];i++)await pause(50);assert.deepEqual(await timer(),[true,[15]],'the running clock follows');
+ assert.deepEqual(await planOf(),planBefore,'today keeps its plan');
+ await evaluate("document.querySelector('[data-dashboard-route=workspace]').click()");
+ await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#dashboard'");
+ for(let i=0;i<120&&!await bx("Boolean(d.querySelector('.difficulty-toggle'))");i++)await pause(50);
+ await toggle(false);
+ const limitShown=()=>evaluate("document.querySelector('.capture-head').innerText.includes('/ 15분')");
+ assert.equal(await limitShown(),false,'a hidden difficulty hides the limit that names its tier');
+ await toggle(true);assert.equal(await limitShown(),true);await shot('limit-running.png');
+ assert.ok(await evaluate("!document.querySelector('#next-problem').hidden&&document.querySelector('#editor').getBoundingClientRect().height>=120"),'the editor keeps its height beside 다음 추천');
+ await evaluate("window.__now=Date.now.bind(Date)");assert.equal(await after(14),'');assert.match(await after(16),/^정해 둔 15분이 지났어요/);await shot('limit-reached.png');
+ // The limit and its question are shown in the workspace only: on every other page the clock goes on out of sight.
+ for(const page of ['dashboard','calendar','contests','explorer','analytics']){
+  await evaluate(`document.querySelector('[data-dashboard-route=${page}]').click()`);await pause(500);
+  assert.equal(await evaluate("document.querySelector('.capture-head').getClientRects().length+document.querySelector('#capture-check').getClientRects().length"),0,page+': no record bar');
+  assert.doesNotMatch(await evaluate("document.body.innerText+document.getElementById('learning-frame').contentDocument.body.innerText"),/정해 둔|\/ 15분/,page+': no time limit');
+ }
+ await evaluate("document.querySelector('[data-dashboard-route=workspace]').click()");await pause(300);
+ assert.match(await evaluate("document.querySelector('#capture-check').innerText"),/^정해 둔 15분이 지났어요/,'back in the workspace the question is still there');
+ // Beside the problem window the bar is half as wide: the answers stay side by side and every concept can be scrolled to.
+ await click('capture-solved');await evaluate("document.querySelector('.code-layout').classList.add('has-problem')");
+ for(const [width,height] of [[1280,800],[900,700]]){
+  await size(width,height);await pause(150);
+  const [level,inside,last]=await evaluate(`(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),bar=document.querySelector('#capture-bar');bar.scrollTop=1e6;
+   const chip=[...document.querySelectorAll('.capture-chip')].at(-1).getBoundingClientRect(),box=bar.getBoundingClientRect();bar.scrollTop=0;
+   return [Math.abs(q('#capture-review-yes').top-q('#capture-review-no').top)<2,bar.scrollWidth<=bar.clientWidth+1,chip.bottom<=box.bottom+1&&box.bottom<=q('#editor').top+1]})()`);
+  assert.ok(level&&inside&&last,`${width}x${height}: ${[level,inside,last]}`);
+ }
+ await size(1280,800);await evaluate("document.querySelector('.code-layout').classList.remove('has-problem');document.querySelector('#capture-review').hidden=true");await pause(1200);
+ await click('capture-check-go');assert.equal(await after(45),'','asked once');
+ await setLimit('silver',50);assert.equal(await after(46),'');assert.match(await after(51),/^정해 둔 50분이 지났어요/,'a later limit asks again');
+ await setLimit('silver',0);await pause(300);assert.equal(await after(200),'','묻지 않기 asks nothing');
+ await evaluate("Date.now=window.__now");
+ checks.push('제한 시간: set per tier, followed by the running clock, asked once, hidden with the difficulty; the plan stays');
+ // English on every page: no text or label shows its pattern ({value1|day|days}), none says "1 days", and no page scrolls sideways.
+ await evaluate("document.querySelector('#language-menu [data-locale=en]').click()");
+ const leftovers=()=>evaluate(String.raw`(()=>{const out=[],inner=document.getElementById('learning-frame').contentDocument;
+  const words='days|times|items|problems|records|concepts|candidates|reviews|minutes|entries|attempts|tickets|points';
+  const bad=new RegExp('\\{[A-Za-z]\\w*[|}]|(?:^|[^\\d.,:/–-])1 (?:'+words+')\\b');
+  for(const doc of [document,inner]){
+   for(const n of doc.body.querySelectorAll('*')){if(n.closest('.cm-editor,script,style,template'))continue;
+    const own=[...n.childNodes].filter(c=>c.nodeType===3).map(c=>c.data).join('');
+    const texts=[own,...['aria-label','title','placeholder'].map(k=>n.getAttribute(k)??'')];
+    for(const text of texts)if(bad.test(text))out.push(text.trim().slice(0,120));}
+   const page=doc.documentElement,wide=page.scrollWidth-page.clientWidth;if(page.clientWidth&&wide>1)out.push('scrolls sideways by '+wide+' px');
+  }
+  return [...new Set(out)]})()`);
+ const press=selector=>evaluate(`(()=>{const d=document.getElementById('learning-frame').contentDocument,b=d.querySelector(${JSON.stringify(selector)});
+  b?.dispatchEvent(new MouseEvent('click',{bubbles:true}));return Boolean(b)})()`);
+ const tour=[
+  ['dashboard',['[data-region=today]','.pipeline-node[data-node-kind=problem]','.concept-row']],
+  ['explorer',['[data-explorer-mode=network]','.net-node','[data-explorer-mode=distribution]','[data-explorer-mode=map]']],
+  ['calendar',['.calendar-cell.is-today']],['contests',[]],['analytics',[]]];
+ for(const [page,steps] of tour){
+  await evaluate(`document.querySelector('[data-dashboard-route=${page}]').click()`);await pause(900);await shot(`en-${page}.png`);
+  assert.deepEqual(await leftovers(),[],'English, '+page);
+  for(const step of steps){const there=await press(step);await pause(700);
+   if(/problem/.test(step))await shot('en-problem.png');assert.ok(there,page+' has '+step);assert.deepEqual(await leftovers(),[],`English, ${page} ${step}`);}
+ }
+ await evaluate("document.getElementById('learning-frame').contentWindow.location.hash='#settings'");await pause(900);await shot('en-plan.png');
+ assert.deepEqual(await leftovers(),[],'English, study plan');
+ checks.push('English: every page shows whole texts, one is singular, nothing scrolls sideways');
+ // A committed row without a result is in order; a row that cannot be read is named in the app's language, never by inner names.
+ const {writeFile}=await import('node:fs/promises'),logFile=join(repo,'baekjoon',today.slice(2)+'.md'),goodLog=await readFile(logFile,'utf8');
+ assert.match(goodLog,/problem\/1874 \|\s*-?\s*\|/,'1874 was opened and has no result');
+ const said=()=>evaluate("(n=>n.hidden?'':n.textContent)(document.getElementById('notice'))");
+ const commitLog=async text=>{
+  await writeFile(logFile,text);execFileSync('git',['-C',repo,'commit','-qam','study: by hand']);
+  await engine.gitSync.tick();
+  await evaluate("document.getElementById('learning-frame').contentWindow.dispatchEvent(new Event('focus'))");await pause(1500);
+ };
+ await evaluate("document.querySelector('[data-dashboard-route=dashboard]').click()");
+ assert.equal(await said(),'','the open row 1874 gives no notice');
+ await commitLog(goodLog.replace(/(problem\/1000 \| 1 \| )1m/,'$125분'));await shot('en-notice.png');
+ assert.match(await said(),/^baekjoon\/\d\d-\d\d-\d\d\.md, line \d+: write the time like 25m or 90s\./);
+ await commitLog(goodLog);assert.doesNotMatch(await said(),/line \d+/,'the notice goes once the row is right');
+ checks.push('a row that cannot be read is named by file and line in English; an open row gives no notice');
+ // Commits the app has read are changed outside it: read on, each solve once. Without a shared commit the notice names a step that works.
+ const own=(...args)=>execFileSync('git',['-C',repo,...args],{stdio:'pipe'}).toString().trim();
+ const solves=async()=>(await engine.db.prepare('SELECT COUNT(*) AS n FROM git_observations').first()).n;
+ const reads=async()=>{const status=await engine.gitSync.tick();await evaluate("document.getElementById('learning-frame').contentWindow.dispatchEvent(new Event('focus'))");await pause(1500);
+  return status.lastResults.map(r=>r.status).join(' ');};
+ const inLanguage=async lang=>{await evaluate(`document.querySelector('#language-menu [data-locale=${lang}]').click()`);await pause(1200);};
+ const kept=await solves();own('commit','-q','--amend','-m','study: other words');assert.equal(await reads(),'ok');
+ assert.equal(await solves(),kept,'an amended commit adds no solve');assert.equal(await said(),'','an amend gives no notice');
+ const branch=own('branch','--show-current');// main or master, as Git on this computer names it
+ own('checkout','-q','--orphan','fresh');own('commit','-q','-m','study: everything in one');own('branch','-q','-M',branch);
+ assert.equal(await reads(),'history_rewritten');
+ for(const [lang,text] of [['en',/^The commits read before .* in Settings\.$/],['ja',/^以前に読み込んだコミット.*接続してください。$/],['ko',/^전에 읽은 커밋이 .*연결해 주세요\.$/]]){
+  await inLanguage(lang);await reads();await shot(`history-${lang}.png`);assert.match(await said(),text);
+ }
+ const {cp}=await import('node:fs/promises'),place=join(temp,'solutions-new');await cp(repo,place,{recursive:true});
+ await value('repo-operation','register');await value('repo-path',place);await evaluate("document.querySelector('#repository-form').requestSubmit()");
+ await wait("!document.querySelector('#settings-drawer').open");await pause(1500);
+ assert.deepEqual((await reads()).split(' ').filter(state=>!['ok','up_to_date','read_elsewhere'].includes(state)),[]);
+ await evaluate("document.querySelector('[data-dashboard-route=dashboard]').click()");await pause(4000);await reads();await shot('history-connected.png');
+ assert.equal(await said(),'','the notice goes once the new folder is read');assert.equal(await solves(),kept,'a new folder of the same repository adds no solve');
+ checks.push('an amend is read on; without a shared commit the notice names the step, and the step works');
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({ok:true,checks},null,2));
 }finally{socket?.close();chrome.kill();await desktop?.close();await engine?.close?.();await rm(temp,{recursive:true,force:true}).catch(()=>{});}

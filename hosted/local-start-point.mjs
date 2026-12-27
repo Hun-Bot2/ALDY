@@ -11,6 +11,7 @@ import {seoulDate} from './core/seoul-date.mjs';
 import {solvedAcKeyFromStores,createSolvedAcFetch,createRelayFetch,SOLVEDAC_ERRORS} from './solvedac-boj.mjs';
 import {USER_LIMIT,ACTION_COST,BLOCK,OWN_KEY_LIMIT} from './core/relay-limits.mjs';
 import {bojLevel,levelName} from './mastery/boj-lane.mjs';
+import {ratingStart} from './mastery/boj-lane-v4.mjs';
 import {PLACEMENT,gapAtStart,levelCode,pastSolveSummary,placementState,startPointLevel} from './mastery/placement.mjs';
 
 // Above this many result pages (50 problems each) the import asks for the number of solves per level instead: 30 small
@@ -130,9 +131,9 @@ export async function startPointResponse(request,{db,learnerId,service}){
     if(path==='/api/start-point/placement/start'&&method==='POST'){
       // The test starts where recommendations would start without it: past solves (75th percentile), else the survey.
       const {placement:_,...withoutPlacement}=start,account=await service.account();
-      const prior=bojLevel({profile:prefs.learner_profile??null,startPoint:withoutPlacement});
+      const profile=prefs.learner_profile??null,prior=ratingStart(bojLevel({profile,startPoint:withoutPlacement}),profile);
       const current=await service.pickProblem(prior.level,account.handle,new Set());
-      const started=service.now().toISOString(),gap=gapAtStart(prefs.learner_profile??null,seoulDate(service.now()));
+      const started=service.now().toISOString(),gap=gapAtStart(profile,seoulDate(service.now()));
       return json(await save({...withoutPlacement,placement:{started_at:started,finished_at:null,prior_level:prior.level,prior_source:prior.source,items:[],current,gap}}));
     }
     if(path==='/api/start-point/placement/answer'&&method==='POST'){

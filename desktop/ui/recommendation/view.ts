@@ -1,6 +1,7 @@
 import {contributionFlow,decodeItem,record,sourceRecords,type Item} from './model.ts';
 import {chanceLine,scoreSentence,scoreTable} from './evidence.ts';
 import {koreanReason,reviewCopy} from '../../../hosted/public/recommendation-copy.mjs';
+import {fill} from '../../../hosted/public/locale.mjs';
 
 type Options={root:HTMLElement;item:unknown;plan?:unknown;index?:number;collection?:string;
   translate:(s:string)=>string;records?:unknown[];onSource?:(entry:unknown)=>void};
@@ -15,10 +16,10 @@ export function renderRecommendationExplanation({root,item:value,plan,index,coll
   if(!item)return {showFlow:null,dispose(){}};
   const doc=root.ownerDocument;
   const el=(tag:string,cls='',text?:string)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
-  const why=el('section','rec-explanation');why.append(el('h2','rec-section-title',t(item.review?'복습 이유':'추천 이유')));root.append(why);
+  const why=el('section','rec-explanation');why.append(el('h2','rec-section-title',t(item.review?'복습하는 이유':'추천하는 이유')));root.append(why);
   const line=(text:string)=>{if(text)why.append(el('p','recommendation-summary',text));};
   const review=reviewCopy(item.raw),told=item.raw.semantic_only===true||TOLD.includes(String(item.raw.kind));
-  if(review){line(t(review.reason).replace('{value1}',String(review.value)));line(t(review.next));}
+  if(review){line(fill(t(review.reason),{value1:review.value}));line(t(review.next));}
   else if(told||item.scoreState!=='available')line(t(koreanReason(item.raw)));
   line(scoreSentence(item,t));
   // A plan saved without a score has only its own words.

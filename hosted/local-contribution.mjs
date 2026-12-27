@@ -8,6 +8,7 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {appendLedger,listEntries,FEEDBACK_NOTICE_VERSION} from './mastery/side-ledger.mjs';
 import {readLedger} from './mastery/ledger.mjs';
 import {feedbackConsent,consentEntry} from './mastery/recommendation-feedback.mjs';
+import {skips} from './mastery/pick-skip.mjs';
 import {contributionItems,duePeriods,checkBundle,CONTRIBUTION_SCHEMA} from './core/contribution.mjs';
 import {seoulDate} from './core/policy.mjs';
 
@@ -89,7 +90,8 @@ export function createContributionService({db,learnerId,path=null,relayUrl=null,
     const ledger=await readLedger(db,learnerId),all=await plans(),feedback=entries.filter(e=>e.payload?.kind==='feedback');
     // Titles are for the preview only: send() takes them out, and the relay would refuse them.
     const titles=new Map(all.flatMap(p=>(p.slots ?? []).map(sl=>[sl.problem_key,typeof sl.title==='string' ? sl.title.slice(0,120) : null])));
-    const due=periods.map(period=>({period,items:contributionItems({plans:all,attempts:ledger.attempts,feedback,since:period+'-01'<consentDate?consentDate:period+'-01',before:nextMonth(period)})
+    const due=periods.map(period=>({period,items:contributionItems({plans:all,attempts:ledger.attempts,feedback,skipped:skips(ledger),
+      since:period+'-01'<consentDate?consentDate:period+'-01',before:nextMonth(period)})
       .map(i=>({...i,title:titles.get(i.problem) ?? null}))}));
     // Shown by itself once per month; after 나중에 only settings opens it.
     return {...base,due,offer:due.some(d=>!(state.later ?? []).includes(d.period))};
