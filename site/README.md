@@ -12,6 +12,7 @@ The page that introduces the app and links the installers: <https://aldy.hun-bot
 | `layout.mjs` | Head, header (with the language links) and footer shared by every page, in each language |
 | `styles.css`, `main.js` | Styles and behaviour. The contents (`.toc`) of the guide and research pages follow the reader: a rail on the right, or one line under the header below 1100px. Chrome is neutral ink, as in the app |
 | `build.mjs` | Wraps each page in the layout, copies the README assets the pages show, and checks the result |
+| `downloads.mjs` | Counts the installer downloads of every version when the site is published and writes `/downloads.json`, which the badge in the three READMEs reads. To refresh the number without a change, run the Homepage workflow by hand |
 | `media/` | The two README demo GIFs as MP4 (about 0.5 MB each instead of 3 MB) with their first frames |
 | `fonts/` | Pretendard cut down to the characters on the pages; `glyphs.txt` lists them. Pretendard has no kana or kanji, so Japanese text uses the visitor's Japanese system font |
 | `subset-font.mjs` | Rebuilds the font subset |

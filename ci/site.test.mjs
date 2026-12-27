@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { build, DOMAIN, PAGES } from '../site/build.mjs';
+import { badge, installerDownloads } from '../site/downloads.mjs';
 import { LANGS, PREFIX } from '../site/layout.mjs';
 import { readable, sentences } from '../site/lines.mjs';
 import { AREAS, KINDS } from '../site/render-updates.mjs';
@@ -96,4 +97,16 @@ test('text wider than one line starts each sentence on its own line, and short t
   assert.equal(readable('<dd><b>확인함.</b> 짧은 글입니다.</dd>'), '<dd><b>확인함.</b> 짧은 글입니다.</dd>');
   assert.equal(readable(readable(`<li>${long}</li>`)), readable(`<li>${long}</li>`));
   assert.equal(sentences('Fixed goals starting a day early when saved before 9 a.m. Korean time.', 10).includes('<br>'), false);
+});
+
+test('the download badge adds the installers of every version and leaves the datasets out', () => {
+  const asset = (name, download_count) => ({ name, download_count });
+  const releases = [
+    { assets: [asset('ALDY_0.1.8_aarch64.dmg', 3), asset('ALDY_0.1.8_x64-setup.exe', 3)] },
+    { assets: [asset('ALDY_0.1.6_x64-setup.exe', 19)] },
+    { assets: [asset('aldy-cfatbjlc-v1.tar.gz', 52)] },
+    { assets: [] },
+  ];
+  assert.equal(installerDownloads(releases), 25);
+  assert.deepEqual(badge(25), { schemaVersion: 1, label: 'downloads', message: '25', color: '1f2328' });
 });
