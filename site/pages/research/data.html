@@ -6,12 +6,70 @@
 </section>
 
 <nav class="toc" aria-label="이 페이지의 내용">
+  <a href="#evidence">검증 결과</a>
   <a href="#method">함께 쓰는 계산</a>
   <a href="#catalog">문제 카탈로그</a>
-  <a href="#evidence">검증 결과</a>
   <a href="#limits">Limitations</a>
   <a href="#reproduce">재현 방법</a>
 </nav>
+
+<section class="section wrap" id="evidence">
+  <h2>검증 결과</h2>
+  <p class="section-lead">개념 태그 제안은 공개 풀이 글로, 추천 계산 시간은 설치된 앱의 기록으로 측정했습니다.</p>
+
+  <article class="result">
+  <h3>풀이 저장 시 개념 태그 제안</h3>
+  <p>풀이를 저장하면 메모와 코드를 읽어 알고리즘 태그 5개를 제안합니다. 87.6%는 이 제안 단계의 정확도입니다.
+    고른 태그는 개념별 숙련도를 만들고 다음 추천에 쓰입니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:492">
+    <img src="%ROOT%assets/concept-benchmark-ko-light.svg" width="1080" height="560" loading="lazy"
+      alt="정답 개념이 제안 태그 5개 안에 든 비율 87.6%">
+  </div>
+  </div>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <details class="more"><summary>실험 조건 자세히</summary>
+  <dl class="checks conditions">
+    <div><dt>데이터</dt>
+      <dd>공개 풀이 글 97개 (작성자 32명, 백준 문제 87개). 핵심 개념이 1개인 글입니다.</dd></div>
+    <div><dt>정답 기준</dt>
+      <dd>문제의 solved.ac 공식 태그를 ALDY 개념으로 바꾼 값입니다.</dd></div>
+    <div><dt>지표</dt>
+      <dd>정답 개념이 제안 5개 안에 든 글의 비율입니다. 85 / 97 = 87.6%.</dd></div>
+    <div><dt>신뢰구간</dt>
+      <dd>95% 구간 81–95%. 작성자 단위 부트스트랩 2,000회로 계산했습니다.</dd></div>
+    <div><dt>제안 방식</dt>
+      <dd>손으로 쓴 키워드 규칙과 solved.ac 태그 빈도로 제안합니다 (concept-suggest-v3). 학습한 모델 없이 동작합니다.</dd></div>
+    <div><dt>평가 분리</dt>
+      <dd>제안 규칙을 고정한 뒤에 수집한 글입니다. 규칙을 만들 때 쓴 글과 겹치는 작성자와 글은 0입니다. 문제가 겹치는 38개 중 34개, 나머지 59개 중 51개에서 맞았습니다.</dd></div>
+    <div><dt>재실행</dt>
+      <dd>다시 실행한 결과가 저장된 결과와 완전히 같습니다.</dd></div>
+  </dl></details>
+  </article>
+
+  <article class="result">
+  <h3>추천 계산 시간</h3>
+  <p>새 프로세스에서 추천 1회를 계산하는 데 걸린 시간입니다. 중앙값 321.4 ms, p90 334.1 ms입니다.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:202">
+    <img src="%ROOT%assets/performance-ko-light.svg" width="1080" height="270" loading="lazy"
+      alt="새 프로세스에서 추천 1회 중앙값 321.4 ms">
+  </div>
+  </div>
+  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
+  <details class="more"><summary>실험 조건 자세히</summary>
+  <dl class="checks conditions">
+    <div><dt>환경</dt>
+      <dd>Apple M4 Pro, Node v26.8.1. 매번 새 프로세스로 20회 측정했습니다.</dd></div>
+    <div><dt>데이터</dt>
+      <dd>설치된 앱의 학습 기록 사본(기록 31건), 문제 카탈로그 25,388문제, 받아 둔 백준 문제 1,375개입니다.</dd></div>
+    <div><dt>단계별 중앙값</dt>
+      <dd>문제 카탈로그 적재 256.5 ms, 엔진 계산 44.5 ms, 엔진 적재 18.2 ms, 기록 DB 읽기 2.1 ms.</dd></div>
+    <div><dt>측정 범위</dt>
+      <dd>추천 계산까지 측정한 값입니다. 창 그리기와 앱 시작 시간은 이 값에 들어 있지 않습니다.</dd></div>
+  </dl></details>
+  </article>
+</section>
 
 <section class="section wrap" id="method">
   <h2>함께 쓰는 계산</h2>
@@ -35,7 +93,7 @@
     <li>메모의 키워드가 일치하면 +0.5, 코드의 키워드나 표준 라이브러리 이름이 일치하면 +0.5입니다.
       코드 쪽 점수는 메모에 구체적인 개념 단어가 없을 때만 더합니다. 남는 자리는 공식 태그 빈도로 채웁니다.</li>
     <li>제안은 자동으로 적용되지 않습니다. 학습자가 고른 개념만 <code>tags:</code>에 들어갑니다.</li>
-    <li>엔진은 Memo의 <code>tags:</code>와 검증된 카탈로그 매핑만 개념으로 씁니다.</li>
+    <li>엔진은 Memo의 <code>tags:</code>와 앱의 문제 목록에 붙은 개념만 씁니다.</li>
   </ul>
 
   <h3>개념 숙련도</h3>
@@ -87,62 +145,6 @@
   </p>
 </section>
 
-<section class="section wrap" id="evidence">
-  <h2>검증 결과</h2>
-  <p class="section-lead">개념 태그 제안은 공개 풀이 글로, 추천 계산 시간은 설치된 앱의 기록으로 측정했습니다.</p>
-
-  <article class="result">
-  <h3>풀이 저장 시 개념 태그 제안</h3>
-  <p>풀이를 저장하면 메모와 코드를 읽어 알고리즘 태그 5개를 제안합니다. 87.6%는 이 제안 단계의 정확도입니다.
-    고른 태그는 개념별 숙련도를 만들고 다음 추천에 쓰입니다.</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:492">
-    <img src="%ROOT%assets/concept-benchmark-ko-light.svg" width="1080" height="560" loading="lazy"
-      alt="정답 개념이 제안 태그 5개 안에 든 비율 87.6%">
-  </div>
-  </div>
-  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
-  <dl class="checks">
-    <div><dt>데이터</dt>
-      <dd>공개 풀이 글 97개 (작성자 32명, 백준 문제 87개). 핵심 개념이 1개인 글입니다.</dd></div>
-    <div><dt>정답 기준</dt>
-      <dd>문제의 solved.ac 공식 태그를 ALDY 개념으로 바꾼 값입니다.</dd></div>
-    <div><dt>지표</dt>
-      <dd>정답 개념이 제안 5개 안에 든 글의 비율입니다. 85 / 97 = 87.6%.</dd></div>
-    <div><dt>신뢰구간</dt>
-      <dd>95% 구간 81–95%. 작성자 단위 부트스트랩 2,000회로 계산했습니다.</dd></div>
-    <div><dt>제안 방식</dt>
-      <dd>손으로 쓴 키워드 규칙과 solved.ac 태그 빈도로 제안합니다 (concept-suggest-v3). 학습한 모델 없이 동작합니다.</dd></div>
-    <div><dt>평가 분리</dt>
-      <dd>제안 규칙을 고정한 뒤에 수집한 글입니다. 규칙을 만들 때 쓴 글과 겹치는 작성자와 글은 0입니다. 문제가 겹치는 38개 중 34개, 나머지 59개 중 51개에서 맞았습니다.</dd></div>
-    <div><dt>재실행</dt>
-      <dd>다시 실행한 결과가 저장된 결과와 완전히 같습니다.</dd></div>
-  </dl>
-  </article>
-
-  <article class="result">
-  <h3>추천 계산 시간</h3>
-  <p>새 프로세스에서 추천 1회를 계산하는 데 걸린 시간입니다. 중앙값 321.4 ms, p90 334.1 ms입니다.</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:202">
-    <img src="%ROOT%assets/performance-ko-light.svg" width="1080" height="270" loading="lazy"
-      alt="새 프로세스에서 추천 1회 중앙값 321.4 ms">
-  </div>
-  </div>
-  <p class="scroll-hint">그림을 옆으로 밀면 나머지가 보입니다.</p>
-  <dl class="checks">
-    <div><dt>환경</dt>
-      <dd>Apple M4 Pro, Node v26.8.1. 매번 새 프로세스로 20회 측정했습니다.</dd></div>
-    <div><dt>데이터</dt>
-      <dd>설치된 앱의 학습 기록 사본(기록 31건), 문제 카탈로그 25,388문제, 받아 둔 백준 문제 1,375개입니다.</dd></div>
-    <div><dt>단계별 중앙값</dt>
-      <dd>문제 카탈로그 적재 256.5 ms, 엔진 계산 44.5 ms, 엔진 적재 18.2 ms, 기록 DB 읽기 2.1 ms.</dd></div>
-    <div><dt>측정 범위</dt>
-      <dd>추천 계산까지 측정한 값입니다. 창 그리기와 앱 시작 시간은 이 값에 들어 있지 않습니다.</dd></div>
-  </dl>
-  </article>
-</section>
-
 <section class="section wrap" id="limits">
   <h2>Limitations</h2>
   <p class="section-lead">하루 양, 복습, 시간 알림에는 기록이 쌓이기 전에는 확인할 수 없는 값이 있습니다. 측정한 값과 정한 값을 나눠 적었습니다.</p>
@@ -161,7 +163,7 @@
   <table class="table values">
     <thead><tr><th scope="col">값</th><th scope="col">근거</th><th scope="col">한계</th></tr></thead>
     <tbody>
-      <tr><th scope="row">하루 양을 정할 때 보는 기간: 최근 28일 (v0.1.7)</th>
+      <tr><th scope="row">하루 양을 정할 때 보는 기간: 최근 28일 (v0.1.8)</th>
         <td data-label="근거"><b>14, 28, 56일 중 앞으로 14일의 하루 문제 수를 가장 잘 맞혔습니다.</b> 최근 14일만 보던 규칙과 비교해, 예측의 오차가 하루 0.83문제에서 0.45문제로 줄었습니다 (Codeforces 사용자 679명)</td>
         <td data-label="한계">Codeforces 기록이고, 쉰 날도 넣은 하루 평균으로 비교했습니다. "오늘의 과제"에 쓰는 "공부한 날의 평균"은 기준을 먼저 정해 시험하지 않았습니다. 백준에서 하루에 푸는 양은 측정하지 못했습니다</td></tr>
       <tr><th scope="row">시간 알림: 첫 번째는 40분, 두 번째는 그 문제를 푼 사람 10명 중 8명이 끝낼 시간 (v0.1.7)</th>
@@ -181,14 +183,14 @@
         <td data-label="한계">이 간격이 다른 간격보다 나은지는 측정하지 않았습니다</td></tr>
       <tr><th scope="row">비슷한 문제: 개념의 절반 이상이 같고, 난이도 차이가 solved.ac 2레벨 또는 레이팅 200 이내 (v0.1.7)</th>
         <td data-label="근거">개발자가 정함. 실버 4 이상인 백준 문제를 다른 사이트 문제와 비교할 때는 <a href="%HOME%research/baekjoon/#other-sites">측정한 식</a>으로 환산합니다</td>
-        <td data-label="한계">다른 기준과 비교해 고르지 않았습니다. 플래티넘 4–1에서는 계산보다 9%p 더 풀렸고, 다이아 이상에서는 11%p 덜 풀렸습니다. 브론즈는 두 측정이 300점 어긋나, 실버 5 이하에는 커뮤니티 표를 씁니다</td></tr>
+        <td data-label="한계">다른 기준과 비교해 고르지 않았습니다. 플래티넘 4–1에서는 계산보다 9%p 더 풀렸고, 다이아 이상에서는 11%p 덜 풀렸습니다. 일본 정보올림피아드(JOI) 기록으로 측정한 식과는 실버 4–골드 1에서 28–303점 다릅니다. 실버 5 이하에는 커뮤니티 표를 씁니다</td></tr>
       <tr><th scope="row">자동 복습 수: 평일 목표 시간 30분마다 1개 (v0.1.7)</th>
-        <td data-label="근거">개발자가 정함. 복습 하나에 30분이 걸린다고 놓았습니다</td>
+        <td data-label="근거">개발자가 정함. 복습 하나에 30분이 걸린다고 가정했습니다</td>
         <td data-label="한계">새 문제를 많이 풀수록 복습이 밀립니다. 새 문제와 복습을 합쳐 하루 5문제를 푸는 가상 학습자는 13주 뒤 복습이 90개 넘게 밀렸습니다. 새 문제와 복습을 합쳐 하루 1–2문제이고 복습부터 풀면 1개도 되지 않았습니다. 새 문제를 줄이거나 <b class="word">하루 복습 수</b>를 늘려 주세요</td></tr>
-      <tr><th scope="row">기록이 없을 때의 하루 양: 평일 목표 1시간에 브론즈 5문제, 실버 3, 골드 2, 플래티넘 이상 1 (v0.1.7)</th>
+      <tr><th scope="row">기록이 없을 때의 하루 양: 평일 목표 1시간에 브론즈 5문제, 실버 3, 골드 2, 플래티넘 이상 1 (v0.1.8)</th>
         <td data-label="근거">개발자가 정함. Codeforces에서도 레이팅이 높을수록 자기 수준의 문제를 하루에 적게 풀었습니다 (2.2문제에서 1.3문제로)</td>
         <td data-label="한계">티어마다 몇 문제인지는 측정하지 않았습니다. 푼 기록이 쌓이면 그 기록이 대신합니다</td></tr>
-      <tr><th scope="row">알디 뽑기권: 자기 레벨보다 높은 문제를 풀 때 1장</th>
+      <tr><th scope="row">알디 추첨권: 자기 레벨보다 높은 문제를 풀 때 1장</th>
         <td data-label="근거">개발자가 정함. "자기 레벨"은 엔진이 그 풀이 전 기록으로 추정한 값입니다</td>
         <td data-label="한계">AI나 검색 도움은 확인하지 않습니다. 학습자의 양심에 맡깁니다</td></tr>
     </tbody>
@@ -198,15 +200,14 @@
 
 <section class="section wrap" id="reproduce">
   <h2>재현 방법</h2>
-  <p class="section-lead">평가 스크립트와 집계 결과(JSON)는 공개 저장소에 있습니다. 원자료인 공개 풀이 글 목록과 학습 기록에는
+  <p class="section-lead">개념 태그 제안의 평가 스크립트와 집계 결과(JSON)는 공개 저장소에 있습니다. 원자료인 공개 풀이 글 목록과 학습 기록에는
     작성자 정보가 있어 저장소에 넣지 않았습니다.</p>
   <dl class="checks">
     <div><dt>환경</dt>
       <dd>Node v26.8.1, Python 3.15.2 (numpy, scipy)</dd></div>
     <div><dt>공개된 것</dt>
-      <dd>평가 스크립트(<code>research/korean_solutions</code>, <code>research/evidence</code>,
-        <code>research/boj_lane_v4</code>, <code>research/level_follow</code>, <code>research/site_mix</code>)와
-        집계 파일(<code>research/evidence/viz/*.json</code>)</dd></div>
+      <dd>개념 태그 제안의 평가 스크립트(<code>research/korean_solutions</code>)와
+        집계 파일(<code>research/evidence/viz/*.json</code>). 추천 엔진의 실험과 계산 시간의 스크립트는 들어 있지 않습니다.</dd></div>
     <div><dt>데이터 위치</dt>
       <dd>스크립트는 <code>private-learning/</code> 아래의 데이터를 읽습니다. 같은 형식의 데이터를 그 자리에 두면
         아래 명령으로 다시 계산합니다.</dd></div>
@@ -218,29 +219,9 @@ CAT=private-learning/mastery/catalog-v4/catalog-v4.sqlite3
 python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-solutions-v3 \
   $CAT hosted/mastery/solvedac-tag-map.v2.json $O/items-v3.json
 node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
-  $O/concept-v3.json $O/concept-v3-items.jsonl
-
-# 추천 계산 시간 (새 프로세스 20회, $APP은 앱의 데이터 폴더)
-sh research/evidence/run_phases.sh "$APP" $O/phases-2026-12-25.jsonl 20
-
-# 추천 엔진: 풀 확률과 실제, 방법 비교, 그림
-export ALDY_PL=private-learning
-python3 research/boj_lane_v4/page.py records
-python3 research/boj_lane_v4/page.py methods
-python3 research/level_follow/engine_figures.py collect
-python3 research/level_follow/profile_learners.py
-python3 research/level_follow/engine_figures.py site/media/research
-
-# 레벨마다 난이도가 맞는 추천의 비율 (저장된 결과로 그림)
-python3 research/site_mix/figure.py site/media/research
-
-# 집계 파일과 그림 다시 만들기
-python3 research/evidence/build_viz.py
-python3 research/evidence/figures.py</code></pre>
+  $O/concept-v3.json $O/concept-v3-items.jsonl</code></pre>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">평가 데이터, 지표, 재현 방법 원문
-      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/boj_lane_v4/README.md">추천 엔진의 실험과 수식 원문
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>

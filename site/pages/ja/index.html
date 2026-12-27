@@ -1,7 +1,7 @@
 <section class="hero wrap" id="top">
   <h1>次に解く問題を、<br>自分の記録から。</h1>
-  <p class="lead">ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、<br>その記録だけをもとに次に解く
-    Codeforces・AtCoder・Baekjoon の問題をおすすめするデスクトップアプリです。</p>
+  <p class="lead">解いた記録を読み、次に解く問題をおすすめするデスクトップアプリです。<br>
+    Baekjoon、Codeforces、AtCoder の問題を、今の実力に合わせておすすめします。</p>
   <div class="downloads" data-downloads>
     <a class="btn primary download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
       <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
@@ -23,8 +23,7 @@
       autoplay muted loop playsinline controls preload="metadata"
       aria-label="ALDY の画面の録画"></video>
   </div>
-  <p class="caption">ダッシュボード、設定、コードワークスペースで Baekjoon の問題を記録する場面、学習カレンダー、
-    コンテスト日程、問題探索、学習管理を順に見せます。2倍速で、アプリは韓国語の画面で表示されています。</p>
+  <p class="caption">アプリの主な画面です。2倍速で、韓国語の画面です。</p>
 </section>
 
 <section class="section wrap" id="news">
@@ -128,13 +127,12 @@
     <li>
       <span class="step-no">1</span>
       <h3>はじめのアンケート</h3>
-      <p>学習の目的とレベル、目標日、1日の学習時間に答えます。必須は目的だけで、回答はこのパソコンにだけ保存されます。</p>
+      <p>学習の目的と今のレベル、目標と日付に答えます。目標と日付は必ず書いてください。<a href="%HOME%guide/#goal">目標の書き方</a></p>
     </li>
     <li>
       <span class="step-no">2</span>
       <h3>今日のおすすめ</h3>
-      <p>アンケートと学習記録から、概念ごとの習熟度と問題ごとの解ける確率を計算します。ダッシュボードに今日解く問題と
-        おすすめの理由が表示されます。</p>
+      <p>ダッシュボードに今日解く問題とおすすめの理由が出ます。アンケートと解いた記録から実力を計算して選びます。</p>
     </li>
     <li>
       <span class="step-no">3</span>
@@ -145,8 +143,7 @@
     <li>
       <span class="step-no">4</span>
       <h3>次のおすすめ</h3>
-      <p>記録が増えると次のおすすめが計算し直されます。同じ記録は学習カレンダー、学習管理、問題を探す、コンテスト予定でも
-        見られます。</p>
+      <p>解けた問題も解けなかった問題も、すべて記録してください。記録するほど、難易度が自分の実力に合っていきます。</p>
     </li>
   </ol>
   <div class="figure-scroll">
@@ -164,7 +161,7 @@
   <ul class="facts">
     <li><b>Baekjoon だけで解く。</b> アンケートで「Baekjoonだけ」を選ぶと、毎日の新しい問題も復習もすべて Baekjoon の問題になります。</li>
     <li><b>開始レベルを決める。</b> 過去の解答記録を取り込むか、5–8問のレベル診断で今のレベルを確かめます。</li>
-    <li><b>1か月分を取得する。</b> 1か月で進む概念ごとに、よく解かれた問題をまとめて取得します。</li>
+    <li><b>1か月分を取得する。</b> 1か月で解く問題をまとめて取得します。学ぶ概念ごとに、多くの人が解いた問題を選びます。</li>
     <li><b>アプリの中で解く。</b> Baekjoon の公式問題ページとコードエディターを並べて開き、解答時間を計ります。提出は Baekjoon のページで自分で行います。</li>
   </ul>
 </section>
@@ -214,15 +211,15 @@
   <dl class="numbers">
     <div>
       <dt>84<small>%</small></dt>
-      <dd><b>実力に合う問題の割合</b>仮想の学習者50,000人にすすめた問題のうち、解ける確率が30–70%の問題です。v0.1.6 の方法は57%です。</dd>
+      <dd><b>実力に合う Baekjoon のおすすめの割合（解ける確率30–70%）</b>仮想の学習者50,000人のシミュレーションです。Baekjoon のティアは正確だと仮定しました。v0.1.6 の方法は57%です。</dd>
     </div>
     <div>
       <dt>87.6<small>%</small></dt>
       <dd><b>提案タグ5件に正解の概念が入った割合</b>公開解答記事 97 件中 85 件です（95%信頼区間 81–95%）。</dd>
     </div>
     <div>
-      <dt>321.4<small>ms</small></dt>
-      <dd><b>推薦1回の計算時間（中央値）</b>新規プロセスで20回測定し、p90 は 334.1 ms です。</dd>
+      <dt>0.32<small>秒</small></dt>
+      <dd><b>おすすめ1回を計算する時間</b>20回測定した中央の値です。10回のうち9回は0.34秒以内に終わりました。</dd>
     </div>
   </dl>
   <p class="more">

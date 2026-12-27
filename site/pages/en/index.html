@@ -1,7 +1,7 @@
 <section class="hero wrap" id="top">
   <h1>Your next problem,<br>from your own log.</h1>
-  <p class="lead">ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses
-    that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.</p>
+  <p class="lead">A desktop app that reads your solve log and recommends what to solve next.<br>
+    It picks Baekjoon, Codeforces and AtCoder problems to match your current level.</p>
   <div class="downloads" data-downloads>
     <a class="btn primary download" data-os="mac" href="https://github.com/Hun-Bot2/ALDY/releases/latest">
       <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
@@ -23,8 +23,7 @@
       autoplay muted loop playsinline controls preload="metadata"
       aria-label="Screen recording of ALDY"></video>
   </div>
-  <p class="caption">The dashboard, settings, recording a Baekjoon problem in the code workspace, the study
-    calendar, contests, problem explorer and progress page in turn. 2× speed; the app is shown with its Korean interface.</p>
+  <p class="caption">The main screens of the app, at 2× speed and in Korean.</p>
 </section>
 
 <section class="section wrap" id="news">
@@ -128,14 +127,12 @@
     <li>
       <span class="step-no">1</span>
       <h3>Start survey</h3>
-      <p>Your goal, level, target date and daily study time. Only the goal is required, and the answers stay on this
-        computer.</p>
+      <p>Answer your purpose, present level, goal and date. Always write the goal and the date. <a href="%HOME%guide/#goal">How to write a goal</a></p>
     </li>
     <li>
       <span class="step-no">2</span>
       <h3>Today's picks</h3>
-      <p>From the survey and your record, ALDY estimates your mastery of each concept and your chance of solving each
-        problem. The dashboard shows today's problems and why each was picked.</p>
+      <p>The dashboard shows today’s problems and why each was picked. ALDY works out your skill from the survey and your record.</p>
     </li>
     <li>
       <span class="step-no">3</span>
@@ -146,8 +143,7 @@
     <li>
       <span class="step-no">4</span>
       <h3>Next picks</h3>
-      <p>As the record grows, the next picks are recalculated. The same record feeds the study calendar, progress,
-        problem explorer and contest schedule.</p>
+      <p>Record both the problems you solved and the ones you did not. The more you record, the better the difficulty fits you.</p>
     </li>
   </ol>
   <div class="figure-scroll">
@@ -166,7 +162,7 @@
   <ul class="facts">
     <li><b>Baekjoon only.</b> Choose "Baekjoon only" in the survey, and every new problem and review is a Baekjoon problem.</li>
     <li><b>Find your starting point.</b> Import your past solves, or check your level with a placement test of 5 to 8 problems.</li>
-    <li><b>Fetch a month at once.</b> Get the most solved problems for each concept you will reach in a month.</li>
+    <li><b>Fetch a month at once.</b> Get the problems for a month in one go. For each concept to learn, it picks problems many people have solved.</li>
     <li><b>Solve inside the app.</b> Open Baekjoon's official problem page next to the code editor and time your solve. You submit on
       the Baekjoon page yourself.</li>
   </ul>
@@ -218,8 +214,7 @@
   <dl class="numbers">
     <div>
       <dt>84<small>%</small></dt>
-      <dd><b>Picks that fit the learner</b>Share of picks solved with a chance of 30–70%, for 50,000 simulated learners. The
-        method of v0.1.6 reaches 57%.</dd>
+      <dd><b>Baekjoon picks that fit the learner (solve chance 30–70%)</b>A simulation of 50,000 learners. It assumes that Baekjoon tiers are exact. The method of v0.1.6 reaches 57%.</dd>
     </div>
     <div>
       <dt>87.6<small>%</small></dt>
@@ -227,8 +222,8 @@
         81–95%).</dd>
     </div>
     <div>
-      <dt>321.4<small>ms</small></dt>
-      <dd><b>Time to compute one pick (median)</b>20 runs, each in a fresh process; p90 is 334.1 ms.</dd>
+      <dt>0.32<small> s</small></dt>
+      <dd><b>Time to compute one pick</b>The middle of 20 runs. 9 of 10 runs finished within 0.34 seconds.</dd>
     </div>
   </dl>
   <p class="more">

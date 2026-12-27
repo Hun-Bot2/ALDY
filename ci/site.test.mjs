@@ -47,6 +47,12 @@ test('the homepage builds with every referenced file and every character in its 
       const sections = [...html.matchAll(/<section class="section[^"]*" id="([^"]+)"/g)].map(match => match[1]);
       assert.deepEqual(targets, sections, `${path}: one entry per section, in order`);
     }
+    // Every version of the updates page folds, and only the newest starts open.
+    for (const { path } of PAGES.filter(page => page.section === 'updates')) {
+      const html = await readFile(join(out, path, 'index.html'), 'utf8');
+      const folds = [...html.matchAll(/<section class="section wrap update"[^>]*>\s*<details( open)?>\s*<summary>/g)].map(match => Boolean(match[1]));
+      assert.deepEqual(folds, UPDATES.map((_, place) => place === 0), `${path}: versions fold`);
+    }
     // Every page exists in all three languages and names the other two.
     for (const { path, section } of PAGES) {
       const html = await readFile(join(out, path, 'index.html'), 'utf8');

@@ -125,9 +125,19 @@ function followContents() {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', queue);
+  document.addEventListener('toggle', queue, true);
   update();
 }
 
+// A folded version opens when a link leads to it, from the contents or from another page.
+function openLinkedUpdate() {
+  const open = hash => document.getElementById(hash.slice(1))?.querySelector('.update > details')?.setAttribute('open', '');
+  for (const link of document.querySelectorAll('.toc a[href^="#"]')) link.addEventListener('click', () => open(link.hash));
+  addEventListener('hashchange', () => open(location.hash));
+  open(location.hash);
+}
+
+openLinkedUpdate();
 markPrimaryDownload();
 followContents();
 setUpDemo();

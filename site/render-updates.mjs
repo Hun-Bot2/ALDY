@@ -84,14 +84,19 @@ const released = (update, lang) => update.date ?? WORDS[lang].pending;
 export function updatesPage(lang) {
   const words = WORDS[lang];
   const contents = UPDATES.map(update => `  <a href="#${anchor(update.version)}">${name(update)}<small>${released(update, lang)}</small></a>`);
-  const sections = UPDATES.map(update => {
+  // Every version folds; the newest starts open. main.js opens the one a link points to.
+  const sections = UPDATES.map((update, place) => {
     const groups = AREAS.map(area => [area, update.items.filter(entry => entry.area === area)]).filter(([, items]) => items.length);
     return `<section class="section wrap update" id="${anchor(update.version)}">
-  <h2>${name(update)} <span class="update-date">${released(update, lang)}</span></h2>
-  <p class="section-lead">${update.summary[lang]}</p>${update.note ? `\n  <p class="news-policy">${update.note[lang]}</p>` : ''}
+  <details${place ? '' : ' open'}>
+  <summary>
+    <h2><span class="update-name">${name(update)}</span> <span class="update-date">${released(update, lang)}</span></h2>
+    <span class="update-lead">${sentences(update.summary[lang], 48)}</span>
+  </summary>${update.note ? `\n  <p class="news-policy">${update.note[lang]}</p>` : ''}
 ${groups.map(([area, items]) => `  <h3>${words.areas[area]}</h3>
   <ul class="update-list">${items.map(entry => item(update.version, entry, lang)).join('')}
   </ul>`).join('\n')}
+  </details>
 </section>`;
   });
   return `<nav class="toc" aria-label="${words.contents}">\n${contents.join('\n')}\n</nav>\n\n${sections.join('\n\n')}`;

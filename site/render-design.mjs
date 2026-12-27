@@ -88,7 +88,7 @@ const sections = () => [
   ])}`],
 
   ['network', '개념 연결망', `<p class="section-lead">${t(`같은 문제에 자주 함께 나오는 개념을 선으로 이은 지도입니다. 개념을 누르면 풀어 볼 문제가 나옵니다.`)}</p>
-  ${picture(`media/updates/0.1.7/concept-problems-${lang}.jpg`, '개념 연결망에서 Greedy를 누른 화면', 704, 440)}
+  ${picture(`media/design/concept-problems-${lang}.jpg`, '개념 연결망에서 Greedy를 누른 화면', 704, 440)}
   ${table([
     [svg(circle(24, 24, 6, BLUE) + circle(58, 24, 11, BLUE) + circle(104, 24, 18, BLUE)),
       '원의 넓이', '그 개념의 문제 수', '정확한 수보다 많고 적음이 중요한 값이라 넓이로 충분합니다. 정확한 수는 누르면 글로 나옵니다.'],

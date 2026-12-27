@@ -6,12 +6,73 @@
 </section>
 
 <nav class="toc" aria-label="On this page">
+  <a href="#evidence">Results</a>
   <a href="#method">Shared calculations</a>
   <a href="#catalog">Problem catalog</a>
-  <a href="#evidence">Results</a>
   <a href="#limits">Limitations</a>
   <a href="#reproduce">Reproduce</a>
 </nav>
+
+<section class="section wrap" id="evidence">
+  <h2>Results</h2>
+  <p class="section-lead">Tag suggestions were measured on public solution posts, the computing time on the records of an installed app.</p>
+
+  <article class="result">
+  <h3>Concept tag suggestions on save</h3>
+  <p>When a solve is saved, ALDY reads the memo and the code and suggests 5 algorithm tags. 87.6% is the accuracy of
+    this suggestion step. The tags you pick build concept mastery and feed the next picks.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:492">
+    <img src="%ROOT%assets/concept-benchmark-en-light.svg" width="1080" height="560" loading="lazy"
+      alt="The right concept is among the 5 suggested tags in 87.6% of cases">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <details class="more"><summary>All conditions</summary>
+  <dl class="checks conditions">
+    <div><dt>Data</dt>
+      <dd>97 public solution posts (32 authors, 87 Baekjoon problems), each with one core concept.</dd></div>
+    <div><dt>Ground truth</dt>
+      <dd>The problem's official solved.ac tags, mapped to ALDY concepts.</dd></div>
+    <div><dt>Metric</dt>
+      <dd>Share of posts whose right concept is among the 5 suggestions. 85 / 97 = 87.6%.</dd></div>
+    <div><dt>Confidence interval</dt>
+      <dd>95% interval 81–95%, from 2,000 bootstrap resamples by author.</dd></div>
+    <div><dt>Method</dt>
+      <dd>Hand-written keyword rules plus solved.ac tag frequency (concept-suggest-v3), with no trained model.</dd></div>
+    <div><dt>Held out</dt>
+      <dd>The posts were collected after the rules were frozen; no author or post overlaps with those used to write the
+        rules. It was right on 34 of the 38 posts whose problem overlaps and on 51 of the other 59.</dd></div>
+    <div><dt>Rerun</dt>
+      <dd>Running it again gives exactly the stored result.</dd></div>
+  </dl></details>
+  </article>
+
+  <article class="result">
+  <h3>Time to compute a pick</h3>
+  <p>The time to compute one pick in a fresh process: a median of 321.4 ms and a p90 of 334.1 ms.</p>
+  <div class="figure-scroll">
+  <div class="figure-crop" style="--h:202">
+    <img src="%ROOT%assets/performance-en-light.svg" width="1080" height="270" loading="lazy"
+      alt="One pick in a fresh process takes a median of 321.4 ms">
+  </div>
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <details class="more"><summary>All conditions</summary>
+  <dl class="checks conditions">
+    <div><dt>Setup</dt>
+      <dd>Apple M4 Pro, Node v26.8.1. 20 runs, each in a fresh process.</dd></div>
+    <div><dt>Data</dt>
+      <dd>A copy of the installed app's study record (31 entries), the catalog of 25,388 problems and 1,375 fetched
+        Baekjoon problems.</dd></div>
+    <div><dt>Median by step</dt>
+      <dd>Loading the problem catalog 256.5 ms, engine 44.5 ms, loading the engine 18.2 ms, reading the record
+        DB 2.1 ms.</dd></div>
+    <div><dt>Scope</dt>
+      <dd>Measured up to the computed pick. Drawing the window and starting the app are not included.</dd></div>
+  </dl></details>
+  </article>
+</section>
 
 <section class="section wrap" id="method">
   <h2>Shared calculations</h2>
@@ -38,7 +99,7 @@
       score is added only when the memo has no specific concept word. Remaining slots are filled by official tag
       frequency.</li>
     <li>Suggestions are never applied on their own. Only the concepts the learner picks go into <code>tags:</code>.</li>
-    <li>The engine uses only Memo's <code>tags:</code> and verified catalog mappings as concepts.</li>
+    <li>The engine uses only Memo's <code>tags:</code> and the concepts attached in the app's problem list.</li>
   </ul>
 
   <h3>Concept mastery</h3>
@@ -99,65 +160,6 @@
   </p>
 </section>
 
-<section class="section wrap" id="evidence">
-  <h2>Results</h2>
-  <p class="section-lead">Tag suggestions were measured on public solution posts, the computing time on the records of an installed app.</p>
-
-  <article class="result">
-  <h3>Concept tag suggestions on save</h3>
-  <p>When a solve is saved, ALDY reads the memo and the code and suggests 5 algorithm tags. 87.6% is the accuracy of
-    this suggestion step. The tags you pick build concept mastery and feed the next picks.</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:492">
-    <img src="%ROOT%assets/concept-benchmark-en-light.svg" width="1080" height="560" loading="lazy"
-      alt="The right concept is among the 5 suggested tags in 87.6% of cases">
-  </div>
-  </div>
-  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <dl class="checks">
-    <div><dt>Data</dt>
-      <dd>97 public solution posts (32 authors, 87 Baekjoon problems), each with one core concept.</dd></div>
-    <div><dt>Ground truth</dt>
-      <dd>The problem's official solved.ac tags, mapped to ALDY concepts.</dd></div>
-    <div><dt>Metric</dt>
-      <dd>Share of posts whose right concept is among the 5 suggestions. 85 / 97 = 87.6%.</dd></div>
-    <div><dt>Confidence interval</dt>
-      <dd>95% interval 81–95%, from 2,000 bootstrap resamples by author.</dd></div>
-    <div><dt>Method</dt>
-      <dd>Hand-written keyword rules plus solved.ac tag frequency (concept-suggest-v3), with no trained model.</dd></div>
-    <div><dt>Held out</dt>
-      <dd>The posts were collected after the rules were frozen; no author or post overlaps with those used to write the
-        rules. It was right on 34 of the 38 posts whose problem overlaps and on 51 of the other 59.</dd></div>
-    <div><dt>Rerun</dt>
-      <dd>Running it again gives exactly the stored result.</dd></div>
-  </dl>
-  </article>
-
-  <article class="result">
-  <h3>Time to compute a pick</h3>
-  <p>The time to compute one pick in a fresh process: a median of 321.4 ms and a p90 of 334.1 ms.</p>
-  <div class="figure-scroll">
-  <div class="figure-crop" style="--h:202">
-    <img src="%ROOT%assets/performance-en-light.svg" width="1080" height="270" loading="lazy"
-      alt="One pick in a fresh process takes a median of 321.4 ms">
-  </div>
-  </div>
-  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <dl class="checks">
-    <div><dt>Setup</dt>
-      <dd>Apple M4 Pro, Node v26.8.1. 20 runs, each in a fresh process.</dd></div>
-    <div><dt>Data</dt>
-      <dd>A copy of the installed app's study record (31 entries), the catalog of 25,388 problems and 1,375 fetched
-        Baekjoon problems.</dd></div>
-    <div><dt>Median by step</dt>
-      <dd>Loading the problem catalog 256.5 ms, engine 44.5 ms, loading the engine 18.2 ms, reading the record
-        DB 2.1 ms.</dd></div>
-    <div><dt>Scope</dt>
-      <dd>Measured up to the computed pick. Drawing the window and starting the app are not included.</dd></div>
-  </dl>
-  </article>
-</section>
-
 <section class="section wrap" id="limits">
   <h2>Limitations</h2>
   <p class="section-lead">The amount of a day, the reviews and the time checks include values that cannot be checked before records come in. Measured and chosen values are listed apart.</p>
@@ -176,7 +178,7 @@
   <table class="table values">
     <thead><tr><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Limit</th></tr></thead>
     <tbody>
-      <tr><th scope="row">How far back the amount of a day looks: 28 days (v0.1.7)</th>
+      <tr><th scope="row">How far back the amount of a day looks: 28 days (v0.1.8)</th>
         <td data-label="Basis"><b>Of 14, 28 and 56 days, it foretold the problems a day of the next 14 days best.</b> Against the earlier rule, which looked at 14 days, the error fell from 0.83 to 0.45 problems a day (679 Codeforces users)</td>
         <td data-label="Limit">Codeforces records, compared on the mean of all days, days off included. The mean of study days, which sets today's task, was not tested against a criterion set in advance. The amount people solve on Baekjoon in a day was not measured</td></tr>
       <tr><th scope="row">Time check: first at 40 minutes, then when 8 of 10 people who solve it are done (v0.1.7)</th>
@@ -196,11 +198,11 @@
         <td data-label="Limit">Whether these days work better than others was not measured</td></tr>
       <tr><th scope="row">Similar problem: at least half the concepts in common, and within 2 solved.ac levels or 200 rating points (v0.1.7)</th>
         <td data-label="Basis">Set by the developer. When a Baekjoon problem of Silver 4 or harder is compared with one of another site, <a href="%HOME%research/baekjoon/#other-sites">the measured formula</a> converts the difficulty</td>
-        <td data-label="Limit">Not chosen by comparing other limits. At Platinum 4–1, 9 points more people solved the problems than calculated; from Diamond up, 11 points fewer. In Bronze two measurements lie 300 rating points apart, so the community table is used up to Silver 5</td></tr>
+        <td data-label="Limit">Not chosen by comparing other limits. At Platinum 4–1, 9 points more people solved the problems than calculated; from Diamond up, 11 points fewer. A formula measured on records of the Japanese Olympiad in Informatics (JOI) differs by 28–303 points between Silver 4 and Gold 1. Up to Silver 5 the community table is used</td></tr>
       <tr><th scope="row">Automatic reviews: one for each 30 minutes of the weekday goal (v0.1.7)</th>
         <td data-label="Basis">Set by the developer, taking 30 minutes for one review</td>
         <td data-label="Limit">The more new problems you solve, the more reviews wait. A made-up learner who solves five problems a day, new ones and reviews together, had over 90 reviews waiting after 13 weeks. With one or two a day in all, reviews first, it was fewer than one. Solve fewer new problems or raise <b class="word">Reviews a day</b></td></tr>
-      <tr><th scope="row">Amount of a day before there are records: for each hour of the weekday goal, 5 problems in Bronze, 3 in Silver, 2 in Gold, 1 from Platinum up (v0.1.7)</th>
+      <tr><th scope="row">Amount of a day before there are records: for each hour of the weekday goal, 5 problems in Bronze, 3 in Silver, 2 in Gold, 1 from Platinum up (v0.1.8)</th>
         <td data-label="Basis">Set by the developer. On Codeforces, too, people with a higher rating solved fewer problems of their own level in a day (from 2.2 down to 1.3)</td>
         <td data-label="Limit">The number for each tier was not measured. Your own records replace it as they add up</td></tr>
       <tr><th scope="row">Aldy draw tickets: one per problem solved above one's own level</th>
@@ -213,16 +215,16 @@
 
 <section class="section wrap" id="reproduce">
   <h2>Reproduce</h2>
-  <p class="section-lead">The evaluation scripts and the aggregated results (JSON) are in the public repository. The raw
+  <p class="section-lead">The evaluation scripts for the concept tag suggestions and the aggregated results (JSON) are in the public repository. The raw
     data, the list of public solution posts and the study record, identify their authors and are not in the
     repository.</p>
   <dl class="checks">
     <div><dt>Setup</dt>
       <dd>Node v26.8.1, Python 3.15.2 (numpy, scipy)</dd></div>
     <div><dt>Public</dt>
-      <dd>Evaluation scripts (<code>research/korean_solutions</code>, <code>research/evidence</code>,
-        <code>research/boj_lane_v4</code>, <code>research/level_follow</code>, <code>research/site_mix</code>) and aggregated
-        files (<code>research/evidence/viz/*.json</code>)</dd></div>
+      <dd>The evaluation scripts for the concept tag suggestions (<code>research/korean_solutions</code>) and the aggregated
+        files (<code>research/evidence/viz/*.json</code>). The scripts of the engine's experiments and of the computing time are not
+        included.</dd></div>
     <div><dt>Data location</dt>
       <dd>The scripts read data under <code>private-learning/</code>. Put data in the same format there and the commands
         below compute the results again.</dd></div>
@@ -234,30 +236,10 @@ CAT=private-learning/mastery/catalog-v4/catalog-v4.sqlite3
 python3 research/korean_solutions/eval_shipped_gold.py private-learning/korean-solutions-v3 \
   $CAT hosted/mastery/solvedac-tag-map.v2.json $O/items-v3.json
 node research/korean_solutions/eval_shipped.mjs . $O/items-v3.json \
-  $O/concept-v3.json $O/concept-v3-items.jsonl
-
-# Time to compute a pick (20 fresh processes; $APP is the app data folder)
-sh research/evidence/run_phases.sh "$APP" $O/phases-2026-12-25.jsonl 20
-
-# The engine: solve chance against reality, methods compared, charts
-export ALDY_PL=private-learning
-python3 research/boj_lane_v4/page.py records
-python3 research/boj_lane_v4/page.py methods
-python3 research/level_follow/engine_figures.py collect
-python3 research/level_follow/profile_learners.py
-python3 research/level_follow/engine_figures.py site/media/research
-
-# Share of picks that fit, by level (drawn from the saved results)
-python3 research/site_mix/figure.py site/media/research
-
-# Rebuild the aggregated files and figures
-python3 research/evidence/build_viz.py
-python3 research/evidence/figures.py</code></pre>
+  $O/concept-v3.json $O/concept-v3-items.jsonl</code></pre>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/README.md">Evaluation data, metrics and
       reproduction, full text (Korean)
-      <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
-    <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/boj_lane_v4/README.md">Experiments and formulas of the engine (Korean)
       <svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </p>
 </section>

@@ -22,8 +22,9 @@ export function sentences(html, fit) {
   }).join('<br>');
 }
 
-// "25%에는" and "5–8문제" stay in one piece: a browser may break a line after the per cent sign or the dash.
-const percent = html => html.replace(/(^|>)([^<]+)/g, (whole, tag, text) => tag + text.replace(/[\d.,–±]+%p?[가-힣]+|\d+–\d+[가-힣]+/g, '<span class="nobr">$&</span>'));
+// "25%에는", "0.7–1.2레벨", "77–82%" and "골드 3까지" stay in one piece: a browser may break a line after the per cent sign, the dash or the space.
+const RANGE = /(?:브론즈|실버|골드|플래티넘|다이아|Bronze|Silver|Gold|Platinum|Diamond) \d(?:–\d)?[가-힣]*|[\d.,–±]+%p?[가-힣]+|\d[\d.,]*–\d[\d.,]*(?:%p?)?[가-힣]*/g;
+const percent = html => html.replace(/(^|>)([^<]+)/g, (whole, tag, text) => tag + text.replace(RANGE, '<span class="nobr">$&</span>'));
 
 // What one line holds, in em of its own text size, at the full width of the content column.
 const FIT = [[/<p>([^]*?)<\/p>/g, 54], [/<li>([^]*?)<\/li>/g, 53], [/<dd>([^]*?)<\/dd>/g, 44], [/<p class="figure-note">([^]*?)<\/p>/g, 54], [/<p class="section-lead">([^]*?)<\/p>/g, 51],
@@ -31,5 +32,6 @@ const FIT = [[/<p>([^]*?)<\/p>/g, 54], [/<li>([^]*?)<\/li>/g, 53], [/<dd>([^]*?)
 const BLOCK = /<(p|ul|ol|dl|div|img|span>|button|table)/;
 export function readable(html) {
   return FIT.reduce((text, [pattern, fit]) => text.replace(pattern, (whole, inner) => BLOCK.test(inner) ? whole
-    : whole.replace(inner, () => percent(sentences(inner, fit)))), html);
+    : whole.replace(inner, () => percent(sentences(inner, fit)))), html)
+    .replace(/<ul class="points">[^]*?<\/ul>/g, percent); // points already have one sentence group a line
 }

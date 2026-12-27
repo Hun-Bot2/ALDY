@@ -184,8 +184,19 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 
 /* Updates: one section per version, one list per area; the kind of change is a word in its own column. */
 .update-date { margin-left: .5rem; color: var(--muted); font-size: .9375rem; font-weight: 500; letter-spacing: 0; }
+/* A version folds: its name, date and one-line summary stay, and the arrow says which way it goes. */
+.section.update { padding-block: var(--space-4); }
+.update summary { position: relative; padding-left: 1.75rem; list-style: none; cursor: pointer; }
+.update summary::-webkit-details-marker { display: none; }
+.update summary::before {
+  content: ''; position: absolute; left: .1875rem; top: 1.0625rem; width: .5625rem; height: .5625rem;
+  border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(-45deg);
+}
+.update details[open] > summary::before { top: .875rem; transform: rotate(45deg); }
+.update summary:hover .update-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.update-lead { display: block; margin-top: .375rem; color: var(--muted); font-size: 1.0625rem; }
 .update h3 { margin-top: var(--space-5); font-size: 1.1875rem; font-weight: 700; }
-.update .news-policy { margin-top: .5rem; }
+.update .news-policy { margin-top: .375rem; padding-left: 1.75rem; }
 .update-list { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
 .update-list li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); padding: .4375rem 0; }
 .update-list li:last-child { padding-bottom: 0; }
@@ -300,6 +311,8 @@ code { overflow-wrap: anywhere; }
 .table.purposes td:nth-child(2), .table.purposes th:nth-child(2) { width: 45%; }
 .table.buttons { max-width: 44rem; }
 .table.buttons tbody th { width: 11em; }
+.table.criteria-words tbody th { width: 13em; }
+.table.criteria-words th:last-child, .table.criteria-words td:last-child { width: 6em; }
 .table + p, .steps-detail > .table + p { margin-top: var(--space-4); }
 .result > h4 { margin: var(--space-6, 2.5rem) 0 0; font-size: 1.0625rem; font-weight: 700; }
 .checks.conditions dd b { margin-right: .375rem; }

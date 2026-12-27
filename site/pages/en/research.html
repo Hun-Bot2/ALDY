@@ -2,19 +2,84 @@
 <section class="page-head wrap">
   <h1>Method and results</h1>
   %TABS%
-  <p class="lead">How Codeforces and AtCoder problems are chosen, and what real contest records say about it.</p>
+  <p class="lead">The results checked on real contest records come first. How Codeforces and AtCoder problems are chosen, and the formulas, are below them.</p>
 </section>
 
 <nav class="toc" aria-label="On this page">
-  <a href="#method">Method</a>
   <a href="#evidence">Results</a>
+  <a href="#method">Method</a>
+  <a href="#formulas">Formulas</a>
   <a href="#limits">Limitations</a>
 </nav>
 
+<section class="section wrap" id="evidence">
+  <h2>Results</h2>
+  <p class="section-lead">We compared the solve chance the engine gives with real contest records. Contests also keep the problems people missed, so the share really solved can be counted.</p>
+
+  <article class="result" id="engine-chance">
+  <h3>Contest picks are easy while you have few records</h3>
+  <p>The engine aims for problems you solve with a chance near 70%. In real contests, people solved 79–92% of the problems it gives 70%.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/contest-easy-en.svg" width="960" height="334" loading="lazy"
+      alt="Share really solved in contests of problems the engine gives 70%: under 1200 92%, 1200–1399 87%, 1400–1599 85%, 1600–1899 84%, 1900 and up 79%">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <ul class="points">
+    <li><b>The lower the rating, the easier the picks.</b><span>Under 1200 it was 92%, and from 1900 it was 79%. The horizontal lines are 95% intervals.</span></li>
+    <li><b>Record every result, and the difficulty comes to fit.</b><span>From 1000 to 1599, picks that fit went from 0–41% on the first day to 84–85% in the fourth week.</span><span>These are the results of a simulation without a goal.</span></li>
+    <li><b>With a goal, picks fit from the first day.</b><span>In the same simulation, 93–99% of first-day picks fit people from 1000 to 1599 who wrote +100.</span></li>
+  </ul>
+  <details class="more"><summary>All conditions</summary>
+  <dl class="checks conditions">
+    <div><dt>Contest records</dt>
+      <dd>168 Codeforces contests from January 2025 to September 2026. Only problems the engine gives 65–75% are counted: 391,358 results of 60,362 people.</dd></div>
+    <div><dt>Why they differ</dt>
+      <dd>The engine gives 50% to a problem whose difficulty equals your rating. In these contests, 68% of such problems were solved.</dd></div>
+    <div><dt>Simulation</dt>
+      <dd>28 days of 200 real Codeforces users in each range. They solve one problem a day and record every result. A pick fits when its solve chance is 50–85%.</dd></div>
+  </dl>
+</details>
+  </article>
+
+  <article class="result" id="goal-size">
+  <h3>From 1000 to 1599, picks fit better with a small goal written again every month</h3>
+  <p>A pick fits when its solve chance is 50–85%. A longer bar means more picks that fit.</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/goal-size-en.svg" width="960" height="278" loading="lazy"
+      alt="Share of picks that fit, by rating. No goal: 80, 83, 84, 91, 89%. +50 written again monthly: 89, 93, 89, 86, 63%. +100: 90, 93, 87, 79, 55%">
+  </div>
+  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
+  <ul class="points">
+    <li><b>A small goal adds 5–10 points to the share that fits.</b><span>That is +100 from 1000 to 1399 and +50 from 1400 to 1599.</span></li>
+    <li><b>A goal left as it is makes the problems harder and harder.</b><span>With +100 left for three months, 45–84% fit. Written again every month, 65–92% fit.</span></li>
+    <li><b>From 1600, choose by the difficulty you want.</b><span>With a goal, the problems are harder. From 1900, the chance of solving a pick is about 74% without a goal and 52% with +50.</span></li>
+  </ul>
+  <details class="more"><summary>All conditions</summary>
+  <dl class="checks conditions">
+    <div><dt>Learners</dt>
+      <dd>91 days of 100 real Codeforces users in each range. They solve one problem a day and record every result. Goals left as they are were compared on 60 other users each.</dd></div>
+    <div><dt>Skill</dt>
+      <dd>The real rating of the day is taken as the skill.</dd></div>
+    <div><dt>If the chances differ</dt>
+      <dd>If the real chances are 5 points higher, the result below 1600 is the same. From 1600 it turns around: +50 fits better.</dd></div>
+    <div><dt>Not calculated</dt>
+      <dd>Goals for AtCoder, ratings below 1000, and whether a goal makes skill rise faster.</dd></div>
+  </dl>
+</details>
+  </article>
+
+  <article class="result" id="hard-goal">
+  <h3>With a goal out of reach, the picks become too hard</h3>
+  <p>The engine raises the difficulty every week up to the goal date, and study time is not part of the calculation. When your skill does not rise as fast as the goal, the chance to solve falls every week.</p>
+  %GOAL_SCENE%
+  <p class="figure-note"><b>A Baekjoon target tier does not raise the difficulty.</b> Baekjoon picks match your present skill. This happens only with a target rating for contests.</p>
+  </article>
+</section>
+
 <section class="section wrap" id="method">
   <h2>Method</h2>
-  <p class="section-lead">ALDY estimates your ability from your solve records, scores the candidate problems and picks the highest.
-    Contest problems are chosen by <span class="nobr">aldy-engine-4</span>. Input and concepts are on the <a href="%HOME%research/data/">Shared</a> page.</p>
+  <p class="section-lead">ALDY estimates your skill from your solve records, scores the candidate problems and recommends the highest.
+    Contest problems are chosen by <span class="nobr">aldy-engine-4</span>. How records and concepts are read is on the <a href="%HOME%research/data/">Shared</a> page.</p>
 
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
@@ -25,30 +90,56 @@
   <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
 
   <div class="steps-detail">
-  <h3>Platform ability</h3>
-  <p>Platform ability (Codeforces, AtCoder) is a normal approximation (μ, σ).</p>
+  <h3>Estimating your skill</h3>
+  <p>Codeforces and AtCoder are calculated apart. For each, the engine keeps an estimated rating and how far off it may be.</p>
   <ul class="facts">
-    <li>It starts from the official rating; without one, from the rating given in the survey; without that, from the
-      solved.ac tier converted with a community table.</li>
-    <li>Each observation applies one logistic Newton update (Laplace approximation), and 25 points of drift are added
-      per week.</li>
-    <li>In the ability estimate, aldy-engine-4 treats helped solves and unsolved problems as y = 0 and solves on your own as y = 1. Solves with no
-      mark for help are left out of the ability estimate and still count as concept records.</li>
+    <li><b>At the start.</b> It begins from your official rating. Without one, it uses the rating from the survey, or else your solved.ac tier converted to a rating.</li>
+    <li><b>When you record a result.</b> A problem solved on your own raises the estimate. One solved with help or not solved lowers it. The less expected the result, the bigger the step.</li>
+    <li><b>As time passes.</b> The estimate may be further off each week. Skill is taken to move by about 25 points a week.</li>
+    <li><b>Solves with no mark for help.</b> They stay out of the skill estimate and count only as concept records.</li>
   </ul>
 
   <h3>Candidate filter</h3>
-  <p>Only problems that meet all of the following stay as candidates.</p>
+  <p>Problems come from the list inside the app. Only those that meet all of the following stay as candidates.</p>
   <ul class="facts">
-    <li>A free Codeforces or AtCoder problem that can be recommended. AtCoder's experimental-model problems are left
-      out.</li>
-    <li>Not yet solved, and not picked in the last 30 days.</li>
-    <li>At least one verified concept attached.</li>
-    <li>When the goal is coding tests or the basics, every concept of the problem is in the interview curriculum.</li>
+    <li>It is a free Codeforces or AtCoder problem. AtCoder problems whose difficulty is still experimental are left out.</li>
+    <li>You have not solved it, and it was not recommended in the last 30 days.</li>
+    <li>It has at least one concept. Codeforces concepts come from the official tags, and AtCoder concepts were added with AI.</li>
+    <li>When your purpose is coding tests or the basics, every concept of the problem is in the interview curriculum.</li>
   </ul>
 
   <h3>Score</h3>
+  <p>Each candidate is scored on six criteria, added up. A larger weight changes the score more. The weights are set by hand. <a href="#formulas">See the formulas</a></p>
+  <table class="table criteria-words">
+    <thead><tr><th scope="col">Criterion</th><th scope="col">Problems that score high</th><th scope="col">Weight</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · Difficulty fit</th><td data-label="Problems that score high">Problems you solve with a chance near 70%, or 80% when your purpose is the basics</td><td data-label="Weight">0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#7E2C86">G</span> · Goal concept gap</th><td data-label="Problems that score high">Problems with concepts missing for your goal, near this week’s target difficulty.<br>Added only when you set a target rating and date</td><td data-label="Weight">0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#A9B62F">I</span> · Information criterion</th><td data-label="Problems that score high">Problems that tell a lot about your level</td><td data-label="Weight">0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#2BBDD6">F</span> · Marked for review</th><td data-label="Problems that score high">Problems on concepts you marked for review</td><td data-label="Weight">0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#E8799F">C</span> · Learning need</th><td data-label="Problems that score high">Problems on less practised concepts</td><td data-label="Weight">0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#6B5B00">K</span> · Concept link</th><td data-label="Problems that score high">Problems on concepts in your record</td><td data-label="Weight">0.2</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Rank and reasons</h3>
+  <ul class="facts">
+    <li>The problem with the highest score is today's pick. Equal scores follow the order of the problem numbers.</li>
+    <li>Problems to review appear separately in the review row.</li>
+    <li>The top 16 candidates come with reasons: concepts linked to your record, difficulty, your goal, and the criteria on which they beat the other candidates.</li>
+  </ul>
+  </div>
+</section>
+
+<section class="section wrap" id="formulas">
+  <h2>Formulas</h2>
+  <p class="section-lead">The formulas behind the picks, and what each symbol means.</p>
+
+  <div class="steps-detail">
+  <h3>Solve chance</h3>
   <p>First, the chance p of solving each problem.</p>
   <div class="eq-row"><p class="eq-block">%EQ:solve-p%</p><dl class="symbols"><dt>σ( )</dt><dd>logistic function</dd><dt>μ, σ</dt><dd>mean and standard deviation of the ability estimate</dd><dt>d</dt><dd>difficulty of the problem</dd><dt>a</dt><dd>ln 10 / 400 on Codeforces, the discrimination of each problem on AtCoder</dd></dl></div>
+  <h3>Score</h3>
   <p>Each criterion gives a value from 0 to 1, which is multiplied by its weight and added up.</p>
   <div class="criteria">
     <div class="criterion"><h4><span><span class="crit" style="--c:#4E79A7">D</span> · Difficulty fit</span><b>× 0.5</b></h4>
@@ -71,16 +162,6 @@
       <p>q<sub>max</sub> = highest priority of its concepts, q<sub>top</sub> = highest of all<br>r̄ = common difficulty, r<sub>w</sub> = this week’s target<br>Added only when you set a target rating and date.</p></div>
   </div>
   <div class="eq-row"><p class="eq-block">%EQ:score-b%</p><p>B is at most 1.50, or 2.00 with G.</p></div>
-  <p>The weights are set by hand, on these criteria. A difficulty that fits you (D) and concepts missing for your goal (G) count most. Problems that tell a lot about your level (I) and concepts marked for review (F) come next. Less practised concepts (C) and the link to your record (K) count least.</p>
-
-  <h3>Rank and reasons</h3>
-  <ul class="facts">
-    <li>Candidates are sorted by B, highest first. Equal scores follow the order of the problem numbers.</li>
-    <li>The top problem is today's pick. Solves marked for review appear separately in the review row.</li>
-    <li>Each of the top 16 candidates shows its reasons: concepts linked to your record, native difficulty, your record on the concept, your target and the leading criteria.
-      A leading criterion beats the mean of the candidates ranked below. Up to two are shown.</li>
-    <li>When no criterion is ahead, it says the tie was broken by problem number.</li>
-  </ul>
   </div>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">Score formulas, full text
@@ -88,89 +169,19 @@
   </p>
 </section>
 
-<section class="section wrap" id="evidence">
-  <h2>Results</h2>
-  <p class="section-lead">We checked the level calculation on real contest records. Contests also keep the problems people missed, so hits and misses can both be counted.
-    What was checked is the level calculation of the Baekjoon engine (<span class="nobr">boj-lane-v4</span>).</p>
-
-  <article class="result" id="engine-follow">
-  <h3>The lower the rating, the more closely the estimate follows skill</h3>
-  <p>Records of people whose rating changed a lot in 90 days. The pale bar is the change of the real rating, the solid bar the change of the engine’s estimate.</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/follow-en.svg" width="960" height="510" loading="lazy"
-      alt="Rises: under 1000, rating +331 and estimate +267 (81%); 1900 and up, +252 and +103 (41%). Falls: 1600–1899, −169 and −23 (14%)">
-  </div>
-  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <ul class="points">
-    <li><b>In a rise the estimate followed 41–81% of the change.</b><span>1,035 people whose rating rose by more than 200 points.</span></li>
-    <li><b>In a fall it followed only 10–26%.</b><span>799 people whose rating fell by more than 100 points. The black line at the end of each bar is the 95% interval.</span></li>
-    <li><b>When skill changes fast, the picks follow late.</b><span>Take the placement test again, and the level starts anew from its result.</span></li>
-  </ul>
-  </article>
-
-  <article class="result" id="engine-chance">
-  <h3>In contests, the lower the rating, the more was solved than the engine said</h3>
-  <p>Left: the solve chance the engine gives and the share really solved. The closer a point is to the dashed line, the better the chance fits.<br>Right: only problems given about 50%, for each rating.</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/chance-contest-en.svg" width="960" height="390" loading="lazy"
-      alt="Left: contest problems given 45% were solved 59% of the time, those given 65%, 84%. Right: problems given 50% were solved 83% of the time under 1000 and 63% at 1600–1899">
-  </div>
-  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <ul class="points">
-    <li><b>Contest problems given 50% were solved 67% of the time.</b><span>It is 83% under a rating of 1000 and 63% at 1600–1899.</span></li>
-    <li><b>Easy problems were solved more often than the engine said, hard ones less often.</b><span>The gap is 19 points at most.</span></li>
-  </ul>
-  <dl class="checks">
-    <div><dt>Records</dt>
-      <dd>The years 2023–2024 of the <a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">public Codeforces submissions</a>: 443,489 contest problems of 1,731 people who were not used to choose the engine’s values.</dd></div>
-    <div><dt>Level and rating</dt>
-      <dd>One solved.ac level is taken as 116 Codeforces points.</dd></div>
-  </dl>
-  </article>
-
-  <article class="result" id="goal-size">
-  <h3>From 1000 to 1599, picks fit better with a small goal written again every month</h3>
-  <p>A pick fits when its solve chance is 50–85%. A longer bar means more picks that fit.</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/goal-size-en.svg" width="960" height="278" loading="lazy"
-      alt="Share of picks that fit, by rating. No goal: 80, 83, 84, 91, 89%. +50 written again monthly: 89, 93, 89, 86, 63%. +100: 90, 93, 87, 79, 55%">
-  </div>
-  <p class="scroll-hint">Swipe the figure sideways to see the rest.</p>
-  <ul class="points">
-    <li><b>A small goal adds 5–10 points to the share that fits.</b><span>That is +100 from 1000 to 1399 and +50 from 1400 to 1599.</span></li>
-    <li><b>A goal left as it is makes the problems harder and harder.</b><span>With +100 left for three months, 45–84% fit. Written again every month, 65–92% fit.</span></li>
-    <li><b>From 1600, choose by the difficulty you want.</b><span>With a goal, the problems are harder. From 1900, the chance of solving a pick is about 74% without a goal and 52% with +50.</span></li>
-  </ul>
-  <dl class="checks">
-    <div><dt>Learners</dt>
-      <dd>91 days of 100 real Codeforces users in each range. They solve one problem a day and record every result. Goals left as they are were compared on 60 other users each.</dd></div>
-    <div><dt>Skill</dt>
-      <dd>The real rating of the day is taken as the skill.</dd></div>
-    <div><dt>If the chances differ</dt>
-      <dd>If the real chances are 5 points higher, the result below 1600 is the same. From 1600 it turns around: +50 fits better.</dd></div>
-    <div><dt>Not calculated</dt>
-      <dd>Goals for AtCoder, ratings below 1000, and whether a goal makes skill rise faster.</dd></div>
-  </dl>
-  </article>
-</section>
-
 <section class="section wrap" id="limits">
   <h2>Limitations</h2>
-  <p class="section-lead">The results above check the level calculation. Whether the problems chosen by score B suit real learners can only be seen once records come in.</p>
+  <p class="section-lead">These results come from contest records and simulations. Whether they also hold when you practise the picks can only be seen once records come in.</p>
 
   <article class="result">
-  <h3>What we could not do</h3>
+  <h3>Limits today</h3>
   <ul class="facts">
+    <li><b>The engine gives solve chances that are too low.</b> That is why the picks are easy while you have few records. We are studying how to correct this.</li>
+    <li><b>When your skill rises fast, the picks stay easy for a while.</b> Results from months ago still count when your present skill is calculated.</li>
+    <li><b>We could not compare AtCoder solve chances with real records.</b> All the values above are for Codeforces.</li>
     <li>We could not check whether the picks of score B raise skill faster. <a href="%HOME%research/baekjoon/#records">Checking it needs your records</a>.</li>
     <li>The engine cannot tell when a goal is out of reach for the time you study. <a href="#hard-goal">See what happens with such a goal</a></li>
   </ul>
-  </article>
-
-  <article class="result" id="hard-goal">
-  <h3>With a goal out of reach, the picks become too hard</h3>
-  <p>The engine raises the difficulty every week up to the goal date, and study time is not part of the calculation. When your skill does not rise as fast as the goal, the chance to solve falls every week.</p>
-  %GOAL_SCENE%
-  <p class="figure-note"><b>A Baekjoon target tier does not raise the difficulty.</b> Baekjoon picks match your present skill. This happens only with a target rating for contests.</p>
   </article>
 
   <article class="result">

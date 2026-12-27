@@ -24,8 +24,8 @@ const ROOT = resolve(SITE, '..');
 const META = {
   ko: {
     '': ['ALDY · 매일 풀 문제를, 내 기록으로',
-      'ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기록만으로 다음에 풀 '
-        + 'Codeforces·AtCoder·백준 문제를 추천하는 데스크톱 앱입니다.'],
+      '풀이 기록을 읽고 다음에 풀 문제를 추천하는 데스크톱 앱입니다. '
+        + '백준, Codeforces, AtCoder 문제를 현재 실력에 맞춰 추천합니다.'],
     guide: ['사용 안내서 · ALDY', '설치한 뒤 설문, 저장소 연결, solved.ac 키 등록, 첫 풀이 기록까지의 순서.'],
     research: ['추천 방식과 검증 · ALDY',
       'ALDY가 Codeforces와 AtCoder 문제를 고르는 방식, 점수 계산식, 실제 대회 기록으로 확인한 결과.'],
@@ -38,8 +38,8 @@ const META = {
   },
   en: {
     '': ['ALDY · Your next problem, from your own log',
-      'ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log '
-        + 'alone to recommend the next Codeforces, AtCoder and Baekjoon problems.'],
+      'A desktop app that reads your solve log and recommends what to solve next. '
+        + 'It picks Baekjoon, Codeforces and AtCoder problems to match your current level.'],
     guide: ['User guide · ALDY',
       'From installation to your first recorded solve: survey, repository, solved.ac key and commit.'],
     design: ['Design · ALDY', 'What position, size, shape and colour mean on the screens of ALDY, and why.'],
@@ -56,8 +56,8 @@ const META = {
   },
   ja: {
     '': ['ALDY · 次に解く問題を、自分の記録から',
-      'ALDY は毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけから次に解く '
-        + 'Codeforces・AtCoder・Baekjoon の問題を推薦するデスクトップアプリです。'],
+      '解いた記録を読み、次に解く問題をおすすめするデスクトップアプリです。'
+        + 'Baekjoon、Codeforces、AtCoder の問題を、今の実力に合わせておすすめします。'],
     guide: ['使い方ガイド · ALDY', 'アンケート、リポジトリの接続、solved.ac キーの登録、最初の解答の記録までの手順。'],
     design: ['画面設計 · ALDY', 'ALDY の画面で位置、大きさ、形、色が何を意味するかと、そう決めた理由。'],
     research: ['推薦の仕組みと検証 · ALDY',

@@ -96,4 +96,4 @@ Solve chance p = σ(a(μ − d) / √(1 + π a² σ² / 8)); d = problem difficu
 
 - The highest score is the pick; a problem shown in the last 30 days waits. Weights are set by hand.
 - Problems come from solved.ac search when the learner asks for them. acmicpc.net is never fetched automatically.
-- What was measured and left open: [boj_lane_v4](../boj_lane_v4/README.md), [two_goals](../two_goals/README.md) (the start from a rating).
+- What was measured and left open: [the Baekjoon page](https://aldy.hun-bot.dev/research/baekjoon/) and [every value with its basis](https://aldy.hun-bot.dev/research/data/).

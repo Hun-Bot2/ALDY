@@ -2,19 +2,84 @@
 <section class="page-head wrap">
   <h1>推薦の仕組みと検証</h1>
   %TABS%
-  <p class="lead">Codeforces と AtCoder の問題を選ぶ方法と、実際のコンテストの記録で確かめた結果です。</p>
+  <p class="lead">実際のコンテストの記録で確かめた結果を先にお見せします。Codeforces と AtCoder の問題を選ぶ方法と計算式は、その下にあります。</p>
 </section>
 
 <nav class="toc" aria-label="このページの内容">
-  <a href="#method">推薦の仕組み</a>
   <a href="#evidence">検証した結果</a>
+  <a href="#method">推薦の仕組み</a>
+  <a href="#formulas">計算式</a>
   <a href="#limits">Limitations</a>
 </nav>
 
+<section class="section wrap" id="evidence">
+  <h2>検証した結果</h2>
+  <p class="section-lead">エンジンが計算した解ける確率を、実際のコンテストの記録と比べました。コンテストには解けなかった問題も残るので、実際に解けた割合を数えられます。</p>
+
+  <article class="result" id="engine-chance">
+  <h3>記録が少ないうちは、コンテストのおすすめがやさしくなります</h3>
+  <p>エンジンは、解ける確率が70%に近い問題を選ぼうとします。ところが70%と計算した問題を、実際のコンテストでは79–92%解いていました。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/contest-easy-ja.svg" width="960" height="334" loading="lazy"
+      alt="エンジンが70%と計算した問題を実際のコンテストで解いた割合：1200未満92%、1200–1399は87%、1400–1599は85%、1600–1899は84%、1900以上79%">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <ul class="points">
+    <li><b>レーティングが低いほど、やさしい問題が出ます。</b><span>1200未満は92%、1900以上は79%を解きました。横線は95%区間です。</span></li>
+    <li><b>問題ごとに結果を記録すると、難易度が合っていきます。</b><span>1000–1599では、合うおすすめが初日の0–41%から4週目の84–85%に増えました。</span><span>目標なしのシミュレーションの結果です。</span></li>
+    <li><b>目標を入力すると、初日から合う問題が出ます。</b><span>同じシミュレーションで+100を入力した1000–1599では、初日の93–99%が合っていました。</span></li>
+  </ul>
+  <details class="more"><summary>実験の条件を詳しく</summary>
+  <dl class="checks conditions">
+    <div><dt>コンテストの記録</dt>
+      <dd>2025年1月–2026年9月の Codeforces のコンテスト168回です。エンジンが65–75%と計算した問題だけを集めました。60,362人の結果391,358件です。</dd></div>
+    <div><dt>差が出る理由</dt>
+      <dd>エンジンは、難易度が自分のレーティングと同じ問題を50%解けると計算します。これらのコンテストでは、そうした問題を68%解いていました。</dd></div>
+    <div><dt>シミュレーション</dt>
+      <dd>範囲ごとに実際の Codeforces ユーザー200人の28日です。1日に1問を解き、問題ごとに結果を記録します。解ける確率が50–85%の問題を、合うおすすめとして数えました。</dd></div>
+  </dl>
+</details>
+  </article>
+
+  <article class="result" id="goal-size">
+  <h3>1000–1599では、小さな目標を毎月書き直すと難易度がより合います</h3>
+  <p>解ける確率が50–85%の問題を、合うおすすめとして数えました。棒が長いほど、合うおすすめが多くなります。</p>
+  <div class="figure-scroll">
+    <img class="chart" src="%ROOT%media/research/goal-size-ja.svg" width="960" height="278" loading="lazy"
+      alt="合うおすすめの割合。目標なしはレーティング順に80、83、84、91、89%、+50を毎月書き直すと89、93、89、86、63%、+100は90、93、87、79、55%です">
+  </div>
+  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
+  <ul class="points">
+    <li><b>小さな目標を入力すると、合うおすすめが5–10ポイント増えます。</b><span>1000–1399は+100、1400–1599は+50のときです。</span></li>
+    <li><b>目標をそのままにすると、問題がだんだん難しくなります。</b><span>+100を3か月そのままにすると45–84%、毎月書き直すと65–92%が合います。</span></li>
+    <li><b>1600からは、ほしい難易度に合わせて選んでください。</b><span>目標を入力すると、より難しい問題が出ます。1900からは、おすすめを解ける確率が目標なしで74%、+50で52%ほどです。</span></li>
+  </ul>
+  <details class="more"><summary>実験の条件を詳しく</summary>
+  <dl class="checks conditions">
+    <div><dt>学習者</dt>
+      <dd>範囲ごとに実際の Codeforces ユーザー100人の91日です。1日に1問を解き、問題ごとに結果を記録します。そのままにした目標は、別のユーザー60人ずつで比べました。</dd></div>
+    <div><dt>実力</dt>
+      <dd>その日の実際のレーティングを実力とみなしました。</dd></div>
+    <div><dt>確率が違う場合</dt>
+      <dd>実際の確率が計算より5ポイント高くても、1600未満の結果は同じです。1600からは逆に、+50を入力したほうが合います。</dd></div>
+    <div><dt>計算していないこと</dt>
+      <dd>AtCoder の目標、1000未満、目標を入力すると実力がより上がるかどうかは計算していません。</dd></div>
+  </dl>
+</details>
+  </article>
+
+  <article class="result" id="hard-goal">
+  <h3>目標が無理だと、おすすめが難しくなりすぎます</h3>
+  <p>エンジンは目標の日付まで毎週難易度を上げ、勉強時間は計算に入れていません。そのため、実力が目標どおりに上がらないと、解ける確率が毎週下がります。</p>
+  %GOAL_SCENE%
+  <p class="figure-note"><b>Baekjoon の目標ティアは難易度を上げません。</b>Baekjoon の問題は今の実力に合わせて出ます。この問題は、コンテストの目標レーティングだけで起こります。</p>
+  </article>
+</section>
+
 <section class="section wrap" id="method">
   <h2>推薦の仕組み</h2>
-  <p class="section-lead">解いた記録から実力を推定し、候補の問題にスコアをつけて、高い順におすすめします。
-    コンテストの問題は <span class="nobr">aldy-engine-4</span> が選びます。入力と概念は<a href="%HOME%research/data/">共通</a>のページにあります。</p>
+  <p class="section-lead">解いた記録から実力を推定し、候補の問題にスコアをつけて、最も高い問題をおすすめします。
+    コンテストの問題は <span class="nobr">aldy-engine-4</span> が選びます。記録の読み方と概念は<a href="%HOME%research/data/">共通</a>のページにあります。</p>
 
   <div class="figure-scroll">
   <div class="figure-crop" style="--h:292">
@@ -25,28 +90,56 @@
   <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
 
   <div class="steps-detail">
-  <h3>プラットフォームの実力</h3>
-  <p>プラットフォームの実力（Codeforces、AtCoder）は正規分布の近似 (μ, σ) で表します。</p>
+  <h3>実力の推定</h3>
+  <p>Codeforces と AtCoder の実力を別々に計算します。推定したレーティングと、その値がずれているかもしれない幅を持ちます。</p>
   <ul class="facts">
-    <li>初期値は公式レーティング、なければアンケートに書いたレーティング、それもなければ solved.ac のティアをコミュニティの
-      換算表で変換した値です。</li>
-    <li>観測1件ごとにロジスティックのニュートン更新を1回行い（ラプラス近似）、週ごとに25点の変動幅を加えます。</li>
-    <li>aldy-engine-4 は実力の推定で、助けを借りた解答と解けなかった問題を y = 0、自力の解答を y = 1 と区別します。
-      助けの有無を記していない解答は実力の推定に入れず、概念の記録には使います。</li>
+    <li><b>始めるとき。</b>公式レーティングから始めます。なければアンケートに書いたレーティング、それもなければ solved.ac のティアを換算した値を使います。</li>
+    <li><b>結果を記録するとき。</b>自力で解いた問題は推定を上げ、助けを借りた問題と解けなかった問題は下げます。予想と違う結果ほど大きく動きます。</li>
+    <li><b>時間がたつとき。</b>ずれているかもしれない幅を毎週広げます。実力は1週間に25点ほど変わりうると見ています。</li>
+    <li><b>助けの有無を記していない解答。</b>実力の推定には入れず、概念の記録にだけ使います。</li>
   </ul>
 
   <h3>候補の絞り込み</h3>
-  <p>次をすべて満たす問題だけが候補に残ります。</p>
+  <p>アプリに入っている問題の一覧から選びます。次をすべて満たす問題だけが候補に残ります。</p>
   <ul class="facts">
-    <li>Codeforces または AtCoder の無料の問題で、推薦できる状態であること。AtCoder の実験モデルの問題は除きます。</li>
-    <li>まだ解いておらず、直近30日以内に推薦されていないこと。</li>
-    <li>検証済みの概念が1つ以上付いていること。</li>
-    <li>目的がコーディングテストか基礎のときは、問題のすべての概念が面接カリキュラムに入っていること。</li>
+    <li>Codeforces か AtCoder の無料の問題です。難易度がまだ実験段階の AtCoder の問題は除きます。</li>
+    <li>まだ解いておらず、直近30日以内におすすめされていません。</li>
+    <li>概念が1つ以上付いています。Codeforces の概念は公式タグから取り、AtCoder の概念は AI で付けました。</li>
+    <li>目的がコーディングテストか基礎なら、問題のすべての概念が面接カリキュラムに入っています。</li>
   </ul>
 
   <h3>スコア</h3>
+  <p>候補ごとに6つの基準でスコアをつけて足します。重みが大きいほど、スコアを大きく変えます。重みは手動で決めた値です。<a href="#formulas">計算式を見る</a></p>
+  <table class="table criteria-words">
+    <thead><tr><th scope="col">基準</th><th scope="col">スコアが高くなる問題</th><th scope="col">重み</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><span class="crit" style="--c:#4E79A7">D</span> · 難易度の適合度</th><td data-label="スコアが高くなる問題">解ける確率が70%に近い問題。目的が基礎なら80%です</td><td data-label="重み">0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#7E2C86">G</span> · 目標の不足概念</th><td data-label="スコアが高くなる問題">目標に足りない概念があり、今週の目標の難易度に近い問題。<br>目標レーティングと日付を決めたときだけ足します</td><td data-label="重み">0.5</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#A9B62F">I</span> · 情報量の基準</th><td data-label="スコアが高くなる問題">実力がよく分かる問題</td><td data-label="重み">0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#2BBDD6">F</span> · 復習が必要と指定</th><td data-label="スコアが高くなる問題">復習の印をつけた概念の問題</td><td data-label="重み">0.3</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#E8799F">C</span> · 学習の必要性</th><td data-label="スコアが高くなる問題">慣れていない概念の問題</td><td data-label="重み">0.2</td></tr>
+      <tr><th scope="row"><span class="crit" style="--c:#6B5B00">K</span> · 概念のつながり</th><td data-label="スコアが高くなる問題">自分の記録にある概念の問題</td><td data-label="重み">0.2</td></tr>
+    </tbody>
+  </table>
+
+  <h3>順位とおすすめの理由</h3>
+  <ul class="facts">
+    <li>スコアが最も高い問題が今日のおすすめです。スコアが同じなら問題番号の順です。</li>
+    <li>復習する問題は、復習の行に別に出ます。</li>
+    <li>上位16件の候補には、おすすめの理由が付きます。自分の記録とつながる概念、難易度、目標、ほかの候補よりスコアが高い基準です。</li>
+  </ul>
+  </div>
+</section>
+
+<section class="section wrap" id="formulas">
+  <h2>計算式</h2>
+  <p class="section-lead">おすすめに使う式と、記号の意味です。</p>
+
+  <div class="steps-detail">
+  <h3>解ける確率</h3>
   <p>まず問題ごとに解ける確率 p を計算します。</p>
   <div class="eq-row"><p class="eq-block">%EQ:solve-p%</p><dl class="symbols"><dt>σ( )</dt><dd>ロジスティック関数</dd><dt>μ, σ</dt><dd>実力推定の平均と標準偏差</dd><dt>d</dt><dd>問題の難易度</dd><dt>a</dt><dd>Codeforces は ln 10 / 400、AtCoder は問題ごとの識別力</dd></dl></div>
+  <h3>スコア</h3>
   <p>基準ごとに0–1の値を計算し、重みを掛けて足します。</p>
   <div class="criteria">
     <div class="criterion"><h4><span><span class="crit" style="--c:#4E79A7">D</span> · 難易度の適合度</span><b>× 0.5</b></h4>
@@ -69,16 +162,6 @@
       <p>q<sub>max</sub> = 候補の概念の最高優先度、q<sub>top</sub> = 全体の最高優先度<br>r̄ = 共通の難易度、r<sub>w</sub> = 今週の目標<br>目標レーティングと日付を決めたときだけ足します。</p></div>
   </div>
   <div class="eq-row"><p class="eq-block">%EQ:score-b%</p><p>B は最大 1.50、G があれば 2.00 です。</p></div>
-  <p>重みは手動で決めた値で、基準は次のとおりです。実力に合う難易度（D）と目標に足りない概念（G）を最も大きく見ます。実力がよく分かる問題（I）と復習が必要な概念（F）がその次です。慣れていない概念（C）と記録とのつながり（K）は最も小さく見ます。</p>
-
-  <h3>順位とおすすめの理由</h3>
-  <ul class="facts">
-    <li>B の大きい順に並べます。スコアが同じなら問題番号の順です。</li>
-    <li>1位の問題が今日のおすすめです。復習の印がある解答は復習の行に別に表示されます。</li>
-    <li>上位16件の候補ごとに、おすすめの理由を示します。自分の記録とつながる概念、プラットフォームの難易度、その概念の記録、目標、上回った基準です。
-      上回った基準は、下の順位の候補の平均より高い基準で、最大2つまで出ます。</li>
-    <li>上回った基準がないときは、同点のため問題番号順に決めたと表示します。</li>
-  </ul>
   </div>
   <p class="links">
     <a href="https://github.com/Hun-Bot2/ALDY/blob/main/research/evidence/MECHANISM.md">スコアの計算式の原文（英語）
@@ -86,89 +169,19 @@
   </p>
 </section>
 
-<section class="section wrap" id="evidence">
-  <h2>検証した結果</h2>
-  <p class="section-lead">レベルの計算が合っているかを、実際のコンテストの記録で確かめました。コンテストには解けなかった問題も残るので、当たりと外れを数えられます。
-    確かめたのは Baekjoon のエンジン（<span class="nobr">boj-lane-v4</span>）のレベル計算です。</p>
-
-  <article class="result" id="engine-follow">
-  <h3>レーティングが低いほど、推定は実力の近くをついていきます</h3>
-  <p>90日でレーティングが大きく変わった人たちの記録です。薄い棒は実際のレーティング、濃い棒はエンジンの推定が変わった幅です。</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/follow-ja.svg" width="960" height="510" loading="lazy"
-      alt="上がった人：1000未満はレーティング+331点で推定+267点（81%）、1900以上は+252点で+103点（41%）。下がった人：1600–1899は−169点で−23点（14%）">
-  </div>
-  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
-  <ul class="points">
-    <li><b>上がるときは41–81%をついていきました。</b><span>200点を超えて上がった1,035人の記録です。</span></li>
-    <li><b>下がるときは10–26%だけでした。</b><span>100点を超えて下がった799人の記録です。棒の端の黒い線は95%区間です。</span></li>
-    <li><b>実力が速く変わると、おすすめは遅れてついていきます。</b><span>レベル診断をもう一度解くと、その結果から始め直します。</span></li>
-  </ul>
-  </article>
-
-  <article class="result" id="engine-chance">
-  <h3>コンテストでは、レーティングが低いほど計算より多く解けました</h3>
-  <p>左は、エンジンが計算した確率と実際に解けた割合です。点が点線に近いほど、計算が合っています。<br>右は、確率を約50%と計算した問題だけを、レーティング別に分けたものです。</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/chance-contest-ja.svg" width="960" height="390" loading="lazy"
-      alt="左：45%と計算したコンテストの問題は59%、65%と計算した問題は84%解けました。右：50%と計算した問題は、1000未満で83%、1600–1899で63%解けました">
-  </div>
-  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
-  <ul class="points">
-    <li><b>50%と計算したコンテストの問題は、実際には67%解けました。</b><span>レーティング1000点未満は83%、1600–1899点は63%です。</span></li>
-    <li><b>やさしい問題は計算より多く、難しい問題は少なく解けました。</b><span>差は最大で19ポイントです。</span></li>
-  </ul>
-  <dl class="checks">
-    <div><dt>記録</dt>
-      <dd><a href="https://huggingface.co/datasets/denkCF/UsersCodeforcesSubmissionsEnd2024">Codeforces の公開提出記録</a>の2023–2024年です。エンジンの値を選ぶときに使わなかった1,731人の、コンテストの問題443,489件です。</dd></div>
-    <div><dt>レベルとレーティング</dt>
-      <dd>solved.ac の1レベルを Codeforces の116点と置きました。</dd></div>
-  </dl>
-  </article>
-
-  <article class="result" id="goal-size">
-  <h3>1000–1599では、小さな目標を毎月書き直すと難易度がより合います</h3>
-  <p>解ける確率が50–85%の問題を、合うおすすめとして数えました。棒が長いほど、合うおすすめが多くなります。</p>
-  <div class="figure-scroll">
-    <img class="chart" src="%ROOT%media/research/goal-size-ja.svg" width="960" height="278" loading="lazy"
-      alt="合うおすすめの割合。目標なしはレーティング順に80、83、84、91、89%、+50を毎月書き直すと89、93、89、86、63%、+100は90、93、87、79、55%です">
-  </div>
-  <p class="scroll-hint">図を横にスクロールすると残りが見られます。</p>
-  <ul class="points">
-    <li><b>小さな目標を入力すると、合うおすすめが5–10ポイント増えます。</b><span>1000–1399は+100、1400–1599は+50のときです。</span></li>
-    <li><b>目標をそのままにすると、問題がだんだん難しくなります。</b><span>+100を3か月そのままにすると45–84%、毎月書き直すと65–92%が合います。</span></li>
-    <li><b>1600からは、ほしい難易度に合わせて選んでください。</b><span>目標を入力すると、より難しい問題が出ます。1900からは、おすすめを解ける確率が目標なしで74%、+50で52%ほどです。</span></li>
-  </ul>
-  <dl class="checks">
-    <div><dt>学習者</dt>
-      <dd>範囲ごとに実際の Codeforces ユーザー100人の91日です。1日に1問を解き、問題ごとに結果を記録します。そのままにした目標は、別のユーザー60人ずつで比べました。</dd></div>
-    <div><dt>実力</dt>
-      <dd>その日の実際のレーティングを実力とみなしました。</dd></div>
-    <div><dt>確率が違う場合</dt>
-      <dd>実際の確率が計算より5ポイント高くても、1600未満の結果は同じです。1600からは逆に、+50を入力したほうが合います。</dd></div>
-    <div><dt>計算していないこと</dt>
-      <dd>AtCoder の目標、1000未満、目標を入力すると実力がより上がるかどうかは計算していません。</dd></div>
-  </dl>
-  </article>
-</section>
-
 <section class="section wrap" id="limits">
   <h2>Limitations</h2>
-  <p class="section-lead">上の結果は、レベルの計算を確かめたものです。スコア B で選んだ問題が実際の学習者に合うかは、記録が集まれば分かります。</p>
+  <p class="section-lead">コンテストの記録とシミュレーションで確かめた結果です。おすすめの問題を練習で解くときも同じかは、記録が集まれば分かります。</p>
 
   <article class="result">
-  <h3>できなかったこと</h3>
+  <h3>今の限界</h3>
   <ul class="facts">
+    <li><b>解ける確率を実際より低く計算します。</b>そのため、記録が少ないうちはやさしい問題が出ます。直す方法を研究しています。</li>
+    <li><b>実力が速く上がると、おすすめがしばらくやさしくなります。</b>数か月前の結果も、今の実力の計算に使うためです。</li>
+    <li><b>AtCoder の解ける確率は、実際の記録と比べられていません。</b>上の値はすべて Codeforces の結果です。</li>
     <li>スコア B のおすすめが実力をより速く上げるかは、確かめられていません。<a href="%HOME%research/baekjoon/#records">確かめるには皆さんの記録が必要です</a>。</li>
     <li>勉強時間に対して無理な目標を、エンジンは見分けられません。<a href="#hard-goal">無理な目標を立てるとどうなるか見る</a></li>
   </ul>
-  </article>
-
-  <article class="result" id="hard-goal">
-  <h3>目標が無理だと、おすすめが難しくなりすぎます</h3>
-  <p>エンジンは目標の日付まで毎週難易度を上げ、勉強時間は計算に入れていません。そのため、実力が目標どおりに上がらないと、解ける確率が毎週下がります。</p>
-  %GOAL_SCENE%
-  <p class="figure-note"><b>Baekjoon の目標ティアは難易度を上げません。</b>Baekjoon の問題は今の実力に合わせて出ます。この問題は、コンテストの目標レーティングだけで起こります。</p>
   </article>
 
   <article class="result">
