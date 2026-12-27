@@ -219,13 +219,17 @@ def relabel(name):
         if left:
             sys.exit(f"{name}: no {lang} label for {left}")
         out = out.replace(f"fontFamily={FONT['ko']}", f"fontFamily={FONT[lang]}")
+        if lang == "ja" and name.startswith("download-"):
+            out = out.replace("fontSize=28;", "fontSize=25;")  # the longest words keep the button's right margin
         (ASSETS / f"{name}-{lang}.drawio").write_text(out)
 
 
 def render():
     cli = shutil.which("drawio") or "/Applications/draw.io.app/Contents/MacOS/draw.io"
     for f in sorted(ASSETS.glob("*.drawio")):
-        subprocess.run([cli, "-x", "-f", "png", "-s", "2", "--border", "16", "-o", str(f.with_suffix(".png")), str(f)],
+        # A button is the picture itself: no margin, and clear corners for GitHub's dark page.
+        edge = ["--border", "0", "-t"] if f.name.startswith("download-") else ["--border", "16"]
+        subprocess.run([cli, "-x", "-f", "png", "-s", "2", *edge, "-o", str(f.with_suffix(".png")), str(f)],
                        check=True, capture_output=True)
         print("rendered", f.with_suffix(".png").name)
 
