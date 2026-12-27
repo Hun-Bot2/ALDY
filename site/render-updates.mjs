@@ -39,7 +39,7 @@ export const anchor = version => `v${version.replaceAll('.', '-')}`;
 export const imageFile = (version, image, lang) => `media/updates/${version}/${image}-${lang}.jpg`;
 // Japanese puts no space after a full stop.
 const entryText = ([title, text], lang) => sentences(`<b>${title}</b>${lang === 'ja' ? '' : ' '}${text}`.replaceAll('<br>', lang === 'ja' ? '' : ' '), 46);
-const plain = html => html.replace(/<[^>]+>/g, '').replace(/[.。]$/, '');
+const plain = html => html.replace(/<[^>]+>/g, '').replace(/[<>]/g, '').replace(/[.。]$/, '');
 
 // Width and height in a JPEG's frame header. The pictures are taken at twice the size they have in the app; a tall one is
 // shown smaller so the list stays readable, and a press enlarges it.

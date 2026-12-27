@@ -8,20 +8,12 @@
 | English | [ALDY user guide](en.md) |
 | 日本語 | [ALDY ユーザーガイド](ja.md) |
 
-The guides describe the current desktop preview: connect a Git solution repository,
-add a problem URL to a daily Markdown file, record your own work, and commit it for
-learning-history ingestion. Core learning state stays local; optional GitHub,
-submission imports and other online integrations use the network.
+The three guides describe the same workflow of the current release: connect a Git solution repository, add a problem URL to
+a daily Markdown file, record your own work, and commit it. The app runs on macOS (Apple Silicon) and Windows (x64), in
+Korean, English and Japanese.
 
-All three guides describe the same workflow. App localization currently covers
-selected shell labels, not every setting, status message or embedded learning page.
+Learning records stay on your computer. Signing in to GitHub or solved.ac, importing submissions, fetching Baekjoon
+problems and sending recommendation feedback use the network, each when you press its button.
 
-Current development target: macOS on Apple Silicon. Windows and Intel Mac release
-behavior is not established by the available local checks. These guides do not
-constitute approval to redistribute the current datasets or app bundle.
-
-Maintainer reference: public release assessment (historical) — `git show archive/specs-2026-12-08:specs/desktop-app/public-release-review.md`.
-
-Reviewed against the working tree on 2026-11-11, including post-commit UI changes
-after `fec5b9d`. Screenshots are deliberately omitted so private account information
-and development-only layouts are not presented as a released product.
+For pictures and the step-by-step guide, see the [homepage](https://aldy.hun-bot.dev/en/guide/). What each version changed
+is on the [updates page](https://aldy.hun-bot.dev/en/updates/).

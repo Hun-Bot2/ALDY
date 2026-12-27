@@ -47,23 +47,23 @@ The dashboard, settings, recording a Baekjoon problem in the code workspace, the
   <img src="docs/assets/screens/dashboard.jpg" alt="Dashboard: today's picks and why each was picked" width="48%">
 </p>
 <p align="center">
-  <img src="docs/assets/screens/workspace.jpg" alt="Code workspace: connecting the solution repository" width="48%">
-  <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan and scheduled problems" width="48%">
+  <img src="docs/assets/screens/record.jpg" alt="Code workspace: the log and code of a Baekjoon problem, with the timer running" width="48%">
+  <img src="docs/assets/screens/calendar.jpg" alt="Study calendar: weekly plan, solved problems and today's reviews" width="48%">
 </p>
 <p align="center">
   <img src="docs/assets/screens/analytics.jpg" alt="Progress: solved problems, yearly activity map, recent solves" width="48%">
   <img src="docs/assets/screens/settings.jpg" alt="Settings: accounts and the solved.ac connection (sign in with ALDY or own key)" width="48%">
 </p>
-<p align="center">Start survey · Dashboard · Code workspace · Study calendar · Progress · Settings</p>
+<p align="center">Start survey · Dashboard · Code workspace · Study calendar · Progress · Settings<br>The screens of a made-up learner who solved Baekjoon problems for seven weeks.</p>
 
 ## How it works
 
 <p align="center"><img src="docs/assets/flow-en.png" alt="The learner answers a survey, the recommender builds today's picks, and each solve that is written up and committed updates the study record DB, which feeds the next picks" width="100%"></p>
 
-1. **Start survey**: your goal (coding interviews, contest rating, or the basics), level, target date, daily study time and, optionally, a Codeforces or AtCoder target rating. Only the goal is required, and the answers stay on this computer.
+1. **Start survey**: your goal (coding interviews, contest rating, or the basics), where to solve, level, target date and daily study time. You can also enter a target rating or tier. Only the goal is required, and the answers stay on this computer.
 2. **Recommender**: estimates your mastery of each concept and your chance of solving each problem from the survey and your study record.
 3. **Today's picks**: the dashboard shows today's problems and why each one was picked.
-4. **Open a problem**: open it in the code workspace, or paste its URL.
+4. **Open a problem**: open it in the code workspace, or paste its URL, and press **Start timer** when you begin. If a pick is too hard, press **Too hard, skip it** to get the next one.
 5. **Write it up**: paste your code into the Markdown log and write your approach above it.
 6. **Pick concepts**: choose the right ones from the concept chips the app suggests. You can pick several.
 7. **Commit**: Ctrl+Enter commits the log to your own Git repository.

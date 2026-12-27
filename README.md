@@ -53,23 +53,23 @@ ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기�
   <img src="docs/assets/screens/dashboard.jpg" alt="대시보드: 오늘의 추천과 추천 이유" width="48%">
 </p>
 <p align="center">
-  <img src="docs/assets/screens/workspace.jpg" alt="코드 워크스페이스: 풀이 저장소 연결" width="48%">
-  <img src="docs/assets/screens/calendar.jpg" alt="학습 캘린더: 요일별 학습 계획과 예정 문제" width="48%">
+  <img src="docs/assets/screens/record.jpg" alt="코드 워크스페이스: 타이머를 켜고 푼 백준 문제의 기록과 코드" width="48%">
+  <img src="docs/assets/screens/calendar.jpg" alt="학습 캘린더: 요일별 학습 계획, 푼 문제, 오늘 할 복습" width="48%">
 </p>
 <p align="center">
   <img src="docs/assets/screens/analytics.jpg" alt="학습 관리: 해결 문제, 연간 활동 지도, 최근 풀이" width="48%">
   <img src="docs/assets/screens/settings.jpg" alt="설정: 아이디 연결과 solved.ac 연결(ALDY로 로그인 또는 내 앱 키)" width="48%">
 </p>
-<p align="center">시작 설문 · 대시보드 · 코드 워크스페이스 · 학습 캘린더 · 학습 관리 · 설정</p>
+<p align="center">시작 설문 · 대시보드 · 코드 워크스페이스 · 학습 캘린더 · 학습 관리 · 설정<br>일곱 주 동안 백준 문제를 푼 가상 학습자의 화면입니다.</p>
 
 ## 사용 흐름
 
 <p align="center"><img src="docs/assets/flow.png" alt="학습자가 설문에 답하면 추천 엔진이 오늘의 추천을 만들고, 문제를 풀어 기록하고 커밋하면 학습 기록 DB가 갱신되어 다음 추천으로 이어진다" width="100%"></p>
 
-1. **시작 설문**: 공부 목적(코딩 테스트, 대회 레이팅, 기초)과 수준, 목표 날짜, 하루 공부 시간, 선택으로 Codeforces·AtCoder 목표 레이팅을 답합니다. 목적만 필수이고, 답은 이 컴퓨터에만 저장됩니다.
+1. **시작 설문**: 공부 목적(코딩 테스트, 대회 레이팅, 기초)과 풀 사이트, 수준, 목표 날짜, 하루 공부 시간을 답합니다. 목표 레이팅이나 목표 티어도 적을 수 있습니다. 목적만 필수이고, 답은 이 컴퓨터에만 저장됩니다.
 2. **추천 엔진**: 설문과 학습 기록으로 개념별 숙련도와 문제마다 풀 확률을 계산합니다.
 3. **오늘의 추천**: 대시보드에 오늘 풀 문제와 추천 이유가 나옵니다.
-4. **문제 열기**: 코드 워크스페이스에서 문제를 열거나 URL을 붙여 넣습니다.
+4. **문제 열기**: 코드 워크스페이스에서 문제를 열거나 URL을 붙여 넣고, 풀기 시작할 때 **타이머 시작**을 누릅니다. 추천 문제가 너무 어려우면 **어려워서 넘길래요**를 누르고 다음 문제를 받습니다.
 5. **풀이 기록**: Markdown 기록에 코드를 붙여 넣고, 코드 위에 풀이 방법을 적습니다.
 6. **개념 선택**: 앱이 제안한 개념 칩 중 맞는 것을 고릅니다. 여러 개를 골라도 됩니다.
 7. **커밋**: Ctrl+Enter로 커밋하면 기록이 내 Git 저장소에 남습니다.
