@@ -113,6 +113,9 @@ export function page({ lang = 'ko', section = '', title, description, body }) {
     const href = `${root}${pagePath(other, section)}` || './';
     return `<a href="${href}" hreflang="${other}" lang="${other}"${other === lang ? ' aria-current="true"' : ''}>${LANG_NAME[other]}</a>`;
   }).join('\n      ');
+  const menu = [['', t.intro], ['guide', t.guide], ['research', t.research], ['design', t.design], ['updates', t.updates]]
+    .map(([name, word]) => (name ? `<a href="${base}${name}/"${current(name)}>${word}</a>`
+      : `<a href="${home}"${section === '' ? ' aria-current="page"' : ''}>${word}</a>`)).join('\n      ');
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -152,11 +155,7 @@ ${SPRITE}
       <span class="brand-sub">Algorithm Daily</span>
     </a>
     <nav class="site-nav" aria-label="${t.menu}">
-      <a href="${home}"${section === '' ? ' aria-current="page"' : ''}>${t.intro}</a>
-      <a href="${base}guide/"${current('guide')}>${t.guide}</a>
-      <a href="${base}research/"${current('research')}>${t.research}</a>
-      <a href="${base}design/"${current('design')}>${t.design}</a>
-      <a href="${base}updates/"${current('updates')}>${t.updates}</a>
+      ${menu}
     </nav>
     <nav class="lang-nav" aria-label="${t.languages}">
       ${switcher}
@@ -166,10 +165,18 @@ ${SPRITE}
     </a>
   </div>
 </header>
+<nav class="phone-nav" aria-label="${t.menu}">
+  <div class="wrap phone-nav-row">
+      ${menu}
+  </div>
+</nav>
 
 ${section === '' ? `<nav class="page-jump" aria-label="${t.onPage}"><div class="wrap page-jump-row">
   <span class="page-jump-label">${t.onPage}</span>
-  <a href="#news">${t.news}</a><a href="#flow">${t.flow}</a><a href="#screens">${t.screens}</a><a href="#install">${t.install}</a>
+  <a href="#news">${t.news}</a>
+  <a href="#flow">${t.flow}</a>
+  <a href="#screens">${t.screens}</a>
+  <a href="#install">${t.install}</a>
 </div></nav>` : ''}
 
 <main id="main">
@@ -185,6 +192,7 @@ ${body.replaceAll('%HOME%', base).replaceAll('%ROOT%', root).trim()}
       <p class="footer-links">
         <a href="${base}guide/"${current('guide')}>${t.guide}</a>
         <a href="${base}research/"${current('research')}>${t.research}</a>
+        <a href="${base}design/"${current('design')}>${t.design}</a>
         <a href="${base}updates/"${current('updates')}>${t.updates}</a>
         <a href="${base}privacy/"${current('privacy')}>${t.privacy}</a>
         <a href="${base}terms/"${current('terms')}>${t.terms}</a>

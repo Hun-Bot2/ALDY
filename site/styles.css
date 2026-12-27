@@ -104,6 +104,12 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; 
 .site-nav a { padding: .375rem .75rem; border-radius: .5rem; font-size: .9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
 .site-nav a:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .site-nav a[aria-current="page"] { font-weight: 700; }
+/* The same menu for windows too narrow for one header line. It scrolls away with the page; two lines share the words evenly. */
+.phone-nav { display: none; border-bottom: 1px solid var(--border); }
+.phone-nav-row { padding-block: .25rem; font-size: .875rem; word-spacing: .75rem; text-wrap: balance; }
+.phone-nav a { display: inline-block; padding-block: .5625rem; word-spacing: 0; font-size: .875rem; font-weight: 500; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.phone-nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.phone-nav a[aria-current] { font-weight: 700; }
 .lang-nav { display: flex; gap: 2px; font-size: .8125rem; }
 .lang-nav a { padding: .25rem .5rem; border-radius: .375rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
 .lang-nav a:hover { box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
@@ -393,10 +399,10 @@ code { font-family: var(--font-code); font-size: .92em; }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--border); padding-block: 1.5rem 1rem; font-size: .875rem; color: var(--muted); }
-.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2.5rem; }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
 .credit { flex: 1 1 23.75rem; margin: 0; }
 .footer-side { display: grid; gap: .625rem; justify-items: end; }
-.footer-links, .footer-contact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem 1.5rem; margin: 0; }
+.footer-links, .footer-contact { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem .875rem; margin: 0; }
 .footer-contact a { display: inline-flex; align-items: center; gap: .375rem; }
 .footer-contact .icon { width: 1rem; height: 1rem; }
 .footer-links a, .footer-contact a, .credit a { color: var(--ink); }
@@ -424,23 +430,24 @@ code { font-family: var(--font-code); font-size: .92em; }
 @media (max-width: 68.7488em) { .brand-sub { display: none; } }
 :lang(ja) .site-nav { gap: 0; }
 :lang(ja) .site-nav a { padding-inline: .5625rem; }
-@media (max-width: 60em) {
-  /* The menu and languages fit one line down to 47.5rem in every language; the footer still links the repository. */
+@media (max-width: 64em) {
+  /* The menu and languages fit one line down to 50rem in every language; the footer still links the repository. */
   .brand-sub, .header-row > .btn { display: none; }
   .header-row { gap: .75rem; }
   .site-nav { gap: 0; }
   .site-nav a { padding-inline: .5rem; font-size: .875rem; white-space: nowrap; }
   .lang-nav a { padding-inline: .3125rem; }
 }
-@media (max-width: 47.5em) {
+@media (max-width: 50em) {
   .site-nav, .brand-sub { display: none; }
+  .phone-nav { display: block; }
+  .page-jump-row { display: block; padding-block: .5rem; line-height: 1.7; word-spacing: 1rem; text-wrap: balance; }
+  .page-jump-row > * { display: inline-block; word-spacing: 0; }
   .header-row { justify-content: space-between; gap: .75rem; }
   .lang-nav { margin-left: auto; }
   .lang-nav a { padding: .25rem .375rem; }
 }
-@media (max-width: 30em) {
-  .checks > div { grid-template-columns: 1fr; }
-  .numbers { grid-template-columns: 1fr; gap: 2rem; }
+@media (max-width: 38em) {
   .table thead { display: none; }
   .table, .table tbody, .table tr, .table th, .table td { display: block; width: auto; }
   .table tr { padding: .75rem 0; border-top: 1px solid var(--border); }
@@ -450,7 +457,10 @@ code { font-family: var(--font-code); font-size: .92em; }
   .table.values tbody th, .table.values td:last-child { width: auto; }
   .table.values td b { display: inline; }
   .table tbody tr:last-child > * { border-bottom: 0; }
-  .install { grid-template-columns: 1fr; gap: 2rem; }
+}
+@media (max-width: 30em) {
+  .checks > div { grid-template-columns: 1fr; }
+  .numbers { grid-template-columns: 1fr; gap: 2rem; }
   .scene-panels { grid-template-columns: 1fr; gap: 1.5rem; max-width: 26.25rem; }
   [data-scene=placement] .scene-controls { flex-wrap: wrap; }
   [data-scene=placement] .scene-controls input { flex-basis: 60%; }
@@ -464,6 +474,7 @@ code { font-family: var(--font-code); font-size: .92em; }
   .downloads { flex-direction: column; align-items: stretch; }
   .hero-meta { gap: 2px 1rem; }
   .hero-meta > :not([hidden]) ~ *::before { content: none; }
+  .install { grid-template-columns: 1fr; gap: 2rem; }
   .install .btn { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -554,12 +565,13 @@ code { font-family: var(--font-code); font-size: .92em; }
 .chip:hover { box-shadow: inset 0 0 0 1px var(--ink); }
 .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
 .chips.hair { display: grid; grid-template-columns: repeat(4, auto); justify-content: center; }
+@media (max-width: 22em) { .chips.hair { grid-template-columns: repeat(2, auto); } }
 .chip.swatch { gap: .3125rem; padding-inline: .625rem; font-size: .8125rem; }
 .chip[hidden] { display: none; }
 .chip.action { border-style: dashed; }
 .swatch i { width: .75rem; height: .75rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
 .chip-label { margin-top: 1.125rem; font-size: .8125rem; color: var(--muted); }
-@media (max-width: 53.75em) { .character-grid { grid-template-columns: 1fr; } }
+@media (max-width: 53.75em) { .character-grid { grid-template-columns: minmax(0, 1fr); } }
 .nobr { white-space: nowrap; }
 
 /* The research pages: contests, Baekjoon, shared. */
@@ -609,3 +621,4 @@ code { font-family: var(--font-code); font-size: .92em; }
   .how li + li::before { left: .5rem; top: -.4375rem; content: '↓'; font-size: .75rem; }
   .pair { grid-template-columns: 1fr; }
 }
+@media (max-width: 46rem) { .table.ends td, .table.ends th { white-space: normal; } }
