@@ -48,6 +48,8 @@ ICONS.shirt=[["path",{"d":"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.
   +"c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"}]];
 ICONS.gift=[["rect",{"x":"3","y":"8","width":"18","height":"4","rx":"1"}],["path",{"d":"M12 8v13"}],
   ["path",{"d":"M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"}],["path",{"d":"M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"}]];
+// skip-forward: go on to the next problem (어려워서 넘길래요)
+ICONS.skip=[["path",{"d":"M5 4l10 8-10 8z"}],["path",{"d":"M19 5v14"}]];
 ICONS.info=[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]];
 ICONS.book=[["path",{"d":"M12 7v14"}],["path",{"d":"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"}]];
 export function icon(name){const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");for(const [k,v] of Object.entries({viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2","stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))svg.setAttribute(k,v);svg.classList.add("ui-icon");svg.dataset.icon=name;for(const [tag,attributes] of ICONS[name]??ICONS.unknown){const child=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attributes))child.setAttribute(k,v);svg.append(child);}return svg;}
@@ -102,6 +104,38 @@ export function problemName(title,key){
   if(title&&title!==key)return title;if(!key)return '';
   const cut=key.indexOf(':'),site=PLATFORM_NAMES[key.slice(0,cut)];return site?uiText(site)+' '+key.slice(cut+1):key;
 }
+// What the reader of the learner's files (mastery/daily-log.mjs, git-ingest.mjs) could not count, as one sentence that says where and
+// what to do. {value1} is the file, the file and its line, or the problem. Left out, because nothing is wrong there: a row without
+// a result yet, a row marked 0, and lines in a commit message that are not ALDY's (Co-Authored-By).
+const IN_ORDER=/(^|:)(daily_outcome_unrecorded|daily_non_success_excluded|unknown_trailer)(:|$)/;
+const READER_LINES={
+ daily_invalid_row:'{value1}: 칸 수와 결과를 확인해 주세요. 결과는 1, X, 0 가운데 하나예요.',
+ daily_invalid_review:'{value1}: Review 칸은 1이나 0으로 적어 주세요.',
+ daily_invalid_minutes:'{value1}: Time 칸은 25m이나 90s처럼 적어 주세요.',
+ daily_ambiguous_problem:'{value1}: 이름이 같은 문제가 여러 개예요. 문제 주소로 적어 주세요.',
+ daily_unresolved_problem:'{value1}: 어떤 문제인지 찾지 못했어요. 문제 주소와 파일이 있는 폴더를 확인해 주세요.',
+ daily_conflicting_rows:'{value1}: 결과가 서로 다른 줄이 있어요. 맞는 줄만 남겨 주세요.',
+ daily_invalid_table:'{value1}: 표의 첫 줄을 Problem, Result, Time, Review, Memo 순서로 맞춰 주세요.',
+ daily_invalid_date:'{value1}: 파일 이름의 날짜를 확인해 주세요.',
+ daily_title_mismatch:'{value1}: 첫 줄을 # 2026-01-31처럼 파일의 날짜로 적어 주세요.',
+ markdown_attempt_conflict:'{value1}: 먼저 읽은 기록과 내용이 달라요. 새로 푼 것이면 새 줄로 적어 주세요.',
+ conflicting_markdown_metadata:'{value1}: 풀이 파일마다 학습 정보가 달라요. 하나로 맞춰 주세요.',
+ invalid_markdown_metadata:'{value1}: 풀이 파일 위쪽의 학습 정보를 확인해 주세요.'};
+function readerLine(flag){
+ const own=flag.split(':'),at=own.findIndex(part=>Object.hasOwn(READER_LINES,part));
+ if(at<0)return uiText('커밋 메시지에 적은 학습 정보를 확인해 주세요.');
+ const file=own.slice(0,at).join(':'),rest=own.slice(at+1).join(':'),line=/^line_(\d+)$/.exec(rest)?.[1];
+ const where=line?uiFormat('{value1} {value2}번째 줄',{value1:file,value2:line}):[file,problemName(null,rest)].filter(Boolean).join(' · ');
+ return uiFormat(READER_LINES[own[at]],{value1:where});
+}
+/** One notice about the solutions repository, or null: why it is not read, else the first place to look at and how many more. */
+export function syncNotice(status){
+ const states=(status?.lastResults??[]).map(r=>r.status);
+ if(states.includes('error'))return uiText('풀이 저장소를 읽지 못했어요. 설정에서 저장소 폴더를 확인해 주세요.');
+ if(states.includes('history_rewritten'))return uiText('전에 읽은 커밋이 풀이 저장소에 없어 새 기록 읽기를 멈췄어요. 저장소를 새 폴더에 복제하거나 복사한 뒤, 설정에서 그 폴더를 연결해 주세요.');
+ const flags=[...new Set((status?.lastWarnings??[]).flatMap(w=>w.flags??[]))].filter(flag=>!IN_ORDER.test(flag));if(!flags.length)return null;
+ const more=flags.length-1;return readerLine(flags[0])+(more?' '+uiFormat('확인할 곳이 {value1}곳 더 있어요.',{value1:more}):'');
+}
 // Simple Icons, CC0-1.0; pinned source: https://github.com/simple-icons/simple-icons/tree/cd796c98565fc466923fc1128b962e133fa3c612/icons
 const PROVIDER_ICONS={"gemini":"M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81","nvidia":"M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z"};
 export function providerIcon(provider){
@@ -136,7 +170,7 @@ export function sidePanelHeading(title,{onClose=()=>{},caption='',level='h2'}={}
  const heading=el(level,'side-panel-title');heading.textContent=title;head.append(bar,heading);return head;
 }
 
-const TIER_NAMES=['Bronze','Silver','Gold','Platinum','Diamond','Ruby'],TIER_STEPS=['V','IV','III','II','I'];
+export const TIER_NAMES=['Bronze','Silver','Gold','Platinum','Diamond','Ruby'],TIER_STEPS=['V','IV','III','II','I'];
 /** solved.ac tier badge: the official solved.ac tier icon (bundled, /solvedac-tier/<level>.svg) and the level name as text. */
 export function tierBadge(level,name){
   const span=document.createElement('span');span.className='tier-badge';

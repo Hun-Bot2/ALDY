@@ -19,6 +19,8 @@ test("today's task counts recommended slots recorded today",()=>{
  const r=todayTask(journal,[solve('2026-12-10','a'),solve('2026-12-09','b')],'2026-12-10');
  assert.equal(r.total,3);assert.equal(r.done,1);
  assert.equal(todayTask({plan:{date:'2026-12-09',slots:[{problem_key:'a'}]}},[],'2026-12-10').total,0,'an old plan is not today\'s task');
+ const usual={plan:{...journal.plan,today:{total:5,pace:4.8}}};
+ assert.deepEqual([todayTask(usual,[],'2026-12-10').total,todayTask(usual,[],'2026-12-10',2).total],[5,2],'without a target, as many as the learner usually does');
 });
 test('daily streak counts consecutive recorded days; today may still be open',()=>{
  const ev=['2026-12-07','2026-12-08','2026-12-09'].map(d=>solve(d,'x'+d));

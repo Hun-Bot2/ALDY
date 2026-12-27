@@ -39,9 +39,12 @@ export function levelName(level){
   const t=TIERS[Math.floor((level-1)/5)];return t[0].toUpperCase()+t.slice(1)+' '+['V','IV','III','II','I'][(level-1)%5];
 }
 // Concepts of a cached problem through the owner-approved B3 map only (unapproved map → no concepts).
+const conceptsOfTags=new WeakMap(); // tags → concepts, kept for each tag map: a plan asks this for every problem
 export function problemConcepts(problem,entries=solvedacTagEntries()){
-  const tags=new Set(problem?.tags??[]);
-  return [...new Set(entries.filter(e=>tags.has(e.native_tag)).map(e=>e.concept_id))].sort();
+  const tags=problem?.tags??[],key=tags.join();let known=conceptsOfTags.get(entries);
+  if(!known)conceptsOfTags.set(entries,known=new Map());
+  if(!known.has(key))known.set(key,Object.freeze([...new Set(entries.filter(e=>tags.includes(e.native_tag)).map(e=>e.concept_id))].sort()));
+  return known.get(key);
 }
 /** The solved.ac tags to search for one type of a step: the step's own, unless none of them carries the type (step 14
  * teaches ordered sets, tag treeset, but searches set and hashset). */

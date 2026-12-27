@@ -111,7 +111,7 @@ export function goalSummary(plan,today){
   const tier=typeof profile.target_tier==='string'?profile.target_tier:null;
   return {purpose,label:purpose?PURPOSE_LABELS[purpose]??purpose:null,...(tier?{tier}:{}),target_date:target,dday};
 }
-/** Today's task: how many problems to record today (the learner's own target, or else the size of today's plan) and
+/** Today's task: how many problems to record today (the learner's own target, else what they usually do on a day, R52) and
  *  how many are recorded. Every problem recorded today counts, recommended or not, from any lane (the engine's plan,
  *  the Baekjoon picks, one opened by hand): a Baekjoon pick solved from the dashboard fills it like a plan slot. */
 export function todayTask(journal,events,today,target=null){
@@ -119,7 +119,7 @@ export function todayTask(journal,events,today,target=null){
   const solvedToday=activeAttempts(events).filter(e=>e.date===today),recorded=[...new Set(solvedToday.map(e=>e.problem_key))];
   const items=[...slots.map(s=>({problem_key:s.problem_key,title:s.title??s.problem_key,done:recorded.includes(s.problem_key)})),
     ...recorded.filter(k=>!slots.some(s=>s.problem_key===k)).map(k=>({problem_key:k,title:solvedToday.find(e=>e.problem_key===k).title??k,done:true}))];
-  const total=Number.isInteger(target)&&target>0?target:slots.length;
+  const total=Number.isInteger(target)&&target>0?target:slots.length?plan.today?.total??slots.length:0;
   return {total,done:recorded.length,items,target:Number.isInteger(target)&&target>0?target:null};
 }
 /** The learner's daily target (problems a day), kept on this computer; null = follow today's plan. */

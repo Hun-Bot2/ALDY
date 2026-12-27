@@ -1,4 +1,5 @@
 /** Read-only presentation of frozen slots. No policy replay or prose-derived facts. */
+import {FACTOR_COLORS} from './colors.ts';
 export type Data = Record<string, unknown>;
 export type Factor = { id: string; label: string; description: string; raw: number;
   coefficient: number; value: number; color: string; pointer: string };
@@ -45,12 +46,12 @@ export function sourceRecords(item: Item, values: unknown[] = []) {
 }
 // Snapshots saved before the public release name the engine progression-v3.
 const isEnginePolicy = (policy: unknown) => policy === 'aldy-engine-1' || policy === 'aldy-engine-3' || policy === 'aldy-engine-4' || policy === 'progression-v3';
-/** Baekjoon only (R38, R52): the next step or type, level and solver count; no probability. */
-const isLanePolicy = (policy: unknown) => policy === 'boj-lane-v4' || policy === 'boj-lane-v3';
+/** The Baekjoon lane (R38, R52), with other sites for a coding test (R55): the next step or type, level and solver count; no probability. */
+const isLanePolicy = (policy: unknown) => ['boj-lane-v5', 'boj-lane-v4', 'boj-lane-v3'].includes(String(policy));
 const laneTerms = [
-  ['S', 'step', '학습 순서', '다음에 배울 단계나 시험 전에 풀어 둘 유형의 문제인지 나타내요.', '#4E79A7'],
-  ['L', 'level', '레벨 맞음', '지금 풀기 좋은 solved.ac 레벨에 얼마나 가까운지 나타내요. 목표 티어와 날짜가 있으면 이번 주 레벨이 기준이에요.', '#F28E2B'],
-  ['P', 'solvers', '많이 푼 문제', 'solved.ac에서 많은 사람이 푼 문제일수록 커져요.', '#59A14F'],
+  ['S', 'step', '학습 순서', '다음에 배울 단계나 시험 전에 풀어 둘 유형의 문제인지 나타내요.', FACTOR_COLORS.S],
+  ['L', 'level', '레벨 맞음', '지금 내 추정 레벨에 얼마나 가까운 문제인지 나타내요.', FACTOR_COLORS.L],
+  ['P', 'solvers', '많이 푼 문제', 'solved.ac에서 많은 사람이 푼 문제일수록 커져요.', FACTOR_COLORS.P],
 ] as const;
 const isEstimatePolicy = (policy: unknown) => policy === 'progression-v2' || isEnginePolicy(policy);
 const text = (value: unknown): string | null => typeof value === 'string' && value.trim() ? value : null;
@@ -66,11 +67,11 @@ export function problemUrl(value: unknown): string | null {
 }
 
 const terms = [
-  ['D', 'challenge_fit', '난이도 적합도', '예상 해결 가능성이 정책 목표에 얼마나 맞는지 나타내는 기준이에요.', '#4E79A7'],
-  ['I', 'information', '정보량 기준', '추정의 불확실성을 다루는 정책 기준이에요.', '#F28E2B'],
-  ['C', 'coverage', '새로운 태그 조합', '기존 기록에서 처음 보는 태그 조합인지 확인하는 기준이에요.', '#E15759'],
-  ['F', 'follow_up', '보완 연습', '해당 개념에 대해 보완 연습 기간이 열려 있는지 나타내요.', '#76B7B2'],
-  ['K', 'continuity', '학습 연속성', '최근 다룬 개념과 현재 단계의 연결을 반영하는 정책 기준이에요.', '#59A14F'],
+  ['D', 'challenge_fit', '난이도 적합도', '예상 해결 가능성이 정책 목표에 얼마나 맞는지 나타내는 기준이에요.', FACTOR_COLORS.D],
+  ['I', 'information', '정보량 기준', '추정의 불확실성을 다루는 정책 기준이에요.', FACTOR_COLORS.I],
+  ['C', 'coverage', '새로운 태그 조합', '기존 기록에서 처음 보는 태그 조합인지 확인하는 기준이에요.', FACTOR_COLORS.C],
+  ['F', 'follow_up', '보완 연습', '해당 개념에 대해 보완 연습 기간이 열려 있는지 나타내요.', FACTOR_COLORS.F],
+  ['K', 'continuity', '학습 연속성', '최근 다룬 개념과 현재 단계의 연결을 반영하는 정책 기준이에요.', FACTOR_COLORS.K],
 ] as const;
 
 export function decodeItem(value: unknown, planValue: unknown = {}, index = -1,collection='/slots'): Item | null {
@@ -109,7 +110,7 @@ export function decodeItem(value: unknown, planValue: unknown = {}, index = -1,c
       if (goal) factors.push({id: 'G', label: '목표 대회 대비 부족 개념',
         description: '목표 레이팅 근처 대회에 자주 나오는 개념 중 지금 실력이 목표 난이도에 못 미치는 정도예요.',
         raw: components.G as number, coefficient: weights.goal as number,
-        value: (components.G as number) * (weights.goal as number), color: '#B07AA1',
+        value: (components.G as number) * (weights.goal as number), color: FACTOR_COLORS.G,
         pointer: pointer ? `${pointer}/components/G` : ''});
       const sum = factors.reduce((n, f) => n + f.value, 0);
       if (factors.every(f => Number.isFinite(f.value) && f.value >= 0)
@@ -119,9 +120,11 @@ export function decodeItem(value: unknown, planValue: unknown = {}, index = -1,c
     } else if ('benefit_proxy' in raw || 'components' in raw || 'weights' in raw) scoreState = 'invalid';
   }
   if (isLanePolicy(raw.policy)) {
-    const valid = laneTerms.every(([id, w]) => finite(components[id]) && finite(weights[w]) && (weights[w] as number) >= 0);
+    // A pick from Codeforces or AtCoder (R55) has no number of solvers.
+    const used = laneTerms.filter(([id]) => id !== 'P' || raw.platform === 'baekjoon' || id in components);
+    const valid = used.every(([id, w]) => finite(components[id]) && finite(weights[w]) && (weights[w] as number) >= 0);
     if (valid && finite(raw.benefit_proxy)) {
-      for (const [id, weight, label, description, color] of laneTerms) factors.push({id, label, description, raw: components[id] as number,
+      for (const [id, weight, label, description, color] of used) factors.push({id, label, description, raw: components[id] as number,
         coefficient: weights[weight] as number, value: (components[id] as number) * (weights[weight] as number), color,
         pointer: pointer ? `${pointer}/components/${id}` : ''});
       const sum = factors.reduce((n, f) => n + f.value, 0);

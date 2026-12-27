@@ -105,7 +105,6 @@
 .explorer-row[data-platform]{box-shadow:inset 3px 0 var(--platform)}
 .explorer-full-list .explorer-row{grid-template-columns:minmax(0,1fr) 230px minmax(0,1.2fr) 90px}
 .platform-chip .platform-chip-level{width:auto;field-sizing:content}
-.explorer-row .platform-difficulty{display:inline-flex;align-items:center;white-space:pre}
 /* 더 받기: rows new to the local solved.ac cache fade in with a short platform-colour highlight (motion.css turns it off under reduced motion). */
 .explorer-row.is-new{animation:boj-new-row 2.4s ease-out both}
 @keyframes boj-new-row{0%{opacity:0;transform:translateY(4px);background:color-mix(in srgb,var(--platform) 22%,var(--background))}15%{opacity:1;transform:none}100%{background:transparent}}

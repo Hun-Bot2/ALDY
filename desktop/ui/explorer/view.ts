@@ -1,4 +1,5 @@
 import {scaleLinear} from 'd3-scale';
+import {fill} from '../../../hosted/public/locale.mjs';
 
 type Group = {key: string; count: number};
 export type Distribution = {basis: string; total: number; missing_tags: number;
@@ -29,7 +30,7 @@ export function renderDistribution({root,facets,dimension,selected,limit=6,trans
   }
   if(groups.length>limit){const more=el('button','text-button','분류 더 보기');more.type='button';more.dataset.focus='distribution:more';more.addEventListener('click',onMore);root.append(more);}
   const note=dimension==='topics'
-    ? t('주제 미기록 {n}개 · 여러 주제가 있는 문제는 각 주제에 한 번씩 집계합니다.').replace('{n}',facets.missing_tags.toLocaleString())
+    ? fill(t('주제 미기록 {n}개 · 여러 주제가 있는 문제는 각 주제에 한 번씩 집계합니다.'),{n:facets.missing_tags.toLocaleString()})
     : '플랫폼별 문제 수입니다. 난이도는 플랫폼마다 따로 봅니다.';
   root.append(el('p','chart-note',note));
   if(dimension==='topics'&&facets.topic_count>facets.topics.length)root.append(el('p','chart-note','분류가 많아 상위 200개만 표시합니다. 문제 목록과 검색은 전체를 유지합니다.'));

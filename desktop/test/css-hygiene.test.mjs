@@ -78,3 +78,16 @@ test('!important stays within its budget',()=>{
  const n=files.reduce((sum,f)=>sum+(read(f).replace(/\/\*[\s\S]*?\*\//g,'').match(/!\s*important/gi)?.length??0),0);
  assert.ok(n<=IMPORTANT_BUDGET,`!important count ${n} > budget ${IMPORTANT_BUDGET}: fix the rule's specificity or source instead`);
 });
+
+test('words beside a tier badge are centred on it, on every screen',()=>{
+ // A badge begins with an icon, so its baseline is the foot of the icon: in a line set by the baseline the words sink about 5px.
+ for(const [doc,order] of Object.entries(DOCS)){
+  const rules=order.flatMap(f=>parsed[f]);
+  for(const name of doc==='frame'?['.platform-difficulty','.boj-level']:['.platform-difficulty']){
+   const own=Object.fromEntries(rules.filter(r=>r.ctx===''&&r.sels.includes(name)).flatMap(r=>r.decls.map(d=>[d.prop,d.text.split(':')[1].trim()])));
+   assert.equal(own.display,'inline-flex',`${doc} ${name}`);assert.equal(own['align-items'],'center',`${doc} ${name}`);
+  }
+  const again=rules.filter(r=>r.sels.some(s=>/\.(platform-difficulty|boj-level)$/.test(s))&&r.decls.some(d=>d.prop==='align-items'&&!/center/.test(d.text)));
+  assert.deepEqual(again.map(r=>r.sels.join()),[]);
+ }
+});

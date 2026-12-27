@@ -104,9 +104,12 @@ export async function prune(db,now=Date.now()) {
   ]);
 }
 
-/** Counts only, for the owner: no payloads leave through the admin route. */
+/** Counts only, for the owner: no payloads leave through the admin route. baekjoon: the results the Baekjoon engine can be
+ *  checked on (view baekjoon_result), and how many of them were not solved. */
 export async function summary(db) {
-  const [participants,periods]=await db.batch([db.prepare('SELECT COUNT(*) AS n,COUNT(DISTINCT account) AS accounts FROM participant'),
-    db.prepare('SELECT period,COUNT(*) AS bundles,SUM(items) AS items FROM bundle GROUP BY period ORDER BY period')]);
-  return {participants:participants.results[0]?.n ?? 0,accounts:participants.results[0]?.accounts ?? 0,periods:periods.results};
+  const [participants,periods,baekjoon]=await db.batch([db.prepare('SELECT COUNT(*) AS n,COUNT(DISTINCT account) AS accounts FROM participant'),
+    db.prepare('SELECT period,COUNT(*) AS bundles,SUM(items) AS items FROM bundle GROUP BY period ORDER BY period'),
+    db.prepare(`SELECT COUNT(*) AS results,COUNT(DISTINCT participant) AS participants,COALESCE(SUM(result='not_solved'),0) AS not_solved,
+      COUNT(minutes) AS timed FROM baekjoon_result`)]);
+  return {baekjoon:baekjoon.results[0],participants:participants.results[0]?.n ?? 0,accounts:participants.results[0]?.accounts ?? 0,periods:periods.results};
 }

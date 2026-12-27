@@ -193,14 +193,18 @@
           <aside id="next-problem" class="next-problem" aria-label="다음 추천 문제" data-ui-aria-label="다음 추천 문제" hidden><span class="next-problem-label" data-ui-phrase="다음 추천">다음 추천</span><strong id="next-problem-title"></strong><small id="next-problem-meta"></small><button id="next-problem-open" type="button" class="primary"><span data-ui-phrase="이어서 풀기">이어서 풀기</span></button><button id="next-problem-close" class="overlay-dismiss" type="button" aria-label="닫기" data-ui-aria-label="닫기">×</button></aside>
           <section id="capture-bar" class="capture-bar" aria-label="풀이 기록" data-ui-aria-label="풀이 기록" hidden>
             <div class="capture-head"><strong id="capture-title"></strong><span id="capture-timer" class="capture-timer"
-                role="timer" aria-live="off"></span></div>
+                role="timer" aria-live="off"></span><span id="capture-limit" class="capture-limit"></span><span
+                id="capture-attempts" class="capture-timer"></span><button id="capture-clock" type="button"><span
+                  id="capture-clock-label" data-ui-phrase="타이머 시작">타이머 시작</span></button></div>
             <div id="capture-check" class="capture-check" role="status" hidden><span id="capture-check-text"></span><button
                 id="capture-check-stop" type="button" class="danger-outline"><span data-ui-phrase="못 풀었어요">못 풀었어요</span></button><button
                 id="capture-check-go" type="button"><span data-ui-phrase="계속 풀기">계속 풀기</span></button></div>
             <div class="button-row"><button id="capture-open" type="button"><span data-ui-phrase="문제 열기">문제 열기</span></button><button
                 id="capture-solved" type="button" class="primary"><span data-ui-phrase="맞았어요">맞았어요</span></button><button
-                id="capture-wrong" type="button" class="danger-outline"><span data-ui-phrase="틀렸어요">틀렸어요</span></button><button
-                id="capture-cancel" type="button"><span data-ui-phrase="기록 취소">기록 취소</span></button></div>
+                id="capture-wrong" type="button" class="danger-outline"><span data-ui-phrase="틀렸어요">틀렸어요</span></button><span class="capture-leave"><button
+                id="capture-skip" type="button" title="다른 문제를 추천하고 내 레벨에 반영해요. 다음 날 복습하려면 틀렸어요를 누르세요" data-ui-title="다른 문제를 추천하고 내 레벨에 반영해요. 다음 날 복습하려면 틀렸어요를 누르세요" hidden><span
+                  data-ui-phrase="어려워서 넘길래요">어려워서 넘길래요</span></button><button
+                id="capture-cancel" type="button"><span data-ui-phrase="기록 취소">기록 취소</span></button></span></div>
             <div id="capture-review" class="capture-review" hidden><label><span data-ui-phrase="풀이 시간(분)">풀이 시간(분)</span><input
                   id="capture-minutes" type="number" min="1" max="525600" step="1" inputmode="numeric"></label><label class="capture-note"><span id="capture-note-label" data-ui-phrase="어떻게 풀었나요?">어떻게 풀었나요?</span><input id="capture-note" type="text"
                   maxlength="200" autocomplete="off" placeholder="예: 답을 이분 탐색으로 좁혀 찾음" data-ui-placeholder="예: 답을 이분 탐색으로 좁혀 찾음"></label>
@@ -208,14 +212,14 @@
                   data-ui-phrase="개념 고르기">개념 고르기</span><span class="capture-star-legend"><span aria-hidden="true">★</span> <span data-ui-phrase="풀이에서 찾은 개념">풀이에서 찾은 개념</span></span><span class="concept-tools"><input id="capture-concept-search" type="search" placeholder="개념 검색" data-ui-placeholder="개념 검색" aria-label="개념 검색" data-ui-aria-label="개념 검색"><span
                   id="capture-concept-groups" class="concept-groups" role="radiogroup" aria-label="개념 묶음" data-ui-aria-label="개념 묶음"></span><button id="capture-concept-sort" type="button" class="concept-sort" aria-pressed="false">A–Z</button></span><span id="capture-concept-chips" class="capture-chips"></span><span
                   id="capture-concept-evidence" class="capture-evidence" aria-live="polite"></span></div>
-              <span class="capture-review-question" data-capture-when="solved"><span data-ui-phrase="AI나 검색의 도움을 받았나요?">AI나 검색의 도움을 받았나요?</span> <small class="capture-review-hint"
+              <div class="capture-answers"><span class="capture-review-question" data-capture-when="solved"><span data-ui-phrase="AI나 검색의 도움을 받았나요?">AI나 검색의 도움을 받았나요?</span> <small class="capture-review-hint"
                   data-ui-phrase="공식 레퍼런스만 봤다면 혼자 푼 거예요">공식 레퍼런스만 봤다면 혼자 푼 거예요</small></span><button id="capture-review-yes" data-capture-when="solved"
                 type="button"><span data-ui-phrase="도움 받았어요">도움 받았어요</span></button><button id="capture-review-no"
                 data-capture-when="solved" type="button" class="primary"><span data-ui-phrase="혼자 풀었어요">혼자 풀었어요</span></button><span
                 class="capture-review-question" data-capture-when="stuck" hidden><span data-ui-phrase="계속 풀까요, 여기서 마칠까요?">계속 풀까요, 여기서 마칠까요?</span> <small
                   class="capture-review-hint" data-ui-phrase="못 푼 문제는 복습으로 다시 나와요">못 푼 문제는 복습으로 다시 나와요</small></span><button id="capture-stuck"
                 data-capture-when="stuck" type="button" class="danger-outline" hidden><span data-ui-phrase="못 풀었어요">못 풀었어요</span></button><button id="capture-resume"
-                data-capture-when="stuck" type="button" class="primary" hidden><span data-ui-phrase="계속 풀기">계속 풀기</span></button></div>
+                data-capture-when="stuck" type="button" class="primary" hidden><span data-ui-phrase="계속 풀기">계속 풀기</span></button></div></div>
           </section>
           <div id="editor" aria-label="코드 편집기" data-ui-aria-label="코드 편집기"></div>
           <div id="panel-resizer" class="workspace-resizer horizontal" role="separator" tabindex="0"
@@ -303,7 +307,7 @@
           <div class="settings-row"><p id="profile-summary" class="panel-note"
             title="설문 답은 이 기기에만 저장되고, 추천 범위를 정하는 데만 씁니다."
             data-ui-title="설문 답은 이 기기에만 저장되고, 추천 범위를 정하는 데만 씁니다."></p><button id="profile-edit" type="button"><span data-ui-phrase="설문 다시 하기">설문 다시 하기</span></button></div>
-          <div class="settings-row"><p id="backlog-summary" class="panel-note"></p><button id="backlog-reset" type="button"><span data-ui-phrase="밀린 항목 초기화">밀린 항목 초기화</span></button></div>
+          <div class="settings-row"><p id="backlog-summary" class="panel-note"></p><button id="backlog-reset" type="button"><span data-ui-phrase="안 푼 새 문제 비우기">안 푼 새 문제 비우기</span></button></div>
         </div>
       </section>
       <section id="start-point" tabindex="-1"><h3><span data-ui-phrase="시작점과 배치 테스트">시작점과 배치 테스트</span></h3>
@@ -404,7 +408,7 @@
               id="open-user-guide" type="button"><span data-ui-phrase="사용 안내서 ↗">사용 안내서 ↗</span></button></span></div>
       </section>
       <section id="settings-feedback" tabindex="-1" data-unavailable="true" hidden>
-        <h3><span data-ui-phrase="추천 피드백">추천 피드백</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="보내는 내용" data-ui-aria-label="보내는 내용" aria-describedby="feedback-scope-tip">i</button><span class="info-tip-panel" id="feedback-scope-tip" role="tooltip"><span data-ui-phrase="보내는 것: 추천된 문제와 날짜, 내 답, 그 뒤에 풀었는지(날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.">보내는 것: 추천된 문제와 날짜, 내 답, 그 뒤에 풀었는지(날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.</span></span></span></h3>
+        <h3><span data-ui-phrase="추천 피드백">추천 피드백</span><span class="info-tip info-tip-wrap"><button type="button" class="info-tip-button" aria-label="보내는 내용" data-ui-aria-label="보내는 내용" aria-describedby="feedback-scope-tip">i</button><span class="info-tip-panel" id="feedback-scope-tip" role="tooltip"><span data-ui-phrase="보내는 것: 추천된 문제와 날짜, 그날 엔진이 추정한 내 백준 레벨, 내 답, 어려워서 넘긴 문제, 그 뒤의 첫 결과(풀었는지 못 풀었는지·날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.">보내는 것: 추천된 문제와 날짜, 그날 엔진이 추정한 내 백준 레벨, 내 답, 어려워서 넘긴 문제, 그 뒤의 첫 결과(풀었는지 못 풀었는지·날짜·도움 여부·걸린 시간), 처음 확인한 계정의 번호. 보내지 않는 것: 아이디, 코드, 메모, 로그인 토큰.</span></span></span></h3>
         <div class="feedback-settings-row"><p id="feedback-status" class="panel-note" role="status"></p><span class="button-row"><button id="feedback-preview" type="button" hidden></button><button
               id="feedback-join" type="button" hidden><span data-ui-phrase="참여하기">참여하기</span></button><button id="feedback-leave" type="button" hidden><span
               data-ui-phrase="참여 그만두기">참여 그만두기</span></button></span></div>
@@ -433,7 +437,8 @@
       <fieldset class="survey-step" style="--step:1"><legend><span class="step-num">2</span><span data-ui-phrase="어디서 풀까요?">어디서 풀까요?</span><span class="optional-badge" data-ui-phrase="선택">선택</span></legend>
         <div class="choice-cards choice-pair">
         <label class="choice-card"><input type="radio" name="platform_scope" value="all" checked><span class="choice-icon" data-icon="chart"></span><span
-          class="choice-text"><strong data-ui-phrase="여러 사이트 함께">여러 사이트 함께</strong><small data-ui-phrase="백준 · Codeforces · AtCoder">백준 · Codeforces · AtCoder</small></span><span class="choice-check" data-icon="check"></span></label>
+          class="choice-text"><strong data-ui-phrase="여러 사이트 함께">여러 사이트 함께</strong><small
+            data-ui-phrase="추천과 복습을 백준 · Codeforces · AtCoder에서">추천과 복습을 백준 · Codeforces · AtCoder에서</small></span><span class="choice-check" data-icon="check"></span></label>
         <label class="choice-card"><input type="radio" name="platform_scope" value="baekjoon"><span class="choice-icon" data-icon="code"></span><span
           class="choice-text"><strong data-ui-phrase="백준만">백준만</strong><small data-ui-phrase="추천과 복습을 모두 백준 문제로">추천과 복습을 모두 백준 문제로</small></span><span class="choice-check" data-icon="check"></span></label>
         </div>
@@ -458,7 +463,8 @@
       </fieldset>
       <fieldset class="survey-step" style="--step:4"><legend><span class="step-num">5</span><span data-ui-phrase="목표">목표</span><span class="optional-badge" data-ui-phrase="선택">선택</span></legend>
         <label><span data-ui-phrase="목표 (예: 하반기 공채 코딩 테스트)">목표 (예: 하반기 공채 코딩 테스트)</span><input id="profile-goal" maxlength="200" autocomplete="off"></label>
-        <div class="field-label" data-ui-phrase="목표 (선택 · 목표 날짜와 함께 정하면 매일 추천이 목표에서 거꾸로 계산돼요)">목표 (선택 · 목표 날짜와 함께 정하면 매일 추천이 목표에서 거꾸로 계산돼요)</div>
+        <div class="field-label for-all-sites" data-ui-phrase="목표 레이팅 (선택 · 대회 준비라면 목표 날짜까지 추천이 조금씩 어려워져요)">목표 레이팅 (선택 · 대회 준비라면 목표 날짜까지 추천이 조금씩 어려워져요)</div>
+        <div class="field-label for-baekjoon" data-ui-phrase="목표 티어 (선택 · 화면에 목표로 보여 드리고, 문제는 지금 실력에 맞춰 골라요)">목표 티어 (선택 · 화면에 목표로 보여 드리고, 문제는 지금 실력에 맞춰 골라요)</div>
         <div class="rating-cards target-ratings">
           <label class="rating-card" data-platform="codeforces"><span class="platform-head"><span class="platform-mark" aria-hidden="true">CF</span><span>Codeforces</span></span><input id="profile-target-cf" type="number" min="0" max="4000" step="1" inputmode="numeric" placeholder="없음" data-ui-placeholder="없음"></label>
           <label class="rating-card" data-platform="atcoder"><span class="platform-head"><span class="platform-mark" aria-hidden="true">AC</span><span>AtCoder</span></span><input id="profile-target-ac" type="number" min="0" max="4000" step="1" inputmode="numeric" placeholder="없음" data-ui-placeholder="없음"></label>
@@ -524,6 +530,7 @@
     <form method="dialog">
       <strong id="month-offer-size"></strong>
       <p class="panel-note"><span data-ui-phrase="solved.ac에서 받아 이 컴퓨터에만 저장합니다.">solved.ac에서 받아 이 컴퓨터에만 저장합니다.</span><br>
+        <span data-ui-phrase="4주에 한 번 받을 수 있어요.">4주에 한 번 받을 수 있어요.</span><br>
         <span data-ui-phrase="나중에 문제 탐색에서도 받을 수 있어요.">나중에 문제 탐색에서도 받을 수 있어요.</span></p>
       <div id="month-offer-progress" class="month-progress" hidden><progress max="1" value="0" aria-labelledby="month-offer-title"></progress><span role="status"></span></div>
       <div class="button-row"><button id="month-offer-skip" type="button"><span data-ui-phrase="나중에">나중에</span></button><button
@@ -536,8 +543,9 @@
     <form method="dialog">
       <p class="contribution-lead"><strong id="contribution-summary"></strong> <span class="panel-note" data-ui-phrase="체크를 끈 줄은 보내지 않아요.">체크를 끈 줄은 보내지 않아요.</span></p>
       <div class="contribution-scroll"><table class="contribution-table"><thead><tr><th scope="col"><span data-ui-phrase="보내기">보내기</span></th><th scope="col"><span
-        data-ui-phrase="추천일">추천일</span></th><th scope="col"><span data-ui-phrase="문제">문제</span></th><th scope="col"><span data-ui-phrase="내 답">내 답</span></th><th
-        scope="col"><span data-ui-phrase="그 뒤 풀이">그 뒤 풀이</span></th></tr></thead><tbody id="contribution-rows"></tbody></table></div>
+        data-ui-phrase="추천일">추천일</span></th><th scope="col"><span data-ui-phrase="문제">문제</span></th><th scope="col"><span
+        data-ui-phrase="추정 레벨">추정 레벨</span></th><th scope="col"><span data-ui-phrase="내 답">내 답</span></th><th scope="col"><span
+        data-ui-phrase="결과">결과</span></th></tr></thead><tbody id="contribution-rows"></tbody></table></div>
       <p id="contribution-status" class="panel-note" role="status"></p>
       <div id="contribution-github" class="contribution-github" hidden><button id="contribution-github-start" type="button"><span
         data-ui-phrase="GitHub 계정으로 확인">GitHub 계정으로 확인</span></button><span id="contribution-github-code"></span></div>

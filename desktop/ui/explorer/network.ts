@@ -3,6 +3,7 @@
 // Positions: force layout from a fixed start (no randomness), so the map looks the same every time it opens.
 import {strongestRoute} from '../../../hosted/mastery/concept-network.mjs';
 import {icon} from '../../../hosted/public/ui.mjs';
+import {fill} from '../../../hosted/public/locale.mjs';
 
 export type NetNode={id:string;problems:number;platforms:Record<string,number>;group:number;bridge:number;solved:number};
 export type NetEdge={a:string;b:string;together:number;weight:number;tree:boolean};
@@ -49,7 +50,7 @@ function separate(nodes:Placed[],width:number,height:number){
 export function renderNetwork({root,network,recommended=[],translate:t,topicLabel,problemsOf,onOpen}:{root:HTMLElement;network:Network;recommended?:string[];
  translate:(s:string)=>string;topicLabel:(s:string)=>string;
  /** Problems to solve for a concept, as rows. */problemsOf?:(concept:string)=>Promise<HTMLElement[]>;onOpen:(concept:string)=>void}){
- const fmt=(text:string,values:Record<string,string|number>)=>Object.entries(values).reduce((s,[k,v])=>s.replace('{'+k+'}',String(v)),t(text));
+ const fmt=(text:string,values:Record<string,string|number>)=>fill(t(text),values);
  const el=(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const make=(tag:string,attrs:Record<string,string|number>,text?:string)=>{
    const e=document.createElementNS(NS,tag);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(text)e.textContent=text;return e;};

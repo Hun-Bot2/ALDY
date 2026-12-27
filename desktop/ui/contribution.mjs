@@ -3,6 +3,7 @@
 // a small window asks once whether it helped; it never takes the focus and closing it is an answer too. The engine builds the rows
 // (hosted/local-contribution.mjs); nothing here talks to the relay.
 import { uiFormat, uiText } from '../../hosted/public/locale.mjs';
+import { levelLabel } from './start-point.mjs';
 
 const ANSWERS = { helpful: '도움이 됐어요', not_helpful: '아니에요' };
 const REASONS = { too_easy: '너무 쉬워요', too_hard: '너무 어려워요', unrelated: '관련이 적어요', already_known: '이미 아는 내용' };
@@ -10,15 +11,27 @@ const HELP = { self: '혼자', helped: '도움 받음', unknown: '도움 여부 
 const TOMORROW = '오늘 보낼 수 있는 횟수를 다 썼어요. 내일 다시 눌러 주세요.';
 const ASKED_KEY = 'aldy.feedback.asked.v1';
 const rowKey = item => item.date + '|' + item.problem;
+const day = iso => iso.slice(5, 10).replace('-', '.');
 const monthLabel = period => uiFormat('{year}년 {month}월', { year: period.slice(0, 4), month: String(Number(period.slice(5))) });
 
-/** The words for one row's later solve: date, help and minutes when known. */
-export function outcomeText(outcome) {
-  if (!outcome?.solved_on) return uiText('아직 안 풂');
-  const parts = [outcome.solved_on.slice(5).replace('-', '.'), uiText(HELP[outcome.help] ?? HELP.unknown)];
+/** The words for the first result after a recommendation: date, alone, with help or not solved, and minutes when known;
+ *  for one that was not solved, also the day it was. A problem passed over as too hard says so first. */
+export function outcomeText(outcome, recommended, skipped = null) {
+  if (skipped) {
+    const parts = [day(new Date(Date.parse(recommended) + skipped.after_days * 864e5).toISOString()), uiText('어려워서 넘김')];
+    if (Number.isInteger(skipped.minutes)) parts.push(uiFormat('{n}분', { n: skipped.minutes }));
+    return parts.join(' · ') + (outcome?.result ? ' → ' + outcomeText(outcome, recommended) : '');
+  }
+  if (!outcome?.result) return uiText('기록 없음');
+  const parts = [day(outcome.on), uiText(outcome.result === 'not_solved' ? '못 풂' : HELP[outcome.help] ?? HELP.unknown)];
   if (Number.isInteger(outcome.minutes)) parts.push(uiFormat('{n}분', { n: outcome.minutes }));
+  if (outcome.solved_after_days !== null)
+    parts.push(uiFormat('{date} 풂', { date: day(new Date(Date.parse(recommended) + outcome.solved_after_days * 864e5).toISOString()) }));
   return parts.join(' · ');
 }
+/** The level the Baekjoon engine gave that day; everything that is sent about it is in the tooltip. */
+const levelCell = level => level ? [levelLabel(Math.max(1, Math.min(30, Math.round(level.mean)))), uiFormat('{level} · 오차 ±{sd} · 표시한 기록 {n}개',
+  { level: level.mean, sd: level.sd ?? '?', n: level.records })] : ['–', ''];
 export function answerText(feedback) {
   if (!feedback) return uiText('답 없음');
   const answer = uiText(ANSWERS[feedback.verdict]);
@@ -27,7 +40,7 @@ export function answerText(feedback) {
 /** What the settings line says, by state. */
 export function statusText(view) {
   if (!view.current) return view.consent?.state === 'granted'
-    ? uiText('이제 답을 보낼 수도 있어요. 다시 참여하면 한 달에 한 번 보낼 내용을 먼저 보여 드려요.')
+    ? uiText('보내는 내용에 못 푼 문제, 어려워서 넘긴 문제, 추정 레벨이 더해졌어요. 다시 참여하면 한 달에 한 번 보낼 내용을 먼저 보여 드려요.')
     : uiText('참여하면 추천 문제를 풀었을 때 도움이 됐는지 묻고, 한 달에 한 번 보낼 내용을 확인한 뒤 보낼 수 있어요.');
   const sent = view.sent.filter(s => s.items > 0).length;
   const parts = [uiText('참여 중')];
@@ -60,9 +73,10 @@ export function installContribution({ $, request, action, notify, version }) {
       const tr = document.createElement('tr'), box = document.createElement('input');
       box.type = 'checkbox'; box.checked = !excluded.has(rowKey(r)); box.setAttribute('aria-label', uiFormat('{problem} 보내기', { problem: r.problem }));
       box.addEventListener('change', () => { if (box.checked) excluded.delete(rowKey(r)); else excluded.add(rowKey(r)); renderDialog(); });
-      const cells = [box, r.date.slice(5).replace('-', '.'), r.title ? r.title + ' · ' + r.problem : r.problem, answerText(r.feedback), outcomeText(r.outcome)];
-      for (const value of cells) {
-        const td = document.createElement('td'); if (typeof value === 'string') { td.textContent = value; td.title = value; } else td.append(value); tr.append(td);
+      const cells = [box, r.date.slice(5).replace('-', '.'), r.title ? r.title + ' · ' + r.problem : r.problem, levelCell(r.level), answerText(r.feedback), outcomeText(r.outcome, r.date, r.skipped)];
+      for (const cell of cells) {
+        const [value, hint] = Array.isArray(cell) ? cell : [cell, cell];
+        const td = document.createElement('td'); if (typeof value === 'string') { td.textContent = value; td.title = hint; } else td.append(value); tr.append(td);
       }
       body.append(tr);
     }

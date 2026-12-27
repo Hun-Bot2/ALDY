@@ -4,7 +4,7 @@ Pipeline: user-authored committed Markdown → study ledger (solved alone, solve
 
 ## Which engine picks what
 
-The judge decides the engine, because the difficulty scales differ. The survey's purpose decides whose problems come out. The two ability values are never mixed.
+The judge decides the engine, because the difficulty scales differ. The survey's purpose decides whose problems come out. Each engine keeps its own ability value. One case crosses over: for a coding test on several sites, marked Codeforces and AtCoder records from Silver 4 to Platinum 5 enter the Baekjoon level at their converted level (`bojRecords`, R55). Baekjoon records never enter the contest engine.
 
 | Engine | Judges | Scale | Code |
 |---|---|---|---|
@@ -13,12 +13,12 @@ The judge decides the engine, because the difficulty scales differ. The survey's
 
 | Purpose (every site) | New problems of the day | What else changes |
 |---|---|---|
-| Coding test | Baekjoon only | With a test date, 27 types counted back from it; at most Platinum 5 |
+| Coding test | one problem: Baekjoon or Codeforces/AtCoder at random, by type and solved.ac level (R55, `site-level.mjs`); Baekjoon alone in Bronze | With a test date, 27 types counted back from it; at most Platinum 5 |
 | Contest | one Baekjoon problem, then Codeforces/AtCoder | official Codeforces rating (R46); the timer asks at the second time only |
 | Fundamentals | one Baekjoon problem, then Codeforces/AtCoder | concepts of the interview curriculum |
 
 - "백준만" (R38): Baekjoon only, whatever the purpose.
-- No Baekjoon problem fetched on this computer: `aldy-engine-4` picks, whatever the purpose. With "백준만" the plan is empty until problems are fetched.
+- No Baekjoon problem fetched on this computer: a coding test takes Codeforces/AtCoder problems by type (R55), other purposes `aldy-engine-4`. With "백준만" the plan is empty until problems are fetched.
 - `boj-lane-v3` only stores its level next to v4's in each plan for a later comparison. It picks for `engine-1` and `engine-3`.
 - Joined in `journal-plan.mjs::journalPlanBaselineB`; tested in `hosted/test/boj-only.test.mjs` and `engine-inputs.test.mjs`.
 
@@ -48,13 +48,13 @@ Keep the `Problem | Result | Time | Review | Memo` table. Daily files live in `d
 
 Desktop capture (B10): paste a URL or a Baekjoon number → today's row + code block → "문제 열기" opens the official page and starts the timer → "맞았어요" → [복습할래요/괜찮아요] fills that row (never overwriting typed values; `solved_at` + `date_source: app`, timer minutes + `time_source: timer`, or `manual` if edited), validates it with the solvedOnly parser, commits only that daily file (`study: solve <key>`) and requests ingest. The same panel asks "어떻게 풀었나요?" (one optional line) and shows up to five concept chips from `hosted/mastery/concept-suggest.mjs` (concept-suggest-v1: memo keywords, else keywords in this problem's code block, else frequent non-generic concepts; no model, under 1 ms). Each chip names its evidence (the memo sentence or code line that matched). Only pressed chips are written, as `tags:` + `tag_source: suggestion_confirmed`; the line goes into Memo with `; : =` replaced so it never reads as a key. An unsaved draft of the same file blocks capture.
 
-Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37), the start of `boj-lane-v4.mjs::levelReader` (R52). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
+Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37), the start of `boj-lane-v4.mjs::levelReader`, with a Codeforces rating from 1,200 up read by `ratingStart` (R52). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
 
 ## 최소 변경과 재사용
 
 기존 JS learner-state 엔진·append-only ledger·journal snapshot·platformAbilities/platformPrediction·score weights를 재사용한다. Python 연구 분류기는 오프라인 artifact 생성 경로로 유지한다. 현재 구현에 새 AI 모델/풀이 코드 판정/실패 분석은 없다. 아래 차세대 검색·reranking은 미구현 연구 설계다.
 
-기존 daily parser는 legacy 읽기를 보존한다. solvedOnly 입력은 공식 URL을 catalog 없이 식별하고, 명시적 시간/복습/태그/난이도/해결일을 study JSON으로 기존 git_observations payload에 저장한다. SQL schema migration은 필요 없다. 수정은 동일 문제의 append-only successor이며 기록·커밋 시각을 해결 시간으로 해석하지 않는다. 기존 v1/v2 원장과 snapshot은 그대로 남는다.
+기존 daily parser는 legacy 읽기를 보존한다. solvedOnly 입력은 공식 URL을 catalog 없이 식별하고, 명시적 시간/복습/태그/난이도/해결일을 study JSON으로 기존 git_observations payload에 저장한다. SQL schema migration은 필요 없다. 수정은 동일 문제의 append-only successor이며 기록·커밋 시각을 해결 시간으로 해석하지 않는다. 기존 v1/v2 원장과 snapshot은 그대로 남는다. 읽은 커밋이 브랜치에서 빠지면(amend, rebase, reset) `git merge-base`로 함께 가진 커밋을 찾아 그 뒤를 다시 읽고, 바뀐 결과만 successor로 쓴다(R56).
 
 명시 메타데이터는 현재 Memo/메모 열의 `tags: binary-search, greedy; difficulty: Hard; solved_at: 2026-11-01; ai_help: true` 형태를 지원한다. 태그는 공통 concept ID 또는 catalog가 제공하는 검증 tag mapping을 사용한다. 지원하지 않는 태그는 임의 해석하지 않는다. Time/시간은 실제 누적 시간(분 m/초 s), Review/복습은 1/O=true, 0=false, 빈칸/-=unknown이다. 기존 고정 frontmatter를 늘리지 않는다.
 
@@ -119,18 +119,20 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
 
 ## Baekjoon lane (B8; boj-lane-v4 since 2026-12-23, R52)
 
-`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (direct-mode solved.ac v4 fetch, ≤20 metadata lookups + one search per next step, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane-v4.mjs::planBojLaneV4` (pure; v3's `boj-lane.mjs::planBojLane` for engine-1 and engine-3). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
+`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (direct-mode solved.ac v4 fetch, ≤20 metadata lookups + at most six searches: one type worked on and one that has no problem here, the least solved first and those not searched at these levels first, whatever its count; a repeated press within a day asks nothing new, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane-v4.mjs::planBojLaneV4` (pure; v3's `boj-lane.mjs::planBojLane` for engine-1 and engine-3). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
 
 What reaches the level and the types, all from the study ledger, with no schema change:
 
 | Input | Made by | Used for |
 |---|---|---|
-| First result of each Baekjoon problem: alone 1, helped or `X` 0, unmarked null | `boj-plan.mjs::firstRecords`, `bojRecords` | `levelReader`: marked results move the level, unmarked ones only set the start |
+| First result of each Baekjoon problem: alone 1, helped or `X` 0, passed over 0 with `skipped` (R54), unmarked null | `boj-plan.mjs::firstRecords`, `withSkips`, `bojRecords` | `levelReader`: marked results move the level, unmarked ones only set the start |
 | Solves per concept, any platform | `boj-plan.mjs::bojInputs` | `examPlan`: which of the 27 types still lack 1, 3 or 6 problems |
-| New problems a day over the last 14 days | `boj-plan.mjs::recentPace` | whether the days left allow every type once |
+| New problems a day over the last 28 days, one a day to begin with | `boj-plan.mjs::recentPace` | whether the days left allow every type once |
+| Problems on a day with practice, the last 28 days; a starting value by tier and weekday minutes | `boj-plan.mjs::practicePace` | `plan.today.total`, the size of 오늘의 과제 without a target |
 | Test date, purpose, survey tier, placement test, past solves | `preferences` | start level and the days left |
+| Goal tier ("백준만") | `boj-lane-v4.mjs::targetTier` | the goal line of the dashboard; no pick (R38) |
 
-The plan snapshot carries `forecast_log` (what v4 and v3 said that day) and each pick `forecast`; neither is shown. `GET /api/local/boj/check-minutes?id=` answers the timer's two times from the cached level and the learner's level. Draw tickets read v3's level up to the first day a v4 plan was saved, v4's afterwards (`draw-tickets.mjs`).
+The plan snapshot carries `forecast_log` (what v4 and v3 said that day) and each pick `forecast`; neither is shown. `GET /api/local/boj/check-minutes?id=` answers the minutes at which the timer asks: the learner's own limit for the tier (`preferences.time_limits`, R53; `own: true`), or one or two times from the cached level, the learner's level and the purpose. Time limits stay out of the plan key (`journal.mjs`), so saving one never makes another plan. Draw tickets read v3's level up to the first day a v4 plan was saved, v4's afterwards (`draw-tickets.mjs`).
 
 ## 목표 역산 계획 (goal-plan-v1, 2026-12-11, product R34)
 

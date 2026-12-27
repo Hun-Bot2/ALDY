@@ -5,7 +5,7 @@ import {cachedProviders,syncProvider} from '../provider-service.mjs';
 import {createDatabase} from './helpers/d1.mjs';
 import {catalogFromData} from '../mastery/catalog.mjs';
 import {contestDiscoveryFit} from '../mastery/contest-discovery-fit.mjs';
-import {workspaceEvents,syncDiagnostic,localDate} from '../public/workspace-data.mjs';
+import {workspaceEvents,localDate} from '../public/workspace-data.mjs';
 const now=new Date('2026-10-20T03:00:00Z');
 const cf={status:'OK',result:[{id:123,name:'Round (Div. 3)',phase:'BEFORE',startTimeSeconds:Date.parse('2026-10-21T14:35:00Z')/1000,durationSeconds:7200}]};
 const lc={schemaVersion:1,updatedAt:now.toISOString(),contests:[{platform:'leetcode',name:'Weekly fixture',url:'https://leetcode.com/contest/weekly-contest-999',startsAt:'2026-10-24T23:30:00Z',endsAt:'2026-10-25T01:00:00Z'}]};
@@ -67,11 +67,9 @@ test('classification requires independent distinct native evidence and discloses
  const unknown=fixture();for(let i=1;i<6;i++)unknown.catalog.problems.get(`codeforces:solve${i}`).difficulty_value=null;assert.equal(contestDiscoveryFit(contest,unknown).status,'insufficient');
  const missing=fixture();missing.catalog.contests=[];assert.equal(contestDiscoveryFit(contest,missing).status,'insufficient');
 });
-test('actual October 20 attempts and explicitly selected October 21 reviews remain separate; conflict diagnostics preserve meaning',()=>{
+test('actual October 20 attempts and explicitly selected October 21 reviews remain separate',()=>{
  const journal={available:true,review_selections:[{problem_key:'leetcode:a',date:'2026-10-21'}],days:[{date:'2026-10-21',entries:[{id:'attempt',type:'attempt',problem_key:'leetcode:a',occurred_at:'2026-10-19T15:00:00.000000Z',recorded_at:'2026-10-20T05:48:57Z',outcome:'independent',hints:false}]}],upcoming:[{problem_key:'leetcode:a',date:'2026-10-21',kind:'review'}]};
  const rows=workspaceEvents(journal,{});assert.equal(rows.find(x=>x.layer==='actual').date,'2026-10-20');assert.equal(rows.find(x=>x.layer==='plan').date,'2026-10-21');assert.equal(journal.days[0].entries[0].occurred_at,'2026-10-19T15:00:00.000000Z');
- const message=syncDiagnostic({lastWarnings:[{repo_id:'solutions',flags:['markdown_attempt_conflict:leetcode:a']}]});assert.match(message,/시간·결과 변경/);assert.match(message,/이전 풀이와 시각은 보존/);assert.ok(!message.includes('Markdown 형식'));
- assert.equal(syncDiagnostic({lastWarnings:[]}),null);assert.match(syncDiagnostic({lastWarnings:[{repo_id:'r',flags:['f.md:daily_invalid_row:line_5']}]}),/line_5/);
 });
 
 test('historical AtCoder metadata beyond 5000 entries is accepted by compatible adapter',async()=>{

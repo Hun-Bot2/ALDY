@@ -4,12 +4,14 @@
 
 // Constants of the placement model (research/placement/README.md, "Assumptions"):
 // - SLOPE 0.45: P(solve) = σ(a·(θ − d)) on the solved.ac level scale. Codeforces contest records (study A2,
-//   research/solve_prob_calibration) give 0.78 × Elo, i.e. 0.41–0.47 per solved.ac level at 92 Codeforces points per level.
-//   Placement accuracy is the same for any app slope 0.40–0.70 (research/placement/slope_compare.py, within 0.2 points);
-//   0.45 is the middle of the measured range (owner, 2026-12-20). Placement records will estimate it on Baekjoon.
+//   research/solve_prob_calibration) give 0.77–0.82 × Elo, i.e. 0.41–0.43 per solved.ac level at 92 Codeforces points per level.
+//   At the 116 points a level measured since (research/level_link) that is 0.51–0.55, and practice is flatter (0.2–0.4):
+//   0.45 is a compromise between the two, not a measured value (research/level_follow, "기울기 0.45는 절충값이다").
+//   Placement accuracy is the same for any app slope 0.40–0.70 (research/placement/slope_compare.py, within 0.4 points);
+//   0.45 was chosen as the middle of 0.41–0.47 (owner, 2026-12-20); no source for the 0.47 was found. Placement records will estimate it on Baekjoon.
 // - PRIOR_SD 3: the prior width the simulation used for the survey/past-solve start.
-// - MIN_ITEMS 5 / MAX_ITEMS 8: with a real slope 0.41–0.47 and survey error SD 2, five problems put 77–81% of simulated
-//   learners within ±2 levels and eight 83–87%; each problem after eight adds 1–2 points.
+// - MIN_ITEMS 5 / MAX_ITEMS 8: with an assumed real slope 0.41–0.55 and survey error SD 2, five problems put 78–84% of simulated
+//   learners within ±2 levels and eight 83–90%; each problem after eight adds 1–2 points.
 export const PLACEMENT=Object.freeze({slope:0.45,prior_sd:3,min_items:5,max_items:8});
 export const PLACEMENT_ANSWERS=Object.freeze({solved:1,missed:0,too_easy:1,too_hard:0});
 const GRID=Array.from({length:411},(_,i)=>-5+i*0.1); // -5 … 36 in steps of 0.1, as in simulate.py

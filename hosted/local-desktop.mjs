@@ -20,14 +20,16 @@ import {companyMockContest,snapshotExposures} from './mastery/mock-contest.mjs';
 import {buildWeeklyReport} from './mastery/weekly.mjs';
 import {weekInfo} from './mastery/planner.mjs';
 import {saveSnapshot} from './mastery/ledger.mjs';
-import {normalizeMastery} from './core/preferences.mjs';
+import {normalizeMastery,timeLimitOf} from './core/preferences.mjs';
 import {seoulDate} from './core/policy.mjs';
 import {catalogFromData} from './mastery/catalog.mjs';
 import {problemConcepts,levelName,bojStepOf} from './mastery/boj-lane.mjs';
 import {bojLevelV4,examPlan,checkMinutes} from './mastery/boj-lane-v4.mjs';
-import {bojInputs,bojRecords,firstRecords,recentPace} from './mastery/boj-plan.mjs';
+import {bojInputs,bojRecords,firstRecords,otherProblems,passCounts,recentPace,withSkips} from './mastery/boj-plan.mjs';
+import {filledElsewhere} from './mastery/site-level.mjs';
 import {loadBojCache,refreshBojLane,bojRecommendations,solvedAcFetchFromStores,SOLVEDAC_ERRORS,searchBoj,prefetchBoj,skipMonth} from './solvedac-boj.mjs';
-import {prefetchPlan} from './mastery/boj-prefetch.mjs';
+import {prefetchPlan,monthOpensOn,monthSurvey,unfinishedMonth} from './mastery/boj-prefetch.mjs';
+import {SKIP_DAYS,skipEntry,skippablePick,skippedPicks,skips} from './mastery/pick-skip.mjs';
 const json=(v,status=200)=>new Response(JSON.stringify(v),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const SYNC_PLATFORMS=['codeforces','atcoder'];
 let submissionSyncRunning=false,bojRefreshRunning=false;
@@ -40,9 +42,10 @@ export function bojExploreProblems(cachePath){
     key:'baekjoon:'+id,platform:'baekjoon',title:p.title,url:'https://www.acmicpc.net/problem/'+id,difficulty_kind:'solvedac_level',difficulty_value:p.level,
     tags:[...(p.tags??[])],boj_step:bojStepOf(p.tags??[]),solved_count:p.solved_count??null,concepts:problemConcepts(p).map(id=>({id,status:'approved',via:'solvedac_tag_map'}))}));
 }
-/** The first day a saved plan came from this Baekjoon lane, or null. */
-async function firstPlanDay(db,learnerId,policy){
-  const row=await db.prepare('SELECT MIN(local_date) AS day FROM recommendation_snapshots WHERE learner_id=? AND payload LIKE ?').bind(learnerId,`%"policy":"${policy}"%`).first();
+/** The first day a saved plan read the Baekjoon level from marked records, or null: boj-lane-v4, or v5 in local builds. */
+async function firstMarkedPlanDay(db,learnerId){
+  const row=await db.prepare('SELECT MIN(local_date) AS day FROM recommendation_snapshots WHERE learner_id=? AND (payload LIKE ? OR payload LIKE ?)')
+    .bind(learnerId,'%"policy":"boj-lane-v4"%','%"policy":"boj-lane-v5"%').first();
   return row?.day??null;
 }
 export async function desktopResponse(request,{db,learnerId,catalogRoot,loadCatalog,loadCompany,gitSync,contestSchedule,submissionFetcher=fetch,submissionSleep,
@@ -214,45 +217,65 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
       return json({configured:true,source:'solved.ac',query:result.query,page:result.page,page_size:result.page_size,total:result.total,added:result.added.map(id=>'baekjoon:'+id),has_more:result.page*result.page_size<result.total,items});
     }catch(error){return json({configured:true,error:publicError(error),items:[],total:0},502);}
   }
-  if(path==='/api/local/boj'||path==='/api/local/boj/check-minutes'||path==='/api/local/boj/refresh'||path==='/api/local/boj/prefetch'||path==='/api/local/boj/prefetch/skip'){
+  if(['/api/local/boj','/api/local/boj/check-minutes','/api/local/boj/refresh','/api/local/boj/prefetch','/api/local/boj/prefetch/skip','/api/local/pick-skip'].includes(path)){
     const {readLedger}=await import('./mastery/ledger.mjs');const ledger=await readLedger(db,learnerId);
     let catalog;try{catalog=(await loadCatalog()).catalog;}catch{catalog=catalogFromData({});}
     const observations=deriveStudyObservations(ledger.attempts??[],catalog).observations;
     const prefs=await getPreferences(db,learnerId),profile=prefs.learner_profile??null,startPoint=prefs.start_point??null,{get,needs=null}=await solvedac();
     const solves=bojInputs(observations,{}).solves,counts=cache=>bojInputs(observations,cache).conceptCounts,today=seoulDate(new Date());
-    const first=firstRecords(ledger.attempts??[],catalog),learner={solves,records:bojRecords(first),profile,startPoint,pace:recentPace(first,today)};
+    const first=firstRecords(ledger.attempts??[],catalog),records=bojRecords(withSkips(first,skips(ledger),catalog),{catalog,profile});
+    const learner={solves,records,profile,startPoint,pace:recentPace(first,today)};
+    const others=otherProblems({catalog,profile,attempts:ledger.attempts??[]});
     const monthPlan=cache=>{
-      const level=bojLevelV4({...learner,cache:cache.problems});
-      return {level,plan:prefetchPlan({level:level.level,purpose:profile?.purpose??null,conceptCounts:counts(cache),everyType:Boolean(examPlan({date:today,profile}))})};
+      const level=bojLevelV4({...learner,cache:cache.problems}),everyType=Boolean(examPlan({date:today,profile}));
+      const survey=monthSurvey({profile,everyType}),run=unfinishedMonth(cache.prefetch,survey);
+      return {level,survey,plan:prefetchPlan({level:run?.level??level.level,purpose:profile?.purpose??null,conceptCounts:counts(cache),everyType,
+        elsewhere:(lo,hi,n)=>filledElsewhere(others,lo,hi,n)})};
     };
-    const laneOf=cache=>bojRecommendations({...learner,cache,conceptCounts:counts(cache),date:today});
+    const cooldown=prefs.mastery?.cooldown_days??30,passed=skippedPicks(ledger,today,catalog,cooldown).map(k=>k.replace(/^baekjoon:/,''));
+    const laneOf=cache=>bojRecommendations({...learner,cache,conceptCounts:counts(cache),date:today,exclude:passed,others});
+    // 어려워서 넘길래요 (R54). GET: is the open problem a recommendation that can be passed over? POST: pass it over.
+    if(path==='/api/local/pick-skip'){
+      const input=method==='POST'?await request.json():{url:searchParams.get('url')};
+      if(!['GET','POST'].includes(method)||typeof input?.url!=='string'||Object.keys(input).some(k=>!['url','minutes'].includes(k)))return json({error:'invalid skip request'},400);
+      const from=seoulDate(new Date(Date.now()-SKIP_DAYS*864e5));
+      const rows=(await db.prepare("SELECT kind,local_date,payload FROM recommendation_snapshots WHERE learner_id=? AND kind LIKE 'journal-%' AND local_date>=?")
+        .bind(learnerId,from).all()).results.map(r=>({...JSON.parse(r.payload),date:r.local_date,snapshot_id:r.kind}));
+      rows.sort((a,b)=>a.date.localeCompare(b.date)||String(a.prepared_at??'').localeCompare(String(b.prepared_at??'')));
+      const pick=skippablePick({url:input.url,plans:rows,listed:laneOf(loadBojCache(bojCachePath)).candidates,ledger,catalog,date:today,days:cooldown});
+      if(method==='GET')return json({can_skip:Boolean(pick),counts_in_level:Boolean(pick)&&passCounts(pick.problem_key,{catalog,profile})});
+      if(!pick)return json({error:'not a recommendation that can be skipped'},409);
+      const entry=skipEntry({learnerId,pick,minutes:input.minutes??null,id:'skip-'+randomUUID(),at:new Date().toISOString()});
+      await appendLedger(db,learnerId,{practice_feedback:[entry]});
+      return json({problem_key:pick.problem_key});
+    }
     if(method==='GET'&&path==='/api/local/boj'){
-      const cache=loadBojCache(bojCachePath),{plan}=monthPlan(cache);
+      const cache=loadBojCache(bojCachePath),{plan,survey}=monthPlan(cache);
       const [{drawTickets},{profilePolicy},{defaultConfig}]=await Promise.all([import('./mastery/draw-tickets.mjs'),import('./mastery/engine-1.mjs'),
         import('./mastery/engine-config.mjs')]);
       const policy=profilePolicy(profile,defaultConfig);
-      const v4From=await firstPlanDay(db,learnerId,'boj-lane-v4');
-      const draws=drawTickets({observations,records:learner.records,v4From,cache:cache.problems??{},profile,startPoint,catalog,ratings:ratingsOfAccounts(ledger.rating_observations,prefs.platform_accounts),
+      const markedFrom=await firstMarkedPlanDay(db,learnerId);
+      const draws=drawTickets({observations,records:learner.records,markedFrom,cache:cache.problems??{},profile,startPoint,catalog,ratings:ratingsOfAccounts(ledger.rating_observations,prefs.platform_accounts),
         selfRatings:policy.self_ratings,crossPriors:policy.cross_priors,today});
       return json({configured:Boolean(get),needs,solves:solves.length,...laneOf(cache),draws,platform_scope:profile?.platform_scope??'all',
-        month:{concepts:plan.concepts.length,problems:plan.problems,fetched:cache.prefetch??null,skipped_at:cache.month_skipped_at??null}});
+        month:{concepts:plan.concepts.length,problems:plan.problems,fetched:cache.prefetch??null,skipped_at:cache.month_skipped_at??null,next_at:monthOpensOn({last:cache.prefetch,plan,survey})}});
     }
-    // Minutes after which the timer asks whether to go on. Only minutes are returned, so a hidden difficulty stays hidden.
-    // The first is the time of a company test, so a learner preparing for contests gets only the second.
+    // Minutes after which the timer asks whether to go on: the learner's own limit for the tier (own: true, R53), or the app's
+    // times. The level is not returned, so a hidden difficulty stays hidden.
     if(method==='GET'&&path==='/api/local/boj/check-minutes'){
-      const cache=loadBojCache(bojCachePath),level=cache.problems[searchParams.get('id')]?.level;
-      const minutes=checkMinutes(level>0?level-bojLevelV4({...learner,cache:cache.problems}).level:0);
-      return json({minutes:profile?.purpose==='contest'?minutes.slice(1):minutes});
+      const cache=loadBojCache(bojCachePath),level=cache.problems[searchParams.get('id')]?.level,own=timeLimitOf(prefs.time_limits,level);
+      if(own!==null)return json({minutes:own?[own]:[],own:true});
+      return json({minutes:checkMinutes(level>0?level-bojLevelV4({...learner,cache:cache.problems}).level:0,profile?.purpose)});
     }
     if(method==='POST'&&path==='/api/local/boj/prefetch/skip'){await skipMonth({cachePath:bojCachePath});return json({ok:true});}
     // 한 달치 백준 문제 받기: the plan follows the learner's estimated level and recorded concepts; the screen calls this
-    // repeatedly with the returned `done` as `offset` to show progress (each call runs a few solved.ac searches).
+    // repeatedly to show progress (each call runs the next few solved.ac searches). A month fetched less than four weeks ago is
+    // refused here, so no way of asking gets past the button (R57).
     if(method==='POST'&&path==='/api/local/boj/prefetch'){
       if(!get)return json({configured:false,needs});
-      const body=await request.json().catch(()=>({})),offset=Number.isInteger(body.offset)&&body.offset>=0?body.offset:0;
-      const {level,plan}=monthPlan(loadBojCache(bojCachePath));
-      try{const result=await prefetchBoj({get,cachePath:bojCachePath,plan,solvedIds:solves.map(s=>s.id),offset});
-        return json({configured:true,...result,tier:plan.tier,level:{...level,name:levelName(level.level)},concepts:plan.concepts.length,target:plan.problems});}
+      const {plan,survey}=monthPlan(loadBojCache(bojCachePath));
+      try{const result=await prefetchBoj({get,cachePath:bojCachePath,plan,survey,solvedIds:solves.map(s=>s.id)});
+        return json({configured:true,...result,tier:plan.tier,level:{level:plan.level,name:levelName(plan.level)},concepts:plan.concepts.length,target:plan.problems});}
       catch(error){return json({configured:true,error:publicError(error)},502);}
     }
     if(method==='POST'&&path==='/api/local/boj/refresh'){
@@ -260,7 +283,7 @@ return json({...searchProblems(catalog,searchParams,{extraProblems:bojExplorePro
       if(bojRefreshRunning)return json({error:'BOJ refresh already running'},409);
       bojRefreshRunning=true;
       try{
-        const result=await refreshBojLane({...learner,get,cachePath:bojCachePath,conceptCounts:counts});
+        const result=await refreshBojLane({...learner,others,get,cachePath:bojCachePath,conceptCounts:counts});
         return json({configured:true,solves:solves.length,...laneOf(loadBojCache(bojCachePath)),calls:result.calls});
       }finally{bojRefreshRunning=false;}
     }
