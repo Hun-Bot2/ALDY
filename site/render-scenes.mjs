@@ -189,7 +189,8 @@ const PROFILE = {
       ['Starting rating', 'From Gold up, the middle Codeforces rating of real users with the same profile points. '
         + 'For Bronze and Silver there are no Codeforces records to compare, so we set it ourselves, to the difficulty of the problems of that tier.'],
       ['Missed problems', 'Of the problems missed at first, 41–54% count as solved later. That is how often Codeforces users later solved what they missed in a contest.'],
-      ['Learner shown', `We calculated ${many.toLocaleString('en-US')} made-up learners at each starting tier. The one shown stands right in the middle when they are ordered by profile points after 13 weeks. "Middle 800" in the table leaves out the 100 highest and the 100 lowest.`],
+      ['Learner shown', `We calculated ${many.toLocaleString('en-US')} made-up learners at each starting tier. `
+         + `The one shown stands right in the middle when they are ordered by profile points after 13 weeks. "Middle 800" in the table leaves out the 100 highest and the 100 lowest.`],
       ['Starting profile', 'We set the number of solved problems, their difficulty and the bonus ourselves. With 36 other choices, the tier after 13 weeks was the same or one step away.'],
       ['Profile points', 'The levels of the 100 hardest solved problems, plus bonuses for the number solved and for CLASS. The CLASS bonus stays the same for the 13 weeks.'],
     ] },
