@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { build, DOMAIN, PAGES } from '../site/build.mjs';
-import { badge, installerDownloads } from '../site/downloads.mjs';
+import { downloadCount, homeButton, installerDownloads } from '../site/downloads.mjs';
 import { LANGS, PREFIX } from '../site/layout.mjs';
 import { readable, sentences } from '../site/lines.mjs';
 import { AREAS, KINDS } from '../site/render-updates.mjs';
@@ -99,7 +99,7 @@ test('text wider than one line starts each sentence on its own line, and short t
   assert.equal(sentences('Fixed goals starting a day early when saved before 9 a.m. Korean time.', 10).includes('<br>'), false);
 });
 
-test('the download badge adds the installers of every version and leaves the datasets out', () => {
+test('the README line counts the installers of every version, without the datasets, and its homepage button is current', async () => {
   const asset = (name, download_count) => ({ name, download_count });
   const releases = [
     { assets: [asset('ALDY_0.1.8_aarch64.dmg', 3), asset('ALDY_0.1.8_x64-setup.exe', 3)] },
@@ -108,5 +108,14 @@ test('the download badge adds the installers of every version and leaves the dat
     { assets: [] },
   ];
   assert.equal(installerDownloads(releases), 25);
-  assert.deepEqual(badge(25), { schemaVersion: 1, label: 'downloads', message: '25', color: '1f2328' });
+  for (const [lang, readme] of [['ko', 'README.md'], ['en', 'README.en.md'], ['ja', 'README.ja.md']]) {
+    const text = await readFile(new URL(`../${readme}`, import.meta.url), 'utf8');
+    for (const theme of ['light', 'dark']) {
+      const button = `docs/assets/home-${lang}-${theme}.svg`;
+      assert.equal(await readFile(new URL(`../${button}`, import.meta.url), 'utf8'), homeButton(lang, theme), `${button}: run downloads.mjs home`);
+      assert.ok(text.includes(button), `${readme} shows ${button}`);
+      assert.ok(text.includes(`https://${DOMAIN}/badge/downloads-${lang}-${theme}.svg`), `${readme} shows the count (${theme})`);
+      assert.match(downloadCount(lang, theme, 1234), />1,234(회|回)?</);
+    }
+  }
 });

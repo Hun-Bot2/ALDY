@@ -8,13 +8,9 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img src="docs/assets/download-windows-en.png" alt="Download for Windows (x64)" width="360"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Installer downloads, all versions" src="https://img.shields.io/endpoint?url=https%3A%2F%2Faldy.hun-bot.dev%2Fdownloads.json"></a>
-</p>
-<p align="center">
-  <a href="https://aldy.hun-bot.dev/en/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-homepage-dark.svg">
-    <img src="docs/assets/icon-homepage-light.svg" alt="Homepage" height="20" align="absmiddle">
-  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev/en/"><b>aldy.hun-bot.dev/en</b></a>
+  <a href="https://aldy.hun-bot.dev/en/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-en-dark.svg"><img src="docs/assets/home-en-light.svg" alt="Homepage: aldy.hun-bot.dev/en" width="360"></picture></a>
+  &nbsp;
+  <a href="https://github.com/Hun-Bot2/ALDY/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://aldy.hun-bot.dev/badge/downloads-en-dark.svg"><img src="https://aldy.hun-bot.dev/badge/downloads-en-light.svg" alt="Installer downloads, all versions" width="360"></picture></a>
 </p>
 
 ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.

@@ -8,13 +8,9 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img src="docs/assets/download-windows-ja.png" alt="Windows版ダウンロード (x64)" width="360"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="インストーラーの累計ダウンロード数" src="https://img.shields.io/endpoint?url=https%3A%2F%2Faldy.hun-bot.dev%2Fdownloads.json"></a>
-</p>
-<p align="center">
-  <a href="https://aldy.hun-bot.dev/ja/"><picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/icon-homepage-dark.svg">
-    <img src="docs/assets/icon-homepage-light.svg" alt="ホームページ" height="20" align="absmiddle">
-  </picture></a>&nbsp;<a href="https://aldy.hun-bot.dev/ja/"><b>aldy.hun-bot.dev/ja</b></a>
+  <a href="https://aldy.hun-bot.dev/ja/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/home-ja-dark.svg"><img src="docs/assets/home-ja-light.svg" alt="ホームページ: aldy.hun-bot.dev/ja" width="360"></picture></a>
+  &nbsp;
+  <a href="https://github.com/Hun-Bot2/ALDY/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://aldy.hun-bot.dev/badge/downloads-ja-dark.svg"><img src="https://aldy.hun-bot.dev/badge/downloads-ja-light.svg" alt="インストーラーの累計ダウンロード数" width="360"></picture></a>
 </p>
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。
