@@ -19,7 +19,7 @@ import { markdownLanguage, editorHighlighting } from './editor-theme.mjs';
 import { codeIndent, codeIndentFile } from './code-indent.mjs';
 import { configureDialog, markDialogSaved, requestDialogClose } from '../../hosted/public/overlays.mjs';
 import { installSurvey } from './profile-survey.mjs';
-import { applyLearningShell, createNavigation, NAVIGATION, icon, installDifficultyHiding, shortDifficulty } from '../../hosted/public/ui.mjs';
+import { applyLearningShell, createNavigation, NAVIGATION, icon, installDifficultyHiding, problemName, shortDifficulty } from '../../hosted/public/ui.mjs';
 import { workspaceEvents, activeAttempts, outcomeText } from '../../hosted/public/workspace-data.mjs';
 import { topicLabel } from '../../hosted/public/analytics-data.mjs';
 import { suggestConcepts, problemCodeBlock, problemNotes, CONCEPT_KEYWORDS } from '../../hosted/mastery/concept-suggest.mjs';
@@ -131,7 +131,7 @@ $('study-files-tab').prepend(icon('file'));$('study-recommendations-tab').prepen
 // Code Workspace: one button style (primary only for the main action), every action with an icon + its label.
 {
   const glyphs={'toggle-explorer':'panel','open-today':'file','import-today':'download','open-problem':'plus','save':'save','refresh-files':'refresh','connect-repository':'link',
-    'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-cancel':'close','capture-review-yes':'review',
+    'start-github-sign-in':'github','capture-open':'external','capture-solved':'check','capture-wrong':'close','capture-skip':'skip','capture-cancel':'close','capture-review-yes':'review',
     'capture-review-no':'check','capture-stuck':'close','capture-resume':'external',
     'open-all-records':'search','preview':'eye','commit':'commit','sync':'download','push':'upload'};
   const decorate=(b,name)=>{if(!b||b.querySelector(':scope>.ui-icon'))return;
@@ -147,7 +147,9 @@ const recommendationRemote = mountRecommendationRemote($('recommendation-remote'
     open:row=>openInWorkspace({platform:row.platform,id:row.id,url:row.url,title:row.title}), translate:uiText});
 function openInWorkspace(value) {
     const problem = validatedProblem(value); if (!problem) return; hideNext();
-    navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? ''; if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
+    navigate('workspace'); $('platform').value = problem.platform; $('problem-id').value = problem.id; $('problem-url').value = problem.url; $('problem-title').value = problem.title ?? '';
+    $('problem-title').dataset.url = problem.url; // form.reset() keeps a hidden field: the title counts for this address only
+    if (repo) $('problem-form').requestSubmit(); else notify('풀이 저장소를 먼저 연결한 뒤 문제를 열어주세요.');
 }
 // After a record: the next recommended problem, one press away.
 let nextRow = null;
@@ -179,7 +181,7 @@ const companionDock = installCompanionDock({ footer: shellFooter, uiText, uiForm
 const catalogLabel = document.createElement('span'); catalogLabel.id = 'app-catalog'; catalogLabel.className = 'app-version app-catalog'; catalogLabel.hidden = true; versionLabel.before(catalogLabel);
 // Footer: the catalog the engine recommends from, next to the app version.
 async function loadFooterCatalog() { try { const info = await request('/api/local/catalog-info'); catalogLabel.hidden = false; catalogLabel.textContent = info.available ? uiFormat('카탈로그 {value1}', { value1: info.version }) : uiText('카탈로그 없음 · 풀이 기록으로 추천'); catalogLabel.title = info.available ? uiFormat('학습 카탈로그 {value1} · 문제 {value2}개 · 개념 {value3}개', { value1: info.version, value2: Number(info.problems).toLocaleString(), value3: Number(info.concepts).toLocaleString() }) : ''; } catch { catalogLabel.hidden = true; } }
-addEventListener('aldy:locale', () => { if (!catalogLabel.hidden) void loadFooterCatalog(); if (capture) renderCapture(); recommendationRemote.repaint(); });
+addEventListener('aldy:locale', () => { if (!catalogLabel.hidden) void loadFooterCatalog(); if (capture) renderCapture(); recommendationRemote.repaint(); if ($('code-history-content').querySelector('.code-history-row')) void loadProblemHistory(); });
 // Connected platform accounts in the top bar (same status-text style as 엔진 연결됨). Unset → "입력" opens the settings row.
 const accountStrip = document.createElement('div'); accountStrip.id = 'platform-accounts'; accountStrip.className = 'platform-accounts'; accountStrip.setAttribute('role', 'group'); accountStrip.setAttribute('aria-label', uiText('연결된 플랫폼 계정')); accountStrip.hidden = true;
 // macOS app window uses an overlay title bar (main.rs main_window_chrome): the accounts sit in the title bar next to the
@@ -416,7 +418,7 @@ async function importToday() {
 action('import-today', importToday);
 async function openToday(folder = dailyFolder) { await flushDraft(); const result = await command('daily-open', { repoId: selected(), date: todayKst(), folder }); showDaily(result, result.content.split(/\r?\n/).length); navigate('workspace'); await refreshFiles(); if (result.created) notify(result.relative + ' 파일을 만들었습니다.'); }
 action('open-today', () => openToday());
-$('problem-form').addEventListener('submit', async event => { event.preventDefault(); try { const problem = problemFromUrl($('problem-url').value); $('platform').value = problem.platform; $('problem-id').value = problem.id; await flushDraft(); const folder = problem.platform; dailyFolder = folder; try { localStorage.setItem('aldy.daily-folder', folder); } catch { } const result = await command('daily-add', { repoId: selected(), date: todayKst(), folder, url: problem.url, title: $('problem-title').value.trim() || problem.title, language: $('language').value }); showDaily(result, result.line); $('problem-dialog').close(); navigate('workspace'); await refreshFiles(); startCapture({ ...problem, folder, date: todayKst(), relative: result.relative, repoId: repo.id }); notify(result.added ? '오늘 기록에 문제를 추가했습니다.' : '이미 오늘 기록에 있는 문제입니다.'); } catch (error) { report(error); } });
+$('problem-form').addEventListener('submit', async event => { event.preventDefault(); try { const typedUrl = $('problem-url').value, problem = problemFromUrl(typedUrl); $('platform').value = problem.platform; $('problem-id').value = problem.id; await flushDraft(); const folder = problem.platform; dailyFolder = folder; try { localStorage.setItem('aldy.daily-folder', folder); } catch { } const result = await command('daily-add', { repoId: selected(), date: todayKst(), folder, url: problem.url, title: (typedUrl === $('problem-title').dataset.url && $('problem-title').value.trim()) || problem.title, language: $('language').value }); showDaily(result, result.line); $('problem-dialog').close(); navigate('workspace'); await refreshFiles(); startCapture({ ...problem, folder, date: todayKst(), relative: result.relative, repoId: repo.id }); notify(result.added ? '오늘 기록에 문제를 추가했습니다.' : '이미 오늘 기록에 있는 문제입니다.'); } catch (error) { report(error); } });
 action('refresh-files', refreshFiles);
 async function saveCurrent() { const target = current(); await flushDraft(); await command('save', { ...target, content: editor.state.doc.toString() }); $('draft-state').textContent = uiText('파일 저장됨'); const saved = buffers.get(bufferKey(target.repoId, target.path)); if (saved) { saved.dirty = false; renderBufferTabs(); } notify('파일을 저장했습니다.'); }
 action('save', saveCurrent);
@@ -436,7 +438,15 @@ async function loadProblemHistory() {
         const attempts = activeAttempts(workspaceEvents(journal, state)).filter(event => keys.has(String(event.problem_key ?? '').toLowerCase())).sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at)));
         box.replaceChildren();
         if (!attempts.length) { box.textContent = uiFormat('이 파일의 문제 {value1}개는 아직 지난 기록이 없어요. 커밋하면 여기에 쌓입니다.', { value1: keys.size }); return; }
-        for (const attempt of attempts) { const row = document.createElement('div'); row.className = 'code-history-row'; const date = document.createElement('time'); date.textContent = attempt.date; const name = document.createElement('strong'); name.textContent = attempt.title ?? attempt.problem_key; name.title = attempt.problem_key; const outcome = document.createElement('span'); outcome.textContent = outcomeText(attempt); const duration = document.createElement('span'); duration.textContent = uiText(attempt.self_seconds != null ? attempt.self_seconds + '초' : attempt.self_minutes != null ? attempt.self_minutes + '분' : '시간 미기록'); row.append(date, name, outcome, duration); box.append(row); }
+        for (const attempt of attempts) {
+            const row = document.createElement('div'); row.className = 'code-history-row';
+            const date = document.createElement('time'), name = document.createElement('strong'), outcome = document.createElement('span'), duration = document.createElement('span');
+            date.textContent = attempt.date; name.textContent = name.title = problemName(attempt.title, attempt.problem_key);
+            outcome.textContent = uiText(outcomeText(attempt));
+            duration.textContent = attempt.self_seconds != null ? uiFormat('{value1}초', { value1: attempt.self_seconds })
+                : attempt.self_minutes != null ? uiFormat('{value1}분', { value1: attempt.self_minutes }) : uiText('시간 미기록');
+            row.append(date, name, outcome, duration); box.append(row);
+        }
     } catch { if (requestId === historyRequest) box.textContent = uiText('기록 불러오기가 실패했습니다. 문제 탐색에서 다시 확인하세요.'); }
 }
 action('open-all-records', () => navigate('explorer'));
@@ -666,6 +676,7 @@ window.addEventListener('message', event => {
     if (event.data?.type === 'algorithm-open-goals') { openGoals(); return; }
     // The review settings made another plan (R49): the 추천 문제 list here follows it.
     if (event.data?.type === 'algorithm-plan-changed') { void recommendationRemote.refresh(); return; }
+    if (event.data?.type === 'algorithm-time-limits-changed') { void loadChecks(); return; }
     if (event.data?.type === 'algorithm-notice') {
         const text = String(event.data.message ?? ''); if (text) notify(text, event.data.error === true, 'learning'); else clearNoticeFrom('learning');
         return;
@@ -739,7 +750,8 @@ action('save-solvedac', async () => {
 action('submission-confirm-write', async () => { if (pendingSubmissionLog) await writeSubmissionLog(true); });
 action('submission-confirm-cancel', async () => { pendingSubmissionLog = false; $('submission-confirm').hidden = true; $('submission-result').textContent = uiText('다음 동기화 때 다시 물어봅니다.'); });
 
-// B10 capture: "문제 열기" starts the timer, "맞았어요" fills today's row and commits that file (R19, R21).
+// B10 capture: "문제 열기" opens the page, "타이머 시작" starts and pauses the clock (R53): the learner says when solving begins.
+// "맞았어요" fills today's row and commits that file (R19, R21).
 // "틀렸어요" pauses the timer, counts an attempt and asks whether to go on. Going on keeps the row empty until a later
 // answer records the accumulated time; "못 풀었어요" records that the learner could not solve it alone (R48).
 const CAPTURE_KEY = 'aldy.capture.v1';
@@ -749,52 +761,89 @@ const elapsedMs = () => (capture?.spentMs ?? 0) + (capture?.startedAt ? Date.now
 const elapsedMinutes = () => capture?.startedAt || capture?.spentMs ? Math.max(1, Math.ceil(elapsedMs() / 60000)) : null;
 function persistCapture() { try { if (capture) localStorage.setItem(CAPTURE_KEY, JSON.stringify(capture)); else localStorage.removeItem(CAPTURE_KEY); } catch { } }
 function renderCapture() {
+    // R54: only before the first 틀렸어요. After one the learner has tried, and 못 풀었어요 says so.
+    const skip = $('capture-skip'); skip.hidden = !capture?.canSkip || Boolean(capture.attempts);
+    // The engine says whether the level reads a pass of this problem (R54, R55).
+    skip.dataset.uiTitle = capture?.skipCounts ? '다른 문제를 추천하고 내 레벨에 반영해요. 다음 날 복습하려면 틀렸어요를 누르세요'
+        : '다른 문제를 추천해요. 다음 날 복습하려면 틀렸어요를 누르세요';
+    skip.title = uiText(skip.dataset.uiTitle);
     $('capture-bar').hidden = !capture; clearInterval(captureTick); renderCheck(); if (!capture) { $('capture-review').hidden = true; return; }
     const names = { leetcode: 'LeetCode', codeforces: 'Codeforces', atcoder: 'AtCoder', baekjoon: uiText('백준') };
     $('capture-title').textContent = names[capture.platform] + ' ' + (capture.title && capture.title !== capture.id ? capture.id + ' · ' + capture.title : capture.id);
     const clock = () => { const s = Math.floor(elapsedMs() / 1000); return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
     const tick = () => {
         renderCheck();
-        if (capture?.startedAt) { $('capture-timer').textContent = clock() + (capture.attempts ? ' · ' + uiFormat('시도 {value1}회', { value1: capture.attempts }) : ''); return; }
-        $('capture-timer').textContent = capture?.attempts ? uiFormat('시도 {value1}회 · 누적 {value2} · 문제 열기로 이어서 풀어요', { value1: capture.attempts, value2: clock() })
-            : capture?.spentMs ? uiFormat('누적 {value1} · 문제 열기로 이어서 풀어요', { value1: clock() }) : uiText('문제 열기를 누르면 타이머가 시작됩니다');
+        // The learner's own limit names the tier, so .capture-limit is not drawn while the difficulty is hidden (style.css).
+        const limit = capture.ownLimit && (capture.startedAt || capture.spentMs) ? capture.checks?.[0] : null;
+        $('capture-timer').textContent = capture.startedAt || capture.spentMs ? clock() : '';
+        $('capture-limit').textContent = limit ? '/ ' + uiFormat('{value1}분', { value1: limit }) : '';
+        $('capture-attempts').textContent = capture.attempts ? uiFormat('시도 {value1}회', { value1: capture.attempts }) : '';
     };
-    $('capture-bar').dataset.state = capture.startedAt ? 'running' : capture.attempts ? 'paused' : 'ready';
+    const state = capture.startedAt ? 'running' : capture.spentMs ? 'paused' : 'ready', label = $('capture-clock-label');
+    $('capture-bar').dataset.state = state; 
+    label.dataset.uiPhrase = { running: '일시정지', paused: '이어서 재기', ready: '타이머 시작' }[state];
+    label.textContent = uiText(label.dataset.uiPhrase);
     tick(); if (capture.startedAt) captureTick = setInterval(tick, 1000);
 }
-// R52: while the timer runs, one line asks at 40 minutes and once more whether to go on. It takes no focus, writes nothing
-// by itself and shows no level: the server returns minutes only (GET /api/local/boj/check-minutes).
+// While the timer runs, one line asks whether to go on: at the learner's own limit for the tier (R53), or at 40 minutes and
+// once more (R52; an easy problem: once, sooner). `asked` is the minute of the last answer, so a limit changed on the way counts.
+// It takes no focus, writes nothing by itself and shows no level: the server returns minutes only (GET /api/local/boj/check-minutes).
 function renderCheck() {
     const minute = elapsedMs() / 60000, due = capture?.startedAt ? (capture.checks ?? []).filter(m => m <= minute) : [], at = due.at(-1);
-    const show = due.length > (capture?.checksSeen ?? 0) && $('capture-review').hidden, line = $('capture-check-text');
+    const show = at > (capture?.asked ?? 0) && $('capture-review').hidden, line = $('capture-check-text');
     if ($('capture-check').hidden === show) $('capture-check').hidden = !show;
     if (!show) return;
-    const phrase = at === 40 ? '{value1}분이 지났어요 · 회사 시험의 한 문제 시간이에요' : '{value1}분이 지났어요 · 못 풀었어요로 남기면 복습에 다시 나와요';
+    const phrase = capture.ownLimit ? '정해 둔 {value1}분이 지났어요 · 못 풀었어요로 남기면 복습에 다시 나와요'
+        : at === 40 ? '{value1}분이 지났어요 · 회사 시험의 한 문제 시간이에요' : '{value1}분이 지났어요 · 못 풀었어요로 남기면 복습에 다시 나와요';
     const text = uiFormat(phrase, { value1: at }); if (line.textContent !== text) line.textContent = text;
 }
 async function loadChecks() {
-    const target = capture; if (!target || target.checks) return;
+    const target = capture; if (!target) return;
     const id = target.platform === 'baekjoon' ? '?id=' + encodeURIComponent(target.id) : '';
-    try { target.checks = (await request('/api/local/boj/check-minutes' + id)).minutes; } catch { return; }
-    if (capture === target) persistCapture();
+    try { const { minutes, own = false } = await request('/api/local/boj/check-minutes' + id); target.checks = minutes; target.ownLimit = own; } catch { return; }
+    if (capture === target) { persistCapture(); renderCapture(); }
 }
-const checkSeen = () => { capture.checksSeen = capture.checks.filter(m => m <= elapsedMs() / 60000).length; persistCapture(); renderCheck(); };
+// R54: whether the open problem is one of the recommendations, which can be passed over (GET /api/local/pick-skip).
+async function loadSkip() {
+    const target = capture; if (!target) return;
+    try {
+        const answer = await request('/api/local/pick-skip?url=' + encodeURIComponent(target.url));
+        target.canSkip = answer.can_skip; target.skipCounts = answer.counts_in_level;
+    } catch { return; }
+    if (capture === target) { persistCapture(); renderCapture(); }
+}
+const checkSeen = () => { capture.asked = Math.floor(elapsedMs() / 60000); persistCapture(); renderCheck(); };
+const startClock = () => { if (!capture || capture.startedAt) return; capture.startedAt = Date.now(); persistCapture(); renderCapture(); void loadChecks(); };
+const pauseClock = () => { if (!capture?.startedAt) return; capture.spentMs = elapsedMs(); capture.startedAt = null; persistCapture(); renderCapture(); };
+action('capture-clock', () => { if (capture?.startedAt) pauseClock(); else startClock(); });
 action('capture-check-go', () => { if (capture?.checks) checkSeen(); });
 action('capture-check-stop', () => {
     if (!capture?.checks) return;
-    checkSeen(); capture.spentMs = elapsedMs(); capture.startedAt = null; persistCapture(); renderCapture(); askResult('stuck');
+    checkSeen(); pauseClock(); askResult('stuck');
 });
-function startCapture(problem) { if (capture && capture.url === problem.url) return renderCapture(); capture = { platform: problem.platform, id: problem.id, url: problem.url, title: problem.title, folder: problem.folder, date: problem.date, repoId: problem.repoId, startedAt: null }; persistCapture(); renderCapture(); }
+function startCapture(problem) { if (capture && capture.url === problem.url) return renderCapture(); capture = { platform: problem.platform, id: problem.id, url: problem.url, title: problem.title, folder: problem.folder, date: problem.date, repoId: problem.repoId, startedAt: null }; persistCapture(); renderCapture(); void loadSkip(); }
 function openExternal(url) { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; document.body.append(link); link.click(); link.remove(); }
-const openCaptured = () => { if (!capture) return; if (!capture.startedAt) { capture.startedAt = Date.now(); persistCapture(); renderCapture(); } void loadChecks(); $('capture-review').hidden = true; if (!problemPane.open(capture.url, capture.title)) openExternal(capture.url); };
+const openCaptured = () => { if (!capture) return; $('capture-review').hidden = true; if (!problemPane.open(capture.url, capture.title)) openExternal(capture.url); };
 action('capture-open', openCaptured);
-action('capture-resume', openCaptured);
+// Going on resumes the clock the learner had started; one who does not use the timer keeps it off.
+action('capture-resume', () => { if (capture?.spentMs) startClock(); openCaptured(); });
 action('capture-wrong', () => {
     if (!capture) return;
-    if (capture.startedAt) { capture.spentMs = elapsedMs(); capture.startedAt = null; capture.attempts = (capture.attempts ?? 0) + 1; persistCapture(); renderCapture(); }
+    if (capture.startedAt || $('capture-review').hidden) { capture.attempts = (capture.attempts ?? 0) + 1; pauseClock(); persistCapture(); renderCapture(); }
     askResult('stuck');
 });
 action('capture-cancel', () => { capture = null; persistCapture(); renderCapture(); notify('기록을 취소했습니다. 표의 빈 행은 편집기에서 지울 수 있습니다.'); });
+// 어려워서 넘길래요 (R54): kept on this computer, never as a result. The next recommendation is offered in the same place.
+action('capture-skip', async () => {
+    if (!capture || $('capture-skip').disabled) return;
+    const name = capture.title && capture.title !== capture.id ? capture.title : $('capture-title').textContent; let key;
+    $('capture-skip').disabled = true;
+    try { key = (await request('/api/local/pick-skip', { method: 'POST', body: JSON.stringify({ url: capture.url, minutes: elapsedMinutes() }) })).problem_key; }
+    finally { $('capture-skip').disabled = false; }
+    capture = null; persistCapture(); renderCapture();
+    notify(uiFormat('{value1} 문제를 넘겼어요. 표의 빈 행은 편집기에서 지울 수 있어요.', { value1: name }));
+    await recommendationRemote.refresh(); learningChanged(); offerNext(key);
+});
 // concept-suggest: every concept is a checkbox. The suggester's top five come first: the ones the body explanation or
 // code names are marked ★, the rest are the concepts most often tagged on this platform. Nothing is tagged unless the
 // learner checks it.
@@ -949,8 +998,8 @@ const homepageUrl = page => `https://aldy.hun-bot.dev/${{ en: 'en/', ja: 'ja/' }
 for (const id of ['open-privacy', 'start-open-privacy']) action(id, () => openExternal(homepageUrl('privacy')));
 for (const id of ['open-terms', 'start-open-terms']) action(id, () => openExternal(homepageUrl('terms')));
 // Backlog reset: earlier recommendations stop carrying over from this day; recommendations and solve records stay.
-function renderBacklog() { const d = preferencesCache?.backlog_reset_on; $('backlog-summary').textContent = d ? uiFormat('{value1}부터 쌓인 항목만 이월합니다.', { value1: d }) : uiText('풀지 않은 추천은 7일까지 오늘로 이월'); }
-action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); learningChanged(); notify(uiText('밀린 항목을 초기화했습니다. 오늘부터 새로 쌓입니다.')); });
+function renderBacklog() { const d = preferencesCache?.backlog_reset_on; $('backlog-summary').textContent = d ? uiFormat('{value1}부터 추천한 새 문제만 오늘로 넘어옵니다.', { value1: d }) : uiText('안 푼 새 문제는 7일까지 오늘로 넘어옵니다.'); }
+action('backlog-reset', async () => { preferencesCache = await request('/api/preferences', { method: 'PUT', body: JSON.stringify({ backlog_reset_on: todayKst() }) }); renderBacklog(); learningChanged(); notify(uiText('안 푼 새 문제를 비웠습니다. 오늘 추천한 문제부터 다시 넘어옵니다.')); });
 void loadProfile({ prompt: true }).then(() => startPoint.offer()).then(() => contribution.offer());
 
 // B8 Baekjoon lane: the cache is read on open; solved.ac is called only when "추천 새로 받기" is pressed.

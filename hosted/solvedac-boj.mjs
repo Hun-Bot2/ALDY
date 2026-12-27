@@ -1,9 +1,11 @@
 // B5/B8 network side. Runs only on an explicit user request (solved.ac developer terms 7.2), with the user's own app
 // credentials or, without them, through the sign-in relay (createRelayFetch). Stores a small local cache of problem metadata — title, level, tag keys, solver count —
 // never statements, never redistributed (terms 7.3). acmicpc.net itself is never contacted.
+import {createHash} from 'node:crypto';
 import {readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs';
 import {dirname} from 'node:path';
 import {planBojLaneV4} from './mastery/boj-lane-v4.mjs';
+import {finishedBefore,monthOpensOn,planKey} from './mastery/boj-prefetch.mjs';
 import {COST} from './core/relay-limits.mjs';
 import {seoulDate} from './core/seoul-date.mjs';
 
@@ -16,7 +18,7 @@ let cacheChain=Promise.resolve();
 function serialCache(fn){const run=cacheChain.then(fn,fn);cacheChain=run.catch(()=>{});return run;}
 export function loadBojCache(path){
   if(!path)return memoryCache?structuredClone(memoryCache):{problems:{},searches:{}};
-  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{},...(d.prefetch?{prefetch:d.prefetch}:{}),
+  try{const d=JSON.parse(readFileSync(path,'utf8'));return {problems:d.problems??{},searches:d.searches??{},...(d.prefetch?{prefetch:d.prefetch}:{}),...(d.refresh?{refresh:d.refresh}:{}),
     ...(d.month_skipped_at?{month_skipped_at:d.month_skipped_at}:{})};}catch{return {problems:{},searches:{}};}
 }
 export function saveBojCache(path,cache){
@@ -99,10 +101,11 @@ const recent=(at,now)=>{const age=now-new Date(at??NaN);return age>=0&&age<REUSE
 // One refresh: metadata for recorded BOJ problems still missing a level (capped), then one search per next step. Problems
 // recorded as not solved (X) are looked up too: without a level they would not count (R52).
 export function refreshBojLane(options){return serialCache(()=>refreshBojLaneNow(options));}
-async function refreshBojLaneNow({get,cachePath,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,now=new Date()}){
+async function refreshBojLaneNow({get,cachePath,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,others=[],now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),calls={metadata:0,search:0,reused:0};
   for(const id of new Set([...solves,...records].map(s=>String(s.id)))){
+    if(!/^\d+$/.test(id))continue; // a record of another site (R55) brings its level
     if(calls.metadata>=MAX_METADATA_LOOKUPS)break;
     const known=cache.problems[id];if(known?.level!=null||known?.missing&&recent(known.fetched_at,now))continue;
     try{cache.problems[id]={...slim(await get(`/problems/${id}`)),fetched_at:now.toISOString()};}
@@ -114,8 +117,13 @@ async function refreshBojLaneNow({get,cachePath,solves,records=[],profile,startP
   }
   // A solve whose tags came just now counts for its types already, or the next press would search for other steps.
   const counts=typeof conceptCounts==='function'?conceptCounts(cache):conceptCounts;
-  const learner={solves,records,profile,startPoint,conceptCounts:counts,pace,date:seoulDate(now)},plan=planBojLaneV4({...learner,cache:cache.problems});
-  for(const q of plan.queries){
+  const learner={solves,records,profile,startPoint,conceptCounts:counts,pace,others,date:seoulDate(now)};
+  const plan=planBojLaneV4({...learner,cache:cache.problems,results:searchResults(cache)});
+  // A press repeated within a day, with nothing solved and the same level and survey, asks for the same types: it costs nothing.
+  const key=createHash('sha256').update(JSON.stringify([plan.window,counts,profile])).digest('hex');
+  const same=cache.refresh?.key===key&&recent(cache.refresh.at,now),queries=same?cache.refresh.queries:plan.queries;
+  if(!same)cache.refresh={key,at:now.toISOString(),queries};
+  for(const q of queries){
     if(recent(cache.searches[q.query]?.fetched_at,now)){calls.reused++;continue;}
     const data=await get('/problems',{q:q.query,sort:'solved',direction:'desc'});calls.search++;
     const ids=[];for(const p of data.problems??data.items??[]){const id=String(p.problemId);cache.problems[id]={...slim(p),fetched_at:now.toISOString()};ids.push(id);}
@@ -124,9 +132,9 @@ async function refreshBojLaneNow({get,cachePath,solves,records=[],profile,startP
   saveBojCache(cachePath,cache);
   return {calls,...bojRecommendations({...learner,cache})};
 }
-export function bojRecommendations({cache,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,date=null}){
-  const results=Object.fromEntries(Object.entries(cache.searches).map(([q,v])=>[q,v.ids]));
-  const plan=planBojLaneV4({solves,records,cache:cache.problems,profile,startPoint,conceptCounts,results,pace,date});
+const searchResults=cache=>Object.fromEntries(Object.entries(cache.searches).map(([q,v])=>[q,v.ids]));
+export function bojRecommendations({cache,solves,records=[],profile,startPoint=null,conceptCounts,pace=1,date=null,exclude=[],others=[]}){
+  const plan=planBojLaneV4({solves,records,cache:cache.problems,profile,startPoint,conceptCounts,results:searchResults(cache),pace,date,exclude,others});
   return {...plan,cached_queries:plan.queries.map(q=>({...q,fetched_at:cache.searches[q.query]?.fetched_at??null}))};
 }
 // Explorer search over Baekjoon problems through solved.ac (problems there are BOJ problems). Runs only when the
@@ -150,23 +158,24 @@ async function searchBojNow({get,cachePath,query,tier,tag,page=1,now=new Date()}
   saveBojCache(cachePath,cache);
   return {query:q,page:p,page_size:BOJ_PAGE_SIZE,added,total:Number.isInteger(data.count)?data.count:Number.isInteger(data.total)?data.total:ids.length,ids,problems:Object.fromEntries(ids.map(id=>[id,cache.problems[id]]))};
 }
-// "한 달치 백준 문제 받기" (plan: mastery/boj-prefetch.mjs). Runs `limit` searches of the plan from `offset`, keeps the top
-// `keep` problems of each search that the learner has not solved, and records progress in the cache. The caller repeats
-// with the returned `done` until it equals `total`, so the screen can show progress between chunks.
+// "한 달치 백준 문제 받기" (plan: mastery/boj-prefetch.mjs). Runs the next `limit` searches of the plan, keeps the top `keep`
+// problems of each search that the learner has not solved, and records progress in the cache. The caller repeats until `done`
+// equals `total`, so the screen can show progress between chunks. Where to go on is read from the cache, never from the caller:
+// a finished month answers `locked` until the day it opens again, and asks solved.ac nothing (R57).
 /** "나중에" on the month-fetch offer: the app does not ask again; the explorer button stays. */
 export function skipMonth({cachePath,now=new Date()}){return serialCache(()=>{const cache=loadBojCache(cachePath);saveBojCache(cachePath,{...cache,month_skipped_at:now.toISOString()});});}
 export function prefetchBoj(options){return serialCache(()=>prefetchBojNow(options));}
 // Results come most-solved first, so the first `keep` problems of a level band inside the wide search are the same ones the
 // band's own search would return. Only a band the wide page leaves short is searched by itself. Everything received is kept.
-async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=3,now=new Date()}){
+async function prefetchBojNow({get,cachePath,plan,survey={},solvedIds=[],limit=3,now=new Date()}){
   if(!get)throw new Error('solved.ac credentials are not configured (SOLVED_AC_CLIENT_ID / SOLVED_AC_CLIENT_SECRET)');
   const cache=loadBojCache(cachePath),solved=new Set(solvedIds.map(String)),added=[],total=plan.groups.length;
-  const plan_key=plan.groups.map(g=>g.query).join(' '),last=cache.prefetch;
+  const plan_key=planKey(plan),last=cache.prefetch,next_at=monthOpensOn({last,plan,survey,now});
+  if(next_at)return {locked:true,next_at,kept:last.kept,added};
   // A run that stopped half way goes on from there when the plan is the same and less than a week old: an account that ran
   // out of units gets them back within days, and starting over would spend them again.
-  const unfinished=last?.plan_key===plan_key&&!last.finished_at&&now-new Date(last.started_at)<7*864e5,from=offset||(unfinished?last.done:0);
-  if(!offset&&last?.plan_key===plan_key&&recent(last.finished_at,now))return {done:total,total,kept:last.kept,added,reused:true,prefetch:last};
-  const previous=from>0&&last?.plan_key===plan_key?last:null;let searches=previous?.searches??0;
+  const unfinished=last?.plan_key===plan_key&&!last.finished_at&&now-new Date(last.started_at)<7*864e5,previous=unfinished?last:null,from=previous?.done??0;
+  let searches=previous?.searches??0;
   const search=async q=>{
     const data=await get('/problems',{q,page:'1',sort:'solved',direction:'desc'}),items=data.problems??data.items??[];searches++;
     const open=items.filter(p=>/^\d+$/.test(String(p.problemId))&&!solved.has(String(p.problemId)));
@@ -181,7 +190,8 @@ async function prefetchBojNow({get,cachePath,plan,solvedIds=[],offset=0,limit=3,
   const done=from+chunk.length,tags=new Set(plan.groups.flatMap(g=>g.tags)),lo=plan.bands[0].lo,hi=plan.bands.at(-1).hi;
   // Different problems on this computer that the plan can use; a problem with several concepts counts once.
   const kept=Object.entries(cache.problems).filter(([id,p])=>!solved.has(id)&&p.level>=lo&&p.level<=hi&&p.tags?.some(x=>tags.has(x))).length;
-  cache.prefetch={policy:plan.policy,plan_key,tier:plan.tier,level:plan.level,concepts:total,total,done,searches,kept,
+  const before=previous?previous.before??[]:finishedBefore(last,now);
+  cache.prefetch={policy:plan.policy,plan_key,survey,...(before.length?{before}:{}),tier:plan.tier,level:plan.level,concepts:total,total,done,searches,kept,
     started_at:previous?.started_at??now.toISOString(),...(done>=total?{finished_at:now.toISOString()}:{})};
   saveBojCache(cachePath,cache);
   return {done,total,kept,added,prefetch:cache.prefetch};

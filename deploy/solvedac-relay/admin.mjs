@@ -34,7 +34,10 @@ async function main([command,who,days]) {
   if (command==='list') return table(await call('accounts'));
   if (command==='contributions') {
     const r=await call('contributions');
-    return [`참여자 ${r.participants}명 · 계정 ${r.accounts}개`,...r.periods.map(p=>`${p.period}: ${p.bundles}명 · ${p.items}줄`)].join('\n');
+    const b=r.baekjoon;
+    return [`참여자 ${r.participants}명 · 계정 ${r.accounts}개`,
+      ...(b ? [`백준 새 문제의 결과 ${b.results}개 (${b.participants}명) · 못 푼 문제 ${b.not_solved}개 · 시간 기록 ${b.timed}개`] : []),
+      ...r.periods.map(p=>`${p.period}: ${p.bundles}명 · ${p.items}줄`)].join('\n');
   }
   if (command==='forget-feedback' && who) return `${who}이 보낸 피드백 ${(await call('contributions/forget',{account:who})).deleted}달 치를 지웠어요.`;
   if (command==='block' && who) {const r=await call('block',{who,days:days===undefined ? null : Number(days)});return `${r.handle} 차단함${days===undefined ? ' (직접 풀 때까지)' : ` (${days}일)`}`;}

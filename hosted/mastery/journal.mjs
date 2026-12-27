@@ -21,7 +21,8 @@ import {planProgression} from './progression.mjs';
 import {defaultConfig,loadProgressionConfig} from './engine-config.mjs';
 import {canonicalConfigHash} from './progression-hash.mjs';
 import {journalPlanBaselineB,journalPlanEngine1,journalPlanEngine3,journalPlanEngine4,v2ReviewQueue,v2Transitions,studyReviews,reservedBy,
-  reviewLoad,lanePolicyOf} from './journal-plan.mjs';
+  reviewLoad,lanePolicyOf,passedOver} from './journal-plan.mjs';
+import {skips} from './pick-skip.mjs';
 import {companyScope} from './company.mjs';
 import {ratingsOfAccounts} from './ratings.mjs';
 import {planBojDaily} from './boj-plan.mjs';
@@ -35,7 +36,7 @@ const BASELINE_B_FILES=['./journal.mjs','./journal-plan.mjs','./baseline-b.mjs',
 // Every file the engine runs, so that an update which changes one makes a new plan (hosted/test/engine-inputs.test.mjs checks the imports).
 const ENGINE1_FILES=['./engine-1.mjs','./study-record.mjs','./prediction-tags.mjs','./observations.mjs','./journal-plan.mjs','./solvedac-tags.mjs',
   './solvedac-tag-map.v2.json','./correspondence.mjs','./platform-correspondence.v1.json','./boj-lane.mjs','./boj-lane-v4.mjs','./boj-plan.mjs','./boj-steps.v1.json','./exam-types.v1.json',
-  './study-review.mjs','./goal-plan.mjs','./placement.mjs','./engine.config.json','../core/seoul-date.mjs'];
+  './study-review.mjs','./goal-plan.mjs','./pick-skip.mjs','./site-level.mjs','./placement.mjs','./engine.config.json','../core/seoul-date.mjs'];
 export const ENGINE_POLICY_FILES=Object.freeze([...new Set([...BASELINE_B_FILES,...ENGINE1_FILES])]);
 const BASELINE_B_POLICY_CODE_HASH=digest(sources(BASELINE_B_FILES));
 const ENGINE1_POLICY_CODE_HASH=digest({base:BASELINE_B_POLICY_CODE_HASH,files:sources(ENGINE1_FILES)});
@@ -122,8 +123,9 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     const triedToday=new Set(ledger.attempts.filter(a=>seoulDate(new Date(a.occurred_at))===date).map(a=>canonicalKey(catalog,a.problem_key)));
     const shown=isStudyEngine(progressionVersion)?plans.map(p=>(p.date??p.local_date)!==date?p
       :{...p,slots:(p.slots??[]).filter(s=>[s.problem_key,s.similar?.problem_key].some(k=>k&&triedToday.has(canonicalKey(catalog,k))))}):plans;
-    // What only the screen uses stays out of the key, or pressing 밀린 항목 초기화 would make another plan for today.
-    const {backlog_reset_on,platform_accounts,...planning}=preferences;
+    // What only the screen uses stays out of the key, or pressing 안 푼 새 문제 비우기 or saving a time limit would make another
+    // plan for today.
+    const {backlog_reset_on,platform_accounts,time_limits,...planning}=preferences;
     ledger.rating_observations=ratingsOfAccounts(ledger.rating_observations,platform_accounts);
     // Fetched Baekjoon problems (R38 and its 2026-12-18 supplement): the plan changes when they change its picks,
     // not on every fetch.
@@ -132,13 +134,15 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     // Everything the new problems rest on. A plan of today made from the same keeps them when only the review settings
     // changed (R49): saving how many reviews a day never swaps the problem the learner is about to solve.
     const {review:reviewSettings,...newProblemSettings}=planning;
-    const inputsKey=progressionVersion==='engine-4'?digest({catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,
+    // A problem passed over (R54) makes another plan at once. Without one the plan keeps the id it had before.
+    const passed=isStudyEngine(progressionVersion)?passedOver(ledger,date,catalog,preferences):[],skipped=passed.length?{skipped:passed}:{};
+    const inputsKey=progressionVersion==='engine-4'?digest({...skipped,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,
       preferences:newProblemSettings,boj:boj?picksOf([]):null,implementation:ENGINE1_POLICY_CODE_HASH,config:canonicalConfigHash(progressionConfig)}):null;
     const keep=inputsKey?plans.find(p=>(p.date??p.local_date)===date&&p.inputs_key===inputsKey)??null:null;
     const reviews=isStudyEngine(progressionVersion)
       ?studyReviews({date,ledger,catalog,preferences,priorPlans:plans,boj,policy:progressionVersion,config:progressionConfig,keep}):null;
     const bojPicks=boj?[picksOf(reservedBy(reviews)),reservedBy(reviews)]:null;
-    const key='journal-'+digest({...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences:planning,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(progressionVersion==='baseline-b'||isStudyEngine(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
+    const key='journal-'+digest({...skipped,...(bojPicks?{boj:bojPicks}:{}),...(scope?{scope:{company_id:scope.company_id,window:scope.window,layer_sha256:scope.layer_sha256}}:{}),date,version:JOURNAL_VERSION,catalog:catalog.version,attempts:ledger.attempts,ratings:ledger.rating_observations,preferences:planning,interview,patternConfig,implementation:progressionVersion==='baseline-a'?POLICY_CODE_HASH:isStudyEngine(progressionVersion)?ENGINE1_POLICY_CODE_HASH:BASELINE_B_POLICY_CODE_HASH,...(progressionVersion==='baseline-b'||isStudyEngine(progressionVersion)?{progressionVersion,config_hash:canonicalConfigHash(progressionConfig)}:{})}).slice(0,40);
     let plan=await getSnapshot(db,learnerId,key,date);
     if(!plan){plan=journalPlan({date,now:at,ledger,catalog,preferences,learnerId,scope,boj,keep,progressionVersion,progressionConfig,priorPlans:[...shown,...mockExposurePlans(mockContests.filter(m=>!m.archived))]});plan.snapshot_id=key;if(inputsKey)plan.inputs_key=inputsKey;plan=await saveSnapshot(db,learnerId,key,date,plan);}
     const all=[...historyPlans.filter(p=>p.archived || p.snapshot_id!==key),plan];
@@ -186,6 +190,7 @@ export function createJournalService({db,catalogRoot,catalogProvider=null,progre
     return {available:true,date,mock_contests:mockContests,focus:plan.focus_override ?? {pattern:plan.progression.next?.concept ?? plan.progression.focus?.pattern ?? plan.progression.focus ?? patterns.find(p=>p.candidate)?.pattern ?? null,stage:plan.progression.next?.stage ?? plan.progression.next?.action ?? plan.progression.stage ?? patterns.find(p=>p.candidate)?.stage ?? null,status:plan.progression.next?.status ?? plan.progression.status ?? null,reason:plan.slots.find(s=>s.kind!=='review')?.reason ?? plan.notes.at(-1)},
       plan,days:[...byDate].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,entries])=>({date,entries:entries.sort((a,b)=>(b.occurred_at ?? '').localeCompare(a.occurred_at ?? '')||a.id.localeCompare(b.id))})),
       review_selections:(preferences.review_targets ?? []).map(t=>{const p=catalog.problems.get(t.problem_key);return {...t,...problemLabel(t.problem_key,p,boj),platform:p?.platform ?? t.problem_key.split(':')[0],difficulty:level(p)};}),
+      skipped:skips(ledger),
       reviews:{priority:queue.filter(r=>r.review_priority==='priority'),normal:queue.filter(r=>r.review_priority!=='priority')},patterns,
       // Only the engine that follows the review settings says what it applied: the settings card needs it.
       ...(progressionVersion==='engine-4'?{review_load:reviewLoad(reviews,preferences)}:{}),

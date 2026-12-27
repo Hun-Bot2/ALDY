@@ -52,7 +52,36 @@ test('formatted UI keeps inserted Korean user content verbatim and Korean remain
  }finally{setLocale('ko');}
 });
 
+test('one place puts values into a translated text: fill in locale.mjs',async()=>{
+ const {readdir,readFile}=await import('node:fs/promises'),root=new URL('../../',import.meta.url),own=[];
+ // locale.mjs is that place; recommendation-copy.mjs fills its own Korean sentences, which are never translated. The rest is built.
+ const skip=/(locale|recommendation-copy|recommendation|recommendation-graph|explorer-view|locale-catalog)\.mjs$/;
+ for(const dir of ['desktop/ui','desktop/ui/recommendation','desktop/ui/explorer','hosted/public'])for(const name of await readdir(new URL(dir,root))){
+  if(!/\.(ts|mjs)$/.test(name)||skip.test(name)&&dir==='hosted/public')continue;
+  const lines=(await readFile(new URL(`${dir}/${name}`,root),'utf8')).split('\n');
+  lines.forEach((line,i)=>{if(/\.(replace|replaceAll|split)\((['"`]\{|\/\\?\{)/.test(line))own.push(`${dir}/${name}:${i+1}`);});
+ }
+ assert.deepEqual(own,[],'use fill or uiFormat, or the text shows {value1|day|days}');
+});
+
 test('translations preserve every source placeholder including repeated placeholders',()=>{
  const placeholders=value=>value.match(/\{[A-Za-z][A-Za-z0-9_]*\}/g)?.sort()??[];
  for(const locale of ['en','ja'])for(const [key,value]of Object.entries(messages.ko))assert.deepEqual(placeholders(messages[locale][key]),placeholders(value),locale+':'+key);
+});
+
+test('English counts: one is singular, everything else plural, and no text with a count forgets it',async()=>{
+ const {setLocale,uiFormat,uiText}=await import('../../hosted/public/locale.mjs');
+ try{
+  setLocale('en');
+  assert.deepEqual([1,'1',0,2,'1,000'].map(n=>uiFormat('{value1}일',{value1:n})),['1 day','1 day','0 days','2 days','1,000 days']);
+  assert.equal(uiText('1개'),'1 item');assert.equal(uiText('3개'),'3 items');
+  assert.equal(uiFormat('이 개념 추천 후보 {value1}개',{value1:1}),'1 candidate in this concept');
+  assert.equal(uiFormat('전송 대기 기록 {value1}개가 있어요. 다시 시도하면 같은 기록 ID를 사용해요.',{value1:1}).split('.')[0],'1 record is waiting to send');
+ }finally{setLocale('ko');}
+ // A value followed by a plain plural: "1 days". The words after "of", "at" and the like do not belong to the count.
+ const nouns='day|time|item|problem|record|concept|candidate|review|minute|month|year|ticket|attempt|entrie|submission|row|file|solve|point';
+ const plain=new RegExp(String.raw`\{[A-Za-z]\w*\}(?: (?!of\b|per\b|at\b|to\b|for\b|with\b|without\b)[A-Za-z][\w·'-]*){0,2} (?:${nouns})s\b`);
+ assert.ok(plain.test('{value1} new days')&&!plain.test('{value1} {value1|day|days}'));
+ for(const [key,text]of Object.entries(messages.en))assert.ok(!plain.test(text),key+' → '+text);
+ for(const locale of ['ko','ja'])for(const text of Object.values(messages[locale]))assert.ok(!/\{\w+\|/.test(text),locale+': '+text);
 });

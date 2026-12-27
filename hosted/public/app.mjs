@@ -4,9 +4,9 @@ import {installLoadingBot} from './loading-bot.mjs';
 installLoadingBot();
 installAppearance();
 import {closeInspector} from './overlays.mjs';
-import {managementTabs,applyLearningShell,createNavigation,normalizeRoute,pageHeader,button as uiButton,icon} from './ui.mjs';
+import {managementTabs,applyLearningShell,createNavigation,normalizeRoute,pageHeader,button as uiButton,icon,tierBadge,syncNotice,TIER_NAMES} from './ui.mjs';
 import {renderCompany,renderContestSchedule} from './company.mjs';
-import {syncDiagnostic,editorProblem,contestDuration} from './workspace-data.mjs';
+import {editorProblem,contestDuration} from './workspace-data.mjs';
 import {createWorkspace} from './workspace.mjs';
 import {topicLabel} from './analytics-data.mjs';
 import {infoTip} from './recommendation.mjs';
@@ -40,7 +40,7 @@ function navigate(view,{notify=true}={}){
  if(['similarity','library'].includes(view))researchView=view;
  // 학습 관리 › 학습 카탈로그 is a page of the settings route.
  if(view==='catalog'){planPage='catalog';view='settings';}else if(view==='settings')planPage='plan';
- if(normalizeRoute(view)!==currentView&&!planInput.saving)planInput={};
+ if(normalizeRoute(view)!==currentView&&!planInput.saving&&!planInput.savingLimits)planInput={};
  currentView=normalizeRoute(view);applyLearningShell(document.documentElement,currentView);if(currentView==='research'&&!['similarity','library'].includes(view))researchView='research';
  if(window.history?.replaceState)window.history.replaceState(null,'','#'+currentView);
  if(state)render();
@@ -692,7 +692,7 @@ function renderSettings(){
  if(planPage==='catalog'){void renderCatalog();return;}
  // One page: goals on the left; time-record check and backup on the right. 주간 보고 lives in 학습 분석.
  const layout=node('div','plan-layout'),side=node('div','plan-side'),main=node('div','plan-main');side.append(timerCard(),dataCard());
- main.append(preferencesCard(),...(journalState?.review_load?[reviewSettingsCard()]:[]));layout.append(main,side);app.append(layout);
+ main.append(preferencesCard(),...(journalState?.review_load?[reviewSettingsCard()]:[]),...(embedded?[timeLimitsCard()]:[]));layout.append(main,side);app.append(layout);
 }
 // 학습 카탈로그: what the problem catalog holds — totals, concepts × platform (shaded counts) and native difficulty bands per platform.
 async function renderCatalog(){
@@ -988,7 +988,7 @@ function preferencesCard() {
 /** 복습 (R49): how many reviews a day, when they come back and which first. Saving asks the engine for today's plan again and
  *  says so only when the answer carries the saved settings. Only this card is drawn again, from `planInput`. */
 function reviewSettingsCard(){
- const load=journalState.review_load,saved=load.settings,now=planInput.review??saved,automatic=Math.floor((state?.preferences?.weekday_minutes??60)/30);
+ const load=journalState.review_load,saved=load.settings,now=planInput.review??saved,automatic=load.automatic;
  const card=node('section','card review-card'),head=node('div','review-card-head'),form=document.createElement('form');
  head.append(node('h2','','복습'),infoTip(document,['AI나 검색의 도움으로 풀었거나 못 푼 문제는 복습으로 다시 나와요.','1단계는 같은 문제를 혼자 다시 풀기, 2단계는 비슷한 문제를 혼자 풀기예요.',
    '여기서 바꾸면 앞으로 나올 복습에 적용되고, 이미 끝난 복습은 그대로예요.'].map(uiText),uiText('복습이란')));
@@ -1034,6 +1034,51 @@ function reviewSettingsCard(){
      if(embedded)window.parent.postMessage({type:'algorithm-plan-changed'},window.location.origin);
    }catch(error){
      planInput.saving=false;again();showNotice(uiFormat('복습 설정을 반영하지 못했어요. {value1}',{value1:error.message}),true);
+   }
+ });
+ card.append(head,form);return card;
+}
+
+/** 제한 시간 (R53): minutes per solved.ac tier after which the timer of the workspace asks whether to go on. Saved on its own;
+ *  no plan is made again. A running timer follows at once. */
+function timeLimitsCard(){
+ const tiers=TIER_NAMES.map(name=>name.toLowerCase()),stored=state.preferences.time_limits??{};
+ const saved=Object.fromEntries(tiers.map(t=>[t,stored[t]??null])),now=planInput.limits??saved;
+ const card=node('section','card limit-card'),head=node('div','review-card-head'),form=document.createElement('form');
+ head.append(node('h2','','제한 시간'),infoTip(document,['백준 문제를 풀다가 정한 시간이 되면 타이머가 한 번 물어요: 계속 풀기 또는 못 풀었어요.',
+   state.preferences.learner_profile?.purpose==='contest'?'자동은 푼 사람 10명 중 8명이 끝낼 시간에 물어요.'
+     :'자동은 회사 시험의 한 문제 시간인 40분에, 그리고 푼 사람 10명 중 8명이 끝낼 시간에 물어요.',
+   '풀고 있는 문제에도 바로 적용돼요.'].map(uiText),uiText('제한 시간이란')));
+ const fields=tiers.map((tier,i)=>{
+   const s=document.createElement('select'),value=now[tier];s.id='limit-'+tier;
+   const minutes=[...new Set([10,15,20,25,30,40,50,60,70,80,90,100,120,150,180,...(value?[value]:[])])].sort((a,b)=>a-b);
+   for(const[v,text]of [['auto',uiText('자동')],...minutes.map(n=>[n,uiFormat('{value1}분',{value1:n})]),[0,uiText('묻지 않기')]]){
+     const o=document.createElement('option');o.value=String(v);o.textContent=text;s.append(o);
+   }
+   s.value=String(value??'auto');const row=node('div','review-card-row'),l=node('label','plan-field-label');l.htmlFor=s.id;
+   l.append(tierBadge(i*5+1,TIER_NAMES[i]+' V–I'));row.append(l,s);form.append(row);return s;
+ });
+ const chosen=()=>Object.fromEntries(fields.map((s,i)=>[tiers[i],s.value==='auto'?null:Number(s.value)]));
+ const save=node('button','button','제한 시간 저장'),result=node('span','meta review-card-result'),actions=node('div','actions');
+ save.type='submit';result.setAttribute('role','status');actions.append(save,result);form.append(actions);
+ const draw=()=>{
+   const saving=Boolean(planInput.savingLimits),next=chosen();for(const control of form.elements)control.disabled=saving;
+   save.disabled=saving||tiers.every(t=>next[t]===saved[t]);
+   if(saving)save.setAttribute('aria-busy','true');else save.removeAttribute('aria-busy');
+   save.textContent=uiText(saving?'저장하는 중…':'제한 시간 저장');result.textContent=planInput.limitsSaved?uiText('제한 시간을 저장했어요.'):'';
+ };
+ form.addEventListener('change',()=>{planInput.limits=chosen();planInput.limitsSaved=false;draw();});draw();
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();if(planInput.savingLimits)return;
+   const time_limits=chosen();Object.assign(planInput,{limits:time_limits,savingLimits:true,limitsSaved:false});draw();
+   const again=()=>document.querySelector('.limit-card')?.replaceWith(timeLimitsCard()); // the card on screen may be a later one
+   try{
+     const next=await request('/preferences',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({time_limits})});saves++;
+     state.preferences={...state.preferences,time_limits:next.time_limits};
+     Object.assign(planInput,{limits:null,savingLimits:false,limitsSaved:true});again();
+     window.parent.postMessage({type:'algorithm-time-limits-changed'},window.location.origin);
+   }catch(error){
+     planInput.savingLimits=false;again();showNotice(uiFormat('제한 시간을 저장하지 못했어요. {value1}',{value1:error.message}),true);
    }
  });
  card.append(head,form);return card;
@@ -1406,7 +1451,7 @@ async function pollLocalEvidence(){
   localPollBusy=true;
   try{
     const result=await request("/local/sync");
-    const warning=syncDiagnostic(result.status);
+    const warning=syncNotice(result.status);
     if(warning!==localSyncWarning){const previous=localSyncWarning;localSyncWarning=warning;if(warning)showNotice(warning,true);else if(previous)showNotice('풀이 저장소의 확인 항목이 해소됐어요.');}
     if(result.revision===localRevision)return;
     const filters=[...document.querySelectorAll('.journal-filters input,.journal-filters select')].map(el=>[el.id,el.value]);

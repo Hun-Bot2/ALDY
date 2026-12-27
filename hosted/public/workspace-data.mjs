@@ -101,7 +101,7 @@ export function workspaceEvents(journal, state, {today=localDate(new Date())}={}
     event.recommended=event.layer==='plan'?!event.explicit_review&&event.kind!=='review':event.layer==='actual'&&prior.length>0;
     if(event.recommended)event.recommended_dates=[...new Set(prior.map(r=>r.date))].sort();
   }
-  carryOver(projected,today,state?.preferences?.backlog_reset_on??null);
+  carryOver(projected,today,state?.preferences?.backlog_reset_on??null,journal?.skipped);
   const order={actual:0,plan:1,mock:2,contest:3};
   return projected.sort((a,b)=>a.date.localeCompare(b.date)||order[a.layer]-order[b.layer]||String(a.occurred_at || a.start_at || '').localeCompare(String(b.occurred_at || b.start_at || '')));
 }
@@ -118,12 +118,14 @@ function markReplaced(events){
 }
 // Presentation only: snapshots stay immutable and the planner never sees carried items.
 // Any attempt on or after the plan date settles the plan; failures go to the review policy instead.
-function carryOver(events,today,resetOn=null){
+function carryOver(events,today,resetOn=null,skipped=[]){
   markReplaced(events);
   const attempts=activeAttempts(events);
   for(const e of events)if(e.layer==='plan'&&e.problem_key){
     const after=attempts.filter(a=>a.problem_key===e.problem_key&&a.date>=e.date);
-    e.progress=after.some(completion)?'done':after.length?'tried':'pending';
+    // 어려워서 넘길래요 (R54) settles a recommendation, not a review.
+    const passed=e.kind!=='review'&&!e.explicit_review&&skipped.some(s=>s.problem_key===e.problem_key&&s.date>=e.date);
+    e.progress=after.some(completion)?'done':after.length?'tried':passed?'skipped':'pending';
   }
   if(!today)return;
   const first=new Map();
@@ -186,20 +188,6 @@ export function contestList(events,{platform='',scope='upcoming',now=new Date()}
   return events.filter(e=>e.layer==='contest'&&(!platform||e.platform===platform)&&
     (scope==='all'||Date.parse(e.start_at)+(Number.isFinite(e.duration_minutes)?e.duration_minutes*60000:0)>=new Date(now).getTime()))
     .sort((a,b)=>Date.parse(a.start_at)-Date.parse(b.start_at)||a.id.localeCompare(b.id));
-}
-
-/** Explain importer safeguards rather than implying every warning is malformed Markdown. */
-export function syncDiagnostic(status){
- const blocked=status?.lastResults?.filter(r=>['history_rewritten','error'].includes(r.status))??[];
- if(blocked.length)return `풀이 저장소 읽기 확인 필요: ${blocked.map(r=>`${r.repo_id} (${r.status})`).join(', ')}. 경로와 Git 이력을 확인해 주세요. 기존 기록은 유지돼요.`;
- const warnings=(status?.lastWarnings??[]).flatMap(w=>(w.flags??[]).map(flag=>({repo:w.repo_id,flag})));
- if(!warnings.length)return null;
- const conflicts=warnings.filter(w=>w.flag.startsWith('markdown_attempt_conflict:'));
- const other=warnings.filter(w=>!w.flag.startsWith('markdown_attempt_conflict:'));
- const parts=[];
- if(conflicts.length)parts.push(`기존 시도와 원본 수정 내용이 달라요: ${conflicts.map(w=>`${w.repo} / ${w.flag.slice('markdown_attempt_conflict:'.length)}`).join(', ')}. 시간·결과 변경도 같은 시도 ID의 충돌로 남아요. 이전 풀이와 시각은 보존했어요. 원본 수정이 새 시도인지 정정인지 확인해 주세요.`);
- if(other.length)parts.push(`가져오기 확인 항목: ${other.map(w=>`${w.repo} / ${w.flag}`).join(', ')}. 해당 파일·행의 형식이나 결과를 확인해 주세요.`);
- return parts.join(' ');
 }
 
 /** Exact native identity for the desktop editor; never derive IDs from titles. */

@@ -1,6 +1,8 @@
 // The app against the real relay code (worker + ledger on node:sqlite) and a made-up solved.ac (docs/product.md R43).
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {writeFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {handle} from '../../deploy/solvedac-relay/worker.mjs';
 import {UsageLedger} from '../../deploy/solvedac-relay/ledger.mjs';
@@ -8,15 +10,19 @@ import {createStartPointService,startPointResponse,MAX_IMPORT_PAGES} from '../lo
 import {SOLVEDAC_ERRORS,MAX_METADATA_LOOKUPS} from '../solvedac-boj.mjs';
 import {desktopResponse} from '../local-desktop.mjs';
 import {createDatabase} from './helpers/d1.mjs';
+import {tempRoot} from './helpers/temp.mjs';
+import {normalizePreferences,timeLimitOf,TIME_LIMIT_TIERS} from '../core/preferences.mjs';
+import {TIER_NAMES} from '../public/ui.mjs';
 import {ACTION_COST,COST,USER_LIMIT,BLOCK} from '../core/relay-limits.mjs';
 import {prefetchPlan} from '../mastery/boj-prefetch.mjs';
 import {planBojLaneV4} from '../mastery/boj-lane-v4.mjs';
+import {BOJ_STEPS} from '../mastery/boj-lane.mjs';
 import {PLACEMENT} from '../mastery/placement.mjs';
 import {getPreferences,putPreferences} from '../core/store.mjs';
 import {usageText,usageTable,usageNotes,shouldOfferMonth,usageMeter} from '../../desktop/ui/start-point.mjs';
 
 const RELAY='https://relay.example';
-function setup({key=null,solved=4}={}) {
+function setup({key=null,solved=4,bojCachePath}={}) {
   const db=new DatabaseSync(':memory:'),sql={exec(q,...v){const s=db.prepare(q);const rows=/^\s*SELECT/.test(q)?s.all(...v).map(r=>({...r})):(s.run(...v),[]);return {toArray:()=>rows};}};
   const ledger=new UsageLedger({storage:{sql}}),asked=[],limiter={limit:async()=>({success:true})};
   const env={SOLVED_AC_CLIENT_ID:'aldy-id',SOLVED_AC_CLIENT_SECRET:'aldy-secret',REDIRECT_URIS:'http://localhost:47823/oauth/solvedac/callback',
@@ -37,7 +43,7 @@ function setup({key=null,solved=4}={}) {
   const call=async(path,method='GET',body)=>{
     const request=()=>new Request('http://local'+path,{method,...(body?{body:JSON.stringify(body)}:{})});
     const r=await startPointResponse(request(),{db:app,learnerId:'owner',service})
-      ??await desktopResponse(request(),{db:app,learnerId:'owner',loadCatalog:async()=>{throw new Error('none');},solvedacSearch:service.search});
+      ??await desktopResponse(request(),{db:app,learnerId:'owner',loadCatalog:async()=>{throw new Error('none');},solvedacSearch:service.search,...(bojCachePath?{bojCachePath}:{})});
     return [r.status,await r.json()];
   };
   const signIn=async()=>{const [,r]=await call('/api/start-point/signin','POST');state=new URL(r.authorizeUrl).searchParams.get('state');
@@ -63,6 +69,24 @@ test('the timer asks at the time of a company test, then at the time most solver
   const prefs=await getPreferences(s.app,'owner');
   await putPreferences(s.app,'owner',{...prefs,learner_profile:{purpose:'contest',answered_at:'2026-12-23T00:00:00Z'}});
   assert.deepEqual((await s.call('/api/local/boj/check-minutes'))[1],{minutes:[70]});assert.equal(s.asked.length,0);
+});
+
+test('the learner sets the limit of each tier: that minute alone, 0 asks nothing, an empty tier keeps the times of the app (R53)',async t=>{
+  const bojCachePath=join(tempRoot(t,'time-limits-').root,'boj.json');
+  writeFileSync(bojCachePath,JSON.stringify({problems:{1:{title:'b',level:5,tags:[]},2:{title:'s',level:6,tags:[]},3:{title:'g',level:13,tags:[]}},searches:{}}));
+  const s=setup({bojCachePath});t.after(()=>s.app.close());
+  const minutes=async id=>(await s.call('/api/local/boj/check-minutes?id='+id))[1],before=await minutes(3);assert.equal(before.own,undefined);
+  const [code,saved]=await s.call('/api/preferences','PUT',{time_limits:{bronze:15,silver:0}});assert.equal(code,200);
+  assert.deepEqual(saved.time_limits,{bronze:15,silver:0,gold:null,platinum:null,diamond:null,ruby:null});
+  assert.deepEqual([await minutes(1),await minutes(2),await minutes(3)],[{minutes:[15],own:true},{minutes:[],own:true},before]);
+  assert.equal((await minutes(404)).own,undefined,'an unknown level has no tier');
+  await s.call('/api/preferences','PUT',{time_limits:{bronze:null,gold:75}});
+  assert.deepEqual([(await minutes(1)).own,await minutes(3)],[undefined,{minutes:[75],own:true}],'changed at any time');assert.equal(s.asked.length,0);
+  assert.deepEqual(TIER_NAMES.map(n=>n.toLowerCase()),TIME_LIMIT_TIERS,'the screen and the store name the same tiers');
+  assert.deepEqual([0,1,5,6,30,31,null].map(l=>timeLimitOf({bronze:10,silver:20,ruby:90},l)),[null,10,10,20,90,null,null]);
+  assert.ok(!('time_limits' in normalizePreferences({})));
+  for(const bad of [null,[],{gold:4},{gold:301},{gold:12.5},{gold:'30'},{gold3:30}])
+    assert.throws(()=>normalizePreferences({time_limits:bad}),/time limits/,JSON.stringify(bad));
 });
 
 test('signed in without a key: searches go out with the user token, and the app shows what is left',async t=>{
@@ -94,11 +118,14 @@ test('importing past solves costs at most 31 searches, however many there are',a
   assert.equal(ACTION_COST.past_solves,(MAX_IMPORT_PAGES+1)*COST.search);
 });
 
+const CONCEPTS=[...new Set(BOJ_STEPS.steps.flatMap(s=>s.concepts))];
 test('the costs on the screen are the most the code can ask for, and one full account covers a first day',()=>{
   let month=0,refresh=0;
   for(const purpose of [null,'coding_test','contest'])for(let level=1;level<=30;level++){
-    for(const everyType of [false,purpose==='coding_test']){
-      const searches=prefetchPlan({level,purpose,everyType}).groups.reduce((n,g)=>n+1+g.bands.filter(b=>b.query!==g.query).length,0);month=Math.max(month,searches);
+    // Whatever was solved before: nothing, every concept many times, or some of them.
+    for(const everyType of [false,purpose==='coding_test'])for(const solved of [()=>0,()=>9,i=>i%4*3]){
+      const conceptCounts=Object.fromEntries(CONCEPTS.map((c,i)=>[c,solved(i)]));
+      const searches=prefetchPlan({level,purpose,everyType,conceptCounts}).groups.reduce((n,g)=>n+1+g.bands.filter(b=>b.query!==g.query).length,0);month=Math.max(month,searches);
     }
     const startPoint={past_solves:{n:10,p25:level,median:level,p75:level,max:level}};
     for(const target_date of [undefined,'2027-02-28'])
@@ -113,6 +140,8 @@ test('the costs on the screen are the most the code can ask for, and one full ac
   const limits={user:USER_LIMIT,costs:ACTION_COST,block:BLOCK},times=usage=>usageTable(limits,usage).map(r=>r.times);
   assert.deepEqual(times(null),['약 27번','166번','1번','20번','5번']);
   assert.deepEqual(times({remaining:65}),['약 3번','21번','5일 뒤 가능','2번','1일 뒤 가능']);
+  assert.deepEqual(usageTable(limits,{remaining:500},'2027-01-24').map(r=>r.times)[2],'1월 24일부터','a held month shows its day, however many units are left');
+  assert.equal(usageTable({...limits,user:{max:5000,daily:0}},{remaining:5000})[2].times,'1번','once in four weeks at most');
   assert.equal(usageNotes(limits).length,3);
 });
 

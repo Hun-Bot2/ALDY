@@ -50,7 +50,7 @@ test('manual ticks ingest only new commits and retain failed independent-claim p
   assert.deepEqual(ledger.attempts.map(row=>row.recorded_outcome),['reported_completion','failed']);
 });
 
-test('history rewrite remains halted on later sync ticks',async t=>{
+test('after a reset the branch is read on, and what was read stays',async t=>{
   const r=repo(),db=createDatabase(); t.after(()=>{db.close();r.cleanup();});
   r.commit('README.md','base','base');
   r.commit('baekjoon/1000.py','old','old');
@@ -59,9 +59,9 @@ test('history rewrite remains halted on later sync ticks',async t=>{
   await sync.tick();
   r.run('reset','-q','--hard','HEAD~1');
   r.commit('baekjoon/1001.py','new','rewritten','2026-10-17T11:00:00+09:00');
-  assert.equal((await sync.tick()).lastResults[0].status,'history_rewritten');
-  assert.equal((await sync.tick()).lastResults[0].status,'history_rewritten');
-  assert.deepEqual((await readLedger(db,'owner')).attempts.map(row=>row.problem_key),['baekjoon:1000']);
+  assert.equal((await sync.tick()).lastResults[0].status,'ok');
+  assert.equal((await sync.tick()).lastResults[0].status,'up_to_date');
+  assert.deepEqual((await readLedger(db,'owner')).attempts.map(row=>row.problem_key).sort(),['baekjoon:1000','baekjoon:1001']);
 });
 
 test('per-repository failures are reported and do not reject ticks',async t=>{

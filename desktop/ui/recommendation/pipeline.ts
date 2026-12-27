@@ -5,6 +5,7 @@ import {NodeMotion} from './motion.ts';
 import {countChange,REGION_COLORS,type CountComparison,type Point} from './swarm.ts';
 import {linkHorizontal} from 'd3-shape';
 import {koreanReason,reviewCopy} from '../../../hosted/public/recommendation-copy.mjs';
+import {fill} from '../../../hosted/public/locale.mjs';
 import {canvasCandidates} from './canvas.ts';
 import {decodeItem,sourceRecords,record,type Item,type Data} from './model.ts';
 import {createTargetFit,rowConcepts} from './target-fit.ts';
@@ -40,7 +41,7 @@ export function conciseReason(item:Item){
 const lastBojLane=new WeakMap<Document,ReturnType<typeof bojLane>>();
 
 export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,refreshBoj,openProblem,root,legendRoot,explanationRoot,conceptRoot,plan,records,overdue,reviews,comparisons={},excluded=[],translate:t,regionList,onRegion,detailMeta,detailActions,aiSection,openFull,onDetailSelect,onDetailClose,onBeforeDetailChange}: {
- conceptLabel?:(id:string)=>string;loadBoj?:()=>Promise<unknown>;refreshBoj?:()=>Promise<unknown>;openProblem?:(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
+ conceptLabel?:(id:string)=>string;loadBoj?:()=>Promise<unknown>;refreshBoj?:()=>Promise<unknown>;openProblem?:(problem:{platform:string;id:string;url:string;title:string})=>void;
  root:HTMLElement;legendRoot?:HTMLElement;explanationRoot?:HTMLElement;conceptRoot:Node;comparisons?:Partial<Record<Region,CountComparison>>;plan:unknown;records:unknown[];overdue:Data[];reviews:Data[];excluded?:string[];
  translate:(s:string)=>string;/** The problems of a region as list rows, for the side panel. */regionList:(region:Region,items:Data[],reasons:string[])=>Node;onRegion?:(region:Region|null)=>void;
  detailMeta?:(raw:Data)=>string|Node;detailActions?:(raw:Data)=>HTMLElement|null;aiSection?:(raw:Data)=>HTMLElement|null;openFull?:(raw:Data)=>void;onDetailSelect?:(raw:Data)=>void;onDetailClose?:()=>void;onBeforeDetailChange?:()=>void;
@@ -123,14 +124,14 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
   // Where this problem belongs, and the way back to that list.
   if(from){
    const [,label]=labels.find(([key])=>key===from)!,back=el('button','pipeline-detail-kind') as HTMLButtonElement;back.type='button';
-   back.append(icon('chevronLeft'),regionTitle(from,t(label),byRegion()[from].length));back.setAttribute('aria-label',t('{value1} 목록으로').replace('{value1}',t(label)));back.onclick=()=>openRegion(from);explanationRoot.append(back);
+   back.append(icon('chevronLeft'),regionTitle(from,t(label),byRegion()[from].length));back.setAttribute('aria-label',fill(t('{value1} 목록으로'),{value1:t(label)}));back.onclick=()=>openRegion(from);explanationRoot.append(back);
   }
   fit.select(item?String(raw.problem_key??''):null);
   const panelHead=sidePanelHeading(String(raw.title??raw.problem_key),{level:'h3',onClose:closePanel});panelHead.classList.add('pipeline-panel-header');const titleNode=(panelHead.querySelector('.side-panel-title') as HTMLElement);titleNode.classList.add('pipeline-explanation-title');titleNode.title=titleNode.textContent??'';const panelClose=panelHead.querySelector('button');if(panelClose)panelClose.className='pipeline-explanation-close';explanationRoot.append(panelHead);
   const meta=detailMeta?detailMeta(raw):[raw.platform,raw.difficulty].filter(v=>v!==undefined&&v!==null&&v!=='').join(' · ');if(meta){const m=el('p','meta pipeline-detail-meta');m.append(meta);explanationRoot.append(m);}
   const actions=detailActions?.(raw);if(actions){actions.classList.add('pipeline-detail-actions');explanationRoot.append(actions);}
   // L1: why now
-  const why=el('section','pipeline-detail-why');why.append(el('h4','','왜 지금 이 문제?'));explanationRoot.append(why);
+  const why=el('section','pipeline-detail-why');why.append(el('h4','',review||item?.review?'복습하는 이유':'추천하는 이유'));explanationRoot.append(why);
   const refs=selected?baseProblemEvidence(selected.sources):[];
   if(item){
    const strongest=item.factors.filter(f=>f.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,2);
@@ -154,7 +155,7 @@ export function renderDashboardPipeline({conceptLabel=(id:string)=>id,loadBoj,re
    const late=due&&today?Math.round((Date.parse(today)-Date.parse(due))/864e5):null;
    const last=(records as Data[]).filter(r=>r?.layer==='actual'&&r.problem_key===raw.problem_key&&r.status!=='superseded').map(r=>String(r.date??'')).filter(Boolean).sort().at(-1);
    const sentence=el('p','pipeline-readable-reason'),stepCopy=reviewCopy(raw);
-   sentence.textContent=stepCopy?t(stepCopy.reason).replace('{value1}',String(stepCopy.value)):review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):raw.carried_from?t('추천한 날')+' '+raw.carried_from+' · '+t('아직 풀이 기록이 없어 오늘로 옮겼어요.'):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
+   sentence.textContent=stepCopy?fill(t(stepCopy.reason),{value1:stepCopy.value}):review?[due?t('복습 기한')+' '+due+(late!==null&&late>0?' · '+late+t('일 지남'):late===0?' · '+t('오늘'):''):t('기한 미기록'),last?t('마지막 기록')+' '+last:null].filter(Boolean).join(' · '):raw.carried_from?t('추천한 날')+' '+raw.carried_from+' · '+t('아직 풀이 기록이 없어 오늘로 옮겼어요.'):t('저장된 계획과 일정에 따라 표시된 문제입니다.');
    why.append(sentence);
    if(review)why.append(el('p','meta',stepCopy?.next??'복습은 저장된 기한과 우선순위로 정해집니다.'));
   }

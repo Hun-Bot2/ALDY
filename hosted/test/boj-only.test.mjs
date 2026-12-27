@@ -52,13 +52,15 @@ test('no fetched problems: an empty plan, not problems from another site',()=>{
   assert.deepEqual(empty.slots,[]);assert.equal(empty.progression.status,'insufficient_local_problems');
 });
 
-test('target tier and date move the wanted level along a straight path, inside the window',()=>{
+test('boj-lane-v3: target tier and date move the wanted level along a straight path, inside the window; v4 shows the tier only',()=>{
   const p=profile({platform_scope:'baekjoon',target_tier:'gold4',target_date:'2027-02-10'}),window={lo:4,hi:10};
   const at=day=>laneGoal({profile:p,level:8,window,date:day}).week_level;
   assert.equal(at('2026-12-16'),9);assert.equal(at('2027-02-01'),10,'never above the window');
   assert.equal(laneGoal({profile:{...p,solvedac_tier:'bronze1'},level:8,window,date}).week_level,8,'never below the estimate');
   assert.equal(laneGoal({profile:p,level:8,window,date:'2027-02-10'}),null);
-  assert.equal(planBojLane({cache:problems,profile:p,date,order:'score'}).candidates[0].level,9);
+  const now=planBojLane({cache:problems,profile:p,date,order:'score'}),plain=planBojLane({cache:problems,profile:{...p,target_tier:undefined},date,order:'score'});
+  assert.equal(now.candidates[0].level,8,'the level of today');assert.deepEqual(now.candidates,plain.candidates);assert.equal(now.goal.target_name,'Gold IV');
+  assert.ok(!now.candidates[0].reason.includes('목표'),'what does not move the pick is no reason for it');
 });
 
 test('survey fields: known values only, and old profiles stay valid',()=>{
@@ -81,7 +83,7 @@ test('every site, contests (R38 보충): the fetched Baekjoon pick comes first, 
   assert.deepEqual(mixed.slots.filter(s=>s.kind==='review').map(s=>s.problem_key).sort(),['baekjoon:2000','codeforces:1A']);
   assert.equal(mixed.progression.policy,'aldy-engine-4','the engine keeps its own candidates');
 });
-test('coding test on every site: Codeforces and AtCoder only fill in while no Baekjoon problem is on this computer',()=>{
+test('coding test on every site (R55): the lane gives the new problem, from another site when Baekjoon has none of the type',()=>{
   const attempts=[solved('r2','codeforces:1A',{review_needed:true})],greedy=catalogFromData({version:'fx',concepts:[{id:'greedy',label:'greedy'}],
     problems:cf.map(p=>({...p,concepts:[{id:'greedy',status:'approved'}]}))});
   const of=(purpose,boj)=>journalPlan({date,now:date+'T03:00:00Z',ledger:{attempts,rating_observations:[]},catalog:greedy,priorPlans:[],progressionVersion:'engine-4',
@@ -89,7 +91,7 @@ test('coding test on every site: Codeforces and AtCoder only fill in while no Ba
   const fresh=p=>p.slots.filter(s=>s.kind!=='review').map(s=>s.problem_key.split(':')[0]);
   const test=of('coding_test',cache);
   assert.deepEqual(fresh(test),['baekjoon']);assert.deepEqual(test.slots.filter(s=>s.kind==='review').map(s=>s.problem_key),['codeforces:1A'],'reviews stay on every site');
-  assert.ok(test.progression.recommendation_candidates.every(r=>r.platform==='baekjoon'));
+  assert.ok(test.progression.recommendation_candidates.slice(0,1).every(r=>r.platform==='baekjoon'),'Baekjoon has the first turn');
   assert.deepEqual([test.progression.platform_scope,test.progression.profile.platform_scope],['baekjoon','all']);
   assert.deepEqual(fresh(of('coding_test',{problems:{},searches:{}})),['codeforces']);assert.deepEqual(fresh(of('coding_test',null)),['codeforces']);
   assert.deepEqual(fresh(of('contest',cache)),['baekjoon','codeforces']);

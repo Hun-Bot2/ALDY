@@ -10,7 +10,8 @@
  */
 import {record,type Data} from './model.ts';
 import {infoTip} from './target-fit.ts';
-import {icon,tierBadge} from '../../../hosted/public/ui.mjs';
+import {fill} from '../../../hosted/public/locale.mjs';
+import {icon,tierBadge,shortDifficulty} from '../../../hosted/public/ui.mjs';
 
 type T=(s:string)=>string;
 const mk=(t:T)=>(tag:string,cls:string,text?:string)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=t(text);return n;};
@@ -50,10 +51,10 @@ export function createConceptView({translate:t,label,onFilter,onHover,countOf}:{
    const name=el('span','concept-name');name.textContent=label(row.id);name.title=label(row.id);
    const track=el('span','concept-track');
    if(row.score!==null){const dot=el('i','fit-dot concept-dot');dot.style.left=pct(row.score);dot.dataset.score=String(row.score);track.append(dot);}
-   const meta=el('span','concept-meta');const count=el('span','meta');count.textContent=t('기록 {value1}건').replace('{value1}',String(row.successes));meta.append(count);
+   const meta=el('span','concept-meta');const count=el('span','meta');count.textContent=fill(t('기록 {value1}건'),{value1:row.successes});meta.append(count);
    const review=row.reviewNeed!==null&&row.reviewNeed>=REVIEW_MARK;
    if(review){const chip=el('span','concept-review');const icon=el('i','concept-review-icon');icon.setAttribute('aria-hidden','true');chip.append(icon,document.createTextNode(t('복습 필요')));meta.append(chip);}
-   b.setAttribute('aria-label',[label(row.id),row.score===null?t('기록 0건'):t('숙련도 지표')+' '+row.score.toFixed(2),t('기록 {value1}건').replace('{value1}',String(row.successes)),review?t('복습 필요'):''].filter(Boolean).join(' · '));
+   b.setAttribute('aria-label',[label(row.id),row.score===null?t('기록 0건'):t('숙련도 지표')+' '+row.score.toFixed(2),fill(t('기록 {value1}건'),{value1:row.successes}),review?t('복습 필요'):''].filter(Boolean).join(' · '));
    b.append(name,track,meta);
    b.addEventListener('click',()=>{filter=filter===row.id?null:row.id;for(const n of list.querySelectorAll('.concept-item'))n.setAttribute('aria-pressed',String((n as HTMLElement).dataset.concept===filter));onFilter(filter);syncClear();});
    b.addEventListener('mouseenter',()=>onHover(row.id));b.addEventListener('mouseleave',()=>onHover(null));b.addEventListener('focus',()=>onHover(row.id));b.addEventListener('blur',()=>onHover(null));
@@ -74,9 +75,9 @@ export function createConceptView({translate:t,label,onFilter,onHover,countOf}:{
 export type BojExam={types:number;met:number;each:number;left:number;per_day:number};
 export type BojLane={entry:string|null;exam:BojExam|null;level:{level:number;name:string;source:string}|null;
   window:{lo:number;hi:number;lo_name:string;hi_name:string}|null;
-  candidates:{problem_key:string;title:string;url:string;level:number;level_name:string;step_title?:string}[]};
+  candidates:{problem_key:string;title:string;url:string;level:number;level_name:string;step_title?:string;platform:string;native:number|null}[]};
 export const BOJ_SOURCE_LABELS:Record<string,string>={marked_records:'혼자 푼 기록과 못 푼 기록 기준',placement:'배치 테스트 기준',past_solves:'가져온 과거 기록 기준',
- recorded_solves:'기록한 풀이 기준',self_report:'설문 티어 기준',community_correspondence:'CF/AtCoder 레이팅 대응표 기준',default:'기본값'};
+ recorded_solves:'기록한 풀이 기준',self_report:'설문 티어 기준',codeforces_rating:'Codeforces 레이팅 기준',community_correspondence:'CF/AtCoder 레이팅 대응표 기준',default:'기본값'};
 /** The level rests on the learner's own records, not on a start level. */
 const fromRecords=(source:string)=>source==='marked_records'||source==='recorded_solves';
 const TIERS=['Bronze','Silver','Gold','Platinum','Diamond','Ruby'];
@@ -89,8 +90,8 @@ function bojExam(value:unknown):BojExam|null{
 }
 /** "유형 12/27개 · 유형마다 1문제까지 15문제 남음 · 하루 1문제" */
 export const examLine=(e:BojExam,t:T)=>[t('유형')+` ${e.met}/${e.types}`,
- e.left?t('유형마다 {value1}문제까지 {value2}문제 남음').replace('{value1}',String(e.each)).replace('{value2}',String(e.left)):null,
- e.left?t('하루 {value1}문제').replace('{value1}',String(e.per_day)):null].filter(Boolean).join(' · ');
+ e.left?fill(t('유형마다 {value1}문제까지 {value2}문제 남음'),{value1:e.each,value2:e.left}):null,
+ e.left?fill(t('하루 {value1}문제'),{value1:e.per_day}):null].filter(Boolean).join(' · ');
 export function bojLane(value:unknown):BojLane|null{
  const v=record(value),level=record(v.level),win=record(v.window),candidates=Array.isArray(v.candidates)?v.candidates.map(record):[];
  const valid=candidates.filter(c=>Number.isInteger(c.level)&&(c.level as number)>=1&&(c.level as number)<=30&&typeof c.url==='string');
@@ -99,7 +100,8 @@ export function bojLane(value:unknown):BojLane|null{
  return {entry:typeof entry.title==='string'?entry.title:null,exam:bojExam(v.exam),
   level:Number.isInteger(level.level)?{level:level.level as number,name:String(level.name??''),source:String(level.source??'default')}:null,
   window:Number.isInteger(win.lo)&&Number.isInteger(win.hi)?{lo:win.lo as number,hi:win.hi as number,lo_name:String(win.lo_name??''),hi_name:String(win.hi_name??'')}:null,
-  candidates:valid.map(c=>({problem_key:String(c.problem_key),title:String(c.title??c.problem_key),url:String(c.url),level:c.level as number,level_name:String(c.level_name??''),step_title:typeof c.step_title==='string'?c.step_title:undefined}))};
+  candidates:valid.map(c=>({problem_key:String(c.problem_key),title:String(c.title??c.problem_key),url:String(c.url),level:c.level as number,level_name:String(c.level_name??''),step_title:typeof c.step_title==='string'?c.step_title:undefined,
+   platform:String(c.problem_key).split(':')[0],native:typeof c.native==='number'?c.native:null}))};
 }
 
 // SOLVEDAC_ERRORS.signin (hosted/solvedac-boj.mjs): the sign-in button follows this sentence.
@@ -110,7 +112,8 @@ function signInButton(t:T){
  const button=document.createElement('button');button.type='button';button.className='button secondary solvedac-signin';button.textContent=t('solved.ac로 로그인');
  button.onclick=()=>window.parent.postMessage({type:'algorithm-solvedac-signin'},window.location.origin);return button;
 }
-export type BojOpen=(problem:{platform:'baekjoon';id:string;url:string;title:string})=>void;
+const SITE_PREFIX:Record<string,string>={baekjoon:'BOJ ',codeforces:'Codeforces ',atcoder:'AtCoder '};
+export type BojOpen=(problem:{platform:string;id:string;url:string;title:string})=>void;
 export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpen?:BojOpen;onRefresh?:()=>Promise<void>}){
  const el=mk(t),section=el('section','boj-group');section.setAttribute('aria-label',t('백준 추천'));section.hidden=true;
  return {element:section,update(lane:BojLane|null,note=''){
@@ -119,7 +122,8 @@ export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpe
    lastFailure.set(document,message);const line=section.querySelector('.boj-refresh-status')??status;
    line.textContent=t(message);if(message===NEEDS_SIGN_IN)line.append(' ',signInButton(t));
   };
-  const head=el('div','section-heading');head.append(el('h2','','백준 추천 · solved.ac 레벨'));
+  const mixed=lane.candidates.some(c=>c.platform!=='baekjoon');
+  const head=el('div','section-heading');head.append(el('h2','',mixed?'추천 문제 · solved.ac 레벨':'백준 추천 · solved.ac 레벨'));
   // Explicit action only: one solved.ac search per press (the dashboard otherwise reads the local cache).
   if(onRefresh){const refresh=el('button','sync-action boj-refresh','추천 새로 받기') as HTMLButtonElement;refresh.type='button';refresh.onclick=async()=>{refresh.disabled=true;refresh.setAttribute('aria-busy','true');refresh.textContent=t('받는 중…');lastFailure.delete(document);status.textContent='';try{await onRefresh();}catch(error){const message=String((error as Error)?.message??error);
    showFailure(/credentials|SOLVED_AC/.test(message)?'solved.ac 키가 앱에 등록되면 추천을 받을 수 있어요.'
@@ -139,18 +143,19 @@ export function createBojGroup({translate:t,onOpen,onRefresh}:{translate:T;onOpe
   axis.append(el('span','fit-name-head','문제'),el('span','boj-level-head','레벨'),scale);if(onOpen)axis.append(el('span',''));grid.append(axis);grid.classList.toggle('has-open',Boolean(onOpen));
   for(const c of lane.candidates){
    const a=el('div','fit-row fit-item boj-row');a.dataset.key=c.problem_key;a.setAttribute('role','listitem');
-   const name=el('span','fit-name'),title=el('a','boj-title') as HTMLAnchorElement;title.href=c.url;title.target='_blank';title.rel='noopener noreferrer';title.textContent=c.title;title.title=c.title+' · '+t('새 탭에서 열기');const meta=el('small','meta');meta.textContent=c.problem_key.replace('baekjoon:','BOJ ')+(c.step_title?' · '+t(c.step_title):'');name.append(title,meta);
+   const name=el('span','fit-name'),title=el('a','boj-title') as HTMLAnchorElement;title.href=c.url;title.target='_blank';title.rel='noopener noreferrer';title.textContent=c.title;title.title=c.title+' · '+t('새 탭에서 열기');const meta=el('small','meta');meta.textContent=(SITE_PREFIX[c.platform]??'')+c.problem_key.split(':')[1]+(c.step_title?' · '+t(c.step_title):'');name.append(title,meta);
    const track=el('span','fit-a');
    if(lane.window){const band=el('i','fit-band');band.style.left=pct(levelX(lane.window.lo)-.5/30);band.style.width=pct((lane.window.hi-lane.window.lo+1)/30);track.append(band);}
    if(lane.level){const line=el('i','fit-tau boj-level-line'+(fromRecords(lane.level.source)?'':' is-prior'));line.style.left=pct(levelX(lane.level.level));track.append(line);}
    const dot=el('i','fit-dot boj-dot');dot.style.left=pct(levelX(c.level));dot.dataset.level=String(c.level);dot.dataset.tier=c.level_name.split(' ')[0].toLowerCase();track.append(dot);
-   const level=el('span','boj-level');const badge=tierBadge(c.level,c.level_name);badge.classList.add('difficulty-value');level.append(badge);
+   const level=el('span','boj-level');const own=c.platform==='baekjoon'?null:shortDifficulty(c.platform,c.native);
+   if(own)level.append(own);else{const badge=tierBadge(c.level,c.level_name);badge.classList.add('difficulty-value');level.append(badge);}
    a.append(name,level,track);
-   if(onOpen){const open=el('button','boj-open') as HTMLButtonElement;open.type='button';open.append(icon('code'),t('풀기'));open.title=t('코드 워크스페이스에서 열고 오늘 기록에 추가해요');const id=c.problem_key.replace('baekjoon:','');open.onclick=()=>onOpen({platform:'baekjoon',id,url:c.url,title:c.title});a.append(open);}
+   if(onOpen){const open=el('button','boj-open') as HTMLButtonElement;open.type='button';open.append(icon('code'),t('풀기'));open.title=t('코드 워크스페이스에서 열고 오늘 기록에 추가해요');const id=c.problem_key.split(':')[1];open.onclick=()=>onOpen({platform:c.platform,id,url:c.url,title:c.title});a.append(open);}
    grid.append(a);
   }
   const legendItem=(cls:string,text:string)=>Object.assign(document.createElement('span'),{className:cls,textContent:t(text)});
-  legend.append(legendItem('fit-legend-item meta is-track-key','가로 위치 = solved.ac 레벨'));
+  legend.append(legendItem('fit-legend-item meta is-track-key',mixed?'다른 사이트는 환산':'가로 위치 = solved.ac 레벨'));
   section.append(head,status,legend,grid);
  }};
 }

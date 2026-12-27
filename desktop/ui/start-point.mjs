@@ -2,7 +2,7 @@
 // placement test. The engine keeps everything locally (hosted/local-start-point.mjs); the problem opens in the in-app
 // Baekjoon pane, and the answer buttons sit in that pane so the problem stays visible while answering.
 import { uiFormat, uiText } from '../../hosted/public/locale.mjs';
-import { fetchMonth } from '../../hosted/public/boj-month.mjs';
+import { fetchMonth, monthDay } from '../../hosted/public/boj-month.mjs';
 
 const LEVEL_FAMILIES = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ruby'];
 export function levelLabel(level) {
@@ -67,13 +67,15 @@ const ownKeyNotes = ({ own }) => [
   uiFormat('solved.ac이 이 앱 키에 정한 한도예요. 다 쓰면 1초에 {n}씩 다시 차서 {minutes}분이면 가득 차요.', { n: own.per_second, minutes: Math.ceil(own.max / own.per_second / 60) }),
 ];
 const timesLeft = (units, cost) => Math.floor(Math.max(0, units) / cost);
-/** How often each button still works, so nobody has to count solved.ac units (pure, for tests). Before sign-in: a new account. */
-export function usageTable({ user, costs }, usage) {
+/** How often each button still works, so nobody has to count solved.ac units (pure, for tests). Before sign-in: a new account.
+ *  The month is fetched once in four weeks (R57): once at most, or the day it opens again (`monthNext`). */
+export function usageTable({ user, costs }, usage, monthNext = null) {
   const left = usage ? Math.min(user.max, usage.remaining ?? usage.left) : user.max;
-  return [['백준 추천 새로 받기', costs.refresh, true], ['문제 탐색에서 백준 더 받기', costs.search_page], ['한 달치 백준 문제 받기', costs.month],
-    ['배치 테스트', costs.placement], ['과거 기록 가져오기', costs.past_solves]].map(([label, cost, about]) => {
-    const n = timesLeft(left, cost), days = Math.ceil((cost - left) / user.daily);
+  return [['백준 추천 새로 받기', costs.refresh, true], ['문제 탐색에서 백준 더 받기', costs.search_page], ['한 달치 백준 문제 받기', costs.month, false, 1],
+    ['배치 테스트', costs.placement], ['과거 기록 가져오기', costs.past_solves]].map(([label, cost, about, most = Infinity]) => {
+    const n = Math.min(most, timesLeft(left, cost)), days = Math.ceil((cost - left) / user.daily);
     const later = user.daily ? uiFormat('{days}일 뒤 가능', { days }) : uiText('잠시 뒤 가능');
+    if (most === 1 && monthNext) return { label: uiText(label), cost: uiFormat('{n}', { n: cost }), times: uiFormat('{day}부터', { day: monthDay(monthNext) }) };
     return { label: uiText(label), cost: uiFormat(about ? '최대 {n}' : '{n}', { n: cost }), times: n ? uiFormat(about ? '약 {n}번' : '{n}번', { n }) : later };
   });
 }
@@ -96,7 +98,7 @@ export function placementLeftText(pl) {
 }
 
 export function installStartPoint({ $, request, action, notify, problemPane, openExternal, refresh = () => {}, signedIn = () => {}, onAccount = () => {} }) {
-  let view = null;
+  let view = null, monthNext = null; // the day the month of Baekjoon problems can be fetched again
   const render = () => {
     const a = view?.account ?? {}; onAccount(a);
     const pl = view?.placement, running = Boolean(pl && !pl.finished_at && pl.current);
@@ -121,7 +123,7 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
     if (meter) {
       const cell = (tag, text) => { const el = document.createElement(tag); el.textContent = text; return el; };
       const limits = own ? { ...a.limits, user: { max: meter.max, daily: 0 } } : a.limits;
-      $('solvedac-usage-rows').replaceChildren(...usageTable(limits, { remaining: meter.left }).map(r => {
+      $('solvedac-usage-rows').replaceChildren(...usageTable(limits, { remaining: meter.left }, monthNext).map(r => {
         const tr = document.createElement('tr'); tr.append(cell('th', r.label), cell('td', r.cost), cell('td', r.times)); return tr; }));
       $('solvedac-usage-rules').replaceChildren(...(own ? ownKeyNotes(a.limits) : usageNotes(a.limits)).map(text => cell('p', text)));
     }
@@ -148,8 +150,10 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
     $('placement-finish').disabled = !pl.state.can_finish;
   };
   const load = async () => { try { view = await request('/api/start-point'); render(); } catch { /* engine not ready */ } };
-  /** The learner opened the solved.ac settings: show what is left now. */
+  const keepMonth = lane => { monthNext = lane?.month?.next_at ?? null; return lane; };
+  /** The learner opened the solved.ac settings: show what is left now, and when the month opens again. */
   const loadUsage = async () => {
+    void request('/api/local/boj').then(keepMonth).then(() => { if (view) render(); }).catch(() => { /* the table keeps its last answer */ });
     if (view?.account?.mode !== 'aldy' || !view.account.signedIn) return;
     try { view = await request('/api/start-point/usage', { method: 'POST', body: '{}' }); render(); } catch { await load(); /* the last known number stays; an ended sign-in shows */ }
   };
@@ -214,7 +218,7 @@ export function installStartPoint({ $, request, action, notify, problemPane, ope
   /** Asks once, when no other dialog is open: after the survey, after the key is saved, or at app start. */
   const offer = async () => {
     await load();
-    let lane = null; try { lane = await request('/api/local/boj'); } catch { return; }
+    let lane = null; try { lane = keepMonth(await request('/api/local/boj')); } catch { return; }
     if (document.querySelector('dialog[open]')) return;
     if (!shouldOfferPlacement(view, lane)) { offerMonth(lane); return; }
     $('placement-offer-level').textContent = uiFormat('지금 예상 레벨: {level}', { level: levelLabel(lane.level?.level) });

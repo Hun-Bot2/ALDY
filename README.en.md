@@ -77,7 +77,7 @@ The dashboard, settings, recording a Baekjoon problem in the code workspace, the
 
 - You record problems solved alone, solved with help from AI or a web search, and not solved. Ability rises with the first and falls with the other two, and those two come back as reviews.
 - The score is a weighted sum of the criteria. The weights are set by hand.
-- Solved problems and problems picked in the last 30 days are skipped. Baekjoon is picked separately on the solved.ac level scale.
+- Solved problems and problems picked in the last 30 days are skipped. Baekjoon is picked by solved.ac level. For coding tests on several sites, problems of the other sites are converted to this level and picked together.
 
 ## Verified results
 

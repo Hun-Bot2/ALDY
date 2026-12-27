@@ -50,10 +50,15 @@ function gitWatermark(p) {
   return p;
 }
 function practiceFeedback(p) {
-  if (!exact(p,['snapshot_ref','source_key','candidate_key','verdict','channel'])) throw new Error('invalid practice feedback payload');
+  // minutes (R54) is an optional key: older entries stay valid byte for byte.
+  if (!exact(p,['snapshot_ref','source_key','candidate_key','verdict','channel',...('minutes' in p?['minutes']:[])])) throw new Error('invalid practice feedback payload');
   identifier(p.snapshot_ref); nullable(p.source_key,problemKey); problemKey(p.candidate_key);
   oneOf(p.verdict,['related','partly','unrelated','skip'],'invalid feedback verdict');
   nullable(p.channel,v=>identifier(v));
+  if ('minutes' in p) {
+    if (p.verdict!=='skip') throw new Error('only a skip carries minutes');
+    nullable(p.minutes,v=>{ if (!Number.isInteger(v) || v<0 || v>525600) throw new Error('invalid skip minutes'); return v; });
+  }
   return p;
 }
 function ratingObservation(p) {
@@ -106,7 +111,8 @@ function submissionSyncMark(p) {
 
 // Recommendation feedback (specs/recommendation-feedback): consent records and helpfulness labels in one table.
 // 2 (R44): answers are also offered for sending, one month at a time after a preview. 1 kept them on this computer only.
-export const FEEDBACK_NOTICE_VERSION=2;
+// 3: a month also holds problems that could not be solved, their minutes, and the level the Baekjoon engine gave that day.
+export const FEEDBACK_NOTICE_VERSION=3;
 export const FEEDBACK_REASONS=['too_easy','too_hard','unrelated','already_known'];
 function recommendationFeedback(p) {
   if (p?.kind==='consent') {

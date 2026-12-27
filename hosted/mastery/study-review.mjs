@@ -18,6 +18,7 @@ import {canonicalKey,recommendable,trustedConcepts} from './related.mjs';
 import {isRecordedFailure} from './observations.mjs';
 import {candidateConcepts} from './prediction-tags.mjs';
 import {problemConcepts,codingTestProblem} from './boj-lane.mjs';
+import {SITE_LEVEL,lineLevel,mixesSites,siteLevel,siteProblems} from './site-level.mjs';
 import {toCommonScale} from './correspondence.mjs';
 import {seoulDate} from '../core/seoul-date.mjs';
 
@@ -31,7 +32,8 @@ export const REVIEW=Object.freeze({same_after:1,similar_after:3, // days; 3 is t
 const DAY=86400000,plusDays=(day,n)=>new Date(Date.parse(day)+n*DAY).toISOString().slice(0,10);
 const SOLVED=new Set(['independent','assisted','reported_completion']);
 const later=(a,b)=>a>b?a:b;
-/** How many reviews a day has room for: the learner's own number, else as many as fit in the daily minutes. */
+/** How many reviews a day has room for: the learner's own number, else as many as fit in the daily minutes. Two thirds of a day's
+ * problems instead missed its registered rule (research/level_follow, D4b), so this stays. */
 export const reviewsPerDay=({review,weekday_minutes})=>review?.per_day??Math.floor(weekday_minutes/REVIEW.minutes);
 
 /** true = helped, false = alone, null = nobody said (R35, R36). A problem not solved alone (R48) counts as helped. */
@@ -51,14 +53,26 @@ function describe(key,{problem,catalog,cache}){
   const concepts=[...known].sort();
   const native=b?.level>0?b.level:['cf_rating','atc_irt'].includes(p?.difficulty_kind)?p.difficulty_value:null;
   return {key,platform,...problemLabel(key,p??{},cache),concepts,native,
-    difficulty:native??p?.difficulty_value??null,common:native==null?null:toCommonScale(platform,native)?.value??null};
+    difficulty:native??p?.difficulty_value??null,common:native==null?null:toCommonScale(platform,native)?.value??null,
+    level:levelOf(key)?native:siteLevel(p),line:levelOf(key)?native:lineLevel(p)};
 }
 const overlap=(a,b)=>{const all=new Set([...a,...b]).size;return all?a.filter(c=>b.includes(c)).length/all:0;};
-/** Same concepts at about the same difficulty; null when it is not, or when either difficulty is unknown. */
-export function similarity(a,b){
+/** How a Baekjoon problem is compared with one of another site.
+ * measured: as solved.ac levels on the line of site-level.mjs when the problem to review is Silver 4 or harder. There the line is
+ * at most about 10 points of solve chance off, while the community table behind `common` takes a Baekjoon problem for about 500
+ * points easier than it is (research/level_link). Below Silver 4 the table stays: 800-900 points, the easiest problems there are.
+ * level: a coding test on several sites uses no other problems than those with a level (R55).
+ * common: "백준만" gets no problem of another site; one the learner solved is read as before. */
+const scaleOf=profile=>profile?.platform_scope==='baekjoon'?'common':mixesSites(profile)?'level':'measured';
+/** a: the problem to review. Same concepts at about the same difficulty; null when it is not, or when either difficulty is unknown. */
+export function similarity(a,b,scale='measured'){
   const shared=overlap(a.concepts,b.concepts);
   if(shared<REVIEW.overlap||a.native==null||b.native==null)return null;
-  const boj=levelOf(a.key)&&levelOf(b.key),gap=boj?Math.abs(a.native-b.native)/REVIEW.boj_levels:Math.abs(a.common-b.common)/REVIEW.band;
+  const boj=[a,b].filter(x=>levelOf(x.key)).length;
+  const [x,y]=scale==='measured'&&boj===1?[a.line,b.line]:[a.level,b.level];
+  const byLevel=boj===2||boj===1&&(scale==='level'||scale==='measured'&&x>=SITE_LEVEL.lo);
+  if(byLevel&&(x==null||y==null))return null;
+  const gap=byLevel?Math.abs(x-y)/REVIEW.boj_levels:Math.abs(a.common-b.common)/REVIEW.band;
   return gap<=1?{shared,gap}:null;
 }
 const closer=(x,y)=>y.shared-x.shared||x.gap-y.gap;
@@ -90,7 +104,7 @@ function offers(priorPlans,catalog){
 
 /** Reviews still open after the records up to a day, replayed in day order. tried: every problem solved or recorded as not
  * solved. done: how many reviews the records of each day answered. */
-export function openReviews({attempts=[],catalog,cache=null,priorPlans=[],settings=REVIEW}){
+export function openReviews({attempts=[],catalog,cache=null,priorPlans=[],settings=REVIEW,scale='measured'}){
   const records=dailyRecords(attempts,catalog,cache),offered=offers(priorPlans,catalog),open=new Map(),tried=new Set(),marked=new Set();
   const done=new Map(),answered=day=>done.set(day,(done.get(day)??0)+1);
   for(let i=0;i<records.length;){
@@ -115,7 +129,7 @@ export function openReviews({attempts=[],catalog,cache=null,priorPlans=[],settin
     for(const r of others){
       if(r.helped===null||r.helped&&!r.asked)continue;
       const match=[...open.values()].filter(v=>v.about.key!==r.key&&v.stuck_on<day&&(!r.helped||v.step==='similar'))
-        .map(v=>({v,linked:offered.get(r.key)===v.about.key,fit:similarity(v.about,r.about)})).filter(m=>m.linked||m.fit)
+        .map(v=>({v,linked:offered.get(r.key)===v.about.key,fit:similarity(v.about,r.about,scale)})).filter(m=>m.linked||m.fit)
         .sort((a,b)=>Number(b.linked)-Number(a.linked)||(a.fit&&b.fit?closer(a.fit,b.fit):0)
           ||a.v.marked_on.localeCompare(b.v.marked_on)||a.v.about.key.localeCompare(b.v.about.key))[0];
       if(match){open.delete(match.v.about.key);answered(day);}
@@ -125,12 +139,11 @@ export function openReviews({attempts=[],catalog,cache=null,priorPlans=[],settin
   return {reviews:[...open.values()],tried,done};
 }
 
-/** Where a similar problem may come from: Baekjoon for a coding test, Codeforces and AtCoder for contests. */
-function sites({purpose,platform_scope}={},cache){
-  const boj=Object.keys(cache?.problems??{}).length>0;
+/** Where a similar problem may come from: every site for a coding test (R55), Codeforces and AtCoder for contests. */
+function sites({purpose,platform_scope}={}){
   if(platform_scope==='baekjoon')return [['baekjoon']];
   if(purpose==='contest')return [['codeforces','atcoder']];
-  if(purpose==='coding_test')return [boj?['baekjoon']:['codeforces','atcoder']];
+  if(purpose==='coding_test')return [['baekjoon','codeforces','atcoder']];
   return [['baekjoon'],['codeforces','atcoder']];
 }
 function* problemsOf(platforms,{catalog,cache,purpose,atcoderMax}){
@@ -138,6 +151,7 @@ function* problemsOf(platforms,{catalog,cache,purpose,atcoderMax}){
     if(purpose==='coding_test'&&!codingTestProblem(p))continue;
     yield {about:describe('baekjoon:'+id,{catalog,cache}),solvers:p.solved_count??0};
   }
+  if(purpose==='coding_test')for(const p of platforms.includes('codeforces')?siteProblems(catalog):[])yield {about:describe(p.key,{catalog,cache}),solvers:0};
   else for(const p of catalog.problems.values()){
     if(!platforms.includes(p.platform)||!recommendable(p)||p.platform==='atcoder'&&(p.atc_experimental||atcoderMax!=null&&p.difficulty_value>atcoderMax))continue;
     yield {about:describe(p.key,{catalog,cache}),solvers:0};
@@ -150,11 +164,12 @@ const shown=a=>({problem_key:a.key,title:a.title,url:a.url,platform:a.platform,c
  * so a problem marked yesterday is not behind a long list, unless the learner wants the longest wait first. avoid: the new
  * problems the day already shows, which no review may take. */
 export function planReviews({date,attempts=[],catalog,cache=null,priorPlans=[],profile=null,atcoderMax=null,limit=Infinity,settings={},avoid=[]}){
-  const days={...REVIEW,...settings},{reviews,tried,done}=openReviews({attempts,catalog,cache,priorPlans,settings:days}),taken=new Set([...tried,...avoid]);
+  const days={...REVIEW,...settings},scale=scaleOf(profile);
+  const {reviews,tried,done}=openReviews({attempts,catalog,cache,priorPlans,settings:days,scale}),taken=new Set([...tried,...avoid]);
   const first=days.order==='waiting'?1:-1;
   const rows=reviews.filter(r=>profile?.platform_scope!=='baekjoon'||r.about.platform==='baekjoon')
     .sort((a,b)=>first*a.due_from.localeCompare(b.due_from)||a.about.key.localeCompare(b.about.key));
-  const pools=sites(profile??{},cache).map(platforms=>({platforms,rows:null}));
+  const pools=sites(profile??{}).map(platforms=>({platforms,rows:null}));
   const similarTo=about=>{
     if(!about.concepts.length||about.native==null)return null;
     for(const pool of pools){
@@ -162,7 +177,7 @@ export function planReviews({date,attempts=[],catalog,cache=null,priorPlans=[],p
       let best=null;
       for(const p of pool.rows){
         if(taken.has(p.about.key)||p.about.key===about.key)continue;
-        const fit=similarity(about,p.about);if(!fit)continue;
+        const fit=similarity(about,p.about,scale);if(!fit)continue;
         const order=best&&(closer(fit,best.fit)||best.solvers-p.solvers||p.about.key.localeCompare(best.about.key));
         if(!best||order<0)best={...p,fit};
       }

@@ -6,10 +6,13 @@ if(typeof window!=='undefined')try{locale=normalizeLocale(window.localStorage?.g
 export const getLocale=()=>locale;
 export const messages=catalogs;
 export const translate=(language,key)=>catalogs[normalizeLocale(language)][key]??catalogs.ko[key]??key;
-/** Explicit UI formatting only. Interpolated titles/notes/identifiers are kept verbatim. */
+/** Puts the values into a translated text; the only place that does so. {name} is the value, kept verbatim (titles, notes,
+ * identifiers). {name|day|days} is the word that goes with it: 1 day, 2 days. */
+export const fill=(template,values)=>template.replace(/\{([A-Za-z][A-Za-z0-9_]*)(?:\|([^{}|]*)\|([^{}|]*))?\}/g,(match,key,one,many)=>
+ !Object.hasOwn(values,key)?match:one===undefined?String(values[key]):String(values[key])==='1'?one:many);
+/** Explicit UI formatting only. */
 export function uiFormat(source,values={}){
- const template=catalogs[locale]['ui:'+source]??source;
- return template.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g,(match,key)=>Object.hasOwn(values,key)?String(values[key]):match);
+ return fill(catalogs[locale]['ui:'+source]??source,values);
 }
 const countTemplates=Object.keys(catalogs.ko).filter(key=>key.startsWith('ui:')&&key.includes('{count}')).map(key=>({key,parts:key.slice(3).split('{count}')}));
 export function uiText(text){
@@ -19,7 +22,7 @@ export function uiText(text){
   if(!text.startsWith(before)||!text.endsWith(after))continue;
   const count=text.slice(before.length,after?text.length-after.length:undefined);
   if(!/^[0-9][0-9,]*$/.test(count))continue;
-  return translate(locale,key).replace('{count}',count);
+  return fill(translate(locale,key),{count});
  }
  return text;
 }

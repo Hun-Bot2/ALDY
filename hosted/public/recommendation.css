@@ -225,6 +225,7 @@
 :root[data-hide-difficulty=true] .boj-group .boj-open{margin-left:auto}
 /* Level column: left-aligned badge + name right after the problem, same start for every row and the header. */
 .boj-level,.boj-level-head{justify-self:start;text-align:left;padding:0}
+.boj-level{display:inline-flex;align-items:center}
 .boj-level-head{font-size:11px;color:var(--text-secondary)}
 /* 추천 후보 더 보기 lives in the graph box footer; the score views below start as their own block. */
 .pipeline-more{min-height:26px;padding:3px 10px;border:1px solid var(--btn-border,var(--border));border-radius:6px;background:var(--btn-bg,var(--background));color:var(--accent-ink,var(--primary));font-size:12px;font-weight:500;cursor:pointer}

@@ -21,7 +21,7 @@ const labelDate=d=>new Intl.DateTimeFormat(getLocale(),{dateStyle:'full',timeZon
 const link=(title,url)=>{try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password)return null;const a=el('a','external-link',title+' ↗');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';return a;}catch{return null;}};
 const recordedDuration=e=>e.self_seconds!=null?`${e.self_seconds}s`:e.self_minutes!=null?`${e.self_minutes}m`:'미기록';
 import {openDialog,openInspector as showInspector,closeInspector,requestDialogClose} from './overlays.mjs';
-import {fetchMonth,notConnected,signInButton} from './boj-month.mjs';
+import {fetchMonth,notConnected,opensText,signInButton} from './boj-month.mjs';
 import {PLATFORM_ORDER,PLATFORM_LEVELS,levelText} from './platform-levels.mjs';
 export {openDialog} from './overlays.mjs';
 export function createWorkspace({root,getState,getJournal,adapters}) {
@@ -341,7 +341,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     const pips=el('span','goal-pips');pips.setAttribute('aria-hidden','true');const doneItems=task.items.filter(i=>i.done);
     for(let n=0;n<Math.min(task.total,10);n++){const pip=el('i','goal-pip'+(n<task.done?' is-done':''));if(doneItems[n])pip.title=problemName(doneItems[n].title,doneItems[n].problem_key);pips.append(pip);}
     taskRow.append(el('strong','goal-value',task.total?task.done+' / '+task.total:'—'),pips,el('span','meta goal-note',task.total?(task.done>=task.total?'완료':'오늘 기록한 문제가 채워져요'):'오늘 추천 0건'));
-    // the daily target: how many problems a day; without one, today's plan decides
+    // the daily target: how many problems a day; without one, what the learner usually does on a day decides
     const goalButton=btn(task.target?uiFormat('하루 {value1}문제',{value1:task.target}):uiText('하루 목표 정하기'),()=>{stepper.hidden=!stepper.hidden;stepperOpen=!stepper.hidden;},'goal-target-button');
     goalButton.title=uiText('오늘의 과제 개수 바꾸기');
     const stepper=el('span','goal-stepper');stepper.hidden=!stepperOpen;
@@ -353,7 +353,7 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     stepper.append(minus,el('strong','',uiFormat('{value1}문제',{value1:current})),plus);
     // 오늘의 과제 is the learner's own daily target, not a quota from the app: say so beside it
     const taskWhy=infoTip(document,['오늘의 과제는 내가 정하는 하루 목표예요.','하루 목표 정하기에서 하루에 풀 문제 수를 정하면, 오늘 기록한 문제가 칸을 채워요.',
-      '정하지 않으면 오늘 추천된 문제 수를 따라가요.'].map(uiText),uiText('오늘의 과제란'));
+      '정하지 않으면 공부하는 날에 평소 푸는 문제 수로 정해져요.'].map(uiText),uiText('오늘의 과제란'));
     taskRow.append(goalButton,stepper,taskWhy);
     // 추첨 (draw-ticket-v2): tickets from problems that were hard for the learner, a draw button, and what the next ticket
     // takes. The points come from the records (/api/local/boj → draws); the draws spent stay on this computer.
@@ -767,7 +767,8 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       const b=btn(label,()=>{explorerMode=value==='list'?'list':explorerVisual;explorerOffset=0;void load();},'plan-tab');b.setAttribute('role','tab');b.dataset.explorerTab=value;explorerTabs.append(b);
     }
     const tabRow=el('div','problem-explorer-tabs'),tabActions=el('div','page-actions');const modes=el('div','segmented explorer-modes'),monthSlot=el('div','explorer-month');tabActions.append(modes,monthSlot,difficultyToggle(()=>{if(explorerMode==='map')boardControl?.update?.(mapSize.recs,mapSize.near);}));tabRow.append(explorerTabs,tabActions);root.append(tabRow);
-    let disposeCatalogBoard=()=>{},disposeNetwork=()=>{},shownMode='',boardControl=null,explorationPage=0,boardCache=null,boardCacheKey='';
+    // `monthInfo`: when the month can be fetched again; asked once each time this screen opens and after a fetch.
+    let monthInfo=null,monthDrawn=null,disposeCatalogBoard=()=>{},disposeNetwork=()=>{},shownMode='',boardControl=null,explorationPage=0,boardCache=null,boardCacheKey='';
     disposeExplorer=()=>disposeCatalogBoard();
     const controls=el('form','explorer-toolbar'),query=el('input'),platform=el('select');
     query.type='search';query.placeholder=uiText('문제 이름 · 식별자 · 태그 검색');query.setAttribute('aria-label',uiText('문제 검색'));query.value=filters.query;
@@ -843,21 +844,28 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
       boj.month={done:0,total:0,kept:0};boj.note='';boj.needs=null;let added=[];
       const onProgress=p=>{boj.month=p;if(bar.isConnected){bar.max=p.total;bar.value=p.done;label.textContent=p.text;}};
       try{const result=await fetchMonth(post,{onProgress,errorText:bojError});added=result.added;boj.note=result.note;boj.needs=result.needs;}
-      finally{boj.month=null;boj.added=new Set(added);}
+      finally{boj.month=null;monthInfo=null;boj.added=new Set(added);}
     }
     // Tab row: one button that fetches a month of Baekjoon problems; a progress bar while it runs, the last run in its tooltip.
+    // Within four weeks of a fetch the day it opens again stands beside it (R57).
     function drawMonth(shown,response){
-      monthSlot.replaceChildren();if(!shown)return;
+      monthDrawn=[shown,response];monthSlot.replaceChildren();if(!shown)return;
       const month=btn(boj.month?'받는 중…':'한 달치 백준 문제 받기',async()=>{if(boj.month||boj.busy)return;month.disabled=true;month.setAttribute('aria-busy','true');month.textContent=uiText('받는 중…');
         bar.hidden=false;label.hidden=false;await prefetchMonth(bar,label);void load();},'sync-action explorer-boj-month');
       month.dataset.focus='boj-month';
-      const last=response.boj_prefetch,when=last?.finished_at?uiFormat('최근 한 달치 받기 {value1} · {value2}문제',{value1:String(last.finished_at).slice(0,10),value2:last.kept}):'';
-      month.title=[uiText('추정 티어로 한 달 동안 풀 단계의 개념마다 많이 푼 문제를 받아요'),when].filter(Boolean).join('\n');
+      const last=response.boj_prefetch,when=last?.finished_at?uiFormat('최근 한 달치 받기 {value1} · {value2}문제',{value1:localDate(last.finished_at),value2:last.kept}):'';
+      month.title=[uiText('추정 티어로 한 달 동안 풀 단계의 개념마다 많이 푼 문제를 받아요'),uiText('4주에 한 번 받을 수 있어요.'),when].filter(Boolean).join('\n');
       const bar=document.createElement('progress');bar.className='explorer-boj-progress';bar.hidden=!boj.month;bar.setAttribute('aria-label',uiText('한 달치 받기 진행'));
       const label=el('span','meta explorer-boj-progress-label');label.hidden=!boj.month;
       if(boj.month){month.disabled=true;month.setAttribute('aria-busy','true');bar.max=boj.month.total||1;bar.value=boj.month.done;}
+      else if(monthInfo?.next_at){month.disabled=true;label.hidden=false;label.textContent=opensText(monthInfo.next_at);label.id='boj-month-opens';month.setAttribute('aria-describedby',label.id);}
       monthSlot.append(bar,label,month);
     }
+    // Something was saved while this screen stayed as it is (the survey, a record): only the month's button is drawn again.
+    refreshMonth=()=>{
+      monthInfo=null;if(explorerMode!=='list'||!monthDrawn||boj.month)return;
+      void bojRequest().then(keepPicks).then(lane=>{monthInfo=lane?.month??{};if(monthSlot.isConnected&&!boj.month)drawMonth(...monthDrawn);}).catch(()=>{/* asked again with the next list */});
+    };
     // End of the list: one more page of solved.ac results for the current search; new rows fade in highlighted.
     function moreFromSolvedac(){
       const box=el('div','explorer-boj-source'),note=el('span','meta explorer-boj-note',boj.note||undefined);note.setAttribute('role','status');
@@ -896,9 +904,10 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
         const params=new URLSearchParams({query:query.value,platforms:listChoice.platforms.join(','),tag:explorerTag,concept:explorerConcept,offset:String(explorerOffset),limit:'30'});
         for(const[key,id]of Object.entries(listChoice.levels))if(listChoice.platforms.includes(key))params.set('level_'+key,id);
         if(explorerMode==='distribution')params.set('facets','1');
+        // Which Baekjoon problems are recommended today, for the badges (the dashboard asks for the same), and when the month opens.
+        const lane=explorerMode==='list'&&(bojPicks===null||monthInfo===null)?bojRequest().then(keepPicks).catch(()=>{bojPicks??=[];return null;}):null;
         const response=['map','network'].includes(explorerMode)?{available:true,items:[],total:0}:adapters.request?await adapters.request('/problems?'+params):await fetch('/api/problems?'+params).then(r=>{if(!r.ok)throw Error('catalog unavailable');return r.json();});
-        // Which Baekjoon problems are recommended today, for the badges (the dashboard asks for the same).
-        if(explorerMode==='list'&&bojPicks===null)await bojRequest().then(keepPicks).catch(()=>{bojPicks=[];});
+        if(lane)monthInfo=(await lane)?.month??{};
         if(serial!==explorerRequest||!results.isConnected)return;
         for(const key of PLATFORM_ORDER)chipCounts[key].textContent=response.platform_totals?uiFormat('{value1}문제',{value1:Number(response.platform_totals[key]??0).toLocaleString()}):'';
         let visual=null;
@@ -1003,12 +1012,12 @@ export function createWorkspace({root,getState,getJournal,adapters}) {
     if(attempts.length){const records=section('풀이 이력');for(const attempt of attempts)records.append(row(attempt));c.append(records);}
     openInspector(problem.title,c,{sourceUrl:problem.url,metadata:aboutProblem({platform:problem.platform,difficulty:problem.difficulty_value??problem.difficulty}),actions:problemActions(event)});
   }
-  let explorerEvidence=null;
+  let explorerEvidence=null,refreshMonth=()=>{};
   // The language counts too: without it a language change left this screen in the old one.
   const explorationEvidence=()=>JSON.stringify({locale:getLocale(),catalog:getJournal()?.plan?.catalog_version??getJournal()?.plan?.progression?.catalog_version??null,
     attempts:activeAttempts(data()).map(e=>[e.id,e.problem_key,e.pattern,e.outcome,e.date]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))});
   function refreshView(nextView){
-    if(nextView==='explorer'&&view==='explorer'&&root.querySelector('.explorer-results')&&explorerEvidence===explorationEvidence())return;
+    if(nextView==='explorer'&&view==='explorer'&&root.querySelector('.explorer-results')&&explorerEvidence===explorationEvidence()){refreshMonth();return;}
     render(nextView);
   }
   function render(nextView=view){disposeCalendar();disposeCalendar=()=>{};disposeExplorer();disposeExplorer=()=>{};if(root.querySelector('.inspector-inline'))closeInspector({returnFocus:false});disposeCanvas();disposeCanvas=()=>{};if(nextView!==view){closeInspector({returnFocus:false});menuOpen=null;}const focusKey=document.activeElement?.dataset?.focus;comparisonObserver?.disconnect();comparisonObserver=null;if(nextView==='library'||nextView==='similarity'){researchTab=nextView;nextView='research';}if(nextView==='history')nextView='analytics';const entering=nextView!==view;view=nextView;root.replaceChildren();if(entering){root.classList.remove('route-enter');void root.offsetWidth;root.classList.add('route-enter');}root.classList.toggle('analytics-view',view==='analytics');root.classList.toggle('analytics-reference-three',view==='analytics');root.classList.toggle('calendar-view',view==='calendar');if(view==='dashboard')dashboard();else if(view==='explorer'){explorerEvidence=explorationEvidence();explorer();}else if(view==='analytics')analytics();else if(view==='contests')renderContestList();else if(view==='research')research();else renderCalendar();if(focusKey)[...root.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===focusKey)?.focus({preventScroll:true});}

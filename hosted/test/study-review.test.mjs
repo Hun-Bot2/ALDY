@@ -1,5 +1,7 @@
 // study-review-v1 (R47): the marked problem again from the next day, then a similar problem, then done. Made-up problems.
 import test from 'node:test';
+import {lineLevel} from '../mastery/site-level.mjs';
+import {toCommonScale} from '../mastery/correspondence.mjs';
 import assert from 'node:assert/strict';
 import {catalogFromData} from '../mastery/catalog.mjs';
 import {createJournalService,journalPlan} from '../mastery/journal.mjs';
@@ -69,8 +71,9 @@ test('help on the similar problem hands the review over to that problem',()=>{
   assert.equal(rows('2026-12-15',first).length,2,'before the marked problem was solved alone, both stay');
 });
 test('without a similar problem the last check is the same problem once more',()=>{
-  const lonely=[solve('baekjoon:1004','2026-12-10','helped'),solve('baekjoon:1004','2026-12-11','alone')];
-  const [row]=rows('2026-12-14',lonely);assert.deepEqual([row.review_step,row.problem_key,row.similar],['similar','baekjoon:1004',null]);
+  const lonely=[solve('baekjoon:1004','2026-12-10','helped'),solve('baekjoon:1004','2026-12-11','alone')],only={profile:profile('coding_test',{platform_scope:'baekjoon'})};
+  assert.equal(rows('2026-12-14',lonely)[0].problem_key,'codeforces:4A','another site has one at the same level (R55)');
+  const [row]=rows('2026-12-14',lonely,only);assert.deepEqual([row.review_step,row.problem_key,row.similar],['similar','baekjoon:1004',null]);
   assert.equal(rows('2026-12-20',[...lonely,solve('baekjoon:1004','2026-12-13','alone')]).length,1,'too early to end it');
   assert.deepEqual(rows('2026-12-20',[...lonely,solve('baekjoon:1004','2026-12-14','alone')]),[]);
   const unknown=[solve('leetcode:x','2026-12-10','helped'),solve('leetcode:x','2026-12-11','alone')];
@@ -85,6 +88,24 @@ test('similar problems come from the site the goal is about, inside its scope',(
   assert.equal(planReviews({date:'2026-12-14',attempts:b,catalog,cache:null,profile:profile('coding_test')})[0].problem_key,'codeforces:1A','no Baekjoon problem here yet');
   assert.deepEqual(planReviews({date:'2026-12-14',attempts:b,catalog,cache,profile:profile('coding_test',{platform_scope:'baekjoon'})}),[]);
 });
+test('a contest review of a Baekjoon problem: solved.ac levels from Silver 4 up, the common scale below (R47)',()=>{
+  const ladder=catalogFromData({version:'fx2',concepts:ids.map(id=>({id,label:id})),
+    problems:Array.from({length:28},(_,i)=>cf(`${100+i}A`,['greedy'],800+100*i))});
+  const at=(level,purpose)=>planReviews({date:'2026-12-14',attempts:[solve(O,'2026-12-10','helped'),solve(O,'2026-12-11','alone')],catalog:ladder,
+    cache:{searches:{},problems:{1000:boj(level,['greedy'])}},profile:purpose?profile(purpose):null})[0];
+  const ratings=ladder.problems;
+  for(const purpose of ['contest','fundamentals',null])for(let level=1;level<=30;level++){
+    const row=at(level,purpose),name=purpose+' level '+level;
+    if(level>=7){assert.equal(lineLevel(ratings.get(row.problem_key)),Math.min(28,level),name+': 3500 is the hardest there is');continue;}
+    const want=toCommonScale('baekjoon',level)?.value??null,off=p=>Math.abs(p.difficulty_value-want);
+    const near=[...ratings.values()].some(p=>off(p)<=200);
+    assert.equal(row.problem_key!==O,near,name);if(near)assert.ok(off(ratings.get(row.problem_key))<=50,name);
+  }
+  let last=0;for(let level=7;level<=30;level++){
+    const now=ratings.get(at(level,'contest').problem_key).difficulty_value;assert.ok(now>=last,'a harder problem never brings an easier one');last=now;
+  }
+  for(const purpose of ['coding_test','contest'])assert.equal(ratings.get(at(14,purpose).problem_key).difficulty_value,1800,'202 + 116.1 × 14 = 1827');
+});
 test('while the same problem is due, a similar one is offered next to it; solving it counts even when it only shares the offer',()=>{
   const m=solve(O,'2026-12-10','helped'),[row]=rows('2026-12-11',[m]);
   assert.deepEqual([row.problem_key,row.similar.problem_key,row.review_policy],[O,S,REVIEW_POLICY]);
@@ -94,7 +115,7 @@ test('while the same problem is due, a similar one is offered next to it; solvin
 });
 test('two reviews never offer one problem, the latest day comes first, and only as many as fit look for one',()=>{
   const a=[solve(O,'2026-12-09','helped'),solve('baekjoon:1001','2026-12-10','helped')],list=rows('2026-12-20',a);
-  assert.deepEqual(list.map(r=>r.problem_key),['baekjoon:1001',O]);assert.deepEqual(list.map(r=>r.similar?.problem_key??null),[S,null]);
+  assert.deepEqual(list.map(r=>r.problem_key),['baekjoon:1001',O]);assert.deepEqual(list.map(r=>r.similar?.problem_key??null),[S,'codeforces:1A']);
   assert.deepEqual(rows('2026-12-20',a,{limit:0}).map(r=>r.similar),[null,null]);
 });
 test('the learner sets the days, the number a day and the order; what ended a review stays ended (R49)',()=>{
@@ -114,7 +135,8 @@ test('the learner sets the days, the number a day and the order; what ended a re
     reviewsPerDay({weekday_minutes:60,review:{per_day:0}})],[2,2,5,0]);
 });
 test('similarity needs both levels; two Baekjoon problems compare solved.ac levels',()=>{
-  const p=(key,native,common,concepts=['greedy'])=>({key,native,common,concepts});
+  const p=(key,native,common,concepts=['greedy'])=>({key,native,common,concepts,
+    level:key.startsWith('baekjoon:')?native:lineLevel({platform:'codeforces',difficulty_kind:'cf_rating',difficulty_value:native})});
   assert.ok(similarity(p('baekjoon:1',10,1092),p('baekjoon:2',12,1154)));assert.equal(similarity(p('baekjoon:1',10,1092),p('baekjoon:2',13,1185)),null);
   assert.ok(similarity(p('baekjoon:1',10,1092),p('codeforces:1A',1200,1200)));assert.equal(similarity(p('baekjoon:1',null,null),p('codeforces:1A',1200,1200)),null);
   assert.equal(similarity(p('baekjoon:1',10,1092,[]),p('baekjoon:2',10,1092,[])),null);
@@ -177,10 +199,11 @@ test('saving the review settings makes a new plan with other reviews and the sam
     const seen=async()=>{const {plan}=await service.view('owner',now),of=review=>plan.slots.filter(s=>(s.kind==='review')===review);
       return {id:plan.snapshot_id,reviews:of(true).length,offered:of(true).map(s=>s.similar?.problem_key),next:of(false).map(s=>s.problem_key),
         first:plan.progression.next.problem_key,list:plan.progression.recommendation_candidates.map(r=>r.problem_key)};};
-    return {set,seen};
+    return {set,seen,limit:time_limits=>putPreferences(db,'owner',{time_limits})};
   };
-  const {set,seen}=await start({});
+  const {set,seen,limit}=await start({});
   const auto=await seen();assert.equal(auto.reviews,4);assert.deepEqual(await seen(),auto,'nothing changed: the same plan');
+  await limit({gold:30});assert.deepEqual(await seen(),auto,'a time limit reaches the timer only (R53)');
   for(const [review,count] of [[{per_day:1},1],[{per_day:0},0],[{same_after:14},0],[{per_day:3,order:'waiting'},3]]){
     await set(review);const p=await seen();
     assert.equal(p.reviews,count,JSON.stringify(review));assert.notEqual(p.id,auto.id);assert.deepEqual([p.next,p.first],[auto.next,auto.first],'the new problem stays');

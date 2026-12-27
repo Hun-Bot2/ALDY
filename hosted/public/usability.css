@@ -388,7 +388,6 @@
 :is(.tb-button,.graph-popup>summary){display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;border:0;background:transparent;color:var(--text-primary);font-size:13px;font-weight:400;border-radius:4px}
 :is(.tb-button,.graph-popup>summary) .ui-icon{width:14px;height:14px;stroke-width:1.7}
 .code-toolbar{justify-content:flex-end!important;}.code-toolbar .toolbar-actions{flex:1;width:auto!important;margin-left:0;justify-content:flex-end;flex-wrap:nowrap}.code-toolbar #toggle-explorer{margin-right:auto}.code-toolbar .toolbar-actions button{border:0;border-radius:5px;font-size:12px}
-.panel-collapsed .editor-workbench{grid-template-rows:42px 24px auto minmax(120px,1fr) 0 38px 24px}
 #file-explorer .explorer-tabs{margin:0 -8px;}#files .study-platform-toggle{display:flex;align-items:center;gap:6px;height:32px;min-height:32px;font-size:12px;font-weight:500;color:var(--text-secondary);padding:6px 4px}
 #files .study-platform-toggle>.ui-icon{width:14px;height:14px;flex:none}#files .study-platform-toggle>.ui-icon:first-child{width:10px;height:10px;}#files .study-platform-group>ul{padding:0;margin:0}#files .study-file-row{display:flex;align-items:center;min-width:0}#files .study-file-row>button[data-path]{display:flex;align-items:center;gap:6px;width:auto;flex:1;min-width:0;padding-left:18px;font-size:12px;min-height:30px}#files .study-file-row>button[data-path] .ui-icon{height:14px;width:14px;flex:none}#files .study-file-delete{width:26px;min-width:26px;min-height:28px;padding:6px;opacity:0}#files .study-file-delete svg{width:14px;height:14px;display:block}#files .study-file-row:hover .study-file-delete,#files .study-file-row:focus-within .study-file-delete{opacity:1}#files .study-file-delete:hover{color:var(--status-error)}#files .study-folder-empty{font-size:11px;color:var(--text-secondary);padding:5px 0 8px 22px}
 .file-delete-dialog{width:min(420px,calc(100vw - 32px));padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--background);color:var(--text-primary);box-shadow:var(--ref-menu-shadow)}.file-delete-dialog::backdrop{background:var(--overlay)}.file-delete-dialog h2{font-size:16px;margin:0 0 12px}.file-delete-dialog p{font-size:13px;margin:8px 0;line-height:1.6}.delete-file-name{overflow-wrap:anywhere;font-weight:500}.file-delete-dialog .button-row{justify-content:flex-end;margin-top:20px}.file-delete-dialog button{padding:6px 14px}.file-delete-dialog .destructive{color:var(--status-error);border-color:var(--status-error)}
@@ -432,7 +431,7 @@
 #settings-drawer .drawer-head{height:48px;min-height:48px;flex-wrap:nowrap}#settings-drawer #settings-title{font-size:15px;font-weight:500;line-height:24px}#settings-drawer .overlay-dismiss{display:flex;align-items:center;justify-content:center;width:28px;height:28px;min-height:28px;padding:0;border:0;background:transparent;font-size:20px;color:var(--text-secondary)}#settings-drawer .overlay-dismiss:hover{background:var(--surface-secondary)}
 #settings-drawer .settings-jump{display:flex;align-items:flex-end;flex-wrap:nowrap;min-height:48px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:thin;background:transparent}
 #settings-drawer .settings-jump button{display:inline-flex;align-items:center;flex:none;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:400;color:var(--text-secondary);white-space:nowrap;line-height:20px}#settings-drawer .settings-jump button[aria-selected=true]{font-weight:600;color:var(--text-primary)}#settings-drawer .settings-jump .ui-icon{width:14px;height:14px;flex:none;stroke-width:1.7}
-#settings-drawer .drawer-body{flex:0 1 auto;max-height:calc(100dvh - 152px);min-height:0;height:auto;overflow:auto;overscroll-behavior:contain}
+#settings-drawer .drawer-body{flex:1 1 auto;max-height:calc(100dvh - 152px);min-height:0;height:auto;overflow:auto;overscroll-behavior:contain}
 #settings-drawer .drawer-body>section{border:0;padding:0;min-width:0}#settings-drawer .drawer-body>section[hidden]{display:none!important}
 #settings-drawer .drawer-body>section>h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #settings-drawer .drawer-body label:not(.checkbox-label){display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;gap:12px;margin:0;font-size:12px;color:var(--text-secondary);line-height:1.5}
@@ -461,14 +460,18 @@
 .code-layout{grid-template-columns:var(--explorer-width) var(--splitter-size) minmax(0,1fr)}
 /* Fixed columns: with the explorer folded (display:none) auto-placement would move the editor into the 0-width column. */
 .code-layout>.file-explorer{grid-column:1}.code-layout>.workspace-resizer{grid-column:2}.code-layout>.editor-workbench{grid-column:3}
-.editor-workbench{grid-template-rows:var(--tab-strip-height) 24px auto minmax(120px,1fr) var(--splitter-size) var(--panel-height) var(--status-bar-height)}
-.code-layout.panel-collapsed .editor-workbench{grid-template-rows:var(--tab-strip-height) 24px auto minmax(120px,1fr) 0 var(--tab-strip-height) var(--status-bar-height)}
+/* Every part has its own row, so a part that is hidden or shown never moves the others: 다음 추천 (row 3) once took the
+   row of the record bar and left the editor 4px high. */
+.editor-workbench{grid-template-rows:var(--tab-strip-height) 24px auto auto minmax(120px,1fr) var(--splitter-size) var(--panel-height) var(--status-bar-height)}
+.editor-workbench>.next-problem{grid-row:3}.editor-workbench>.capture-bar{grid-row:4}.editor-workbench>#editor{grid-row:5}
+.editor-workbench>#panel-resizer{grid-row:6}.editor-workbench>.execution-panel{grid-row:7}.editor-workbench>.editor-statusbar{grid-row:8}
+.code-layout.panel-collapsed .editor-workbench{grid-template-rows:var(--tab-strip-height) 24px auto auto minmax(120px,1fr) 0 var(--tab-strip-height) var(--status-bar-height)}
 :is(.explorer-tabs,.buffer-tabs,.panel-tabs,.research-tabs){min-height:var(--tab-strip-height);height:var(--tab-strip-height);padding:var(--space-1) var(--space-2);gap:var(--space-2)}
 :is(.explorer-tabs,.buffer-tabs,.panel-tabs,.research-tabs)>button{height:var(--field-height);min-height:var(--field-height);padding:var(--space-1) var(--space-3)}
 .panel-tabs{flex:none;border-bottom:0}
 .editor-context{padding:0 var(--space-3);gap:var(--space-3)}
 #file-explorer{gap:var(--space-2);padding:0 var(--space-2)}
-#file-explorer .explorer-tabs{padding:var(--space-1) var(--space-2);gap:var(--space-1)}
+#file-explorer .explorer-tabs{flex-wrap:wrap;height:auto;overflow:visible;padding:var(--space-1) var(--space-2);gap:var(--space-1)}
 #file-explorer .explorer-tabs button{padding:var(--space-1) var(--space-2);gap:var(--space-2)}
 .study-files-panel{gap:var(--space-2)}
 .explorer-foot{height:var(--status-bar-height);min-height:var(--status-bar-height);margin:0 calc(-1 * var(--space-2));padding:0 var(--space-2);gap:var(--space-2);box-sizing:border-box}

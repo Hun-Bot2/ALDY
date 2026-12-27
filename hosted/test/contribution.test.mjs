@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {checkBundle,contributionItems,duePeriods,CONTRIBUTION_LIMITS} from '../core/contribution.mjs';
+import {skipEntry,SKIP_DAYS} from '../mastery/pick-skip.mjs';
 import {readFileSync} from 'node:fs';
 import {bind,contribute,withdraw,summary,forgetAccount,prune} from '../../deploy/solvedac-relay/contributions.mjs';
 import {handle,noteFailure,addressKey,clean} from '../../deploy/solvedac-relay/worker.mjs';
 
+const MIGRATIONS=['0001_feedback.sql','0002_feedback_rows.sql'];
 // D1's prepare/bind/first/all/run/batch on node:sqlite.
 function fakeD1() {
   const db=new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../../deploy/solvedac-relay/migrations/0001_feedback.sql',import.meta.url),'utf8'));
+  for (const file of MIGRATIONS) db.exec(readFileSync(new URL('../../deploy/solvedac-relay/migrations/'+file,import.meta.url),'utf8'));
   const statement=(sql,values=[])=>({sql,values,bind:(...v)=>statement(sql,v),
     run() { const r=db.prepare(sql).run(...values); return {results:[],meta:{changes:Number(r.changes)}}; },
     all() { return /^\s*SELECT/i.test(sql) ? {results:db.prepare(sql).all(...values).map(r=>({...r})),meta:{changes:0}} : this.run(); },
@@ -18,10 +20,16 @@ function fakeD1() {
     async batch(list) { db.exec('BEGIN'); try { const out=list.map(s=>s.all()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; } }};
 }
 const id='0f8fad5b-d9cb-469f-a165-70867728950e',other='7c9e6679-7425-40de-944b-e07fc1f90ae7',secret='s'.repeat(43);
-const item=(over={})=>({date:'2026-12-03',problem:'baekjoon:1000',platform:'baekjoon',slot:'new',rank:0,difficulty:'5',p_mean:0.7,engine:'aldy-engine-4',
+const solved={result:'solved',on:'2026-12-04',after_days:1,help:'self',minutes:12,time_source:'timer',solved_after_days:null};
+const missed={result:'not_solved',on:'2026-12-03',after_days:0,help:null,minutes:45,time_source:'timer',solved_after_days:2};
+const nothing={result:null,on:null,after_days:null,help:null,minutes:null,time_source:null,solved_after_days:null};
+const item=(over={})=>({date:'2026-12-03',problem:'baekjoon:1000',platform:'baekjoon',slot:'new',step:null,rank:0,difficulty:'5',
+  level:{mean:5.21,sd:1.3,records:12,start:'self_report'},p_mean:null,engine:'boj-lane-v4',feedback:{verdict:'not_helpful',reason:'too_easy'},skipped:null,outcome:solved,...over});
+// What the app sent up to 0.1.7.
+const item1=(over={})=>({date:'2026-12-03',problem:'baekjoon:1000',platform:'baekjoon',slot:'new',rank:0,difficulty:'5',p_mean:0.7,engine:'aldy-engine-4',
   feedback:{verdict:'not_helpful',reason:'too_easy'},outcome:{solved_on:'2026-12-04',after_days:1,help:'self',minutes:12,time_source:'timer'},...over});
 const LATER=Date.UTC(2027,0,2),keyOf=async who=>'key of '+who;
-const bundle=(over={})=>({participant:id,secret,bundle_id:'9b2d3a3e-1c4f-4b8e-9f0a-2b3c4d5e6f70',schema_version:1,period:'2026-12',app_version:'0.1.5',items:[item()],...over});
+const bundle=(over={})=>({participant:id,secret,bundle_id:'9b2d3a3e-1c4f-4b8e-9f0a-2b3c4d5e6f70',schema_version:2,period:'2026-12',app_version:'0.1.7',items:[item()],...over});
 
 test('a bundle carries only the listed fields', ()=>{
   assert.equal(checkBundle(bundle()),null);
@@ -30,7 +38,19 @@ test('a bundle carries only the listed fields', ()=>{
   assert.equal(checkBundle(bundle({items:[item({problem:'codeforces:1A'})]})),'item','platform must match the problem');
   assert.equal(checkBundle(bundle({items:[item({date:'2026-11-30'})]})),'item','items belong to the bundle month');
   assert.equal(checkBundle(bundle({items:[item({feedback:{verdict:'helpful',reason:'too_easy'}})]})),'item','a reason only with not helpful');
-  assert.equal(checkBundle(bundle({items:[item({outcome:{solved_on:null,after_days:null,help:'self',minutes:null,time_source:null}})]})),'item');
+  for (const outcome of [missed,nothing]) assert.equal(checkBundle(bundle({items:[item({outcome})]})),null);
+  for (const outcome of [{...nothing,help:'self'},{...missed,help:'self'},{...solved,solved_after_days:3},{...missed,after_days:3},{...solved,note:'x'},{...solved,result:'wrong'}])
+    assert.equal(checkBundle(bundle({items:[item({outcome})]})),'item',JSON.stringify(outcome));
+  for (const level of [{mean:5},{mean:'5',sd:1,records:1,start:'default'},{mean:5,sd:1,records:1,start:'my notes'},{mean:500,sd:1,records:1,start:'default'}])
+    assert.equal(checkBundle(bundle({items:[item({level})]})),'item',JSON.stringify(level));
+  assert.equal(checkBundle(bundle({items:[item({problem:'codeforces:1A',platform:'codeforces'})]})),'item','the level is the Baekjoon engine\'s');
+  assert.equal(checkBundle(bundle({items:[item({step:'same'})]})),'item','only a review has a step');
+  assert.equal(checkBundle(bundle({items:[item({slot:'review',step:'same'})]})),null);
+  for (const skipped of [{after_days:0,minutes:null},{after_days:SKIP_DAYS,minutes:12}])
+    assert.equal(checkBundle(bundle({items:[item({skipped,outcome:nothing})]})),null,JSON.stringify(skipped));
+  for (const skipped of [{after_days:SKIP_DAYS+1,minutes:1},{after_days:1},{after_days:1,minutes:1.5},{after_days:1,minutes:1,memo:'too long'},true])
+    assert.equal(checkBundle(bundle({items:[item({skipped})]})),'item',JSON.stringify(skipped));
+  assert.equal(checkBundle(bundle({items:[item({slot:'review',step:'same',skipped:{after_days:0,minutes:1}})]})),'item','a review cannot be passed over');
   assert.equal(checkBundle(bundle({items:[]})),'items');
   assert.equal(checkBundle(bundle({items:Array(CONTRIBUTION_LIMITS.items+1).fill(item())})),'items');
   assert.equal(checkBundle(bundle({secret:'short'})),'ids');
@@ -44,14 +64,40 @@ test('the relay keeps one copy per participant and month, and withdrawal deletes
   assert.equal((await contribute(d1,bundle(),{keyOf,now:LATER})).status,200);
   assert.equal((await contribute(d1,bundle({items:[item(),item({problem:'baekjoon:1001'})]}),{keyOf,now:LATER})).status,200,'sending a month again replaces it');
   assert.equal((await contribute(d1,bundle({period:'2026-11',items:[item({date:'2026-11-20'})]}),{keyOf,now:LATER})).status,200);
-  assert.deepEqual(await summary(d1),{participants:1,accounts:1,periods:[{period:'2026-11',bundles:1,items:1},{period:'2026-12',bundles:1,items:2}]});
+  assert.deepEqual(await summary(d1),{baekjoon:{results:3,participants:1,not_solved:0,timed:3},participants:1,accounts:1,
+    periods:[{period:'2026-11',bundles:1,items:1},{period:'2026-12',bundles:1,items:2}]});
   assert.equal((await contribute(d1,bundle({secret:'t'.repeat(43)}),{keyOf,now:LATER})).status,403,'another secret cannot write to this id');
   assert.equal((await withdraw(d1,{participant:id,secret:'t'.repeat(43)})).status,403,'nor delete it');
   assert.deepEqual((await withdraw(d1,{participant:id,secret})).body,{ok:true,deleted:2});
-  assert.deepEqual(await summary(d1),{participants:0,accounts:0,periods:[]});
+  assert.deepEqual(await summary(d1),{baekjoon:{results:0,participants:0,not_solved:0,timed:0},participants:0,accounts:0,periods:[]});
   assert.deepEqual((await withdraw(d1,{participant:other,secret})).body,{ok:true,deleted:0});
   const stored=d1.db.prepare('SELECT * FROM bundle').all();
   assert.equal(stored.length,0);
+});
+
+test('an app from before version 2 can still send, and its rows are never read as a miss', async()=>{
+  assert.equal(checkBundle(bundle({schema_version:1,items:[item1()]})),null);
+  assert.equal(checkBundle(bundle({schema_version:1,items:[item()]})),'item','a version keeps to its own fields');
+  assert.equal(checkBundle(bundle({items:[item1()]})),'item');
+  assert.equal(checkBundle(bundle({schema_version:3})),'version');
+  const d1=fakeD1();await bind(d1,{participant:id,secret},{keyOf,who:'github:42'});await bind(d1,{participant:other,secret},{keyOf,who:'github:43'});
+  const open=item1({problem:'baekjoon:1002',outcome:{solved_on:null,after_days:null,help:null,minutes:null,time_source:null}});
+  assert.equal((await contribute(d1,bundle({schema_version:1,items:[item1(),open]}),{keyOf,now:LATER})).status,200);
+  assert.equal((await contribute(d1,bundle({participant:other,items:[item(),item({problem:'baekjoon:1001',outcome:missed}),item({problem:'baekjoon:1003',outcome:nothing}),
+    item({problem:'baekjoon:1004',outcome:{...solved,help:'unknown'}}),item({problem:'baekjoon:1005',slot:'review',step:'similar'}),
+    item({problem:'baekjoon:1006',skipped:{after_days:0,minutes:3},outcome:nothing}),item({problem:'baekjoon:1007',skipped:{after_days:0,minutes:null}})]}),{keyOf,now:LATER})).status,200);
+  const rows=sql=>d1.db.prepare(sql).all().map(r=>Object.values(r));
+  assert.deepEqual(rows('SELECT problem,result,result_on FROM feedback_row WHERE schema_version=1 ORDER BY problem'),[['baekjoon:1000','solved','2026-12-04'],['baekjoon:1002',null,null]]);
+  assert.deepEqual(rows('SELECT problem,skipped_after_days,skipped_minutes,result FROM feedback_row WHERE skipped_after_days IS NOT NULL ORDER BY problem'),
+    [['baekjoon:1006',0,3,null],['baekjoon:1007',0,null,'solved']],'a skip is its own column, never a result');
+  assert.deepEqual(rows('SELECT problem,skipped_after_days FROM baekjoon_result WHERE skipped_after_days IS NOT NULL'),[['baekjoon:1007',0]]);
+  assert.deepEqual(rows('SELECT problem,problem_level,level,level_sd,level_records,level_start,result,alone,minutes,solved_after_days FROM baekjoon_result ORDER BY problem'),[
+    ['baekjoon:1000',5,5.21,1.3,12,'self_report','solved',1,12,null],['baekjoon:1001',5,5.21,1.3,12,'self_report','not_solved',0,45,2],
+    ['baekjoon:1004',5,5.21,1.3,12,'self_report','solved',null,12,null],['baekjoon:1007',5,5.21,1.3,12,'self_report','solved',1,12,null]],
+    'reviews, open and only skipped problems and version 1 stay out; an unmarked solve is unknown');
+  assert.deepEqual((await summary(d1)).baekjoon,{results:4,participants:1,not_solved:1,timed:4});
+  await withdraw(d1,{participant:other,secret});
+  assert.deepEqual(rows('SELECT COUNT(*) FROM feedback_row WHERE schema_version=2'),[[0]],'withdrawal empties the views too');
 });
 
 test('the relay stops taking bundles for the day at the cap', async()=>{
@@ -219,8 +265,10 @@ test('the failure log names a route and a code, never a person, a search or an a
 
 test('items: what each day showed, the answer given, and the solve that followed', ()=>{
   const plans=[
-    {date:'2026-12-02',snapshot_id:'journal-a',policy_bundle:'aldy-engine-4',prepared_at:'2026-12-02T00:00:00Z',
-      slots:[{problem_key:'baekjoon:1000',kind:'practice',difficulty:5,prediction:{p_mean:0.81234}},{problem_key:'codeforces:1A',kind:'review',difficulty:800}]},
+    {date:'2026-12-02',snapshot_id:'journal-a',policy_bundle:'journal-engine-4',prepared_at:'2026-12-02T00:00:00Z',
+      forecast_log:{policy:'boj-lane-v4',level:{level:5,mean:5.21,sd:1.3,speed:0.02,source:'marked_records',n:12,start:{level:6,source:'self_report',sd:2.7}},compare:{policy:'boj-lane-v3'}},
+      slots:[{problem_key:'baekjoon:1000',kind:'practice',difficulty:5},{problem_key:'codeforces:1A',kind:'review',review_step:'same',difficulty:800,prediction:{p_mean:0.81234}},
+        {problem_key:'baekjoon:1003',kind:'practice',difficulty:7}]},
     {date:'2026-12-02',snapshot_id:'journal-b',policy_bundle:'aldy-engine-4',prepared_at:'2026-12-02T05:00:00Z',slots:[{problem_key:'baekjoon:1000',kind:'practice'}]},
     {date:'2026-11-30',snapshot_id:'journal-old',slots:[{problem_key:'baekjoon:2000',kind:'practice'}]},
     {date:'2026-12-03',snapshot_id:'journal-c',slots:[{problem_key:'secret/path',kind:'practice'}]},
@@ -228,15 +276,36 @@ test('items: what each day showed, the answer given, and the solve that followed
   const feedback=[{payload:{snapshot_ref:'journal-b',problem_key:'baekjoon:1000',verdict:'helpful',reason:null}}];
   const attempts=[{problem_key:'baekjoon:1000',outcome:'independent',occurred_at:'2026-12-04T03:00:00Z',self_seconds:600,
     study:{completed_on:'2026-12-04',review_needed:true,time_source:'timer'}},
-    {problem_key:'codeforces:1A',outcome:'independent',occurred_at:'2026-11-01T03:00:00Z'}];
-  const items=contributionItems({plans,attempts,feedback,since:'2026-12-01',before:'2027-01-01'});
+    {problem_key:'codeforces:1A',outcome:'independent',occurred_at:'2026-11-01T03:00:00Z'},
+    // A miss the learner recorded, then the solve; a rejected submission of the judge (no study record) is neither.
+    {problem_key:'baekjoon:1003',outcome:'independent',occurred_at:'2026-12-05T01:00:00Z',study:{completed_on:'2026-12-05',review_needed:false}},
+    {problem_key:'baekjoon:1003',outcome:'failed',occurred_at:'2026-12-05T01:00:00Z',self_minutes:45,study:{record_date:'2026-12-03'}},
+    {problem_key:'codeforces:1A',outcome:'failed',occurred_at:'2026-12-03T03:00:00Z'}];
+  const items=contributionItems({plans,attempts,feedback,since:'2026-12-01',before:'2027-01-01'}),level={mean:5.21,sd:1.3,records:12,start:'self_report'};
   assert.deepEqual(items,[
-    {date:'2026-12-02',problem:'baekjoon:1000',platform:'baekjoon',slot:'new',rank:0,difficulty:'5',p_mean:0.812,engine:'aldy-engine-4',
-      feedback:{verdict:'helpful',reason:null},outcome:{solved_on:'2026-12-04',after_days:2,help:'helped',minutes:10,time_source:'timer'}},
-    {date:'2026-12-02',problem:'codeforces:1A',platform:'codeforces',slot:'review',rank:1,difficulty:'800',p_mean:null,engine:'aldy-engine-4',
-      feedback:null,outcome:{solved_on:null,after_days:null,help:null,minutes:null,time_source:null}},
+    {date:'2026-12-02',problem:'baekjoon:1000',platform:'baekjoon',slot:'new',rank:0,step:null,difficulty:'5',level,p_mean:null,engine:'boj-lane-v4',
+      feedback:{verdict:'helpful',reason:null},skipped:null,outcome:{result:'solved',on:'2026-12-04',after_days:2,help:'helped',minutes:10,time_source:'timer',solved_after_days:null}},
+    {date:'2026-12-02',problem:'codeforces:1A',platform:'codeforces',slot:'review',rank:1,step:'same',difficulty:'800',level:null,p_mean:0.812,engine:'journal-engine-4',
+      feedback:null,skipped:null,outcome:nothing},
+    {date:'2026-12-02',problem:'baekjoon:1003',platform:'baekjoon',slot:'new',rank:2,step:null,difficulty:'7',level,p_mean:null,engine:'boj-lane-v4',
+      feedback:null,skipped:null,outcome:{result:'not_solved',on:'2026-12-03',after_days:1,help:null,minutes:45,time_source:null,solved_after_days:3}},
   ]);
   assert.equal(checkBundle(bundle({items})),null,'what the app builds is what the relay accepts');
+});
+
+test('a skip goes with the recommendation it answered, beside the result and never as one', ()=>{
+  const slot=(key,kind='practice')=>({problem_key:key,kind,difficulty:5}),plan=(date,...slots)=>({date,snapshot_id:'journal-'+date,slots});
+  const plans=[plan('2026-12-01',slot('baekjoon:1'),slot('baekjoon:2')),plan('2026-12-03',slot('baekjoon:1'),slot('baekjoon:3','review'),slot('baekjoon:4')),plan('2026-12-20',slot('baekjoon:2'))];
+  const attempts=[{problem_key:'baekjoon:1',outcome:'independent',occurred_at:'2026-12-09T03:00:00Z',study:{completed_on:'2026-12-09',review_needed:false}},
+    {problem_key:'baekjoon:4',outcome:'independent',occurred_at:'2026-12-04T03:00:00Z',study:{completed_on:'2026-12-04',review_needed:false}}];
+  const skipped=[{problem_key:'baekjoon:1',date:'2026-12-04',minutes:7},{problem_key:'baekjoon:2',date:'2026-12-20',minutes:null},
+    {problem_key:'baekjoon:3',date:'2026-12-03',minutes:1},{problem_key:'baekjoon:4',date:'2026-12-05',minutes:2000}];
+  const items=contributionItems({plans,attempts,feedback:[],skipped,since:'2026-12-01',before:'2027-01-01'});
+  assert.deepEqual(items.map(i=>[i.date.slice(8),i.problem,i.skipped,i.outcome.result]),[
+    ['01','baekjoon:1',{after_days:3,minutes:7},'solved'],['01','baekjoon:2',null,null],['03','baekjoon:1',{after_days:1,minutes:7},'solved'],
+    ['03','baekjoon:3',null,null],['03','baekjoon:4',null,'solved'],['20','baekjoon:2',{after_days:0,minutes:null},null]],
+    'not a recommendation of 19 days before, not a review, not one already recorded');
+  assert.equal(checkBundle(bundle({items})),null);
 });
 
 test('a month is offered once it is over, from the month consent was given, until it is sent', ()=>{
@@ -260,13 +329,15 @@ test('the app sends a finished month only after consent and a press, without the
   await saveSnapshot(db,'owner','journal-x','2026-12-11',{date:'2026-12-11',policy_bundle:'aldy-engine-4',slots});
   assert.deepEqual((await service.preview()).due,[],'nothing before consent');
   await appendLedger(db,'owner',{recommendation_feedback:[consentEntry({learnerId:'owner',consent:'granted',id:'rfc-1',at:clock})]});
-  await appendLedger(db,'owner',{recommendation_feedback:[feedbackEntry([{payload:{kind:'consent',consent:'granted',notice_version:2},entry_id:'rfc-1',recorded_at:clock}],
+  await appendLedger(db,'owner',{recommendation_feedback:[feedbackEntry([{payload:{kind:'consent',consent:'granted',notice_version:3},entry_id:'rfc-1',recorded_at:clock}],
     {learnerId:'owner',id:'rf-1',at:clock,input:{snapshot_ref:'journal-x',problem_key:'baekjoon:1000',slot_kind:'slot',verdict:'helpful',reason:null,policy_version:null}})]});
+  await appendLedger(db,'owner',{practice_feedback:[skipEntry({learnerId:'owner',pick:{problem_key:'baekjoon:1000',snapshot_ref:'journal-x'},minutes:4,id:'skip-1',at:'2026-12-12T03:00:00Z'})]});
   assert.deepEqual((await service.preview()).due,[],'December is offered once it is over');
   clock='2027-01-02T03:00:00Z';
   const view=await service.preview();
   assert.equal(view.due.length,1);assert.equal(view.due[0].period,'2026-12');
   assert.deepEqual(view.due[0].items.map(i=>[i.problem,i.feedback?.verdict ?? null]),[['baekjoon:1000','helpful'],['baekjoon:1001',null]]);
+  assert.deepEqual(view.due[0].items.map(i=>i.skipped),[{after_days:1,minutes:4},null],'the preview shows the skip before it is sent');
   assert.equal(calls.length,0,'the preview stays on this computer');
   const signedOut=await service.send({periods:['2026-12'],exclude:[],appVersion:'0.1.5'});
   assert.equal(signedOut.status,401);assert.equal(signedOut.body.error,'SIGN_IN_REQUIRED');assert.equal(calls.length,0,'nothing leaves without an account');
@@ -278,7 +349,7 @@ test('the app sends a finished month only after consent and a press, without the
   const sent=await service.send({periods:['2026-12'],exclude:['2026-12-11|baekjoon:1001'],appVersion:'0.1.5'});
   assert.equal(sent.status,200);assert.deepEqual(sent.body.sent,[{period:'2026-12',items:1}]);
   const stored=JSON.parse(d1.db.prepare('SELECT payload FROM bundle').get().payload);
-  assert.deepEqual(stored.map(i=>i.problem),['baekjoon:1000'],'the row taken out was not sent');
+  assert.deepEqual(stored.map(i=>[i.problem,i.skipped]),[['baekjoon:1000',{after_days:1,minutes:4}]],'the row taken out was not sent');
   assert.deepEqual((await service.preview()).due,[],'a sent month is not offered again');
   const gone=await service.withdraw();
   assert.equal(gone.status,200);assert.equal(gone.body.consent.state,'withdrawn');
@@ -286,14 +357,14 @@ test('the app sends a finished month only after consent and a press, without the
   assert.deepEqual(calls,['/contribute','/contribute/withdraw']);
 });
 
-test('consent from before sending existed is asked again before anything is offered', async t=>{
+for (const notice_version of [1,2]) test(`consent under notice ${notice_version}, before what is sent today, is asked again before anything is offered`, async t=>{
   const {createDatabase}=await import('../runtime/database.mjs');
   const {appendLedger}=await import('../mastery/side-ledger.mjs');
   const {createContributionService}=await import('../local-contribution.mjs');
   const db=createDatabase();t.after(()=>db.close());
   const at='2026-11-01T00:00:00Z';
   await appendLedger(db,'owner',{recommendation_feedback:[{schema_version:1,entry_id:'rfc-old',learner_id:'owner',occurred_at:at,recorded_at:at,source:'manual',supersedes:null,
-    payload:{kind:'consent',consent:'granted',notice_version:1}}]});
+    payload:{kind:'consent',consent:'granted',notice_version}}]});
   const service=createContributionService({db,learnerId:'owner',relayUrl:'https://relay.example',fetcher:()=>assert.fail('no network'),now:()=>new Date('2027-01-05T00:00:00Z')});
   const view=await service.preview();
   assert.equal(view.current,false);assert.deepEqual(view.due,[]);
@@ -301,8 +372,9 @@ test('consent from before sending existed is asked again before anything is offe
 });
 
 test('a full month of the longest rows fits the size the relay takes', ()=>{
-  const longest=item({problem:'leetcode:'+'x'.repeat(80),platform:'leetcode',difficulty:'y'.repeat(64),engine:'z'.repeat(64),p_mean:0.123,
-    feedback:{verdict:'not_helpful',reason:'already_known'},outcome:{solved_on:'2026-12-31',after_days:400,help:'unknown',minutes:1440,time_source:'submissions'}});
+  const longest=item({problem:'baekjoon:'+'x'.repeat(80),slot:'new',skipped:{after_days:SKIP_DAYS,minutes:1440},difficulty:'y'.repeat(64),engine:'z'.repeat(64),p_mean:0.123,
+    level:{mean:-9.99,sd:10.12,records:100000,start:'community_correspondence'},feedback:{verdict:'not_helpful',reason:'already_known'},
+    outcome:{result:'not_solved',on:'2026-12-31',after_days:400,help:null,minutes:1440,time_source:'submissions',solved_after_days:400}});
   const full=bundle({items:Array(CONTRIBUTION_LIMITS.items).fill(longest),app_version:'v'.repeat(64)});
   assert.equal(checkBundle(full),null);
   assert.ok(JSON.stringify(full).length<=CONTRIBUTION_LIMITS.bytes,JSON.stringify(full).length+' bytes');
