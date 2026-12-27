@@ -8,7 +8,7 @@
   <a href="https://github.com/Hun-Bot2/ALDY/releases"><img src="docs/assets/download-windows-en.png" alt="Download for Windows (x64)" width="360"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Latest release downloads" src="https://img.shields.io/github/downloads/Hun-Bot2/ALDY/latest/total?color=1f2328"></a>
+  <a href="https://github.com/Hun-Bot2/ALDY/releases"><img alt="Installer downloads, all versions" src="https://img.shields.io/endpoint?url=https%3A%2F%2Faldy.hun-bot.dev%2Fdownloads.json"></a>
 </p>
 <p align="center">
   <a href="https://aldy.hun-bot.dev/en/"><picture>
