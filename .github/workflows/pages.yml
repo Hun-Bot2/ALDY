@@ -37,6 +37,10 @@ jobs:
           node-version: '26.8.1'
       - name: Build the homepage
         run: node site/build.mjs site/dist
+      - name: Count the installer downloads for the README's badge
+        run: node site/downloads.mjs site/dist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
