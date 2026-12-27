@@ -2,6 +2,8 @@
 //   node docs/assets/tools/update-shots.mjs <problem list: clone of tony9402/baekjoon> <output folder> [ko,en,ja]
 // The learner, the repository and the records are made up and thrown away; the problems are real. No outside service is asked:
 // solved.ac's answers come from the problem list. ALDY_DATASETS = folder of the released catalog.
+// ONLY=survey: the survey's pictures alone. ONLY=screens: the whole screens of the README, the guide and the homepage, with seven
+// weeks of made-up records.
 import {spawn,execFileSync} from 'node:child_process';
 import {mkdtemp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -23,6 +25,16 @@ const RECORDS=[
   [9,1012,35,'alone','graph-traversal'],[8,1181,18,'alone','sorting'],[7,1463,40,'helped','dynamic-programming'],[6,2606,22,'alone','graph-traversal'],
   [5,1874,31,'alone','stacks-queues'],[4,1541,20,'alone','greedy'],[3,11047,15,'alone','greedy'],[2,1654,48,'failed','binary-search'],
   [1,11053,52,'failed','dynamic-programming'],[1,9012,12,'alone','stacks-queues']];
+const SCREENS=process.env.ONLY==='screens';
+// The README's learner: some days are missed, some problems need help, some are not solved.
+if(SCREENS)RECORDS.push(
+  [48,2798,14,'alone','brute-force'],[47,9012,24,'alone','stacks-queues'],[45,1018,41,'helped','brute-force'],[44,10828,16,'alone','stacks-queues'],
+  [43,11399,19,'alone','greedy'],[41,2606,44,'helped','graph-traversal'],[40,1920,21,'alone','binary-search'],[37,11047,17,'alone','greedy'],
+  [36,1003,50,'failed','dynamic-programming'],[35,2164,11,'alone','stacks-queues'],[34,4949,23,'alone','stacks-queues'],[31,1003,33,'alone','dynamic-programming'],
+  [30,1260,46,'helped','graph-traversal'],[29,1181,15,'alone','sorting'],[27,1966,37,'alone','stacks-queues'],[26,11724,28,'alone','graph-traversal'],
+  [23,2579,39,'alone','dynamic-programming'],[22,1931,55,'failed','greedy'],[22,10816,18,'alone','binary-search'],[20,1260,25,'alone','graph-traversal'],
+  [19,2805,47,'helped','binary-search'],[16,9095,20,'alone','dynamic-programming'],[15,2667,49,'alone','graph-traversal'],[14,11726,17,'alone','dynamic-programming'],
+  [13,1931,42,'helped','greedy'],[12,4963,31,'alone','graph-traversal'],[10,2644,34,'alone','graph-traversal']);
 const row=([back,id,minutes,kind,tag])=>`| https://www.acmicpc.net/problem/${id} | ${kind==='failed'?'X':1} | ${minutes}m | ${kind==='failed'?'':kind==='helped'?1:0} | `
   +`${kind==='failed'?'tried_at':'solved_at'}: ${day(back)}; tags: ${tag}; tag_source: suggestion_confirmed; date_source: app; time_source: timer |`;
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),token='0123456789abcdef0123456789abcdef';
@@ -77,6 +89,10 @@ try{
     const {data:bytes}=await call('Page.captureScreenshot',{format:'jpeg',quality:86,clip});
     await writeFile(join(output,name+'.jpg'),Buffer.from(bytes,'base64'));console.log(name,Math.round(clip.width)+'×'+Math.round(clip.height));
   };
+  const screen=async name=>{
+    await pause(1500);const {data:bytes}=await call('Page.captureScreenshot',{format:'png'});
+    await writeFile(join(output,name+'.png'),Buffer.from(bytes,'base64'));console.log(name);
+  };
   await call('Page.enable');await call('Runtime.enable');await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:2,mobile:false});
   await wait("document.querySelector('#connection')?.textContent==='엔진 연결됨'",60000);await wait("document.querySelector('#profile-dialog').open");
   // 0 the survey: the tier picker, open over the next question. Then the answers and the repository.
@@ -87,6 +103,12 @@ try{
     await wait("Boolean(document.querySelector('#profile-tier-picker [data-value=silver3]'))");
     await shot('survey-tier-'+lang,['.rating-cards:not(.target-ratings)','#profile-tier-picker'],{pad:12});
     await press('profile-tier-button');
+    if(SCREENS){ // the whole survey as a new learner sees it, and nothing else of this part
+      await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:2,mobile:false});
+      await js("document.querySelector('#profile-form').scrollTop=0;document.querySelector('#profile-form [value=coding_test]').scrollIntoView({block:'center'})");
+      await screen('survey-'+lang);
+      await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:2,mobile:false});continue;
+    }
     // How to write a goal, for the guide: a contest (target rating and date) and a coding test on Baekjoon alone (target tier and date).
     const scope=v=>js(`document.querySelector('[name=platform_scope][value=${v}]').click()`);
     for(const [purpose,rating,target,months] of [['contest','1300','1400',3],['coding_test','','',3]]){
@@ -101,17 +123,50 @@ try{
     }
     await js("document.querySelector('#profile-target-tier').value=''");await scope('all');await set('profile-cf','');await set('profile-target-cf','');
   }
-  if(process.env.ONLY!=='survey'){ // ONLY=survey: the survey's pictures alone
+  if(process.env.ONLY!=='survey'){
   await js("document.querySelector('#profile-form [value=coding_test]').click()");await press('profile-tier-button');
   await wait("Boolean(document.querySelector('#profile-tier-picker [data-value=silver3]'))");
-  await js("document.querySelector('#profile-tier-picker [data-value=silver3]').click()");await set('profile-date','2027-02-28');
+  await js("document.querySelector('#profile-tier-picker [data-value=silver3]').click()");await set('profile-date',day(-90));
   await js("document.querySelector('#profile-form').requestSubmit()");await wait("!document.querySelector('#profile-dialog').open");
+  if(SCREENS){ // the workspace before a repository is connected
+    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:2,mobile:false});
+    for(const lang of langs.split(',')){
+      await js(`localStorage.setItem('aldy.locale','${lang}');location.reload()`);await pause(1500);
+      await wait("Boolean(document.querySelector('#connection')?.textContent)&&document.documentElement.lang==='"+lang+"'");
+      await js("document.querySelector('[data-dashboard-route=workspace]').click()");await pause(6000);await screen('workspace-'+lang);
+    }
+  }
   await press('open-settings');await js("document.querySelector('[data-settings-target=settings-repository]')?.click()");await set('repo-operation','register');
   await set('repo-path',repo);
   await js("document.querySelector('#repository-form').requestSubmit()");
   await wait("document.querySelector('#repositories').options.length===1&&!document.querySelector('#settings-drawer').open");
   for(let i=0;i<60&&!((await ask('/api/local/boj')).solves>=8);i++){await ask('/api/local/ingest',{});await pause(300);}
   const lane=await ask('/api/local/boj');console.log('records read:',lane.solves,'| level',lane.level?.name);if(!lane.solves)throw Error('no record was read');
+  if(SCREENS){
+    const CODE=['from collections import deque','','n, m = map(int, input().split())','maze = [input() for _ in range(n)]','dist = [[0] * m for _ in range(n)]',
+      'dist[0][0] = 1','queue = deque([(0, 0)])','while queue:','    r, c = queue.popleft()','    for nr, nc in (r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1):',
+      "        if 0 <= nr < n and 0 <= nc < m and maze[nr][nc] == '1' and not dist[nr][nc]:",'            dist[nr][nc] = dist[r][c] + 1',
+      '            queue.append((nr, nc))','print(dist[n - 1][m - 1])'].join('\n');
+    await call('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:2,mobile:false});
+    for(const lang of langs.split(',')){
+      await js(`localStorage.setItem('aldy.locale','${lang}');location.reload()`);await pause(1500);
+      await wait("Boolean(document.querySelector('#connection')?.textContent)&&document.documentElement.lang==='"+lang+"'");await pause(1500);
+      const page=name=>js(`document.querySelector('[data-dashboard-route=${name}]').click()`),whole=name=>screen(name+'-'+lang);
+      await page('dashboard');await waitInside("!!d.querySelector('.pipeline-region[data-region=today]')");await pause(6000);await whole('dashboard');
+      await page('workspace');await pause(800);
+      await js("document.querySelector('#open-problem').click()");await wait("document.querySelector('#problem-dialog').open");
+      await set('problem-url','2178');await js("document.querySelector('#problem-form').requestSubmit()");
+      await wait("!document.querySelector('#capture-bar').hidden");await js("document.querySelector('.cm-content').focus()");await pause(300);
+      await call('Input.insertText',{text:CODE});await press('capture-open');await press('capture-clock');await pause(6000);await whole('record');
+      await press('capture-cancel');await pause(6000);await page('calendar');await whole('calendar');await page('analytics');await whole('analytics');
+      await press('open-settings');await js("document.querySelector('[data-settings-target=submission-sync]').click()");await whole('settings');
+      await js("document.querySelector('#settings-drawer').close?.()");
+      await page('explorer');const net="document.getElementById('learning-frame').contentDocument";
+      await wait(`!!(${net}.querySelector('iframe')?.contentDocument??${net}).querySelector('[data-explorer-mode=network]')`);
+      await js(`(${net}.querySelector('iframe')?.contentDocument??${net}).querySelector('[data-explorer-mode=network]').click()`);await pause(4000);await whole('explorer');
+    }
+  }
+  if(!SCREENS){
   const size=height=>call('Emulation.setDeviceMetricsOverride',{width:1280,height,deviceScaleFactor:2,mobile:false});
   const resize=async height=>{tall=height;await size(height);await pause(500);};
   const go=route=>js(`document.querySelector('[data-dashboard-route=${route}]').click()`);
@@ -165,6 +220,7 @@ try{
     await one('time-check',['#capture-bar'],{pad:0,maxWidth:760});
     await press('capture-check-stop');await wait("!document.querySelector('#capture-review').hidden");await one('not-solved',['#capture-bar'],{pad:0,maxHeight:114});
     await press('capture-cancel');await resize(800);
+  }
   }
   }
 }finally{socket?.close();chrome.kill();await engine?.close?.();await desktop?.close();await pause(600);await rm(temp,{recursive:true,force:true,maxRetries:10,retryDelay:300});}

@@ -44,8 +44,8 @@ def text_block(top):
                    f'<circle cx="{x + 24}" cy="{top + 238}" r="7" fill="{colour}"/>'
                    f'<text x="{x + 40}" y="{top + 246}" font-size="21" font-weight="600" fill="{SUB}">{label}</text>')
         x += width + 10
-    out.append(f'<rect x="{x}" y="{top + 216}" width="104" height="44" rx="22" fill="#eef0f3"/>'
-               f'<text x="{x + 52}" y="{top + 246}" text-anchor="middle" font-size="21" font-weight="600" fill="#1f2328">macOS</text>')
+    out.append(f'<rect x="{x}" y="{top + 216}" width="196" height="44" rx="22" fill="#eef0f3"/>'
+               f'<text x="{x + 98}" y="{top + 246}" text-anchor="middle" font-size="21" font-weight="600" fill="#1f2328">macOS · Windows</text>')
     return out
 
 

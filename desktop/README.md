@@ -1,11 +1,10 @@
 # ALDY — Algorithm Daily (desktop)
 
-Repository target: [Hun-Bot2/ALDY](https://github.com/Hun-Bot2/ALDY). Release tag
-and uploaded asset names must be verified before linking an installer. App identifier:
-`dev.hun-bot.aldy` (app data folder and keychain service).
+The desktop app of [Hun-Bot2/ALDY](https://github.com/Hun-Bot2/ALDY). App identifier: `dev.hun-bot.aldy` (app data folder and
+keychain service).
 
-The existing learning engine is retained. Company preparation is implemented in `hosted/`; desktop repository/editor tools
-are executable through the loopback development adapter. Tauri under `src-tauri/` is the selected native shell by user decision (ADR 009). Node runtime helpers live in `runtime/`; Electron source, dependencies and packaging have been removed. This remains an unsigned development app, not a certified release.
+The learning engine is in `hosted/`. This folder holds the window's UI (`ui/`), the local backend for repositories, the editor and
+packaging (`backend/`, `dev.mjs`), and the native shell in Tauri (`src-tauri/`). Node runtime helpers live in `runtime/`.
 
 ## Run the tools preview
 
@@ -20,11 +19,11 @@ node desktop/dev.mjs
 The command prints the loopback URL. It creates a separate learner database in the OS app-data directory
 (`~/Library/Application Support/dev.hun-bot.aldy` on macOS, `%APPDATA%\dev.hun-bot.aldy` on Windows).
 Use `DESKTOP_APP_DATA=/absolute/new/directory node desktop/dev.mjs` for an isolated preview.
-The development catalog root is the existing private mastery directory, attached read-only. A fresh learner selects the
-newest available catalog automatically. The tools panel can explicitly select another version.
+`DESKTOP_CATALOG_ROOT=<folder>` names the folder of problem catalogs, attached read-only. A fresh learner selects the newest
+available catalog automatically; the settings can select another version.
 Do not launch a candidate against real learner data for tests.
 
-Open the existing workspace or use **코드 · 실행 · 기록**:
+Use **코드 워크스페이스**:
 connect/create/clone a repository; open today's log or add a problem; edit in CodeMirror; save; write the result in the log;
 review the diff; commit selected paths. Only local commits feed ingestion. Push is an explicit separate action.
 An imported solution must exist in the catalog before the engine accepts a daily log entry. Conflicting rows are rejected
@@ -50,20 +49,19 @@ node desktop/import.mjs --source /absolute/source.sqlite3 --app-data /absolute/n
 
 This uses a read-only SQLite connection and `VACUUM INTO` for a WAL-consistent snapshot. It refuses an existing destination.
 It never runs migrations on or modifies the source. The explanation cache and catalogs are separate; this command copies
-only the learner database. Tauri includes a new/copy/cancel dialog and file picker; actual interactive copy acceptance still needs an installed-app check.
+only the learner database. The app's first-run window offers the same copy with a file picker.
 
 ## Validation
 
 ```sh
 node --test hosted/test/*.test.mjs
-python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s pipeline/company -t . -v
 node --test desktop/test/*.test.mjs
 cargo test --manifest-path desktop/native-runner/Cargo.toml --locked
 node desktop/boj-capture-smoke.mjs
 ```
 
-The browser smoke (`boj-capture-smoke`, also the `aldy-smoke` skill) uses Chrome and only authored fixtures, temporary solution repos and temporary learner databases.
+The browser smoke (`boj-capture-smoke`) uses Chrome and only authored fixtures, temporary solution repos and temporary learner databases.
 Socket-based tests need loopback access. Candidate shell lifecycle/credential tests have their own package commands.
 
 ## Stage unsigned candidates
@@ -76,12 +74,12 @@ node desktop/package-stage.mjs --output desktop/stage --node-binary /path/to/por
 
 Use the matching official Node26.8.1 standalone release and verify its publisher SHA-256 before staging.
 Homebrew Node can depend on external `libnode`; the stager rejects it. The runtime license must be adjacent to the official
-installation and is copied into the bundle. Runtime download provenance is recorded in the historical desktop-readiness receipts (git tag `archive/specs-2026-12-08`).
+installation and is copied into the bundle.
 To include private, reviewed dataset versions, add explicit `--dataset /path/to/catalog-vN` and
 `--dataset /path/to/company-vK`. Only the database and aggregate receipt are copied, with hash verification.
 Never archive a repository root. Stage output, dependencies, compiled helpers and installers are ignored by Git.
 `DESKTOP_PACKAGED=1` copies shipped datasets into app data with hash verification; existing immutable versions are never
-replaced. See the Tauri commands below for unsigned builds. Distribution considerations still require user review.
+replaced. See the Tauri commands below for unsigned builds.
 
 ## macOS DMG
 
@@ -108,13 +106,12 @@ not the one the relay uses to check feedback accounts (`deploy/solvedac-relay/RE
 
 Without a client ID, cloning by HTTPS URL and push still work through the computer's own Git credentials.
 
-## Open release gates
+## Releases
 
-Final Rust/system ownership; broader native lifecycle and first-run acceptance;
-Windows-host execution; installed-app end-to-end checks; signed installers and update installation. Native GitHub login
-requires the registered GitHub App client id (see above). Certificates, account registration and final distribution review are user work.
-A checked-in CI workflow is not a remote green run. An unsigned candidate is not a release.
-CI currently targets macOS only (`macos-15`); Windows CI is deferred while Windows build commands and portability fixes remain available.
+A tag `vX.Y.Z` builds the macOS dmg (Apple Silicon) and the Windows installer (x64) on GitHub and opens a draft release
+([ci/README.md](../ci/README.md#release)). The installers are not signed by Apple or Microsoft, so each system asks once before the
+first start. The test suite runs on macOS. The
+release workflow builds the Windows installer on Windows and starts the packaged backend there once (`release-smoke.mjs`).
 
 ## Signed update staging
 
@@ -130,7 +127,7 @@ Keep private keys outside the repo. Native installer handoff and signed update a
 
 Tauri first-run choices are now in an owned app window. Closing it or choosing cancel exits the app; native file selection
 and copy confirmation belong to that window. The startup worker cannot reopen the app after exit. Native verification:
-`node desktop/onboarding-smoke.mjs --binary <packaged Tauri executable>`. See iteration-6.md for scope and receipts.
+`node desktop/onboarding-smoke.mjs --binary <packaged Tauri executable>`.
 
 ## Tauri build and measurement
 
@@ -148,7 +145,7 @@ Only stage reviewed datasets explicitly; no real learner data belongs in package
 
 ## Display name
 
-The app is now **ALDY (Algorithm Daily)**. Open the current macOS build with:
+The app is **ALDY (Algorithm Daily)**. Open a macOS build with:
 
 ```sh
 open "desktop/src-tauri/target/release/bundle/macos/ALDY.app"
