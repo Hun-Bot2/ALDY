@@ -1,5 +1,6 @@
 name: CodeQL
-# Static security analysis of the JavaScript/TypeScript engine and UI, the Python pipeline and the workflows.
+# Static security analysis of what the app is made of: the JavaScript/TypeScript engine and UI, the relay, the Python
+# pipeline and the workflows. The homepage, the picture tools and the tests are left out, so an alert is about the app.
 on:
   workflow_dispatch:
   schedule:
@@ -32,6 +33,11 @@ jobs:
               - hosted/public/locale-catalog.mjs
               - hosted/generated
               - research
+              - site
+              - docs
+              - desktop/test
+              - desktop/*-smoke.mjs
+              - hosted/test
       # Code scanning is on in the public repository only, so only it uploads. Elsewhere the findings go to the log, and any
       # finding fails the job.
       - uses: github/codeql-action/analyze@v4
