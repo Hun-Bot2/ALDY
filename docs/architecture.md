@@ -33,12 +33,12 @@ Research studies: [research/README.md](../research/README.md).
 |---|---|
 | Learner-state engine, ledgers, policies | `hosted/mastery/` |
 | Local server / CLI | `hosted/local-desktop.mjs`, `hosted/cli.mjs` |
-| Start point for returning learners (X5, R37): solved.ac sign-in with the user key, past-solve import, placement test | `hosted/local-start-point.mjs`, `hosted/mastery/placement.mjs`, `desktop/ui/start-point.mjs` |
+| Start point for returning learners (X5, R37): solved.ac sign-in (the user's own key, or ALDY's relay without one), past-solve import, placement test | `hosted/local-start-point.mjs`, `hosted/mastery/placement.mjs`, `desktop/ui/start-point.mjs` |
 | DB migrations (additive only) | `hosted/migrations/` |
 | Desktop app (Tauri + UI) | `desktop/` |
-| solved.ac relay (Cloudflare Worker, not deployed) | `deploy/solvedac-relay/` |
+| solved.ac sign-in and recommendation-feedback relay (Cloudflare Worker, live since 2026-12-17; R43, R44) | `deploy/solvedac-relay/` |
 | Offline Python catalog builder, company lists, curriculum seed | `pipeline/` (catalog refresh/collection code: tag `archive/pre-cleanup-2026-12-09`) |
-| Research studies (4 kept, index in README) | `research/` |
+| Research studies (index in README) | `research/` |
 
 Reuse: git-ingest/ledger append-only correction, dedupe and high-water replay; baseline-b `platformAbilities`/`platformPrediction`, native difficulty, score weights; journal immutable snapshots; `prediction-tags.mjs` reads the existing `research/cf_atcoder_tagger` prediction JSONL (no model loading).
 
@@ -46,7 +46,7 @@ Reuse: git-ingest/ledger append-only correction, dedupe and high-water replay; b
 
 Keep the `Problem | Result | Time | Review | Memo` table. Daily files live in `daily|leetcode|codeforces|atcoder|baekjoon/YY-MM-DD.md`; Baekjoon rows use `https://www.acmicpc.net/problem/<id>` (key `baekjoon:<id>`, solvedOnly ingest, no catalog entry needed). Result=1/O is success, X is the learner's own "could not solve it alone" (R48, `tried_at` in Memo), 0 is not solved yet and blank is unknown; the last two are not evidence. Time is real cumulative time (`12000m` across days is fine). Review=1/O needs review, 0 does not, blank is unknown. Memo may contain `tags: greedy, binary-search; difficulty: Hard; solved_at: 2026-11-01; ai_help: true`. Never paste problem statements, examples or test data (BOJ answer 2026-12-15, `docs/legal/boj-terms-2026-12-09.md`). Missing tags/time are never estimated. R21 source labels in Memo: `time_source: timer|manual|submissions`, `date_source: app|manual|submission|solvedac_feed`, `tag_source: suggestion_confirmed` (tags the learner picked from suggestion chips); absent means unknown.
 
-Desktop capture (B10): paste a URL or a Baekjoon number → today's row + code block → "문제 열기" opens the official page and starts the timer → "맞았어요" → [복습할래요/괜찮아요] fills that row (never overwriting typed values; `solved_at` + `date_source: app`, timer minutes + `time_source: timer`, or `manual` if edited), validates it with the solvedOnly parser, commits only that daily file (`study: solve <key>`) and requests ingest. The same panel asks "어떻게 풀었나요?" (one optional line) and shows up to five concept chips from `hosted/mastery/concept-suggest.mjs` (concept-suggest-v1: memo keywords, else keywords in this problem's code block, else frequent non-generic concepts; no model, under 1 ms). Each chip names its evidence (the memo sentence or code line that matched). Only pressed chips are written, as `tags:` + `tag_source: suggestion_confirmed`; the line goes into Memo with `; : =` replaced so it never reads as a key. An unsaved draft of the same file blocks capture.
+Desktop capture (B10): paste a URL or a Baekjoon number → today's row + code block → "문제 열기" opens the official page and starts the timer → "맞았어요" → [복습할래요/괜찮아요] fills that row (never overwriting typed values; `solved_at` + `date_source: app`, timer minutes + `time_source: timer`, or `manual` if edited), validates it with the solvedOnly parser, commits only that daily file (`study: solve <key>`) and requests ingest. The same panel asks "어떻게 풀었나요?" (one optional line) and shows up to five concept chips from `hosted/mastery/concept-suggest.mjs` (concept-suggest-v3: memo keywords; when the memo names nothing specific, keywords in this problem's code block; the rest in order of how often a concept is an official tag; no model). Each chip names its evidence (the memo sentence or code line that matched). Only pressed chips are written, as `tags:` + `tag_source: suggestion_confirmed`; the line goes into Memo with `; : =` replaced so it never reads as a key. An unsaved draft of the same file blocks capture.
 
 Learner profile (R29): `preferences.learner_profile` (`hosted/core/preferences.mjs::normalizeProfile`) → `engine-1.mjs::profilePolicy` (concept scope, tau) and `calibration.mjs::priorFor` (self-reported rating prior). `preferences.start_point` (`placement.mjs::normalizeStartPoint`) → `boj-lane.mjs::bojLevel` (R37), the start of `boj-lane-v4.mjs::levelReader`, with a Codeforces rating from 1,200 up read by `ratingStart` (R52). The v3 output carries `profile` only when a survey exists. solved.ac tags → concepts only via `hosted/mastery/solvedac-tag-map.v2.json`, inactive until its `review.status` is `approved` (B3).
 
@@ -75,9 +75,9 @@ AtCoder adapter는 예측 JSONL에서 key/scores/model_version/thresholds/출처
 
 v2 native ability fitting의 시간 drift에는 명시적 해결일이 알려진 성공만 사용한다. 미확인 해결일을 commit/file 날짜로 채우지 않는다. 입력의 record_date와 recorded_at은 각각 기록 날짜와 동기화 시각이다. 표시용 기록 날짜는 해결일과 구분한다.
 
-기본 앱/local 서버/CLI journal은 v3를 선택한다. exported low-level v1/v2 함수와 legacy ingest 경로는 과거 회귀/재현용으로 남는다. CLI plan은 이전 planner이므로 현재 제품 안내는 journal을 사용한다. v3는 company layer를 로딩하지 않아 회사 데이터 누락이 핵심 추천을 차단하지 않는다.
+기본 앱/local 서버/CLI journal은 `engine-4`를 선택한다. exported low-level v1/v2 함수와 legacy ingest 경로는 과거 회귀/재현용으로 남는다. CLI plan은 이전 planner이므로 현재 제품 안내는 journal을 사용한다. `engine-4`는 company layer를 로딩하지 않아 회사 데이터 누락이 핵심 추천을 차단하지 않는다.
 
-실제 입력 데이터 coverage와 동일 이력 비교 수치는 tasks.md에 둔다. 예측 JSONL의 버전·내용 hash를 overlay catalog identity에 반영하고 해당 관측 시각 이후 예측은 제외한다. 새 model weights·원문을 앱으로 복사하지 않는다.
+예측 JSONL의 버전·내용 hash를 overlay catalog identity에 반영하고 해당 관측 시각 이후 예측은 제외한다. 새 model weights·원문을 앱으로 복사하지 않는다.
 
 
 
@@ -92,7 +92,7 @@ Munzner의 What–Why–How와 Cleveland & McGill의 채널 정확도 순위에 
 | A 목표 적합도 | 무엇을 풀까, 얼마나 믿을까 | p = 0–1 공통 축 위치, 구간 = 선, τ = 기준선, D ≥ 0.8 = 띠, 꽉 참/속 빔 = 내 기록/사전값 | `target-fit.ts` |
 | B 점수 구성 | 왜 이 문제인가 | 가중 기여 = 공통 척도 누적 막대, 이유 = 색, 이유를 고르면 기준선 정렬 + 재정렬 | `target-fit.ts` |
 | C 개념 숙련도 | 약점은 어디인가 | 숙련도 지표 = 위치(약한 순), 근거 = 기록 건수 글자, 복습 필요 = 표시 | `insight.ts` |
-| 백준 | 백준 다음 문제 | solved.ac 레벨 1–30 별도 축(환산 없음), 현재 추정 = 기준선(사전값이면 점선), 추천 범위 = 띠 | `insight.ts` |
+| 백준 | 백준 다음 문제 | solved.ac 레벨 1–30 별도 축(다른 사이트 문제는 환산한 레벨, R55), 현재 추정 = 기준선(사전값이면 점선), 추천 범위 = 띠 | `insight.ts` |
 | 흐름 그래프 | 관계 개요 | 같은 굵기 선 = 관계만 | `pipeline.ts` |
 
 A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 연결됩니다. C에서 개념을 고르면 A·B가 그 개념으로 걸러집니다.
@@ -101,7 +101,7 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
 
 - 비밀값(GitHub 토큰, solved.ac 키)은 OS 키체인 항목 하나(`dev.hun-bot.aldy` / `credentials`, JSON)에 둔다. 네이티브 셸이 세션마다 최대 한 번 읽어 메모리에 두고, Node 부트스트랩 프로세스가 stdio 파이프로 받는다. 학습 엔진은 그 자식 프로세스라서 solved.ac 키만 Node IPC로 부모에게 묻는다(`hosted/parent-credentials.mjs`). 엔진은 키체인을 직접 열지 않는다.
 - 근거(2026-12-14 측정, 승인 창을 끈 상태로 실행한 탐침): Apple 팀 ID 없이 서명한 앱이 만든 항목에는 `partition_id: cdhash:<만든 빌드의 코드 해시>`가 붙는다. 다른 빌드는 같은 인증서로 서명해도 항목마다, 동작마다 승인이 필요하고, 같은 빌드는 필요 없다. `keyring`의 삭제와 덮어쓰기는 먼저 값을 읽으므로 남의 항목에서는 승인이 두 번 든다.
-- 따라서: 새 설치와 같은 버전 재실행 0번, 업데이트 뒤 1번(항상 허용이면 그 버전 동안 유지), 0.1.0에서 올 때 옛 항목 2개를 한 번 읽기(삭제하지 않음). 업데이트마다 1번을 없애려면 Developer ID(팀 ID 파티션)가 필요하다.
+- 따라서: 새 설치와 같은 버전 재실행 0번, 업데이트 뒤 첫 읽기에 승인 창 2번(2026-12-14와 12-15 측정). GitHub 토큰이 만료돼 새로 저장하면 2번 더 나온다(2026-12-18 측정, 모두 4번). 항상 허용은 그 버전 동안 유지된다. 0.1.0에서 올 때는 옛 항목 2개를 한 번 읽고 삭제하지 않는다. 업데이트 뒤의 승인을 없애려면 Developer ID(팀 ID 파티션)가 필요하다.
 - 읽기에 실패하면(거부, 취소, 잠김) 세션 동안 기억해 백그라운드 요청이 승인 창을 다시 띄우지 않는다. 다시 확인, 로그인, 키 저장 같은 사용자 동작만 다시 읽는다.
 
 ## 서빙·응답 시간 설계 (2026-12-09 결정, 미구현)
@@ -115,11 +115,11 @@ A·B는 행을 공유하고, A·B·C·흐름 그래프는 마우스 강조로 �
 - 추론 대체 경로(R27): 기기 내(ONNX/WASM, int8) → 서버 CPU(동의 시) → v3. 첫 실행 시 모델 해시 확인과 1회 실행 시간 측정으로 경로를 정한다. 진단 파일은 OS·CPU·메모리·모델 버전·오류 코드만 담는다.
 - 모델 구성: 문제 간 유사도는 인코더(bi-encoder, 문제 벡터 사전 계산), 개인화 점수는 표 형태 특징의 순위 학습(예: LambdaMART)과 비교 후 결정, 무거운 cross-encoder는 상위 후보에만 적용하거나 증류한다(H5–H6에서 실측).
 - 동시성: 기기 내 추론은 기기당 사용자 1명이라 큐가 없다. 서버 추론도 500명 기준 λ≈1 req/s, W≈0.05–0.5 s → L=λW<1 이므로 큐 없이 처리된다.
-- 클라우드(무료 범위, 단일 선택): GCP Cloud Run. 인증 중계와 CPU 추론을 같은 컨테이너 플랫폼에 두고, 리전 내 다중 영역·0까지 축소·관리형 HTTPS를 쓴다. 장애 대비: 클라이언트 재시도(지수 백오프)와 서킷 브레이커 → v3 대체, 헬스 체크, max-instances 상한과 예산 알림으로 비용 상한, 비밀은 Secret Manager, 로그에 토큰·개인 데이터 없음. 같은 컨테이너 이미지(multi-arch)를 Oracle Always Free ARM에 대기 서버로 둘 수 있다. Cloudflare relay 코드(`deploy/solvedac-relay`)는 표준 Request/Response라 Cloud Run용 Node 어댑터로 옮긴다.
+- 서버: solved.ac 로그인 중계와 추천 피드백은 Cloudflare Workers에서 운영한다(R43, R44, `deploy/solvedac-relay`). 추천 엔진을 돌리는 서버는 없다. 필요해져서 둘 때 넣을 것: 클라이언트 재시도(지수 백오프)와 서킷 브레이커 → 기기 안 추천으로 대체, 헬스 체크, 비용 상한과 예산 알림. 로그에 토큰과 개인 데이터는 남기지 않는다.
 
 ## Baekjoon lane (B8; boj-lane-v4 since 2026-12-23, R52)
 
-`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (direct-mode solved.ac v4 fetch, ≤20 metadata lookups + at most six searches: one type worked on and one that has no problem here, the least solved first and those not searched at these levels first, whatever its count; a repeated press within a day asks nothing new, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane-v4.mjs::planBojLaneV4` (pure; v3's `boj-lane.mjs::planBojLane` for engine-1 and engine-3). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
+`GET /api/local/boj` (cache only) and `POST /api/local/boj/refresh` (the only solved.ac call; user button) in `hosted/local-desktop.mjs` → `hosted/solvedac-boj.mjs` (solved.ac v4 fetch with the user's own key or through the relay, ≤20 metadata lookups + at most six searches: one type worked on and one that has no problem here, the least solved first and those not searched at these levels first, whatever its count; a repeated press within a day asks nothing new, cache `solvedac-boj-cache.json` beside the learner DB: title, level, tag keys, solver count) → `hosted/mastery/boj-lane-v4.mjs::planBojLaneV4` (pure; v3's `boj-lane.mjs::planBojLane` for engine-1 and engine-3). BOJ concepts come from cached tags only through the approved B3 map; the lane is separate from v3 CF/AtCoder plans and snapshots.
 
 What reaches the level and the types, all from the study ledger, with no schema change:
 
