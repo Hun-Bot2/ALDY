@@ -1,6 +1,6 @@
 # CI gates
 
-Every pull request and every push to `main` runs these. `main` accepts a change only when `static` and `regression` pass.
+Every pull request and every push to `main` runs these. A pull request is merged after `static` and `regression` pass.
 
 | Job | Runner | Checks | Catches |
 |---|---|---|---|
@@ -12,7 +12,6 @@ Every pull request and every push to `main` runs these. `main` accepts a change 
 | | | `node desktop/boj-capture-smoke.mjs` | the capture flow end to end in headless Chrome (fake solved.ac, temp Git repo) |
 | | | stage on every run; unsigned Tauri build on `main` and manual runs | packaging breaks |
 | `CodeQL` | Ubuntu | JavaScript/TypeScript, Python, workflow analysis; weekly and on demand, not per pull request | injection, path traversal, unsafe workflow patterns |
-| Dependabot | GitHub | security updates only; version updates are run by hand when updating | known-vulnerable dependencies |
 
 The `regression` job caches Rust build output (`Swatinem/rust-cache`). Only `main` and manual runs write the cache.
 

@@ -1,5 +1,5 @@
 name: CI
-# Every pull request and every push to main runs both jobs; main is protected on them.
+# Every pull request and every push to main runs both jobs; a pull request is merged after both pass.
 # A change that touches documentation only skips the code steps: the jobs still report (a skipped job counts as passed
 # for required checks), and static still checks that documentation links point at tracked files.
 on:

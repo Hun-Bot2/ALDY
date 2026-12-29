@@ -19,8 +19,29 @@ ALDY에 관심을 가져 주셔서 고맙습니다. 버그 제보, 기능 제안
 ```sh
 npm ci --prefix desktop --ignore-scripts
 npm run build --prefix desktop        # desktop/ui → hosted/public 번들
-node desktop/dev.mjs                  # 브라우저에서 앱 실행
 ```
+
+### 문제 목록 받기 (처음 한 번)
+
+추천에 쓰는 문제 목록은 따로 받아야 합니다. 받지 않으면 추천 문제가 나오지 않습니다.
+
+```sh
+mkdir -p ~/aldy-dev/catalogs/aldy-cfatbjlc-v1
+curl -L https://github.com/Hun-Bot2/ALDY/releases/download/dataset-aldy-cfatbjlc-v1/aldy-cfatbjlc-v1.tar.gz \
+  | tar -xz -C ~/aldy-dev/catalogs/aldy-cfatbjlc-v1
+```
+
+### 앱 실행
+
+```sh
+DESKTOP_APP_DATA=~/aldy-dev/data \
+DESKTOP_CATALOG_ROOT=~/aldy-dev/catalogs \
+node desktop/dev.mjs
+```
+
+명령을 실행하면 터미널에 주소가 나옵니다. 그 주소를 브라우저에서 열어 주세요.
+
+이렇게 켜면 기록이 `~/aldy-dev/data`에 저장됩니다. **`DESKTOP_APP_DATA`를 빼면 평소 쓰는 ALDY의 학습 기록에 저장되니 주의해 주세요.**
 
 ## Pull request
 
