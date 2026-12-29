@@ -87,4 +87,9 @@ ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、�
 
 <p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>Baekjoon の問題の出典は <a href="https://www.acmicpc.net">Baekjoon Online Judge</a> です。ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다（ALDY は Baekjoon Online Judge の公式アプリや提携アプリではありません）。</sub></p>
 
+## 貢献とライセンス
+
+- **貢献**: バグ報告、機能の提案、コードの貢献を歓迎します。まず[貢献ガイド](CONTRIBUTING.md)（韓国語）をお読みください。
+- **ライセンス**: コードは [Apache-2.0](LICENSE)、文書は [CC BY 4.0](LICENSE-DOCS) に従います。ALDY の名前とロゴは、どちらのライセンスにも含まれません。詳しくは [NOTICE](NOTICE) をご覧ください。
+
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>

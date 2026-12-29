@@ -93,4 +93,9 @@ ALDY는 매일 푼 알고리즘 문제를 Markdown으로 기록하고, 그 기�
 
 <p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>백준 문제의 출처는 <a href="https://www.acmicpc.net">백준 온라인 저지</a>입니다. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다.</sub></p>
 
+## 기여와 라이선스
+
+- **기여**: 버그 제보, 기능 제안, 코드 기여를 환영합니다. [기여 안내](CONTRIBUTING.md)를 먼저 읽어 주세요.
+- **라이선스**: 코드는 [Apache-2.0](LICENSE), 문서는 [CC BY 4.0](LICENSE-DOCS)을 따릅니다. ALDY의 이름과 로고는 두 라이선스에 포함되지 않습니다. 자세한 내용은 [NOTICE](NOTICE)에 있습니다.
+
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>

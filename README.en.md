@@ -87,4 +87,9 @@ Score formulas, the problem catalog, evaluation data, metrics and reproduction s
 
 <p align="center"><img src="hosted/public/boj/logo.png" alt="Baekjoon Online Judge" height="48"><br><sub>Baekjoon problems come from <a href="https://www.acmicpc.net">Baekjoon Online Judge</a>. ALDY는 백준 온라인 저지의 공식 앱이나 제휴 앱이 아닙니다 (ALDY is not an official or affiliated app of Baekjoon Online Judge).</sub></p>
 
+## Contributing and license
+
+- **Contributing**: Bug reports, feature ideas and code are welcome. Please read the [contribution guide](CONTRIBUTING.md) (in Korean) first.
+- **License**: Code is licensed under [Apache-2.0](LICENSE), and documentation under [CC BY 4.0](LICENSE-DOCS). The ALDY name and logo are not covered by either license. See [NOTICE](NOTICE) for details.
+
 <p align="center">Contact · <a href="mailto:contact@hun-bot.dev">contact@hun-bot.dev</a></p>
