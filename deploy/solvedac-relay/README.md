@@ -49,11 +49,7 @@ it takes the units before a request goes out, so parallel requests cannot pass t
 |---|---|---|
 | One account | 500 units saved up, 60 added at 00:00 KST | 429 `ALDY_USER_LIMIT` |
 | 20 refused requests in a day | blocked 1 day, then 7 days, then until lifted | 403 `ALDY_ACCOUNT_BLOCKED` |
-| The whole app, one day | 30,000 units or 10,000 requests | 429 `ALDY_APP_LIMIT` |
 | One address or sign-in, one minute | 120 requests; 10 token exchanges | 429 `RELAY_RATE_LIMITED` |
-
-Workers Free allows 100,000 requests and 100,000 SQLite row writes a day. A request writes 3 rows, so 10,000 requests use
-a tenth of one and a third of the other. A blocked account's requests write nothing. Over a free limit Cloudflare returns errors; it does not bill.
 
 Stored for 30 days after the last use: solved.ac account number and handle, requests and units per day, refusals, blocks.
 A block that has not ended is kept until it does. A hash of the sign-in token is kept for one hour.
@@ -82,18 +78,15 @@ A cron trigger deletes what is past its period every day at 03:20 in Korea (`cle
 holds even when nobody uses the relay. Older versions are not reachable (`preview_urls: false`).
 
 Failures are logged as route name, status and code (Workers Logs, 7 days). Request logs stay off: they keep addresses and
-searches. D1's Time Travel can restore any minute of the last 7 days on the free plan, so deleted rows are gone for good after that.
+searches. D1's Time Travel can restore any minute of the last 7 days, so deleted rows are gone for good after that.
 
 | What | Limit |
 |---|---|
 | Rows in one month | 600 (the app keeps the earliest) |
 | Size of one bundle | 448 KiB |
 | Bundles a day, one account | 12 |
-| Bundles a day, whole app | 500 |
 | Kept | until withdrawal, at most 730 days |
 | One address, one minute | 10 sends or withdrawals |
-
-A bundle writes 6–7 rows, so 500 a day stay far under D1's free 100,000 row writes.
 
 ### Bundle version 2 and migration 0002
 
@@ -116,8 +109,8 @@ Still not known from it: how many problems the learner tried and left without a 
 skip says only that nothing was recorded. A skip is never counted as "not solved": it has columns of its own
 (`skipped_after_days`, `skipped_minutes`), and `alone` does not read them.
 
-**The migration adds views, no table.** The rows are already in `bundle.payload`. A table would write up to 600 more rows a
-bundle, 300,000 on a full day against D1's free 100,000, and would need its own deletion on withdrawal and after two years.
+**The migration adds views, no table.** The rows are already in `bundle.payload`. A table would need its own
+deletion on withdrawal and after two years.
 `feedback_row` is one line per recommended problem in both versions; `baekjoon_result` is what the engine is checked on.
 Nothing stored changes, and `DROP VIEW` undoes it.
 
@@ -155,13 +148,11 @@ Reads `SOLVED_AC_RELAY_URL` and `RELAY_ADMIN_TOKEN` from `.env`.
 
 ## Deploy (owner steps — not done by agents)
 
-1. Create a Cloudflare account only for ALDY, on the Workers Free plan, and pick its `workers.dev` subdomain (shown as
-   `aldy-relay.hun-bot.workers.dev`). Not the hun-bot.dev account: refused requests also count towards the free 100,000 a day,
-   so one flood would stop learning-lab and kiku too. Then `npx wrangler login`, and check with `npx wrangler whoami`.
+1. Create a Cloudflare account and pick its `workers.dev` subdomain. Then `npx wrangler login`, and check with `npx wrangler whoami`.
 2. `cd deploy/solvedac-relay && npx wrangler secret put SOLVED_AC_CLIENT_ID`, then `SOLVED_AC_CLIENT_SECRET` and `ADMIN_TOKEN`
    (at least 32 random characters, for example `openssl rand -hex 32`; the same value goes to `.env` as `RELAY_ADMIN_TOKEN`).
 3. `npx wrangler deploy`; then open `/health` at the address it prints. The relay answers 503 if a limit binding is missing.
-4. Check the CPU time of real requests in the Cloudflare dashboard: the free plan allows 10 ms.
+4. Check the CPU time of real requests in the Cloudflare dashboard.
 5. Set `RELAY_URL` in `hosted/local-start-point.mjs` and release. In development, `SOLVED_AC_RELAY_URL` does the same.
 6. Feedback: `npx wrangler d1 create aldy-feedback`, put the printed `database_id` in the `d1_databases` entry of
    `wrangler.jsonc` (binding `FEEDBACK`), `wrangler secret put FEEDBACK_KEY` (32+ random characters), and deploy again.

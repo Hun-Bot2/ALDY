@@ -59,7 +59,7 @@ export function createLedger(sql) {
     spend({hash,units,now}) {
       const s=session(hash,now),a=s && account(s.account,now);
       if (!a) return {status:'unknown'};
-      // Nothing is written for these two, so a blocked script cannot use up the free writes.
+      // Nothing is written for these two.
       if (isBlocked(a,now)) return {status:'blocked',usage:view(a,now)};
       if (paused()) return {status:'paused',usage:view(a,now)};
       const today=koreaDay(now);

@@ -8,8 +8,6 @@
 // level on that day, the Baekjoon engine's own name and the step of a review. Version 1, sent by apps up to 0.1.7, is still taken.
 export const CONTRIBUTION_SCHEMA=2;
 // A month is about 30 days × a few picks. 600 rows at the longest allowed (about 690 bytes) fit 448 KiB; a D1 row holds 2 MB.
-// bundlesPerDay and perAccountDay bound what a flood can store: 500 × 448 KiB is under 230 MB a day against D1's 5 GB.
-// bindsPerDay: taking part, leaving and joining again all day cannot use up D1's free 100,000 row writes.
 // One learner sends one month at a time, so 12 a day still clears a year left unsent.
 export const CONTRIBUTION_LIMITS={items:600,bytes:448*1024,bundlesPerDay:500,perAccountDay:12,bindsPerDay:5,participantsPerAccount:10,keepDays:730};
 

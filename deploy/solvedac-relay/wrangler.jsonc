@@ -1,6 +1,4 @@
 {
-  // Deployed from a Cloudflare account of its own (owner, 2026-12-17): refused requests also use up the free daily quota, so a
-  // flood here must not stop learning-lab and kiku in the hun-bot.dev account. The address is https://aldy-relay.hun-bot.workers.dev.
   // Secrets: `wrangler secret put` SOLVED_AC_CLIENT_ID, SOLVED_AC_CLIENT_SECRET, ADMIN_TOKEN and FEEDBACK_KEY. Never commit them.
   "name": "aldy-relay",
   // Pinned, so a deploy never lands in another account. The id alone grants no access.
@@ -22,14 +20,14 @@
   "ratelimits": [
     {"name": "RATE_LIMITER", "namespace_id": "1001", "simple": {"limit": 120, "period": 60}},
     {"name": "OAUTH_LIMITER", "namespace_id": "1002", "simple": {"limit": 10, "period": 60}},
-    // Feedback's own, so a flood of sends never uses up sign-in's limits or the other way round.
+    // Feedback has its own.
     {"name": "FEEDBACK_LIMITER", "namespace_id": "1003", "simple": {"limit": 10, "period": 60}}
   ],
   // Recommendation feedback (R44). Also needs the secret FEEDBACK_KEY. Without these, feedback answers 503 and sign-in is unaffected.
   "d1_databases": [{"binding": "FEEDBACK", "database_name": "aldy-feedback", "database_id": "1eaa5b63-5b08-4d62-aebc-432f07dca112"}],
   "durable_objects": {"bindings": [{"name": "LEDGER", "class_name": "UsageLedger"}]},
   "migrations": [{"tag": "v1", "new_sqlite_classes": ["UsageLedger"]}],
-  // Workers Logs: free up to 0.5 GB a day, kept 7 days; over that Workers Free stops collecting and bills nothing.
+  // Workers Logs, kept 7 days.
   // Request logs stay off: they keep addresses and the query string, which can hold a handle. worker.mjs logs failures only.
   "observability": {"enabled": true, "logs": {"enabled": true, "invocation_logs": false}}
 }

@@ -6,11 +6,9 @@ export const USER_LIMIT=Object.freeze({
   max:500,     // the most that can be saved up; a new account starts full
   daily:60,    // added at 00:00 in Korea
 });
-// The whole app, one day. At most a tenth of Cloudflare's free 100,000 requests and a third of its 100,000 row writes
-// (3 rows a request), which leaves room for sign-ins and refused requests. An ordinary day is 36
-// units in 14 requests, so this is about 700 people. solved.ac's own limit for the app is four times higher.
+// The whole app, one day.
 export const APP_LIMIT=Object.freeze({units:30_000,requests:10_000});
-// Requests sent although nothing is left. The app stops by itself, so only a changed app or a script gets this far.
+// Requests sent although nothing is left. The app stops by itself before that.
 export const BLOCK=Object.freeze({refusals:20,days:Object.freeze([1,7,null])}); // null: until the owner lifts it
 export const KEEP_DAYS=30;
 // solved.ac's own budget for one app key (docs/reference/solved-ac-openapi-v4.json, "Rate limits"), shown to a learner who
