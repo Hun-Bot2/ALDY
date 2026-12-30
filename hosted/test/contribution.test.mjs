@@ -233,9 +233,9 @@ test('feedback and sign-in run apart: neither needs the other to be configured o
   assert.equal((await handle(new Request('https://r/health'),env)).status,503);
   await call(env,fetcher,'/account',me,solvedac);
   assert.equal((await call(env,fetcher,'',bundle())).status,200);
-  // Sign-in flooded: its limiters refuse everything, feedback has its own.
+  // Sign-in's limiters refuse everything, feedback has its own.
   assert.equal((await call({...env,RATE_LIMITER:no,OAUTH_LIMITER:no,LEDGER:{}},fetcher,'',bundle())).status,200);
-  // Feedback unconfigured or flooded: sign-in routes are untouched.
+  // Feedback unconfigured or refused: sign-in routes are untouched.
   const signIn={RATE_LIMITER:yes,OAUTH_LIMITER:yes,LEDGER:{}};
   assert.equal((await handle(new Request('https://r/health'),signIn)).status,200);
   assert.equal((await call(signIn,fetcher,'',bundle())).status,503);

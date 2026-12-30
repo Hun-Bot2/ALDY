@@ -1,4 +1,4 @@
-// The main character's face rig (ALDY-Research branding/live2d/procedural/rig.py) ported to the browser.
+// The main character's face rig ported to the browser.
 // Still by default: it moves only while something happens (an expression change, a blink, a poke, hair swaying).
 // No library: the eyes and mouth are recomputed on small canvases, the rest is drawn as images.
 // Same file as the homepage's site/character-core.js (public repo); keep the two in step.

@@ -28,8 +28,7 @@ const controls = ({ play, stop, back, next }, { first, last, unit, now }) => `<d
       <button type="button" class="btn outline small" data-play data-start="${play}" data-stop="${stop}"><span>${play}</span></button>
       ${next ? `<button type="button" class="btn outline small" data-next>${next}</button>` : ''}
       <input type="range" min="${first}" max="${last}" step="1" value="${last}" aria-label="${unit}"><output>${now}</output></div>`;
-// Of 100 people, how many gained 200 points or more in 90 days, by starting rating. About 8,000 Codeforces users, 40,000 starts:
-// ALDY-Research research/goal_backplan, B3.
+// Of 100 people, how many gained 200 points or more in 90 days, by starting rating. About 8,000 Codeforces users, 40,000 starts.
 const GAINED = [[null, 1199, 28], [1200, 1399, 14], [1400, 1599, 11], [1600, 1899, 10], [1900, null, 6]];
 const GOAL = {
   ko: { goal: '90일 뒤 목표 +%점', points: '%점', meter: '풀 확률', week: '%주', mine: '내 레이팅', play: '재생', stop: '멈춤', weeks: '주',
@@ -164,7 +163,7 @@ ${people.map((p, i) => `        <tr>${name(p)}<td>${week[i].map((v, k) => `<i ti
   ${conditions(title, rows)}`;
 }
 
-// Five learners who solve what the app picks, and their Baekjoon profile (ALDY-Research research/level_follow/profile_learners.py)
+// Five learners who solve what the app picks, and their Baekjoon profile
 const { learners: profiles, 'learners at each start': many } = saved('profile-learners');
 const range = (names, [low, high]) => (low === high ? names[low] : `${names[low]}–${names[high]}`);
 const PROFILE = {
@@ -207,7 +206,7 @@ const PROFILE = {
       ['プロフィールの点数', '解いた問題のうち最も難しい100問のレベルを足し、解いた問題数と CLASS のボーナスを加えた値です。CLASS のボーナスは13週の間変えていません。'],
     ] },
 };
-/** Codeforces points of a level: 202 + 116.1 a level (ALDY-Research research/level_link), to the nearest ten. */
+/** Codeforces points of a level: 202 + 116.1 a level, to the nearest ten. */
 const ratingOf = level => (Math.round((202 + 116.1 * level) / 10) * 10).toLocaleString('en-US');
 const weeks13 = { ko: '13주 뒤의 백준 프로필 티어', en: 'Baekjoon profile tier after 13 weeks', ja: '13週後の Baekjoon のプロフィールのティア' };
 export function profileScene(lang) {

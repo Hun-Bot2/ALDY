@@ -349,7 +349,7 @@ def perf(lang):
     return s
 
 
-# ---- Placement test (simulation): research/evidence/viz/placement.json from ALDY-Research research/placement/chart_data.py ----
+# ---- Placement test (simulation): research/evidence/viz/placement.json from research/placement/chart_data.py ----
 APPS = V["placement"]["app_slope"]
 SER = {"0.6": "#257DE0", "0.45": "#F47230", "0.3": "#00B894"}   # dataviz default slots 1-3, validated all-pairs; direct labels (relief)
 N5, N8 = "#F47230", "#257DE0"

@@ -1,6 +1,6 @@
 -- Feedback bundles, one line per recommended problem (docs/product.md R44, bundle version 2).
 -- Views only. The rows stay inside bundle.payload, so withdrawal, forget-feedback and the two-year limit cover them without
--- another DELETE, and a bundle still writes 6-7 rows (a table of its own would write 600 more, past D1's free 100,000 a day).
+-- another DELETE.
 CREATE VIEW IF NOT EXISTS feedback_row AS
   SELECT b.participant, b.period, b.schema_version, b.app_version, i.key AS line,
     json_extract(i.value,'$.date') AS date, json_extract(i.value,'$.problem') AS problem, json_extract(i.value,'$.platform') AS platform,

@@ -192,7 +192,7 @@ async function feedback(request,env,url,fetcher,now) {
   if (route==='/contribute') return reply(await contribute(env.FEEDBACK,body,{keyOf,now}));
   if (route.startsWith('/contribute/github/') && !env.GITHUB_FEEDBACK_CLIENT_ID) return fail(503,'GITHUB_OFF','github is not configured');
   if (route==='/contribute/github/start') return await githubStart(env,fetcher);
-  // The cheap check first, so a malformed flood never reaches GitHub or solved.ac.
+  // The fields first, before GitHub or solved.ac is asked.
   const {device_code:code,...participant}=body && typeof body==='object' ? body : {};
   if (checkParticipant(participant) || (route==='/contribute/account' ? code!==undefined : !/^[A-Za-z0-9_-]{20,100}$/.test(code ?? ''))) return fail(400,'INVALID','fields');
   if (route==='/contribute/account') {
@@ -216,10 +216,9 @@ export async function noteFailure(request,response,log=console.error) {
 export async function handle(request,env,{fetcher=fetch,now=Date.now()}={}) {
   const url=new URL(request.url);
   try {
-    // Feedback runs apart from sign-in: its own database, limiter and key, checked before the sign-in limits, so either
-    // keeps working when the other is unconfigured, failing or flooded.
+    // Feedback runs apart from sign-in: its own database, limiter and key, checked before the sign-in limits.
     if (FEEDBACK_ROUTES.includes(url.pathname)) return await feedback(request,env,url,fetcher,now);
-    // The app is open source, so limits in the app can be removed: the relay enforces its own and does not run without them.
+    // The relay enforces its own limits and does not run without them.
     if (!env.RATE_LIMITER || !env.OAUTH_LIMITER || !env.LEDGER) return fail(503,'RELAY_NOT_READY','limits are not configured');
     const ledger=ledgerOf(env),address=addressKey(request);
     const tooMany=async key=>!(await env.RATE_LIMITER.limit({key})).success;

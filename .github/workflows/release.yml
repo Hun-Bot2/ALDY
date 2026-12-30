@@ -21,7 +21,7 @@ permissions:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
   # Public OAuth App client id for the built-in GitHub sign-in (device flow; no secret). Repository variable.
-  # The fallback is the same public id, for a build check in the research repository.
+  # The fallback is the same public id, for a build without the variable.
   ALDY_GITHUB_CLIENT_ID: ${{ vars.ALDY_GITHUB_CLIENT_ID || 'Ov23liAetKGN8SKGssGF' }}
   # <dataset name>=<committed receipt>, one per line
   DATASETS: |
