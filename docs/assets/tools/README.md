@@ -1,27 +1,12 @@
-# README 그림 · 스크린샷 · 영상 만들기
+# README와 홈페이지 이미지
 
-세 README(`README.md`, `README.en.md`, `README.ja.md`)에 들어가는 그림을 다시 만드는 도구입니다.
+| 작업 | 파일과 확인 방법 |
+|---|---|
+| 검증 결과와 그림 확인 | [수치의 근거](../../../research/evidence/README.md)에서 항목별 출처를 찾고 [배포 전 점검](../../../research/evidence/RELEASE-CHECK.md)을 따른다. |
+| 사용 흐름과 다운로드 버튼 | `docs/assets`의 언어별 `flow`와 `download-*` draw.io 원본을 열고 같은 이름의 PNG로 내보낸다. 버튼은 투명 배경에 여백 없이 내보낸다. |
+| 앱 화면과 업데이트 장면 | `update-shots.mjs`에서 해당 장면을 확인하고 아래 순서로 촬영한다. |
 
-| 파일 | 하는 일 |
-| --- | --- |
-| `numbers.json` | 결과 그림의 수치: 추천 시간, 태그 자동 추천, 같은 유형 추천, 무작위 기준, 풀 확률 오차, 카탈로그 문제 수 |
-| `figures.py` | 사용 흐름(`flow`), 결과(`results`)를 세 언어로 그리고, 구조(`architecture`)와 다운로드 버튼의 영어·일본어판을 만든다 |
-| `update-shots.mjs` | 가상 학습자로 앱을 띄워 화면을 찍는다: README·홈페이지의 전체 화면 8장, 업데이트 페이지의 바뀐 부분 |
-
-## 수치가 바뀌었을 때
-
-1. `numbers.json`의 값을 고칩니다.
-2. 그림을 다시 만듭니다. draw.io 데스크톱 앱(CLI)이 필요합니다.
-
-   ```sh
-   python3 docs/assets/tools/figures.py --render
-   ```
-
-   태그 자동 추천의 "4번 중 3번" 같은 표현은 수치에서 가장 가까운 분수로 자동으로 바뀝니다.
-3. 세 README의 결과 섹션 본문과 결과 그림의 대체 텍스트(`alt`)에 있는 수치는 직접 고칩니다. 측정 방법이 바뀌었으면 설명 문장도 함께 고칩니다.
-4. 렌더링한 PNG를 열어 글자와 선이 겹치지 않는지 확인합니다.
-
-구조 그림(`architecture.drawio`)과 다운로드 버튼은 한국어 원본을 draw.io에서 직접 고칩니다. 라벨을 바꾸거나 추가했으면 `figures.py`의 `RELABEL`에 영어·일본어 라벨을 넣습니다. 번역이 빠진 라벨이 있으면 스크립트가 멈춥니다.
+이 폴더의 `figures.py`와 `numbers.json`은 이전 그림의 제작 기록이다. 전체 실행은 트리에 없는 `architecture.drawio`를 필요로 하고 과거 결과 그림도 쓴다. 현재 README 수치를 갱신할 때는 위 표의 근거를 사용한다.
 
 ## 스크린샷
 

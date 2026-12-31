@@ -15,6 +15,8 @@
 
 ALDY is a desktop app that keeps a daily Markdown log of the algorithm problems you solve, and uses that log alone to recommend the next Codeforces, AtCoder and Baekjoon problems.
 
+[User guide](docs/guide/en.md) · [Recommendation method](research/evidence/MECHANISM.md) · [Architecture](docs/architecture.md) · [Development](CONTRIBUTING.md)
+
 ## Install
 
 **macOS (Apple Silicon)**: ALDY is not notarized by Apple, so macOS blocks it the first time.

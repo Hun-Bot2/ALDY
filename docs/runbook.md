@@ -1,19 +1,32 @@
 # ALDY 실행과 검증
 
-기본 읽기: product.md → architecture.md.
+앱 설치와 기록 방법은 [사용 가이드](guide/README.md), 개발 환경은 [기여 안내](../CONTRIBUTING.md)에서 시작한다. 아래 명령은 저장소 루트에서 실행한다.
 
-사용자 입력은 Git에 커밋한 날짜별 Markdown이다. 시간은 실제 누적 m/s, 복습은 1/0/빈칸, 태그는 공통 concept ID를 메모에 명시한다. 해결일은 명시하지 않으면 미확인이다. 데스크톱 기록 바(B10)는 같은 Markdown 행을 대신 채우고 커밋한다(R19).
+## 변경 확인
 
-기존 명령: `node hosted/cli.mjs repo ingest`, `node hosted/cli.mjs journal` (`plan`은 이전 planner 명령).
-예측 로그 기본 위치는 `private-learning/cf-atcoder-tagger/prediction-log/predictions.jsonl`이다. 다른 위치는 CLI journal 또는 local 서버에 `--prediction-log <JSONL>`을 전달한다. 새 네트워크 수집이나 model.pkl 로딩은 하지 않는다. 후보용 catalog는 여전히 필요하지만 LeetCode 문제가 포함될 필요는 없다.
+| 확인할 내용 | 진입점 |
+|---|---|
+| 기록 형식과 결과의 의미 | [제품 계약](product.md) R19·R20·R48 |
+| 추천 계산과 데이터 흐름 | [구조](architecture.md) |
+| 설치형 앱과 개발용 실행 | [데스크톱](../desktop/README.md) |
+| 전체 검사와 필요한 도구 | [CI](../ci/README.md) |
 
-회귀: `node --test hosted/test/*.test.mjs`. 과거 정책 비교에는 명시적 progression 버전을 사용한다. 실제 데이터 재수집·모델 훈련·Git 이력 변경은 불필요하다.
+문서 경로와 저장소 규칙은 `node --test ci/*.test.mjs`로 확인한다. 추천과 기록을 다루는 테스트는 `node --test hosted/test/*.test.mjs`로 실행한다. Chrome에서 임시 데이터로 기록 화면을 점검하려면 `node desktop/boj-capture-smoke.mjs`를 실행한다.
 
-## solved.ac (BOJ) — 2026-12-09
+## 로컬 기록과 추천
 
-- 개발·개인 사용(direct): `.env`에 `SOLVED_AC_CLIENT_ID`, `SOLVED_AC_CLIENT_SECRET`. 콘솔 redirect URI: `http://localhost:47823|47824|47825/oauth/solvedac/callback`.
-- 로그인: `node hosted/solvedac-cli.mjs login` → 브라우저 동의 → 토큰은 앱 데이터 폴더 `solvedac-token.json`(0600). 확인: `status`, 조회: `get /api/v4/problems/1000`, 해제: `logout`.
-- relay 모드: `SOLVED_AC_RELAY_URL=https://…` + `SOLVED_AC_CLIENT_ID`만(시크릿 없음). 서버: [deploy/solvedac-relay](../deploy/solvedac-relay/README.md).
-- 테스트: `node --test hosted/test/solvedac.test.mjs deploy/solvedac-relay/worker.test.mjs` (네트워크 없음).
-- CF/AtCoder 제출 동기화(기존): `node hosted/cli.mjs submissions sync --platform codeforces|atcoder --handle <id>`, `node hosted/cli.mjs submissions list`.
-- 데스크톱 B10·설문 브라우저 확인: `node desktop/boj-capture-smoke.mjs` (Chrome 필요, 임시 데이터만 사용; `SMOKE_OUTPUT_DIR=<dir>`이면 스크린샷 저장).
+- `node hosted/cli.mjs repo ingest`는 등록한 저장소의 새 커밋을 읽어 로컬 기록을 갱신한다.
+- `node hosted/cli.mjs journal`은 추천 결과를 JSON으로 출력한다. 과거 정책을 재현할 때는 `--progression`으로 버전을 지정한다. 별도 예측 로그가 있으면 `--prediction-log <JSONL>`로 위치를 지정한다.
+- `node hosted/cli.mjs submissions list`는 저장한 제출 수와 동기화 기록을 보여 준다. 외부 제출을 가져올 때만 `submissions sync --platform codeforces --handle <id>`를 쓴다. AtCoder는 `atcoder`를 지정한다.
+
+## solved.ac 로그인 점검
+
+로컬 환경 변수나 `.env`에 `SOLVED_AC_CLIENT_ID`와 연결 방식에 맞는 설정을 둔다. 직접 연결에는 `SOLVED_AC_CLIENT_SECRET`, [중계 서버](../deploy/solvedac-relay/README.md)를 쓰면 `SOLVED_AC_RELAY_URL`을 설정한다. 직접 연결의 콜백은 `http://localhost:<포트>/oauth/solvedac/callback`이며 포트는 47823, 47824, 47825다.
+
+`node hosted/solvedac-cli.mjs` 뒤에 `login`, `status`, `get /api/v4/problems/1000`, `logout`을 각각 붙여 로그인, 상태 조회, 문제 조회, 로그아웃을 실행한다. 토큰은 기본적으로 앱 데이터 폴더에 저장한다. 시험 계정은 `SOLVEDAC_TOKEN_FILE`로 별도 경로를 지정한다.
+
+외부 계정 없이 동작을 확인하는 명령은 다음과 같다.
+
+```sh
+node --test hosted/test/solvedac.test.mjs hosted/test/relay-app.test.mjs deploy/solvedac-relay/worker.test.mjs
+```

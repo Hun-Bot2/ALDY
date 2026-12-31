@@ -1,5 +1,7 @@
 # README audit (2026-12-14)
 
+> Historical review of the December 14 edition. Use the [evidence index](README.md) for the current README.
+
 The README before 2026-12-14 presented unreleased code as the downloaded app and kept stale or unsupported numbers. All findings below are now resolved in the README (ko, en, ja).
 
 ## Findings and resolution

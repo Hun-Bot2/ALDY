@@ -11,7 +11,7 @@ export const APP_LIMIT=Object.freeze({units:30_000,requests:10_000});
 // Requests sent although nothing is left. The app stops by itself before that.
 export const BLOCK=Object.freeze({refusals:20,days:Object.freeze([1,7,null])}); // null: until the owner lifts it
 export const KEEP_DAYS=30;
-// solved.ac's own budget for one app key (docs/reference/solved-ac-openapi-v4.json, "Rate limits"), shown to a learner who
+// solved.ac's own budget for one app key (docs/legal/solved-ac.md, 이용 한도), shown to a learner who
 // uses their own. solved.ac can raise it for an app.
 export const OWN_KEY_LIMIT=Object.freeze({max:600,per_second:2});
 // The most each button can cost, for the list in settings. relay-limits.test.mjs derives them from the code that searches.

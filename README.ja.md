@@ -15,6 +15,8 @@
 
 ALDY は、毎日解いたアルゴリズム問題を Markdown で記録し、その記録だけをもとに次に解く Codeforces・AtCoder・Baekjoon(백준)の問題をおすすめするデスクトップアプリです。
 
+[使い方](docs/guide/ja.md) · [推薦の仕組み](research/evidence/MECHANISM.md) · [構成](docs/architecture.md) · [開発環境](CONTRIBUTING.md)
+
 ## インストール
 
 **macOS (Apple Silicon)**: ALDY は Apple の公証を受けていないため、初回だけ macOS が起動をブロックします。
